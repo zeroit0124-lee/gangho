@@ -1019,11 +1019,21 @@ function checkId(){const id=acId.value.trim();
 $('#acDup').addEventListener('click',checkId);
 function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
 const toLobby=goLobby;
-function enter(){if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
+function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
   const id=acId.value.trim(),nick=acNick.value.trim().slice(0,12);store.set('gh-name',id);store.set('gh-nick',nick);$('#nm').value=id;
   goLobby();}
 $('#acStart').addEventListener('click',enter);
+/* 키보드: 입력 중엔 화면 크기를 고정하고, 닫히면 원래대로 */
+let kbH=0,kbW=0;
+function kbLock(on){const de=document.documentElement,b=document.body;
+  if(on){if(kbH)return;kbH=stage.clientHeight;kbW=stage.clientWidth;Object.assign(stage.style,{position:'absolute',inset:'auto',left:'0',top:'0',width:kbW+'px',height:kbH+'px'});de.style.overflow=b.style.overflow='auto';b.style.height=kbH+'px';}
+  else{if(!kbH)return;kbH=0;['position','inset','left','top','width','height'].forEach(k=>stage.style[k]='');de.style.overflow=b.style.overflow='';b.style.height='';
+    const fix=()=>{window.scrollTo(0,0);de.scrollTop=0;b.scrollTop=0;resize();orient();};fix();setTimeout(fix,80);setTimeout(fix,400);}}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input:not([type=hidden])'))kbLock(true);});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input'))setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input:not([type=hidden])'))kbLock(false);},60);});
+if(window.visualViewport){let vh0=visualViewport.height;visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;if(kbH&&h>vh0+80&&h>=kbH*0.85){const a=document.activeElement;if(a&&a.blur)a.blur();kbLock(false);}vh0=h;});}
+
 /* 세로형 */
 const pId=$('#pId'),pNick=$('#pNick');pId.value=acId.value;pNick.value=acNick.value;
 pId.addEventListener('input',()=>{acId.value=pId.value;dupOk='';say('');});pNick.addEventListener('input',()=>{acNick.value=pNick.value;});
