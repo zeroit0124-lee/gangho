@@ -151,6 +151,42 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 @container stage (orientation:portrait) and (max-height:900px){.card{padding:14px 16px}.card h2{font-size:24px}.card .lead{margin:2px 0 8px;font-size:13px}
  .opts{grid-template-columns:minmax(0,1fr);gap:8px}.opt{min-height:0;padding:10px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}.opt .hzi{width:48px;height:40px}.opt b{font-size:17px}.opt span{flex-basis:100%;font-size:13px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.stats div{padding:6px}.big{padding:8px 0}.big b{font-size:30px}#boardO{max-height:150px;overflow:auto}.btns{margin-top:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pv2{display:none;position:absolute;inset:0;container-type:size;overflow:hidden}
+@container stage (orientation:portrait){#lobby>.pv2{display:block}}
+.p2bg{position:absolute;inset:0;background-size:cover;background-position:center 40%}
+.p2shade{position:absolute;inset:0;background:linear-gradient(rgba(6,8,18,.75),transparent 26%,transparent 58%,rgba(6,8,18,.85) 80%)}
+.pv2 button{position:absolute;padding:0;border:0;background:transparent;line-height:0}
+.pv2 button>img{width:100%;height:auto;display:block;transition:filter .15s,transform .15s}
+.pv2 button:hover>img,.pv2 button:focus-visible>img{filter:brightness(1.18) drop-shadow(0 0 1.4cqw rgba(255,210,120,.75));outline:0}
+.pv2 button:active>img{transform:scale(.96)}
+.pv2 .chip{position:absolute;right:2%;top:0;padding:.3cqw 1.2cqw;border-radius:99px;background:rgba(14,10,24,.88);border:1px solid rgba(226,181,82,.75);color:#f1d48a;font:700 max(8px,2.2cqw)/1.3 "Noto Sans KR",sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
+.p2prof{position:absolute;left:3cqw;top:3cqw;width:62cqw;aspect-ratio:250/72;line-height:1.2}
+.p2prof img{position:absolute;inset:0;width:100%;height:100%}
+#pzPf{position:absolute;left:3.5%;top:9%;width:24%;height:82%;border-radius:50%;z-index:1}
+.p2prof b{position:absolute;left:33%;right:5%;top:12%;font:800 3.9cqw "Nanum Myeongjo",serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.p2prof span{position:absolute;left:33%;right:8%;top:58%;font:700 2.8cqw "Noto Sans KR",sans-serif;color:#e2b552;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2ic{width:10cqw}
+.p2res{position:absolute;top:24cqw;width:46cqw;line-height:0}.p2res img{width:100%;height:auto}
+.p2res b{position:absolute;left:20%;right:18%;top:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;font:700 3.2cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums}
+.p2res button{right:0;top:0;width:18%;height:100%}
+.p2sys{position:absolute;right:3cqw;top:35cqw;display:flex;gap:2cqw}.p2sys button{position:relative;width:10cqw}
+.pv2 .sndT[aria-pressed=false]::after{content:'';position:absolute;left:10%;right:10%;top:50%;height:.9cqw;background:#ff5a5a;transform:rotate(-40deg);border-radius:99px}
+.p2ban{position:absolute;left:3cqw;right:3cqw;top:48cqw;display:flex;gap:3cqw}.p2ban button{position:relative;flex:1}
+.p2ban b{position:absolute;left:0;right:0;bottom:10%;text-align:center;font:800 4cqw/1 "Nanum Myeongjo",serif;color:#fff3d6;text-shadow:0 2px 3px #000,0 0 8px #000}
+#pzHero{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4cqh + 58cqw);width:60cqw;height:auto;aspect-ratio:320/300;image-rendering:pixelated;pointer-events:none}
+.lzs3{bottom:calc(4cqh + 66cqw);width:21cqw;aspect-ratio:108/113;opacity:.72;filter:saturate(.7);transition:opacity .15s,filter .15s,transform .15s}
+.lzs3 canvas{position:absolute;left:14%;top:20%;width:72%;height:70%;border-radius:50%;z-index:1}
+.lzs3 img{position:absolute;inset:0;width:100%;height:100%}
+.lzs3 b{position:absolute;left:0;right:0;top:100%;text-align:center;font:800 3.4cqw/1.4 "Nanum Myeongjo",serif;color:#e8dcc0;text-shadow:0 2px 3px #000}
+.lzs3[aria-pressed=true]{opacity:1;filter:drop-shadow(0 0 2cqw rgba(255,214,120,.85));transform:scale(1.06)}
+.lzs3[aria-pressed=true] b{color:#ffd36b}
+.p2plate{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4cqh + 45cqw);width:64cqw;line-height:0}.p2plate img{width:100%;height:auto}
+.p2plate b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 4.2cqw/1 "Nanum Myeongjo",serif;color:#f6dfa0;text-shadow:0 2px 3px #000}
+.p2rowA,.p2rowB{position:absolute;left:3cqw;right:3cqw;display:flex;justify-content:space-between;align-items:flex-end}
+.p2rowA{bottom:calc(3cqh + 21cqw)}.p2rowB{bottom:3cqh}
+.p2rowA .p2m{position:relative;width:21cqw}
+@container (min-aspect-ratio:10/19.5){.p2ban{display:none}#pzHero{width:52cqw}}.p2rowA .p2go{width:27cqw}.p2rowB .p2m{position:relative;width:18cqw}
+
 /* start & lobby (rebuild) */
 .pv,.pvb{display:none}
 .pv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*449/787));container-type:inline-size}
@@ -339,33 +375,41 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <button class="lzb lzgo" id="startBtn" style="left:73.750%;top:84.444%;width:25.625%" aria-label="전투 시작"><img data-ui="btn_start" alt=""></button>
       <p class="z-toast" role="status" aria-live="polite"></p>
     </div>
-    <div class="pvb" data-bg="plobby"></div>
-    <div class="pv" style="aspect-ratio:446/787">
-      <img class="z-img" data-bg="plobby" alt="">
-      <div class="p-prof" style="left:16.59%;top:1.52%;width:29.60%;height:7.37%"><b id="pzName">Lv.1 무명객</b><span id="pzSub">최고 점수 0</span></div>
-      <b class="p-val" id="pzGold" style="left:53.81%;top:2.54%;width:12.78%;height:2.92%">0</b>
-      <b class="p-val" style="left:77.35%;top:2.54%;width:15.70%;height:2.92%">0</b>
-      <button class="z-hs" data-dev="우편함" style="left:45.96%;top:9.40%;width:8.07%;height:4.70%" aria-label="우편함 (개발중)"></button>
-      <button class="z-hs" data-dev="출석부" style="left:67.94%;top:9.40%;width:8.07%;height:4.70%" aria-label="출석부 (개발중)"></button>
-      <button class="z-hs" data-dev="선물" style="left:79.15%;top:9.40%;width:8.07%;height:4.70%" aria-label="선물 (개발중)"></button>
-      <button class="z-hs" data-dev="임무" style="left:85.20%;top:17.92%;width:13.90%;height:8.51%" aria-label="임무 (개발중)"></button>
-      <button class="z-hs" data-dev="이벤트" style="left:85.20%;top:27.19%;width:13.90%;height:8.51%" aria-label="이벤트 (개발중)"></button>
-      <button class="z-hs" data-dev="출석" style="left:85.20%;top:36.59%;width:13.90%;height:8.64%" aria-label="출석 (개발중)"></button>
-      <button class="z-hs" data-dev="우편" style="left:85.20%;top:46.00%;width:13.90%;height:8.77%" aria-label="우편 (개발중)"></button>
-      <button class="z-hs" data-dev="문파" style="left:3.81%;top:75.10%;width:19.28%;height:10.80%" aria-label="문파 (개발중)"></button>
-      <button class="z-hs" data-dev="문원" style="left:27.80%;top:75.10%;width:19.28%;height:10.80%" aria-label="문원 (개발중)"></button>
-      <button class="z-hs" data-dev="연맹" style="left:51.79%;top:75.10%;width:19.28%;height:10.80%" aria-label="연맹 (개발중)"></button>
-      <button class="z-hs" data-dev="수련" style="left:4.48%;top:88.69%;width:16.59%;height:9.40%" aria-label="수련 (개발중)"></button>
-      <button class="z-hs" data-dev="건설" style="left:23.09%;top:88.69%;width:16.59%;height:9.40%" aria-label="건설 (개발중)"></button>
-      <button class="z-hs" data-dev="확장" style="left:41.93%;top:88.69%;width:16.59%;height:9.40%" aria-label="확장 (개발중)"></button>
-      <button class="z-hs" data-dev="상점" style="left:79.37%;top:88.69%;width:16.59%;height:9.40%" aria-label="상점 (개발중)"></button>
-      <button class="z-hs" data-dev="은자 충전" style="left:66.59%;top:2.54%;width:5.16%;height:2.92%" aria-label="은자 충전 (개발중)"></button>
-      <button class="z-hs" data-dev="은전 충전" style="left:93.05%;top:2.54%;width:5.61%;height:2.92%" aria-label="은전 충전 (개발중)"></button>
-      <button class="z-hs" id="pzRank" style="left:56.73%;top:9.40%;width:8.07%;height:4.70%" aria-label="강호 명인록"></button>
-      <button class="z-hs sndT" style="left:89.91%;top:9.40%;width:8.52%;height:4.70%" aria-pressed="true" aria-label="소리 켜기/끄기"></button>
-      <button class="z-hs" id="pzSkill" style="left:60.54%;top:88.69%;width:16.59%;height:9.40%" aria-label="무공 일람"></button>
-      <div class="p-sect" role="group" aria-label="문파 선택" style="left:3.14%;top:67.09%;width:43.95%;height:4.83%"><button class="lzs2" data-s="hwasan" aria-pressed="true">무당파</button><button class="lzs2" data-s="dang" aria-pressed="false">사천당문</button></div>
-      <button class="z-hs z-go" id="pzStart" style="left:74.89%;top:74.21%;width:22.87%;height:12.45%" aria-label="전투 시작"></button>
+    <div class="pv2">
+      <div class="p2bg" data-pv2bg="bg"></div><div class="p2shade"></div>
+      <div class="p2prof"><canvas id="pzPf" width="160" height="160"></canvas><img data-pv2="prof" alt=""><b id="pzName">Lv.1 무명객</b><span id="pzSub">최고 점수 0</span></div>
+      <button class="p2ic sndT" style="right:3cqw;top:3cqw" aria-pressed="true" aria-label="소리 켜기/끄기"><img data-pv2="s_sound" alt=""></button>
+      <button class="p2ic" data-dev="설정" style="right:15cqw;top:3cqw" aria-label="설정 (개발중)"><img data-pv2="s_gear" alt=""></button>
+      <div class="p2res" style="left:3cqw"><img data-pv2="r_gold" alt=""><b id="pzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
+      <div class="p2res" style="right:3cqw"><img data-pv2="r_silver" alt=""><b>0</b><button data-dev="은전 충전" aria-label="은전 충전 (개발중)"></button></div>
+      <div class="p2sys">
+        <button class="p2ic" data-dev="우편함" aria-label="우편함 (개발중)"><img data-pv2="s_mail" alt=""></button>
+        <button class="p2ic" id="pzRank" aria-label="강호 명인록"><img data-pv2="s_trophy" alt=""></button>
+        <button class="p2ic" data-dev="출석부" aria-label="출석부 (개발중)"><img data-pv2="s_cal" alt=""></button>
+        <button class="p2ic" data-dev="선물함" aria-label="선물함 (개발중)"><img data-pv2="s_gift" alt=""></button>
+        <button class="p2ic" id="pzDex" aria-label="도감"><img data-pv2="s_scroll" alt=""></button>
+      </div>
+      <div class="p2ban">
+        <button data-dev="이벤트 던전" aria-label="이벤트 던전 (개발중)"><img data-pv2="banner1" alt=""><b>이벤트 던전</b><i class="chip">개발중</i></button>
+        <button data-dev="보스 레이드" aria-label="보스 레이드 (개발중)"><img data-pv2="banner2" alt=""><b>보스 레이드</b><i class="chip">개발중</i></button>
+      </div>
+      <canvas id="pzHero" width="320" height="300" aria-label="선택한 협객"></canvas>
+      <button class="lzs3" data-s="hwasan" aria-pressed="true" style="left:4cqw" aria-label="무당파 선택"><canvas data-p="hwasan" width="144" height="192"></canvas><img data-ui="rf_blue" alt=""><b>무당</b></button>
+      <button class="lzs3" data-s="dang" aria-pressed="false" style="right:4cqw" aria-label="사천당문 선택"><canvas data-p="dang" width="144" height="192"></canvas><img data-ui="rf_purple" alt=""><b>당문</b></button>
+      <div class="p2plate"><img data-pv2="plate" alt=""><b id="pzSectN">무당파 · 태극검</b></div>
+      <div class="p2rowA">
+        <button class="p2m" data-dev="문파" aria-label="문파 (개발중)"><img data-pv2="m_sect" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" data-dev="문원" aria-label="문원 (개발중)"><img data-pv2="m_member" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" data-dev="연맹" aria-label="연맹 (개발중)"><img data-pv2="m_union" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m p2go" id="pzStart" aria-label="전투 시작"><img data-pv2="m_battle" alt=""></button>
+      </div>
+      <div class="p2rowB">
+        <button class="p2m" data-dev="수련" aria-label="수련 (개발중)"><img data-pv2="m_train" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" data-dev="건설" aria-label="건설 (개발중)"><img data-pv2="m_build" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" data-dev="확장" aria-label="확장 (개발중)"><img data-pv2="m_expand" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" id="pzSkill" aria-label="무공 일람 (연구)"><img data-pv2="m_research" alt=""></button>
+        <button class="p2m" data-dev="상점" aria-label="상점 (개발중)"><img data-pv2="m_shop" alt=""><i class="chip">개발중</i></button>
+      </div>
       <p class="z-toast" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -991,6 +1035,8 @@ document.querySelectorAll('.sndT').forEach(b=>b.addEventListener('click',()=>SND
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.dev&&!b.closest('#hud')&&!b.classList.contains('opt'))SND.sfx('sfx_click',{vol:.55});},true);
 
 const UIA={"logo": "assets/7573169f5158.webp", "r_gold": "assets/edf7f4de4ffa.webp", "r_gem": "assets/2135c4fdeb67.webp", "r_jade": "assets/1183ea0d069d.webp", "i_mail": "assets/5748815726eb.webp", "i_bell": "assets/4062426d00c4.webp", "i_gear": "assets/74a899d6982f.webp", "m_battle": "assets/311c5b018a02.webp", "m_char": "assets/cd199ab8911b.webp", "m_skill": "assets/20c973fbdf51.webp", "m_mugong": "assets/e969351257b3.webp", "m_equip": "assets/b2d656aca811.webp", "m_dex": "assets/afb33045927e.webp", "m_achv": "assets/35ba254b744d.webp", "m_shop": "assets/eef1135d50e8.webp", "p_main": "assets/6c353ea104df.webp", "p_tab": "assets/c75892806da3.webp", "p_banner": "assets/f0b6def5893c.webp", "p_paper": "assets/4e13a7d3d5d5.webp", "p_plate": "assets/2749d5c0e47f.webp", "rf_purple": "assets/2e0932ec8568.webp", "rf_blue": "assets/e34fbbf5caaf.webp", "rf_gold": "assets/6260a07e9f06.webp", "rf_red": "assets/f7a69d00869f.webp", "b_ex": "assets/921377775351.webp", "b_new": "assets/4e9f029a641a.webp", "b_hot": "assets/d4b088e15d3c.webp", "bar_lv": "assets/cf3419526ae7.webp", "btn_start": "assets/d490fd16247c.webp", "btn_form": "assets/cd3cb822996e.webp", "btn_up": "assets/02ced187a524.webp", "btn_promo": "assets/ea7e8600af43.webp", "btn_ok": "assets/a5d2b18cb71d.webp", "btn_no": "assets/dc715295ecd6.webp", "btn_lock": "assets/a956af3c5683.webp"};
+const PV2={"bg": "assets/a24b70acbace.webp", "logo": "assets/15bf7c38fd9f.webp", "prof": "assets/9f0c0f652e17.webp", "r_gold": "assets/78594029aa89.webp", "r_silver": "assets/09102b675afe.webp", "banner1": "assets/886b07bcd46e.webp", "banner2": "assets/63df425f98a1.webp", "m_sect": "assets/206c22f9eaad.webp", "m_member": "assets/0f3ef60acb57.webp", "m_union": "assets/216d70d8b9bd.webp", "m_battle": "assets/5110259f5dda.webp", "m_train": "assets/626748e90524.webp", "m_build": "assets/5a7a446450a4.webp", "m_expand": "assets/9b7cf7e43dc1.webp", "m_research": "assets/e64de353238c.webp", "m_shop": "assets/f656bc99cae4.webp", "s_gear": "assets/1acb8faf9f0e.webp", "s_sound": "assets/8a00aeaa52c4.webp", "s_mail": "assets/9bbab6e6901c.webp", "s_trophy": "assets/9d54ab3f435c.webp", "s_cal": "assets/6523f81848be.webp", "s_gift": "assets/376c86fdf344.webp", "s_scroll": "assets/f6a267d00b47.webp", "plate": "assets/4ee62865578d.webp"};
+document.querySelectorAll('[data-pv2]').forEach(e=>{e.src=PV2[e.dataset.pv2];});document.querySelectorAll('[data-pv2bg]').forEach(e=>{e.style.backgroundImage='url("'+PV2[e.dataset.pv2bg]+'")';});
 const BG={pstart:'assets/4936d43e802c.webp',plobby:'assets/b1ae2c66b4e6.webp',start:'assets/34308f017658.webp',lobby:'assets/cfa9a3ba498c.webp'};
 document.querySelectorAll('[data-ui]').forEach(e=>{e.src=UIA[e.dataset.ui];});
 document.querySelectorAll('[data-bg]').forEach(e=>{const u=BG[e.dataset.bg];if(e.tagName==='IMG')e.src=u;else e.style.backgroundImage='url("'+u+'")';});
@@ -1043,7 +1089,8 @@ $('#pAgree').addEventListener('click',()=>setAgree(!agreed));$('#pTerms').addEve
 $('#pzStart').addEventListener('click',startGame);
 $('#pzRank').addEventListener('click',()=>{renderBoards();show('#rankM',true);});
 $('#pzSkill').addEventListener('click',()=>{skillModal(sect);show('#skillM',true);});
-document.querySelectorAll('.lzs2').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
+document.querySelectorAll('.lzs2,.lzs3').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
+$('#pzDex').addEventListener('click',()=>show('#dex',true));
 
 [acId,acNick].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}}));
 /* 로비 */
@@ -1052,14 +1099,15 @@ const BIGI={};
 function lobbyInfo(){$('#nm').value=ACC.id;$('#lzName').textContent=ACC.id||'무명객';$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
   const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);
   $('#lzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
-  document.querySelectorAll('.lzs,.lzs2').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));
+  document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
   $('#pzName').textContent='Lv.'+a.L+' '+(ACC.id||'무명객');$('#pzSub').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);$('#pzGold').textContent=fmt(ACC.gold);
   const pc=$('#lzPf'),g=pc.getContext('2d');const draw=im=>{g.clearRect(0,0,160,160);g.imageSmoothingEnabled=true;const k=230/im.height;g.drawImage(im,80-im.width*k/2,-8,im.width*k,im.height*k);};
-  if(BIGI[sect])draw(BIGI[sect]);else loadImg(PASSETS[sect+'_big']).then(im=>{BIGI[sect]=im;draw(im);}).catch(()=>{});}
+  const draw2=im=>{draw(im);const p2=$('#pzPf');if(p2){const g2=p2.getContext('2d');g2.clearRect(0,0,160,160);g2.drawImage(pc,0,0);}};if(BIGI[sect])draw2(BIGI[sect]);else loadImg(PASSETS[sect+'_big']).then(im=>{BIGI[sect]=im;draw2(im);}).catch(()=>{});}
 document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
 let heroOn=false;function heroLoop(){if(heroOn)return;heroOn=true;const c=$('#lzHero'),g=c.getContext('2d');
   const tick=t=>{if(!$('#lobby').classList.contains('on')){heroOn=false;return;}g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;const PS=PSPR[sect];
     if(PS){const fr=PS.idle[((t/1000*4)|0)%PS.idle.length],k=4;g.globalAlpha=.45;g.fillStyle='#000';g.beginPath();g.ellipse(160,282,62,12,0,0,6.283);g.fill();g.globalAlpha=1;g.drawImage(fr.n,160-PS.ax*k,286-PS.h*k,PS.w*k,PS.h*k);}
+    const c2=$('#pzHero');if(c2&&c2.offsetParent){const g2=c2.getContext('2d');g2.clearRect(0,0,c2.width,c2.height);g2.drawImage(c,0,0);}
     requestAnimationFrame(tick);};requestAnimationFrame(tick);}
 
 const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
