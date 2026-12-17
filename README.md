@@ -21,6 +21,6 @@ const SB_KEY='sb_publishable_…';   // 공개용 키
 ```
 
 ## 크레딧
-- 캐릭터·타일 그래픽: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)
-  by pixel-boy & AAA — CC0 라이선스, 재채색·수정하여 사용
-- 그 외 아이템 아이콘, 늑대·박쥐 도트, 게임 코드: 자체 제작
+- 주인공(화산파·사천당문), 몬스터, 정예(흑의 검객·혈랑수호수·음월도사·백호), 보스(석마령·마군대장·구미호·천뢰룡) 도트: 자체 제작
+- 바닥 타일: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by pixel-boy & AAA — CC0 라이선스
+- 아이템 아이콘, 게임 코드: 자체 제작
