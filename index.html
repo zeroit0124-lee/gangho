@@ -22,7 +22,8 @@
 html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#1d2620;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;container:stage/size;background:#1d2620;touch-action:none;user-select:none;-webkit-user-select:none}
+html.rot #stage{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,8,.55) 100%)}
 .screen{position:absolute;inset:0;display:none;overflow:auto}
@@ -129,13 +130,13 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .big b{font:800 clamp(32px,6vw,44px) "Nanum Myeongjo",serif;color:var(--gold);font-variant-numeric:tabular-nums}
 .card h3{margin-top:16px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-@media(max-width:820px){.tw{grid-template-columns:minmax(0,1fr)}.rank{align-self:start}}
-@media(max-width:600px){.sects,.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.opt span{flex-basis:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hc{font-size:15px}.hc #time{font-size:18px}}
+@container stage (max-width:820px){.tw{grid-template-columns:minmax(0,1fr)}.rank{align-self:start}}
+@container stage (max-width:600px){.sects,.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.opt span{flex-basis:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hc{font-size:15px}.hc #time{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#banner.show{animation-duration:1.6s}}
 /* lobby */
 #lobby{background:#0d0a18;overflow:hidden}
 .lb-bg{position:absolute;inset:-30px;background:var(--lobby) center/cover;filter:blur(18px) brightness(.45)}
-.lb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1672/941));aspect-ratio:1672/941;container-type:inline-size}
+.lb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1672/941));aspect-ratio:1672/941;container-type:inline-size}
 .lb-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .hs{position:absolute;padding:0;border:0;background:transparent;border-radius:1.2cqw;transition:box-shadow .15s,background .15s}
 .hs:hover,.hs:focus-visible{background:rgba(255,230,170,.08);box-shadow:0 0 0 2px rgba(242,201,110,.75),0 0 18px rgba(242,201,110,.35);outline:0}
@@ -151,7 +152,6 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .lb-toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;padding:.9cqw 2cqw;border-radius:99px;background:rgba(12,9,22,.9);border:1px solid rgba(226,181,82,.6);font:700 max(13px,1.5cqw) "Noto Sans KR",sans-serif;color:#f6e7c2;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 .lb-toast.on{opacity:1}
 .lb-rot{display:none;position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:14px;color:#cfc6e6}
-@media(orientation:portrait){.lb-rot{display:block}}
 .backBtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;margin:0 0 14px;border-radius:99px;border:1px solid rgba(226,181,82,.5);background:rgba(12,9,22,.7);color:#f1d48a;font-weight:700}
 #title{background:linear-gradient(rgba(12,9,24,.9),rgba(10,8,18,.97)),var(--lobby) center/cover}
 #title svg.mt{display:none}
@@ -207,7 +207,6 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <button class="hs go-hs" id="lbStart" style="left:72.07%;top:79.17%;width:26.91%;height:14.88%" aria-label="전투 시작"></button>
       <p class="lb-toast" id="lbToast" role="status" aria-live="polite"></p>
     </div>
-    <p class="lb-rot">가로 화면에서 더 크게 볼 수 있어요</p>
   </section>
   <section id="title" class="screen">
     <svg class="mt" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
@@ -282,6 +281,9 @@ const $=s=>document.querySelector(s);
 const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=800,H=600,DPR=1,ZOOM=1,VW=800,VH=600;
+let ROT=false;const COARSE=matchMedia('(pointer:coarse)');
+function orient(){const r=COARSE.matches&&innerHeight>innerWidth;if(r!==ROT){ROT=r;document.documentElement.classList.toggle('rot',r);}}
+addEventListener('resize',orient);addEventListener('orientationchange',()=>setTimeout(orient,120));orient();
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth||800;H=stage.clientHeight||600;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;}
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);resize();
 
@@ -725,7 +727,7 @@ function lobbyInfo(){$('#lbName').textContent=(store.get('gh-name')||'').trim()|
 let lbTT=0;function devToast(nm){const t=$('#lbToast');t.textContent=nm+' · 개발중입니다';t.classList.add('on');clearTimeout(lbTT);lbTT=setTimeout(()=>t.classList.remove('on'),1400);}
 document.querySelectorAll('#lobby [data-dev]').forEach(b=>b.addEventListener('click',()=>devToast(b.dataset.dev)));
 function toLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#title'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);lobbyInfo();}
-$('#lbStart').addEventListener('click',()=>{show('#lobby',false);show('#title',true);renderBoards();setTimeout(()=>$('#startBtn').focus({preventScroll:true}),30);});
+$('#lbStart').addEventListener('click',()=>{if(COARSE.matches&&document.fullscreenEnabled&&!document.fullscreenElement){try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).finally(()=>setTimeout(orient,200));}catch(_){}}show('#lobby',false);show('#title',true);renderBoards();setTimeout(()=>$('#startBtn').focus({preventScroll:true}),30);});
 $('#backLobby').addEventListener('click',toLobby);
 lobbyInfo();
 
@@ -739,8 +741,9 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const r=stage.getBoundingClientRect();joy={id:e.pointerId,x0:e.clientX-r.left,y0:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;const r=stage.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top;});
+const lpt=e=>{const r=stage.getBoundingClientRect();return ROT?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top};};
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const q=lpt(e);joy={id:e.pointerId,x0:q.x,y0:q.y,x:q.x,y:q.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;const q=lpt(e);joy.x=q.x;joy.y=q.y;});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null;};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 
