@@ -143,6 +143,10 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .skc b{font:800 16px "Nanum Myeongjo",serif;color:#f6e7c2}.skc b i{font:700 11px "Noto Sans KR",sans-serif;font-style:normal;color:#e2b552;margin-left:6px}
 .skc span{font-size:13px;color:#b9b0a0;line-height:1.4}
 
+@container stage (max-height:560px){.modal.on{place-items:start center;padding:8px}.card{padding:12px 16px;border-radius:12px}.card h2{font-size:24px}.card .seal{margin-bottom:4px}.card .lead{margin:2px 0 8px;font-size:13px}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0;gap:6px}.stats div{padding:5px}.stats b{font-size:16px}.big{padding:6px 0}.big b{font-size:28px}
+ #boardO,#over h3{display:none}#osave{margin:4px 0 0;font-size:12px}#oreward{margin:4px 0 0;font-size:13px}.btns{margin-top:8px}.opt{min-height:0;padding:10px}.opts{gap:8px}.zterms,.sklist{max-height:52vh}}
+
 /* start & lobby (rebuild) */
 .pv,.pvb{display:none}
 .pv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*449/787));container-type:inline-size}
@@ -633,17 +637,17 @@ const wmapP=(async()=>{for(const m in WMD.tiles)WT[m]=await Promise.all(WMD.tile
 const COL={tree1:[.16,.94],tree2:[.16,.94],tree_pink:[.16,.94],rock_big:[.38,.72],rock_moss:[.38,.7],rock_s0:[.4,.72],rock_s1:[.38,.72],rock_s2:[.4,.72],bush1:[.33,.75],bush2:[.33,.75],bush3:[.33,.75],bush4:[.33,.75],bamboo:[.26,.92],stump:[.38,.62],srock1:[.38,.66],srock2:[.38,.66],waterfall:[.42,.64],fallrock:[.4,.64],pond1:[.43,.56],pond2:[.43,.58],rock49:[.38,.7],banner1:[.18,.95],banner2:[.18,.95],lantern1:[.25,.93],lantern2:[.25,.93]};
 const MAPS4={
  plain:{name:'평야',out:'#2c4721',base:[['plain',0,10],['plain',1,3],['plain',2,3],['plain',3,.6],['plain',5,.4]],patch:[['plain',4]],pt:.7,n:200,nd:520,
-   obs:[['tree1',3],['tree2',3],['tree_pink',1],['rock_big',2],['rock_s0',2],['rock_s1',1],['rock_s2',2],['bush1',2],['bush2',2],['bush3',2],['bush4',2],['stump',2],['lantern1',.4]],
+   obs:[['tree1',3],['tree2',3],['tree_pink',1],['rock_big',2],['rock_s0',2],['rock_s1',1],['rock_s2',2],['bush1',2],['bush2',2],['bush3',2],['bush4',2],['stump',2]],
    dec:[['flower1',2],['flower2',2],['flower3',2],['grass1',3],['grass2',3],['grass3',3],['pebble1',1],['pebble2',1],['pebble3',1]],edge:['tree1','tree2','bush2','bush4']},
- mount:{name:'산지',out:'#24262c',base:[['plain',4,10]],patch:[['mount',1],['mount',3]],pt:.6,tint:'rgba(62,64,74,.45)',n:210,nd:420,
-   obs:[['rock_big',4],['rock_moss',4],['rock_s0',3],['rock_s1',2],['rock_s2',3],['srock1',2],['srock2',2],['stump',1],['tree2',1],['banner1',.4],['banner2',.4]],
-   dec:[['pebble1',3],['pebble2',3],['pebble3',3],['grass1',2],['grass3',2]],edge:['rock_moss','rock_big','rock_s2']},
+ mount:{name:'산지',out:'#24262c',base:[['mount',3,10],['mount',1,4]],patch:null,tint:'rgba(70,72,78,.42)',T:144,n:210,nd:300,
+   obs:[['rock_big',4],['rock_moss',4],['rock_s0',3],['rock_s1',2],['rock_s2',3],['srock1',2],['srock2',2],['stump',1]],
+   dec:[['pebble1',3],['pebble2',3],['pebble3',3]],edge:['rock_moss','rock_big','rock_s2']},
  forest:{name:'숲',out:'#18301a',base:[['forest',1,10]],patch:null,n:250,nd:520,
    obs:[['tree1',5],['tree2',5],['tree_pink',2],['bamboo',3],['bush1',2],['bush2',2],['bush3',2],['bush4',2]],
    dec:[['flower1',2],['flower2',2],['flower3',2],['grass1',3],['grass2',3],['grass3',3]],edge:['tree1','tree2','bamboo']},
- river:{name:'개울가',out:'#22401f',base:[['plain',0,10],['plain',1,3],['plain',2,3],['plain',3,.5]],patch:[['river',4],['river',5]],pt:.66,n:200,nd:460,
-   obs:[['pond1',3],['pond2',3],['waterfall',1],['fallrock',2],['rock49',2],['rock_moss',2],['tree1',2],['tree_pink',2],['bush2',1],['bush3',1]],
-   dec:[['reeds',3],['flower1',2],['flower2',2],['grass1',2],['grass2',2],['pebble1',1],['pebble2',1]],edge:['tree1','tree_pink','tree2','rock_moss']}};
+ river:{name:'개울가',out:'#22401f',base:[['river',4,10]],patch:[['river',5],['river',3]],pt:.62,n:190,nd:360,
+   obs:[['pond1',4],['pond2',4],['waterfall',1.5],['fallrock',3],['rock49',3]],
+   dec:[['reeds',4],['lily',.0001]],edge:['fallrock','rock49','pond2']}};
 const WM={m:null,obs:[],dec:[],grid:new Map()};
 const wpick=a=>{let s=0;for(const x of a)s+=x[x.length-1];let r=Math.random()*s;for(const x of a){r-=x[x.length-1];if(r<=0)return x;}return a[0];};
 const gk=(x,y)=>((x>>8)+64)*1024+((y>>8)+64);
@@ -662,7 +666,7 @@ const _h=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;r
 const _vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,s=t=>t*t*(3-2*t),r=(a,b)=>(_h(a,b)%1000)/1000;const a=r(xi,yi),b=r(xi+1,yi),c=r(xi,yi+1),d=r(xi+1,yi+1),u=s(fx),v=s(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
 const GC=new Map(),CHK=512;
 function gchunk(ix,iy){const key=ix*100000+iy;let c=GC.get(key);if(c){GC.delete(key);GC.set(key,c);return c;}
-  const M=WM.m,T=96,ox=ix*CHK,oy=iy*CHK;c=document.createElement('canvas');c.width=c.height=CHK;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=M.out;g.fillRect(0,0,CHK,CHK);
+  const M=WM.m,T=M.T||96,ox=ix*CHK,oy=iy*CHK;c=document.createElement('canvas');c.width=c.height=CHK;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=M.out;g.fillRect(0,0,CHK,CHK);
   for(let ty=Math.floor(oy/T);ty<=Math.floor((oy+CHK)/T);ty++)for(let tx=Math.floor(ox/T);tx<=Math.floor((ox+CHK)/T);tx++){const wx=tx*T,wy=ty*T;if(wx<-WB-T||wx>WB+T||wy<-WB-T||wy>WB+T)continue;const h=_h(tx,ty);let e;
     if(M.patch&&_vn(tx*.17,ty*.17)>M.pt)e=M.patch[h%M.patch.length];else{let sm=0;for(const b of M.base)sm+=b[2];let r=h%1000/1000*sm;e=M.base[0];for(const b of M.base){r-=b[2];if(r<=0){e=b;break;}}}
     const im=WT[e[0]]&&WT[e[0]][e[1]];if(im)g.drawImage(im,wx-ox,wy-oy,T+1,T+1);}
