@@ -22,8 +22,10 @@
 html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#stage{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;container:stage/size;background:#1d2620;touch-action:none;user-select:none;-webkit-user-select:none}
-html.rot #stage{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+#stage{position:fixed;inset:0;overflow:hidden;container:stage/size;background:#1d2620;touch-action:none;user-select:none;-webkit-user-select:none}
+#rotTip{display:none;position:absolute;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,7,16,.94);color:#f1d48a;font:800 20px 'Nanum Myeongjo',serif;text-align:center;padding:24px}
+#rotTip svg{width:72px;height:72px}
+html.portrait:not(.onstart) #rotTip{display:flex}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,8,.55) 100%)}
 .screen{position:absolute;inset:0;display:none;overflow:auto}
@@ -139,6 +141,9 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .sz,.lz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);container-type:inline-size}
 .sz{width:min(100cqw,calc(100cqh*1672/941));aspect-ratio:1672/941}
 .lz{width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9}
+@container stage (orientation:portrait){.sz{width:calc(100cqw*1672/740)}.z-in{font-size:1.7cqw}.z-msg{font-size:1.5cqw}}
+#lobby .z-blur{inset:0;filter:none;background-position:center 62%}
+#lobby .lz>.z-img{display:none}
 .z-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .z-in{position:absolute;border:0;border-radius:.3cqw;background:#14161f;color:#f3e6c6;font:500 1.45cqw "Noto Sans KR",sans-serif;padding:0 .8cqw}
 .z-in::placeholder{color:#a79d88}
@@ -225,6 +230,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
   </div>
   <div id="banner"></div>
 
+  <div id="rotTip" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="#f1d48a" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a9 9 0 0 1 5-5M21 15a9 9 0 0 1-5 5"/><path d="M8 4l0 3 3 0M16 20l0-3-3 0"/></svg>휴대폰을 가로로 돌려 주세요<small style="font:500 14px 'Noto Sans KR',sans-serif;color:#cfc6e6">로비와 전투는 가로 화면 전용입니다</small></div>
   <section id="start" class="screen on" aria-label="시작 화면">
     <div class="z-blur" data-bg="start"></div>
     <div class="sz">
@@ -345,7 +351,7 @@ const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=800,H=600,DPR=1,ZOOM=1,VW=800,VH=600;
 let ROT=false;const COARSE=matchMedia('(pointer:coarse)');
-function orient(){const r=COARSE.matches&&innerHeight>innerWidth;if(r!==ROT){ROT=r;document.documentElement.classList.toggle('rot',r);}}
+function orient(){const st=document.getElementById('start'),pt=COARSE.matches&&innerHeight>innerWidth,onS=!!(st&&st.classList.contains('on'));document.documentElement.classList.toggle('portrait',pt);document.documentElement.classList.toggle('onstart',onS);if(pt&&!onS&&typeof state!=='undefined'&&state==='play'&&typeof togglePause==='function')togglePause();}
 addEventListener('resize',orient);addEventListener('orientationchange',()=>setTimeout(orient,120));orient();
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth||800;H=stage.clientHeight||600;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;}
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);resize();
@@ -812,12 +818,11 @@ function checkId(){const id=acId.value.trim();
   if(taken){say('이미 명인록에 있는 이름이에요. 다른 아이디를 써 주세요.','bad');return false;}
   dupOk=id;say(boardState==='ok'||id===ACC.id?'사용할 수 있는 아이디예요.':'사용할 수 있어요. (명인록 연결 전이라 기기 기준으로 확인)','ok');return true;}
 $('#acDup').addEventListener('click',checkId);
-function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);lobbyInfo();renderBoards();heroLoop();}
+function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
 const toLobby=goLobby;
 function enter(){if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
   const id=acId.value.trim(),nick=acNick.value.trim().slice(0,12);store.set('gh-name',id);store.set('gh-nick',nick);$('#nm').value=id;
-  if(COARSE.matches&&document.fullscreenEnabled&&!document.fullscreenElement){try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).finally(()=>setTimeout(orient,200));}catch(_){}}
   goLobby();}
 $('#acStart').addEventListener('click',enter);
 [acId,acNick].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}}));
