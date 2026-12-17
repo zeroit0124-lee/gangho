@@ -553,7 +553,7 @@ const UPS={
   {name:'이연참',ic:'sk_dbl_h',hz:'連',d:()=>`벨 때 ${Math.round(Math.min(.75,.15*P.dbl)*100)}% → ${Math.round(Math.min(.75,.15*(P.dbl+1))*100)}% 확률로 한 번 더 벤다 (막타 제외)`,ap:()=>{P.dbl++;}},
   {name:'태극연환',ic:'sk_multi_h',hz:'多',d:()=>`한 번에 베는 적 ${P.targets}명 → ${P.targets+1}명 (5레벨마다 등장)`,ap:()=>{P.targets+=1;},every5:1}]
 };
-const FALLBACK={name:'내공 증진',ic:'sk_neigong',hz:'氣',d:()=>'모든 무공 완성. 공격력 +10%',ap:()=>{P.bonus+=0.1;}};
+const FALLBACK={name:'내공 증진',ic:'sk_neigong',hz:'氣',d:()=>'모든 무공 완성. 공격력 +'+Math.round(Math.max(.02,.1-.02*P.ng)*100)+'% (찍을수록 줄어듦)',ap:()=>{P.bonus+=Math.max(.02,.1-.02*P.ng);P.ng++;}};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const need=l=>Math.floor(4+(l-1)*4+Math.pow(l-1,1.6));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -564,8 +564,8 @@ const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},nextItemAt:50,itemT:10,ult:0,ultCool:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,nextElite:90,nextBoss:180,name});
-  P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0],poison:0,orb:0,orbA:0,dbl:0,pend:0,bounce:0,bonus:0};
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},nextItemAt:50,itemT:10,ult:0,ultCool:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,nextElite:90,nextBoss:180,name});
+  P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0],poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0};
   heartKey='';
 }
 
@@ -579,10 +579,10 @@ function nearest(maxR){let best=null,bd=maxR*maxR;for(const e of G.enemies){if(e
 /* ---------- 생성 ---------- */
 function edgePos(side){const m=60;switch(side){case 0:return[P.x+rand(-VW/2,VW/2),P.y-VH/2-m];case 1:return[P.x+VW/2+m,P.y+rand(-VH/2,VH/2)];case 2:return[P.x+rand(-VW/2,VW/2),P.y+VH/2+m];default:return[P.x-VW/2-m,P.y+rand(-VH/2,VH/2)];}}
 function pickType(n){const w=[['wolf',6],['bat',5]];if(n>=2)w.push(['bandit',Math.min(9,1+n)]);if(n>=4)w.push(['murim',Math.min(9,n-2)]);if(n>=8)w.push(['magyo',Math.min(10,n-6)]);let s=0;for(const x of w)s+=x[1];let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x[0];}return 'wolf';}
-function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const hm=1+G.t/60*0.35,sm=1+Math.min(0.5,G.t/600);const hp=d.hp*hm;
-  const e={id:++G.eid,t,x:pos[0],y:pos[1],hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};G.enemies.push(e);return e;}
+function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const late=Math.max(0,G.t-600)/60,hm=(1+G.t/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,G.t/600)+Math.min(0.35,late/30);const hp=d.hp*hm;
+  const e={id:++G.eid,t,x:pos[0],y:pos[1],hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};if(!d.boss&&!d.elite&&G.t>=900&&Math.random()<Math.min(0.5,(G.t-900)/1200))e.dmg=2;G.enemies.push(e);return e;}
 function startWave(){G.wave++;const n=G.wave;const c=n<=6?12+4*(n-1):n<=12?32+6*(n-6):Math.round(68+10*(n-12)+2.2*(n-12)*(n-12));G.spawnLeft+=c;G.spawnGap=Math.min(0.2,5/G.spawnLeft);G.spawnCd=0;G.waveT=10;if(n===10)banner('제 10 파','강호가 넓어진다 · 시야가 점점 넓어집니다');else if(n===1||n===13||n%10===0)banner('제 '+n+' 파','적 '+c+'명이 사방에서 몰려온다');}
-function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=BOSSES[G.bossN++%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);G.shake=12;}else{SND.sfx('sfx_warning');const b=ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}}
+function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=BOSSES[G.bossN++%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);G.shake=12;}else{SND.sfx('sfx_warning');const b=ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
 
 /* ---------- 전투 ---------- */
 function atkMul(){return (1+0.04*(P.lv-1)+P.bonus)*(G.buffs.atk>0?1.5:1);}
@@ -617,7 +617,7 @@ function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.
    case 'heal':P.hp=Math.min(P.maxHp,P.hp+1);break;
    case 'maxhp':P.maxHp=Math.min(12,P.maxHp+1);P.hp=Math.min(P.maxHp,P.hp+1);break;
    case 'lvup':gainExp(Math.max(1,P.next-P.exp));break;
-   case 'bomb':{query(P.x,P.y,280,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>280+e.r)continue;if(ET[e.t].boss)damage(e,e.mhp*0.15,e.x-P.x,e.y-P.y,0,true);else kill(e);}ring(P.x,P.y,20,290,0.6,'#ff8a3d');ring(P.x,P.y,10,200,0.45,'#ffe0a0');if(!RM)G.shake=12;break;}
+   case 'bomb':{query(P.x,P.y,280,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>280+e.r)continue;if(e.reaper)continue;if(ET[e.t].boss)damage(e,e.mhp*0.15,e.x-P.x,e.y-P.y,0,true);else kill(e);}ring(P.x,P.y,20,290,0.6,'#ff8a3d');ring(P.x,P.y,10,200,0.45,'#ffe0a0');if(!RM)G.shake=12;break;}
    case 'magnet':for(const g of G.gems){g.mag=true;g.fast=true;}ring(P.x,P.y,10,320,0.6,'#5ad1e6');break;
    default:G.buffs[it.k]=15;}
 }
@@ -682,8 +682,11 @@ function update(dt,rdt){
   for(const p of G.proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;let alive=p.life>0;
     if(alive){query(p.x,p.y,10,tmp);for(const e of tmp){if(e.dead||p.hits.indexOf(e.id)>=0)continue;const dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.r+7)*(e.r+7)){damage(e,pd*(p.m||1),p.vx,p.vy,60,false,false,!!p.m);if(!p.fs){const d0=ET[e.t];if(!d0.boss&&!(e.scd>0)){e.stun=Math.max(e.stun||0,d0.elite?0.08:0.2);e.scd=0.6;}if(P.poison){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;}}p.hits.push(e.id);part(p.x,p.y,rand(-60,60),rand(-60,60),0.25,'#dfe7f0',2);if(--p.pierce<=0){if(p.bounce>0){let t=null,bd=320*320;for(const o of G.enemies){if(o.dead||p.hits.indexOf(o.id)>=0)continue;const dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;t=o;}}if(t){p.bounce--;p.pierce=1;p.a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(p.a)*470;p.vy=Math.sin(p.a)*470;p.life=Math.max(p.life,0.9);sfx({k:'d_spin',x:p.x,y:p.y,sc:0.32,dur:0.3});for(let q=0;q<4;q++)part(p.x,p.y,rand(-80,80),rand(-80,80),0.25,'#ffd36b',2);break;}}alive=false;break;}}}}
     if(alive)G.proj[j++]=p;}G.proj.length=j;
+  // 30분 천마 강림
+  if(!G.reaper&&G.t>=1800&&state==='play'){const e=spawnSpecial('boss');e.nm='천마';e.sk='general';e.hp=e.mhp=1e15;e.spd=150;e.reaper=true;e.patT=1e9;G.reaper=e;$('#bossbar b').textContent='천마';banner('천마 강림','天魔降臨 · 30분이 흘렀다. 누구도 피할 수 없다');SND.sfx('sfx_boss_spawn');SND.sfx('sfx_warning');if(!RM)G.shake=16;}
+  if(G.reaper&&!G.reaper.dead&&state==='play'){const e=G.reaper;e.spd+=dt*30;e.stun=0;e.kx=0;e.ky=0;if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r+4){P.inv=0;hurt(99);}}
   // 접촉 피해
-  if(P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){hurt(ET[e.t].dmg);break;}}}
+  if(P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){hurt(e.dmg||ET[e.t].dmg);break;}}}
   // 경험치 구슬
   j=0;for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;if(d<60)g.mag=true;if(g.mag){const s=g.fast?950:Math.max(380,600-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt;}
     if(d<P.r+8){gainExp(g.v);continue;}G.gems[j++]=g;}G.gems.length=j;
@@ -833,7 +836,7 @@ function togglePause(){if(state==='play'){state='pause';show('#pause',true);$('#
 async function startGame(){await assetsP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);newGame(nm);
   $('#ultHz').textContent=sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[sect==='dang'?'sk_ult_d':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;startWave();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
-function showOver(){state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
+function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마에게 쓰러지다':'강호에 쓰러지다';$('#over .seal').textContent=G.reaper?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
   const rec={name:G.name,sect:P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};
   const st=[['생존',mmss(rec.time)],['처치',fmt(rec.kills)],['레벨',rec.lv],['보스 격파',rec.bosses]];
   $('#ostats').innerHTML=st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');$('#oscore').textContent=fmt(rec.score);
