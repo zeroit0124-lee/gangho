@@ -187,6 +187,10 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .p2rowA .p2m{position:relative;width:21cqw}
 @container (min-aspect-ratio:10/19.5){.p2ban{display:none}#pzHero{width:52cqw}}.p2rowA .p2go{width:27cqw}.p2rowB .p2m{position:relative;width:18cqw}
 
+.lzresic{position:absolute;left:1%;top:4%;width:auto!important;height:92%!important}
+.lzrescap{position:absolute;left:30%;top:0;bottom:0;display:flex;align-items:center;font:700 .8cqw "Noto Sans KR",sans-serif;color:#cdbbe6}
+.p2scr{position:absolute;left:3cqw;top:35cqw;display:flex;align-items:center;gap:1.5cqw;height:9cqw;padding:0 3cqw 0 1cqw;border-radius:99px;background:rgba(12,10,22,.82);border:1px solid rgba(226,181,82,.6)}
+.p2scr img{height:8cqw;width:auto}.p2scr span{font:700 2.8cqw "Noto Sans KR",sans-serif;color:#cdbbe6}.p2scr b{font:800 3.4cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums}
 /* start & lobby (rebuild) */
 .pv,.pvb{display:none}
 .pv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*449/787));container-type:inline-size}
@@ -347,9 +351,9 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <p class="lznick" id="lzNick" style="left:8.875%;top:6.222%;width:20.625%"></p>
       <div class="lzbar" style="left:8.625%;top:9.111%;width:18.750%"><img data-ui="bar_lv" alt=""><i class="lzfill"><i id="lzExp"></i></i></div>
       <img class="lzi " data-ui="logo" alt="" style="left:36.875%;top:0.000%;width:20.625%">
-      <div class="lzres" style="left:57.812%;top:2.444%;width:9.500%"><img data-ui="r_gold" alt=""><b id="lzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
-      <div class="lzres" style="left:67.812%;top:2.444%;width:9.375%"><img data-ui="r_gem" alt=""><b>0</b><button data-dev="보석 충전" aria-label="보석 충전 (개발중)"></button></div>
-      <div class="lzres" style="left:77.688%;top:2.444%;width:8.750%"><img data-ui="r_jade" alt=""><b>0</b><button data-dev="옥패 충전" aria-label="옥패 충전 (개발중)"></button></div>
+      <div class="lzres" style="left:57.812%;top:2.444%;width:9.500%"><img data-pv2="r_silver" alt=""><b id="lzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
+      <div class="lzres" style="left:67.812%;top:2.444%;width:9.375%"><img data-ui="r_gold" alt=""><b id="lzGeum">0</b><button data-dev="금자 충전" aria-label="금자 충전 (개발중)"></button></div>
+      <div class="lzres" style="left:77.688%;top:2.444%;width:8.750%"><img data-ui="r_jade" alt=""><img class="lzresic" data-pv2="s_scroll" alt=""><b id="lzScroll">0</b><span class="lzrescap">비급</span></div>
       <button class="lzb" data-dev="우편함" style="left:87.375%;top:1.778%;width:3.625%" aria-label="우편함 (개발중)"><img data-ui="i_mail" alt=""></button>
       <button class="lzb" data-dev="알림" style="left:91.375%;top:1.333%;width:3.625%" aria-label="알림 (개발중)"><img data-ui="i_bell" alt=""></button>
       <button class="lzb" data-dev="설정" style="left:95.500%;top:1.778%;width:3.625%" aria-label="설정 (개발중)"><img data-ui="i_gear" alt=""></button>
@@ -380,8 +384,9 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <div class="p2prof"><canvas id="pzPf" width="160" height="160"></canvas><img data-pv2="prof" alt=""><b id="pzName">Lv.1 무명객</b><span id="pzSub">최고 점수 0</span></div>
       <button class="p2ic sndT" style="right:3cqw;top:3cqw" aria-pressed="true" aria-label="소리 켜기/끄기"><img data-pv2="s_sound" alt=""></button>
       <button class="p2ic" data-dev="설정" style="right:15cqw;top:3cqw" aria-label="설정 (개발중)"><img data-pv2="s_gear" alt=""></button>
-      <div class="p2res" style="left:3cqw"><img data-pv2="r_gold" alt=""><b id="pzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
-      <div class="p2res" style="right:3cqw"><img data-pv2="r_silver" alt=""><b>0</b><button data-dev="은전 충전" aria-label="은전 충전 (개발중)"></button></div>
+      <div class="p2res" style="left:3cqw"><img data-pv2="r_silver" alt=""><b id="pzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
+      <div class="p2res" style="right:3cqw"><img data-pv2="r_gold" alt=""><b id="pzGeum">0</b><button data-dev="금자 충전" aria-label="금자 충전 (개발중)"></button></div>
+      <div class="p2scr"><img data-pv2="s_scroll" alt=""><span>비급 조각</span><b id="pzScroll">0</b></div>
       <div class="p2sys">
         <button class="p2ic" data-dev="우편함" aria-label="우편함 (개발중)"><img data-pv2="s_mail" alt=""></button>
         <button class="p2ic" id="pzRank" aria-label="강호 명인록"><img data-pv2="s_trophy" alt=""></button>
@@ -657,8 +662,8 @@ function damage(e,d,kx,ky,kn,big,melee,quiet){if(e.dead)return;SND.sfx('sfx_mons
   if(!quiet||Math.random()<0.12)text(e.x+rand(-6,6),e.y-e.r-4,fmt(d),big?'#ffd36b':'#ffffff');if(e.hp<=0)kill(e);}
 function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];if(!G.ultH&&!G.ultD&&G.ultCool<=0)G.ult=Math.min(100,G.ult+(d.boss?20:d.elite?10:0.4));
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
-  if(d.elite){G.elites++;dropItem(e.x,e.y);}
-  if(d.boss){G.bosses++;for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');if(!RM)G.shake=14;}
+  if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +1','#d9b8ff');}
+  if(d.boss){G.bosses++;text(e.x,e.y-e.r-26,'비급 조각 +3 · 금자 +1','#ffd36b');for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');if(!RM)G.shake=14;}
   
 }
 function dropGem(x,y,v){{const o={x,y};clampArena(o);pushObs(o,10);x=o.x;y=o.y;}if(G.gems.length>=MAXG){const g=G.gems[(Math.random()*G.gems.length)|0];g.v+=v;return;}G.gems.push({x,y,v,mag:false});}
@@ -948,7 +953,7 @@ function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마�
   const st=[['생존',mmss(rec.time)],['처치',fmt(rec.kills)],['레벨',rec.lv],['보스 격파',rec.bosses]];
   $('#ostats').innerHTML=st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');$('#oscore').textContent=fmt(rec.score);
   show('#over',true);$('#againBtn').focus({preventScroll:true});submitScore(rec);
-  {const gg=Math.floor(rec.score/10);store.set('gh-gold',String(ACC.gold+gg));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');$('#oreward').textContent='보상 · 은자 +'+fmt(gg)+' · 협객 경험치 +'+fmt(rec.score);}}
+  {const gg=Math.floor(rec.score/10),gj=G.bosses+(G.reaper?5:0),sc=G.elites+G.bosses*3;store.set('gh-gold',String(ACC.gold+gg));store.set('gh-geum',String(ACC.geum+gj));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');$('#oreward').textContent='보상 · 은자 +'+fmt(gg)+(gj?' · 금자 +'+gj:'')+(sc?' · 비급 조각 +'+sc:'')+' · 협객 경험치 +'+fmt(rec.score);}}
 
 /* ---------- 랭킹 (Supabase) ---------- */
 // ▼ Supabase 프로젝트 설정값 두 개를 여기에 붙여넣으세요 (Project Settings > API)
@@ -1040,7 +1045,7 @@ document.querySelectorAll('[data-pv2]').forEach(e=>{e.src=PV2[e.dataset.pv2];});
 const BG={pstart:'assets/4936d43e802c.webp',plobby:'assets/b1ae2c66b4e6.webp',start:'assets/34308f017658.webp',lobby:'assets/cfa9a3ba498c.webp'};
 document.querySelectorAll('[data-ui]').forEach(e=>{e.src=UIA[e.dataset.ui];});
 document.querySelectorAll('[data-bg]').forEach(e=>{const u=BG[e.dataset.bg];if(e.tagName==='IMG')e.src=u;else e.style.backgroundImage='url("'+u+'")';});
-const ACC={get id(){return (store.get('gh-name')||'').trim();},get nick(){return (store.get('gh-nick')||'').trim();},get gold(){return +(store.get('gh-gold')||0)||0;},get aexp(){return +(store.get('gh-aexp')||0)||0;}};
+const ACC={get id(){return (store.get('gh-name')||'').trim();},get nick(){return (store.get('gh-nick')||'').trim();},get gold(){return +(store.get('gh-gold')||0)||0;},get geum(){return +(store.get('gh-geum')||0)||0;},get scroll(){return +(store.get('gh-scroll')||0)||0;},get aexp(){return +(store.get('gh-aexp')||0)||0;}};
 const accLv=x=>{let L=1,need=1500;while(x>=need){x-=need;L++;need=Math.round(need*1.25);}return{L,cur:x,need};};
 let zTT=0;function devToast(nm,txt){SND.sfx('sfx_construction',{vol:.7});const t=[...document.querySelectorAll('.screen.on .z-toast')].find(e=>e.offsetParent)||$('#lobby .z-toast');t.textContent=txt||(nm+' · 개발중입니다');t.classList.add('on');clearTimeout(zTT);zTT=setTimeout(()=>t.classList.remove('on'),1500);}
 document.querySelectorAll('#start [data-dev],#lobby [data-dev]').forEach(b=>b.addEventListener('click',()=>devToast(b.dataset.dev)));
@@ -1097,10 +1102,10 @@ $('#pzDex').addEventListener('click',()=>show('#dex',true));
 $('#lzDex').addEventListener('click',()=>show('#dex',true));
 const BIGI={};
 function lobbyInfo(){$('#nm').value=ACC.id;$('#lzName').textContent=ACC.id||'무명객';$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
-  const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);
+  const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);$('#lzGeum').textContent=fmt(ACC.geum);$('#lzScroll').textContent=fmt(ACC.scroll);
   $('#lzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
   document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
-  $('#pzName').textContent='Lv.'+a.L+' '+(ACC.id||'무명객');$('#pzSub').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);$('#pzGold').textContent=fmt(ACC.gold);
+  $('#pzName').textContent='Lv.'+a.L+' '+(ACC.id||'무명객');$('#pzSub').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);$('#pzGold').textContent=fmt(ACC.gold);$('#pzGeum').textContent=fmt(ACC.geum);$('#pzScroll').textContent=fmt(ACC.scroll);
   const pc=$('#lzPf'),g=pc.getContext('2d');const draw=im=>{g.clearRect(0,0,160,160);g.imageSmoothingEnabled=true;const k=230/im.height;g.drawImage(im,80-im.width*k/2,-8,im.width*k,im.height*k);};
   const draw2=im=>{draw(im);const p2=$('#pzPf');if(p2){const g2=p2.getContext('2d');g2.clearRect(0,0,160,160);g2.drawImage(pc,0,0);}};if(BIGI[sect])draw2(BIGI[sect]);else loadImg(PASSETS[sect+'_big']).then(im=>{BIGI[sect]=im;draw2(im);}).catch(()=>{});}
 document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
