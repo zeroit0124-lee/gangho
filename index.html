@@ -200,6 +200,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .mgrow b{font:800 16px "Nanum Myeongjo",serif;color:#f6e7c2}.mgrow b i{font:700 12px "Noto Sans KR",sans-serif;font-style:normal;color:#e2b552;margin-left:6px}
 .mgrow span{font-size:13px;color:#b9b0a0;line-height:1.4}
 .mgrow button{grid-row:1/3;grid-column:3;min-width:112px;padding:8px 12px;border-radius:10px;border:1px solid #b8954c;background:linear-gradient(#8a2129,#5d1218);color:#fff3d6;font-weight:800;font-size:13px;line-height:1.3}
+.mgrow button.ready{background:linear-gradient(#c9952f,#8a5a12);color:#fffbe8;box-shadow:0 0 10px #f0c24b88}
 .mgrow button:disabled{background:#2a2730;color:#8d8678;border-color:#4a4552;cursor:not-allowed}
 .mgrow.done button{background:#1f3a2a;border-color:#5fbf8a;color:#bff0d0}
 .grade{display:inline-block;padding:1px 8px;border-radius:99px;font:800 11px "Noto Sans KR",sans-serif;margin-left:6px;vertical-align:2px}
@@ -1108,7 +1109,8 @@ function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.
   for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),cur=m.cost[0]==='gold'?ACC.gold:ACC.geum,cn=m.cost[0]==='gold'?'은자':'금자';
     const tag='<span class="grade '+m.grade+'">'+(m.grade==='g'?'금자급':'은자급')+'</span>';
     const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+') · '+cn+' '+fmt(m.cost[1]);
-    const bt=row(m.ic,m.name,tag,desc,ok?'개방됨':'비급 완성',ok||got<m.need||cur<m.cost[1],ok);
+    const lb=ok?'개방됨':got<m.need?'조각 '+got+'/'+m.need:cur<m.cost[1]?cn+' 부족':'개방 · '+cn+' '+fmt(m.cost[1]);
+    const bt=row(m.ic,m.name,tag,desc,lb,ok||got<m.need||cur<m.cost[1],ok);if(!ok&&got>=m.need&&cur>=m.cost[1])bt.classList.add('ready');
     bt.addEventListener('click',()=>{if(ok||got<m.need||cur<m.cost[1])return;store.set(m.cost[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.cost[1]));D.frag[k]=got-m.need;D.unl[k]=1;MG.save();SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');mgRender();lobbyInfo();});}}
 function openMg(){mgSect=sect;mgRender();show('#mgM',true);}
 document.querySelectorAll('.mgtab').forEach(t=>t.addEventListener('click',()=>{mgSect=t.dataset.s;mgRender();}));
