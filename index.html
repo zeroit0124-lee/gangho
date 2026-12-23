@@ -1051,7 +1051,7 @@ async function submitScore(rec){const o=$('#osave');const nb=rec.score>localBest
   o.textContent='명인록에 기록하는 중…';
   const body={name:rec.name,sect:rec.sect,score:rec.score,kills:rec.kills,lv:rec.lv,time:rec.time,elites:rec.elites,bosses:rec.bosses,pid:PID};
   try{await lbSend(body);Object.keys(lbCache).forEach(k=>delete lbCache[k]);await lbMineRank('all');const m=lbMine.all;
-    o.textContent=((m&&m.row&&m.row.score<=rec.score)||(!m&&nb)?'최고 기록 갱신! ':'명인록 기록 완료. ')+(m&&m.rank?'내 최고 '+fmt(m.row.score)+'점 · 전체 '+m.rank+'위':'');await loadBoard();lbFlush();}
+    o.textContent=(m&&m.row)?(m.row.score<=rec.score?'최고 기록 갱신! 전체 '+(m.rank||'-')+'위':'기록 저장 완료. 이번 판 '+fmt(rec.score)+'점 · 내 최고 '+fmt(m.row.score)+'점'+(m.rank?'(전체 '+m.rank+'위)':'')+' — 명인록엔 이름별 최고 기록만 올라갑니다.'):'기록 저장 완료. 명인록엔 이름별 최고 기록만 올라갑니다.';await loadBoard();lbFlush();}
   catch(e){console.error(e);
     if(e.status>=400&&e.status<500){o.textContent='기록 검증을 통과하지 못해 명인록에 올리지 못했어요.';}
     else{const q=lbPending();q.push(body);lbSetPending(q);o.textContent='지금은 명인록에 연결되지 않아요. 다음 접속 때 자동으로 다시 보낼게요.';}
