@@ -1160,14 +1160,9 @@ $('#termsOk').addEventListener('click',()=>{setAgree(true);show('#terms',false);
 let dupOk='',dupWarn='';
 const say=(t,c)=>{for(const m of [acMsg,$('#pMsg')]){m.textContent=t;m.className='z-msg'+(c?' '+c:'');}};
 acId.addEventListener('input',()=>{dupOk='';say('');});
-function checkId(){const id=acId.value.trim();
-  if(!id){say('아이디를 입력하세요.','bad');acId.focus();return false;}
-  if(id.length>8){say('아이디는 최대 8자예요.','bad');return false;}
-  if(/[<>\s]/.test(id)){say('아이디에 공백이나 < > 는 쓸 수 없어요.','bad');return false;}
-  const myU=typeof uid!=='undefined'?uid:null,myP=typeof PID!=='undefined'?PID:null;
-  const taken=id!==ACC.id&&board.some(r=>String(r.name||'')===id&&!(myU&&r.id===myU)&&!(myP&&r.pid===myP));
-  if(taken&&dupWarn!==id){dupWarn=id;say('명인록에 같은 이름이 있어요. 본인이면 한 번 더 누르면 그대로 들어갑니다.','bad');return false;}
-  dupOk=id;say(boardState==='ok'||id===ACC.id?'사용할 수 있는 아이디예요.':'사용할 수 있어요. (명인록 연결 전이라 기기 기준으로 확인)','ok');return true;}
+function checkId(){/* 아이디 정책 확정 전: 막지 않고 정리만 해서 통과 */
+  let id=acId.value.replace(/[<>\s]/g,'').slice(0,8);if(!id)id=ACC.id||('무명객'+Math.floor(Math.random()*900+100));
+  acId.value=id;if(typeof pId!=='undefined'&&pId)pId.value=id;dupOk=id;say('');return true;}
 $('#acDup').addEventListener('click',checkId);
 function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM','#mgM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
 const toLobby=goLobby;
