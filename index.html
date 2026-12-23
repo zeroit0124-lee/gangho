@@ -1014,7 +1014,7 @@ const sbH=extra=>Object.assign({apikey:SB_KEY,'Content-Type':'application/json'}
 async function sbFetch(path,opt){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,opt);if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(r.status+' '+t);e.status=r.status;throw e;}return r;}
 const LBT={all:['lb_all',''],hwasan:['lb_sect','&sect=eq.hwasan'],dang:['lb_sect','&sect=eq.dang'],week:['lb_week','']};
 let lbTab='all';const lbCache={},lbMine={};
-const isMe=r=>r&&(r.pid===PID||myIds.includes(r.id));
+const isMe=r=>r&&((ACC.id&&r.name===ACC.id)||r.pid===PID||myIds.includes(r.id));
 function fillBoard(ol){if(!ol)return;ol.textContent='';const rows=board.slice(0,10);
   if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent=boardState==='ok'?(lbTab==='week'?'이번 주 기록이 아직 없습니다. 첫 이름을 남겨 보세요.':'아직 기록이 없습니다. 첫 이름을 남겨 보세요.'):boardState==='loading'?'불러오는 중…':'표시할 기록이 없습니다.';ol.append(li);return;}
   const row=(r,rank)=>{const li=document.createElement('li');if(isMe(r))li.className='me';
@@ -1029,7 +1029,7 @@ function renderBoards(){fillBoard($('#boardT'));fillBoard($('#boardO'));fillBoar
   const pend=lbPending().length;$('#bstatT').textContent=msg+(pend?(msg?' ':'')+'전송 대기 기록 '+pend+'건':'');
   const m=lbMine.all;$('#mineT').textContent=$('#mineR').textContent=localBest?'내 최고 기록 '+fmt(localBest)+'점'+(m&&m.rank?' · 전체 '+m.rank+'위':''):'';}
 async function lbMineRank(tab){const [v,f]=LBT[tab];
-  try{const r=await sbFetch(v+'?select=id,name,sect,score,lv,time,bosses,pid&pid=eq.'+encodeURIComponent(PID)+f+'&limit=1',{headers:sbH()});const me=(await r.json())[0];
+  try{const r=await sbFetch(v+'?select=id,name,sect,score,lv,time,bosses,pid&name=eq.'+encodeURIComponent(ACC.id||'-')+f+'&limit=1',{headers:sbH()});const me=(await r.json())[0];
     if(!me){lbMine[tab]=null;return;}const c=await sbFetch(v+'?select=id&score=gt.'+me.score+f,{headers:sbH({Prefer:'count=exact',Range:'0-0'})});const n=+((c.headers.get('content-range')||'').split('/')[1]);lbMine[tab]={row:me,rank:isNaN(n)?null:n+1};}catch(e){}}
 async function loadBoard(tab){if(tab)lbTab=tab;if(!SB_ON){boardState='off';renderBoards();return;}
   if(lbCache[lbTab]){board=lbCache[lbTab];boardState='ok';renderBoards();}
