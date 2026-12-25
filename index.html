@@ -1537,7 +1537,14 @@ function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock
     if(j.status==='ok'||j.status==='new'){say('');store.set('gh-pin',pin);adoptSave(id,j.save);acNick.value=pNick.value='';finishEnter(id,nick);if(j.status==='new')setTimeout(()=>banner('계정 생성','「'+id+'」 · 비밀번호를 잊지 마세요'),300);}
     else say(j.status==='bad'?(typed?'비밀번호가 맞지 않아요. (10번 틀리면 10분간 잠깁니다)':'비밀번호를 입력해 주세요.'):j.status==='locked'?'여러 번 틀려 10분간 잠겼어요. 잠시 뒤 다시 시도해 주세요.':'아이디나 비밀번호 형식이 맞지 않아요.','bad');})
   .catch(()=>{$('#acStart').disabled=false;say('');store.set('gh-pin',pin);acNick.value=pNick.value='';finishEnter(id,nick);setTimeout(()=>banner('오프라인','서버에 연결할 수 없어 이 기기 기록으로 시작합니다'),300);});}
-function finishEnter(id,nick){store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
+function ghClaim(){const id=ACC.id,pin=store.get('gh-pin');if(!SB_ON||!id||!pin||store.get('gh-acct')!==id)return;
+  ghRpc('gh_claim',{p_name:id,p_pin:pin}).then(j=>{const g=j&&j.gift;if(!g||!Object.keys(g).length)return;const parts=[];
+    if(g.gold){store.set('gh-gold',String(ACC.gold+(+g.gold|0)));parts.push('은자 +'+fmt(+g.gold));}
+    if(g.geum){store.set('gh-geum',String(ACC.geum+(+g.geum|0)));parts.push('금자 +'+fmt(+g.geum));}
+    if(g.scroll){store.set('gh-scroll',String(ACC.scroll+(+g.scroll|0)));parts.push('비급 조각 +'+fmt(+g.scroll));}
+    if(parts.length){ghSyncNow();lobbyInfo();SND.sfx('sfx_reward');devToast('',(g.msg?g.msg+' · ':'선물 도착 · ')+parts.join(' · '));}}).catch(()=>{});}
+setInterval(()=>{if(state==='title')ghClaim();},60000);
+function finishEnter(id,nick){setTimeout(ghClaim,1200);store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
 /* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
 const SYNCK=['gh-sect2','gh-mg2','gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
 let ghMute=false,ghT=0,pinCtx=null;
