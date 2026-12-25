@@ -355,7 +355,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <img class="z-img" data-bg="start" alt="강호생존기 시작 화면: 달밤의 무협 산수와 삿갓 협객">
       <input id="acId" class="z-in" style="left:36.603%;top:51.753%;width:22.488%;height:4.888%" maxlength="8" placeholder="아이디 (명인록 이름 · 8자)" autocomplete="off" spellcheck="false" aria-label="아이디">
       <button class="z-hs" id="acDup" style="left:60.885%;top:51.222%;width:8.014%;height:5.739%" aria-label="아이디 중복확인"></button>
-      <input id="acNick" class="z-in" style="left:36.603%;top:60.255%;width:22.488%;height:4.888%" maxlength="12" placeholder="닉네임 입력 (최대 12자)" autocomplete="off" spellcheck="false" aria-label="닉네임">
+      <input id="acNick" class="z-in" style="left:36.603%;top:60.255%;width:22.488%;height:4.888%" maxlength="4" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="비밀번호 (숫자 4자리)" autocomplete="off" spellcheck="false" aria-label="비밀번호 4자리">
       <p class="z-msg" id="acMsg" role="status" aria-live="polite" style="left:32.297%;top:65.887%;width:35.885%;height:3.401%"></p>
       <button class="z-hs z-go" id="acStart" style="left:34.211%;top:69.926%;width:31.699%;height:10.202%" aria-label="게임 시작"></button>
       <button class="z-hs" id="acAgree" role="checkbox" aria-checked="false" style="left:31.340%;top:85.228%;width:26.555%;height:4.888%" aria-label="이용약관 및 개인정보처리방침에 동의"><i class="z-box" style="left:0.90%;width:8.56%"></i></button>
@@ -369,7 +369,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <img class="z-img" data-bg="pstart" alt="강호생존기 세로 시작 화면">
       <p class="z-msg" id="pMsg" role="status" aria-live="polite" style="left:13.36%;top:56.16%;width:73.27%;height:3.05%"></p>
       <input id="pId" class="z-in p-in" style="left:30.51%;top:59.72%;width:51.22%;height:4.07%" maxlength="8" placeholder="아이디 (명인록 이름 · 8자)" autocomplete="off" spellcheck="false" aria-label="아이디">
-      <input id="pNick" class="z-in p-in" style="left:30.51%;top:66.45%;width:51.22%;height:3.81%" maxlength="12" placeholder="닉네임 (최대 12자)" autocomplete="off" spellcheck="false" aria-label="닉네임">
+      <input id="pNick" class="z-in p-in" style="left:30.51%;top:66.45%;width:51.22%;height:3.81%" maxlength="4" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="비밀번호 (숫자 4자리)" autocomplete="off" spellcheck="false" aria-label="비밀번호 4자리">
       <button class="z-hs p-agree" id="pAgree" role="checkbox" aria-checked="false" style="left:37.42%;top:72.17%;width:32.07%;height:4.07%" aria-label="이용약관 및 개인정보처리방침 동의"><i class="p-box"></i><span>약관 동의</span></button>
       <button class="z-hs z-go" id="pStart" style="left:18.93%;top:77.64%;width:63.25%;height:8.51%" aria-label="게임 시작"></button>
       <button class="z-hs p-lab" id="pTerms" style="left:22.72%;top:89.71%;width:25.61%;height:4.07%" aria-label="약관 보기"><span>약관 보기</span></button>
@@ -1182,7 +1182,7 @@ document.querySelectorAll('#start [data-dev],#lobby [data-dev]').forEach(b=>b.ad
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.close,false)));
 /* 시작 화면 */
 const acId=$('#acId'),acNick=$('#acNick'),acMsg=$('#acMsg'),acAgree=$('#acAgree');
-acId.value=ACC.id;acNick.value=ACC.nick;
+acId.value=ACC.id;acNick.value='';
 let agreed=store.get('gh-agree')==='1';const setAgree=v=>{agreed=v;acAgree.setAttribute('aria-checked',String(v));$('#pAgree').setAttribute('aria-checked',String(v));store.set('gh-agree',v?'1':'0');};setAgree(agreed);
 acAgree.addEventListener('click',()=>setAgree(!agreed));
 $('#acTerms').addEventListener('click',()=>show('#terms',true));
@@ -1198,11 +1198,16 @@ function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pau
 const toLobby=goLobby;
 function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
-  const id=acId.value.trim(),nick=acNick.value.trim().slice(0,12);
+  const id=acId.value.trim(),nick='',typed=acNick.value.trim();
   if(!SB_ON){finishEnter(id,nick);return;}
-  const pin=store.get('gh-pin');
-  if(pin&&store.get('gh-acct')===id){say('접속 중…');ghLogin(id,pin).then(j=>{if(j.status==='ok'){say('');adoptSave(id,j.save);finishEnter(id,nick);}else{say('');openPin(id,nick,j.status);}}).catch(()=>{say('');finishEnter(id,nick);});return;}
-  openPin(id,nick);}
+  const saved=store.get('gh-acct')===id?store.get('gh-pin'):null,pin=typed||saved;
+  if(!pin){say('비밀번호 숫자 4자리를 입력해 주세요. 처음 쓰는 아이디면 지금 입력한 번호로 계정이 만들어집니다.','bad');acNick.focus();return;}
+  if(!/^[0-9]{4}$/.test(pin)){say('비밀번호는 숫자 4자리예요.','bad');return;}
+  say('접속 중…');$('#acStart').disabled=true;
+  ghLogin(id,pin).then(j=>{$('#acStart').disabled=false;
+    if(j.status==='ok'||j.status==='new'){say('');store.set('gh-pin',pin);adoptSave(id,j.save);acNick.value=pNick.value='';finishEnter(id,nick);if(j.status==='new')setTimeout(()=>banner('계정 생성','「'+id+'」 · 비밀번호를 잊지 마세요'),300);}
+    else say(j.status==='bad'?(typed?'비밀번호가 맞지 않아요. (10번 틀리면 10분간 잠깁니다)':'비밀번호를 입력해 주세요.'):j.status==='locked'?'여러 번 틀려 10분간 잠겼어요. 잠시 뒤 다시 시도해 주세요.':'아이디나 비밀번호 형식이 맞지 않아요.','bad');})
+  .catch(()=>{$('#acStart').disabled=false;say('');store.set('gh-pin',pin);acNick.value=pNick.value='';finishEnter(id,nick);setTimeout(()=>banner('오프라인','서버에 연결할 수 없어 이 기기 기록으로 시작합니다'),300);});}
 function finishEnter(id,nick){store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
 /* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
 const SYNCK=['gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
@@ -1247,8 +1252,8 @@ if(window.visualViewport){let vh0=visualViewport.height;visualViewport.addEventL
 
 /* 세로형 */
 const pId=$('#pId'),pNick=$('#pNick');pId.value=acId.value;pNick.value=acNick.value;
-pId.addEventListener('input',()=>{acId.value=pId.value;dupOk='';say('');});pNick.addEventListener('input',()=>{acNick.value=pNick.value;});
-acId.addEventListener('input',()=>{pId.value=acId.value;});acNick.addEventListener('input',()=>{pNick.value=acNick.value;});
+pId.addEventListener('input',()=>{acId.value=pId.value;dupOk='';say('');});pNick.addEventListener('input',()=>{pNick.value=pNick.value.replace(/\D/g,'').slice(0,4);acNick.value=pNick.value;});
+acId.addEventListener('input',()=>{pId.value=acId.value;});acNick.addEventListener('input',()=>{acNick.value=acNick.value.replace(/\D/g,'').slice(0,4);pNick.value=acNick.value;say('');});
 [pId,pNick].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}}));
 $('#pAgree').addEventListener('click',()=>setAgree(!agreed));$('#pTerms').addEventListener('click',()=>show('#terms',true));$('#pStart').addEventListener('click',enter);
 $('#pzStart').addEventListener('click',startGame);
