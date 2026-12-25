@@ -313,6 +313,20 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .zterms{max-height:46vh;overflow:auto;font-size:14px;color:#d8d0c0}
 .zterms p{margin:0 0 10px}
 #oreward{margin:10px 0 0;color:#f1d48a;font-weight:700}
+#pinM{z-index:60}
+.pinc{max-width:340px;width:88%;margin:8vh auto 0;padding:22px 20px;text-align:center;background:#16130f;border:1px solid #6b5631;border-radius:14px;color:#efe3c6}
+.pinc h2{margin:0 0 8px;font-size:20px}
+.pind{font-size:13px;line-height:1.55;color:#cdbf9f;margin:0 0 14px}
+.pinin{width:160px;font-size:26px;letter-spacing:12px;text-align:center;padding:8px 6px;border-radius:10px;border:1px solid #8a6d38;background:#0c0a08;color:#ffe9b0;outline:none}
+.pinin:focus{border-color:#f0c24b;box-shadow:0 0 0 2px #f0c24b44}
+.pinmsg{min-height:18px;font-size:13px;margin:10px 0 4px;color:#e9a0a0}
+.pinmsg.ok{color:#a8e0a0}
+.pinb{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.pbtn{min-width:110px;padding:10px 14px;border-radius:10px;border:0;font-size:15px;font-weight:700;background:linear-gradient(#c94a3c,#8c2a20);color:#fff;cursor:pointer}
+.pinin::placeholder{font-size:15px;letter-spacing:2px;color:#7d6c4c}
+.pbtn{height:44px;line-height:1;box-sizing:border-box;margin:0}
+.pbtn.sub{background:#2a251e;color:#d8c9a6;border:1px solid #5a4a2e}
+.pbtn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -482,14 +496,24 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
     </div>
   </section>
 
+  <section id="pinM" class="screen modal" aria-label="계정 비밀번호">
+    <div class="card zc pinc">
+      <h2 id="pinT">비밀번호</h2>
+      <p id="pinD" class="pind"></p>
+      <input id="pinIn" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="비밀번호 4자리">
+      <p id="pinMsg" class="pinmsg"></p>
+      <div class="pinb"><button id="pinOk" class="pbtn">들어가기</button><button id="pinNo" class="pbtn sub">취소</button></div>
+    </div>
+  </section>
+
   <section id="terms" class="screen modal" aria-label="이용약관 및 개인정보처리방침">
     <div class="card zc">
       <h2>이용약관 · 개인정보처리방침</h2>
       <div class="zterms">
-        <p><b>1. 수집하는 정보</b> 아이디(명인록 이름), 닉네임, 선택한 문파, 점수·처치 수·생존 시간·레벨·보스 격파 수.</p>
-        <p><b>2. 이용 목적</b> 명인록(랭킹) 표시와 내 기록 관리에만 씁니다. 비밀번호·연락처 등은 받지 않습니다.</p>
-        <p><b>3. 공개 범위</b> 아이디와 기록은 명인록에서 다른 이용자에게 공개됩니다. 닉네임·재화는 이 브라우저에만 저장됩니다.</p>
-        <p><b>4. 보관·삭제</b> 브라우저 저장소를 지우면 기기 쪽 정보는 사라집니다. 명인록 기록 삭제는 운영자에게 요청하세요.</p>
+        <p><b>1. 수집하는 정보</b> 아이디(명인록 이름), 4자리 비밀번호(암호화해 저장), 닉네임, 선택한 문파, 재화·무공 수련 등 진행 정보, 점수·처치 수·생존 시간·레벨·보스 격파 수.</p>
+        <p><b>2. 이용 목적</b> 명인록(랭킹) 표시, 내 기록·진행 정보 저장(다른 기기에서 이어하기)에만 씁니다. 연락처 등 개인 정보는 받지 않습니다. 비밀번호는 다른 곳에서 쓰는 번호를 쓰지 마세요.</p>
+        <p><b>3. 공개 범위</b> 아이디와 기록은 명인록에서 다른 이용자에게 공개됩니다. 비밀번호·진행 정보는 공개되지 않습니다.</p>
+        <p><b>4. 보관·삭제</b> 진행 정보는 서버에 저장되어 같은 아이디·비밀번호로 어느 기기에서든 이어집니다. 계정·기록 삭제는 운영자에게 요청하세요.</p>
         <p><b>5. 이용 규칙</b> 타인을 사칭하거나 불쾌감을 주는 이름은 예고 없이 삭제될 수 있습니다.</p>
       </div>
       <div class="btns"><button class="lzb zok" id="termsOk" aria-label="동의하고 닫기"><img data-ui="btn_ok" alt=""></button><button class="lzb zok" data-close="#terms" aria-label="닫기"><img data-ui="btn_no" alt=""></button></div>
@@ -653,7 +677,7 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const need=l=>Math.floor(4+(l-1)*4+Math.pow(l-1,1.6));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const mmss=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}if(window.ghSync)window.ghSync(k);},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
 /* ---------- 상태 ---------- */
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
@@ -1040,8 +1064,12 @@ async function loadBoard(tab){if(tab)lbTab=tab;if(!SB_ON){boardState='off';rende
 document.querySelectorAll('.lbtab').forEach(b=>b.addEventListener('click',()=>loadBoard(b.dataset.t)));
 const lbPending=()=>{try{return JSON.parse(store.get('gh-pending')||'[]');}catch(e){return [];}};
 const lbSetPending=a=>store.set('gh-pending',JSON.stringify(a.slice(-10)));
-async function lbSend(body){const r=await sbFetch('runs?select=id',{method:'POST',headers:sbH({Prefer:'return=representation'}),body:JSON.stringify(body)});
-  const row=(await r.json())[0];if(row&&row.id!=null){myIds.push(row.id);myIds=myIds.slice(-50);store.set('gh-ids',JSON.stringify(myIds));}return row;}
+async function ghRpc(fn,args,ka){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH(),body:JSON.stringify(args),keepalive:!!ka});
+  if(!r.ok){const e=new Error(r.status+' '+fn);e.status=r.status>=500?r.status:503;throw e;}return r.json();}
+async function lbSend(body){const pin=store.get('gh-pin');if(!pin||body.name!==ACC.id){const e=new Error('nopin');e.status=401;e.code='none';throw e;}
+  const j=await ghRpc('gh_submit',{p_name:body.name,p_pin:pin,p_sect:body.sect,p_score:body.score,p_kills:body.kills,p_lv:body.lv,p_time:body.time,p_elites:body.elites|0,p_bosses:body.bosses|0,p_pid:body.pid||null});
+  if(!j||j.status!=='ok'){const e=new Error(j&&j.status);e.status=422;e.code=j&&j.status;throw e;}
+  myIds.push(j.id);myIds=myIds.slice(-50);store.set('gh-ids',JSON.stringify(myIds));return {id:j.id};}
 async function lbFlush(){const q=lbPending();if(!q.length||!SB_ON)return;const left=[];
   for(const b of q){try{await lbSend(b);}catch(e){if(!(e.status>=400&&e.status<500))left.push(b);}}lbSetPending(left);}
 async function submitScore(rec){const o=$('#osave');const nb=rec.score>localBest;
@@ -1053,7 +1081,7 @@ async function submitScore(rec){const o=$('#osave');const nb=rec.score>localBest
   try{await lbSend(body);Object.keys(lbCache).forEach(k=>delete lbCache[k]);await lbMineRank('all');const m=lbMine.all;
     o.textContent=(m&&m.row)?(m.row.score<=rec.score?'최고 기록 갱신! 전체 '+(m.rank||'-')+'위':'기록 저장 완료. 이번 판 '+fmt(rec.score)+'점 · 내 최고 '+fmt(m.row.score)+'점'+(m.rank?'(전체 '+m.rank+'위)':'')+' — 명인록엔 이름별 최고 기록만 올라갑니다.'):'기록 저장 완료. 명인록엔 이름별 최고 기록만 올라갑니다.';await loadBoard();lbFlush();}
   catch(e){console.error(e);
-    if(e.status>=400&&e.status<500){o.textContent='기록 검증을 통과하지 못해 명인록에 올리지 못했어요.';}
+    if(e.status>=400&&e.status<500){o.textContent=e.code==='invalid'?'기록 검증을 통과하지 못해 명인록에 올리지 못했어요.':e.code==='locked'?'비밀번호를 여러 번 틀려 계정이 잠시 잠겼어요. 10분 뒤 다시 시도해 주세요.':'계정 확인이 안 돼 명인록에 올리지 못했어요. 로비로 나가 아이디·비밀번호로 다시 들어와 주세요.';}
     else{const q=lbPending();q.push(body);lbSetPending(q);o.textContent='지금은 명인록에 연결되지 않아요. 다음 접속 때 자동으로 다시 보낼게요.';}
     renderBoards();}}
 function initRank(){lbFlush().then(()=>loadBoard());setInterval(()=>{if(state==='title'||state==='over'){lbFlush();delete lbCache[lbTab];loadBoard();}},30000);}
@@ -1170,8 +1198,42 @@ function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pau
 const toLobby=goLobby;
 function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
-  const id=acId.value.trim(),nick=acNick.value.trim().slice(0,12);store.set('gh-name',id);store.set('gh-nick',nick);$('#nm').value=id;
-  goLobby();}
+  const id=acId.value.trim(),nick=acNick.value.trim().slice(0,12);
+  if(!SB_ON){finishEnter(id,nick);return;}
+  const pin=store.get('gh-pin');
+  if(pin&&store.get('gh-acct')===id){say('접속 중…');ghLogin(id,pin).then(j=>{if(j.status==='ok'){say('');adoptSave(id,j.save);finishEnter(id,nick);}else{say('');openPin(id,nick,j.status);}}).catch(()=>{say('');finishEnter(id,nick);});return;}
+  openPin(id,nick);}
+function finishEnter(id,nick){store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
+/* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
+const SYNCK=['gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
+let ghMute=false,ghT=0,pinCtx=null;
+const ghLogin=(id,pin)=>ghRpc('gh_login',{p_name:id,p_pin:pin});
+function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}return o;}
+function adoptSave(id,sv){const has=sv&&typeof sv==='object'&&Object.keys(sv).length>0,prev=store.get('gh-acct');ghMute=true;
+  if(has){for(const k of SYNCK){if(sv[k]!=null)store.set(k,String(sv[k]));else store.del(k);}}
+  else if(prev&&prev!==id){for(const k of SYNCK)if(k!=='gh-sect')store.del(k);}
+  ghMute=false;store.set('gh-acct',id);MG.d=null;localBest=+(store.get('gh-best')||0)||0;
+  const s2=store.get('gh-sect');if(s2==='dang'||s2==='hwasan')sect=s2;if(!has)setTimeout(ghSyncNow,100);}
+function ghSyncNow(ka){clearTimeout(ghT);ghT=0;const id=ACC.id,pin=store.get('gh-pin');if(!SB_ON||!id||!pin||store.get('gh-acct')!==id)return;
+  ghRpc('gh_save',{p_name:id,p_pin:pin,p_save:snapSave()},ka).catch(()=>{ghT=setTimeout(ghSyncNow,30000);});}
+window.ghSync=k=>{if(ghMute||!SYNCK.includes(k))return;clearTimeout(ghT);ghT=setTimeout(ghSyncNow,2500);};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ghT)ghSyncNow(true);});
+const pinIn=$('#pinIn'),pinMsg=$('#pinMsg');
+function pinSay(t,ok){pinMsg.textContent=t;pinMsg.className='pinmsg'+(ok?' ok':'');}
+function openPin(id,nick,why){pinCtx={id,nick};$('#pinT').textContent='「'+id+'」 비밀번호';
+  $('#pinD').innerHTML='처음 쓰는 아이디면 지금 입력한 <b>숫자 4자리</b>로 계정이 만들어집니다.<br>이미 쓰던 아이디면 그 비밀번호를 입력하세요.<br>같은 아이디·비밀번호로 다른 기기에서도 이어서 할 수 있어요.';
+  pinIn.value='';pinSay(why==='bad'?'비밀번호가 바뀌었어요. 다시 입력해 주세요.':why==='locked'?'여러 번 틀려 10분간 잠겼어요.':'');$('#pinOk').disabled=false;show('#pinM',true);setTimeout(()=>pinIn.focus(),60);}
+function closePin(){show('#pinM',false);pinCtx=null;const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);}
+async function pinGo(){if(!pinCtx)return;const pin=pinIn.value.trim();if(!/^[0-9]{4}$/.test(pin)){pinSay('숫자 4자리를 입력해 주세요.');return;}
+  const {id,nick}=pinCtx;$('#pinOk').disabled=true;pinSay('확인 중…',true);
+  try{const j=await ghLogin(id,pin);
+    if(j.status==='ok'||j.status==='new'){store.set('gh-pin',pin);adoptSave(id,j.save);closePin();finishEnter(id,nick);if(j.status==='new')setTimeout(()=>banner('계정 생성','「'+id+'」 · 비밀번호를 잊지 마세요'),300);return;}
+    pinSay(j.status==='bad'?'비밀번호가 맞지 않아요. (10번 틀리면 10분간 잠깁니다)':j.status==='locked'?'여러 번 틀려 10분간 잠겼어요. 잠시 뒤 다시 시도해 주세요.':'아이디나 비밀번호 형식이 맞지 않아요.');}
+  catch(e){store.set('gh-pin',pin);closePin();finishEnter(id,nick);setTimeout(()=>banner('오프라인','서버에 연결할 수 없어 이 기기 기록으로 시작합니다'),300);return;}
+  $('#pinOk').disabled=false;}
+$('#pinOk').addEventListener('click',pinGo);$('#pinNo').addEventListener('click',closePin);
+pinIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pinGo();}});
+pinIn.addEventListener('input',()=>{pinIn.value=pinIn.value.replace(/\D/g,'').slice(0,4);});
 $('#acStart').addEventListener('click',enter);
 /* 키보드: 입력 중엔 화면 크기를 고정하고, 닫히면 원래대로 */
 let kbH=0,kbW=0;
