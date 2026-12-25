@@ -1310,6 +1310,11 @@ function discUI(){const D=DISC.load(),E=DISC.eq(),NGM=DISC.ngMax(),B=$('#mgBody'
   h('심법');Object.keys(MUG).filter(k=>MUG[k].t==='sim').sort((a,b)=>MUG[a].g-MUG[b].g).forEach(row);}
 
 /* ---------- 문파 (건물 · 제자 배치) ---------- */
+/* 서버 시계: 휴대폰 시계를 바꿔도 건설·생산이 빨라지지 않게 서버 시간 기준으로 계산 */
+let SOFF=+(store.get('gh-soff')||0)||0,SOK=false;
+const SNOW=()=>Date.now()+SOFF;
+function syncClock(){if(!SB_ON)return Promise.resolve();const t0=Date.now();return ghRpc('gh_now',{}).then(v=>{const t1=Date.now();SOFF=Math.round(+v-(t0+t1)/2);SOK=true;try{localStorage.setItem('gh-soff',String(SOFF));}catch(_){}}).catch(()=>{});}
+syncClock();setInterval(syncClock,300000);
 const SIMG={"b_lib1": "assets/a6df402d0639.webp", "b_lib2": "assets/988bc8b7e6e4.webp", "b_lib3": "assets/3b5b64201545.webp", "b_main1": "assets/927613888840.webp", "b_main2": "assets/5d61d02d7961.webp", "b_main3": "assets/124591e05c3f.webp", "b_train1": "assets/d88e23bc7b3c.webp", "b_train2": "assets/cea523646cd8.webp", "b_train3": "assets/4b0c8e927181.webp", "m_sectL": "assets/9f0dec9dcd79.webp", "sect_bg": "assets/7b9f32ebdc4e.webp", "b_elix1": "assets/f48668a644d2.webp", "b_elix2": "assets/02729a8d4ffd.webp", "b_elix3": "assets/dd0c41f6f87b.webp", "b_arm1": "assets/d5ae50b8bdd6.webp", "b_arm2": "assets/b39e3301e00c.webp", "b_arm3": "assets/ec27cd1cac93.webp", "b_scaf": "assets/d0f2d72f1238.webp", "b_empty": "assets/1752d798b4df.webp", "b_lock": "assets/45783be53147.webp", "b_inn1": "assets/e586d2897a45.webp", "b_inn2": "assets/528cc473c5b6.webp", "b_inn3": "assets/d88e6565badb.webp", "b_dorm1": "assets/0f80677b736e.webp", "b_dorm2": "assets/af66633e4fdd.webp", "b_dorm3": "assets/9f8659d80991.webp", "b_bank1": "assets/a79e5aea7e96.webp", "b_bank2": "assets/444e723c631c.webp", "b_bank3": "assets/7c8fecedb97b.webp", "fr0": "assets/d8a2ca73efd0.webp", "fr1": "assets/f943ec52d191.webp", "fr2": "assets/5b3fec9d7b15.webp", "fr3": "assets/227e95405a50.webp", "fr4": "assets/e80ee80c7dd8.webp", "ic_sj": "assets/82c04ffbb2bb.webp", "ic_bd": "assets/6b676b2f229b.webp", "ic_tn": "assets/34fd2cac3498.webp", "ic_ny": "assets/105f2dc993c1.webp", "ic_cj": "assets/2193600d8015.webp", "ic_mh": "assets/37234f364d76.webp", "ic_py": "assets/e017e0d2893a.webp", "ic_gj": "assets/2adc84589f85.webp", "ic_nj": "assets/c567ac06a250.webp", "ic_hy": "assets/457df9e34cbe.webp", "ic_hw": "assets/1f6e7cd236dd.webp", "ic_tc": "assets/f819a2965220.webp", "fx_mh": "assets/ee183c09d449.webp", "fx_py": "assets/7fc3021c7e6f.webp", "fx_ny": "assets/c8d9f1560384.webp", "fx_gj": "assets/3ac7bd53fcdd.webp", "fx_nj": "assets/8085d1f890af.webp", "fx_hy": "assets/fd864e7ca318.webp"};
 const BLD={main:{n:'본전',max:3,cost:[0,0,20000,100000],geum:[0,0,0,10],time:[0,0,300,1800],d:'문파의 중심입니다. 다른 건물은 본전 레벨까지만 올릴 수 있습니다.'},
   lib:{n:'장경각',max:3,cost:[0,3000,15000,60000],time:[0,60,900,3600],slots:[0,1,2,3],d:'배치한 제자가 무공 비급 조각을 연구합니다. 조각을 모으면 여기서 무공을 해방합니다.'},
@@ -1322,14 +1327,14 @@ const PLOTB=['main','lib','inn','train','bank','dorm','elix','arm',null,null];co
 const TRAINR=[0,60,150,300],LIBR=[0,.25,.35,.5],RECRUIT=[0,1000,800,600],DMAXLV=30;
 const DNAMES=['청풍','운학','백리','소연','진무','한설','월영','태호','서린','무진','청아','혜운','도경','하린','석현','유월'];
 const dneed=l=>Math.floor(120*Math.pow(l,1.5));
-var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||Date.now();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;return d;},
+var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||SNOW();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;return d;},
   save(){store.set('gh-sect2',JSON.stringify(this.d));},cap(){return 1+2*(this.load().b.dorm|0);}};
 function discGain(q,ex){q.exp+=ex;let up=0;while(q.lv<DMAXLV&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;}if(q.lv>=DMAXLV)q.exp=0;return up;}
 function discRunExp(score){const q=DISC.cur(),ex=Math.floor(score/40);if(!ex)return;const up=discGain(q,ex);DISC.save();$('#oreward').textContent+=' · '+q.n+' 경험치 +'+fmt(ex)+(up?' (Lv '+q.lv+' 달성!)':'');}
 const libTargets=()=>['nj','hy','moon','mist','tjh','tdg'].filter(k=>!DISC.own(k));
-function sectTick(){const S=SECT.load(),D=DISC.load(),now=Date.now();let done=null;
+function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
   if(S.up&&now>=S.up.until){S.b[S.up.k]=(S.b[S.up.k]|0)+1;done=S.up.k;S.up=null;}
-  const hr=Math.max(0,Math.min(now-S.t,48*3600000))/3600000;S.t=now;
+  const hr=Math.max(0,Math.min(now-S.t,48*3600000))/3600000;S.t=Math.max(S.t,now);if(now<S.t-60000)S.t=now;
   if(hr>0&&S.b.bank){const br=BANKR[S.b.bank];S.cash=Math.min(br*12,S.cash+br*hr);}
   if(hr>0){const tr=TRAINR[S.b.train|0];for(const q of D.list)if(q.post==='train'&&tr)discGain(q,tr*hr);
     const nl=D.list.filter(q=>q.post==='lib').length,lr=LIBR[S.b.lib|0];if(nl&&lr){const ts=libTargets();if(!ts.includes(S.rt))S.rt=ts[0]||'';if(S.rt){S.rp+=nl*lr*hr;while(S.rp>=1){S.rp-=1;const m=MUG[S.rt];if(m.ref){const L=MG.load();L.frag[m.ref]=(L.frag[m.ref]|0)+1;MG.save();}else D.frag[S.rt]=(D.frag[S.rt]|0)+1;}}}}
@@ -1348,7 +1353,7 @@ function sectRender(){const S=SECT.load(),D=DISC.load();$('#sRes').innerHTML='�
     if(building||lv>0){const im=document.createElement('img');im.className='bi';im.src=building&&lv===0?SIMG.b_scaf:bImg(k,lv);el.append(im);}else el.classList.add('empty');
     if(!lv&&!building){const pl=document.createElement('span');pl.className='plus';pl.textContent='+ '+BLD[k].n+' 건설';el.append(pl);}
     const bl=document.createElement('span');bl.className='bl'+(building?' tm':'');const n=D.list.filter(q=>q.post===k).length;
-    bl.innerHTML=k==='bank'&&lv&&!building&&S.cash>=1?'💰 '+fmt(Math.floor(S.cash)):building?'🔨 <span data-tm>'+hms((S.up.until-Date.now())/1000)+'</span>':BLD[k].n+(lv?'<small>Lv'+lv+(n?' · 제자 '+n:'')+'</small>':'');if(lv||building)el.append(bl);
+    bl.innerHTML=k==='bank'&&lv&&!building&&S.cash>=1?'💰 '+fmt(Math.floor(S.cash)):building?'🔨 <span data-tm>'+hms((S.up.until-SNOW())/1000)+'</span>':BLD[k].n+(lv?'<small>Lv'+lv+(n?' · 제자 '+n:'')+'</small>':'');if(lv||building)el.append(bl);
     if(sectSel===k)el.classList.add('sel');el.addEventListener('click',()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});box.append(el);});
   sectPanel();}
 function sectPanel(){const P_=$('#spanel'),k=sectSel;if(!k){P_.classList.remove('on');return;}P_.classList.add('on');P_.textContent='';
@@ -1356,10 +1361,10 @@ function sectPanel(){const P_=$('#spanel'),k=sectSel;if(!k){P_.classList.remove(
   const x=add('button','sclose','✕');x.addEventListener('click',()=>{sectSel=null;sectRender();});
   add('h3','',B.n+'<small>Lv '+lv+' / '+B.max+(B.tmp?' · 임시 그림':'')+'</small>');add('p','sd',B.d);
   // 공사
-  if(S.up&&S.up.k===k){const left=(S.up.until-Date.now())/1000,g=Math.max(1,Math.ceil(left/600));const r=add('div','srow','<b>공사 중 · 남은 시간 <span data-tm>'+hms(left)+'</span></b>');const bt=document.createElement('button');bt.className='sbtn gold';bt.textContent='즉시 완료 · 금자 '+g;bt.disabled=ACC.geum<g;bt.addEventListener('click',()=>{if(ACC.geum<g)return;store.set('gh-geum',String(ACC.geum-g));S.up.until=Date.now()-1;SECT.save();sectTick();SND.sfx('sfx_level_up');sectRender();lobbyInfo();});r.append(bt);}
+  if(S.up&&S.up.k===k){const left=(S.up.until-SNOW())/1000,g=Math.max(1,Math.ceil(left/600));const r=add('div','srow','<b>공사 중 · 남은 시간 <span data-tm>'+hms(left)+'</span></b>');const bt=document.createElement('button');bt.className='sbtn gold';bt.textContent='즉시 완료 · 금자 '+g;bt.disabled=ACC.geum<g;bt.addEventListener('click',()=>{if(ACC.geum<g)return;store.set('gh-geum',String(ACC.geum-g));S.up.until=SNOW()-1;SECT.save();sectTick();SND.sfx('sfx_level_up');sectRender();lobbyInfo();});r.append(bt);}
   else if(lv<B.max){const nx=lv+1,c=B.cost[nx],gz=(B.geum||[])[nx]||0,t=B.time[nx];let why='';if(S.up)why=BLD[S.up.k].n+' 공사 중';else if(k!=='main'&&nx>(S.b.main|0))why='본전 Lv'+nx+' 필요';else if(ACC.gold<c)why='은자 부족';else if(ACC.geum<gz)why='금자 부족';
     const r=add('div','srow','<b>'+(lv?'Lv '+nx+' 승급':'건설')+'</b><small>은자 '+fmt(c)+(gz?' · 금자 '+gz:'')+' · '+(t>=60?Math.round(t/60)+'분':t+'초')+'</small>');const bt=document.createElement('button');bt.className='sbtn';bt.textContent=why||(lv?'승급':'건설');bt.disabled=!!why;
-    bt.addEventListener('click',()=>{if(why)return;store.set('gh-gold',String(ACC.gold-c));if(gz)store.set('gh-geum',String(ACC.geum-gz));S.up={k,until:Date.now()+t*1000};SECT.save();SND.sfx('sfx_construction');sectRender();lobbyInfo();});r.append(bt);}
+    bt.addEventListener('click',()=>{if(why)return;store.set('gh-gold',String(ACC.gold-c));if(gz)store.set('gh-geum',String(ACC.geum-gz));S.up={k,until:SNOW()+t*1000};SECT.save();SND.sfx('sfx_construction');sectRender();lobbyInfo();});r.append(bt);}
   else add('p','sd','최고 레벨입니다.');
   if(!lv)return;
   // 제자 배치
@@ -1377,13 +1382,13 @@ function sectPanel(){const P_=$('#spanel'),k=sectSel;if(!k){P_.classList.remove(
     add('p','sd','배치한 제자 1명당 시간당 조각 '+LIBR[lv]+'개 · 지금 '+(nl*LIBR[lv]).toFixed(2)+'개/시간 · 다음 조각까지 '+Math.round(S.rp*100)+'%');}
   if(k==='inn'){const c=RECRUIT[lv],cap=SECT.cap();add('div','sh','제자 모집 · '+D.list.length+' / '+cap+'명');const r=add('div','srow','<b>새 제자 모집</b><small>은자 '+fmt(c)+'</small>');const bt=document.createElement('button');bt.className='sbtn';const why=D.list.length>=cap?'숙소 부족':ACC.gold<c?'은자 부족':'';bt.textContent=why||'모집';bt.disabled=!!why;
     bt.addEventListener('click',()=>{if(why)return;store.set('gh-gold',String(ACC.gold-c));const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n)),n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+(D.list.length+1);
-      D.list.push({id:Date.now(),n,lv:1,exp:0,eq:{main:Math.random()<.5?'sj':'bd',ext:[],sim:'tn'},post:null});DISC.save();SND.sfx('sfx_reward');devToast('',n+' 입문! 무공 → 내 제자에서 무공을 꾸며 주세요');sectRender();lobbyInfo();});r.append(bt);
+      D.list.push({id:+new Date(),n,lv:1,exp:0,eq:{main:Math.random()<.5?'sj':'bd',ext:[],sim:'tn'},post:null});DISC.save();SND.sfx('sfx_reward');devToast('',n+' 입문! 무공 → 내 제자에서 무공을 꾸며 주세요');sectRender();lobbyInfo();});r.append(bt);
     add('div','sh','제자 명부');for(const [qi,q] of D.list.entries()){const r2=add('div','srow');const nm=document.createElement('b');nm.textContent=q.n+' ';const sm=document.createElement('small');sm.textContent='Lv '+q.lv+' · '+MUG[q.eq.main].n+(q.post?' · '+BLD[q.post].n:'');nm.append(sm);r2.append(nm);
       const b2=document.createElement('button');const on=D.use&&D.cur===qi;b2.className='sbtn'+(on?' gold':' sub');b2.textContent=on?'출전 중':'출전';b2.addEventListener('click',()=>{D.cur=qi;D.use=1;DISC.save();SND.sfx('sfx_click');sectRender();lobbyInfo();});r2.append(b2);}}
   if(k==='bank'){const r=add('div','srow','<b>쌓인 은자 '+fmt(Math.floor(S.cash))+'</b><small>시간당 '+fmt(BANKR[lv])+' · 최대 '+fmt(BANKR[lv]*12)+'</small>');const bt=document.createElement('button');bt.className='sbtn gold';bt.textContent='수령';bt.disabled=S.cash<1;bt.addEventListener('click',()=>{sectTick();const v=Math.floor(S.cash);if(v<1)return;S.cash-=v;SECT.save();store.set('gh-gold',String(ACC.gold+v));SND.sfx('sfx_reward');devToast('','은자 +'+fmt(v));sectRender();lobbyInfo();});r.append(bt);}
   if(k==='dorm'){add('p','sd','지금 거느릴 수 있는 제자 '+SECT.cap()+'명'+(lv<B.max?' · Lv '+(lv+1)+'이 되면 '+(3+2*lv)+'명':''));}
   if(k==='main'){add('div','sh','문파 현황');for(const b of ['lib','train','inn','dorm','bank'])add('div','srow','<b>'+BLD[b].n+'</b><small>Lv '+(S.b[b]|0)+' / '+BLD[b].max+'</small>');}}
-function sectOpen(){sectTick();sectSel=null;show('#sectM',true);sectRender();clearInterval(sectIv);sectIv=setInterval(()=>{if(!$('#sectM').classList.contains('on')){clearInterval(sectIv);return;}const S=SECT.load();if(S.up){if(Date.now()>=S.up.until){sectTick();sectRender();lobbyInfo();}else document.querySelectorAll('#sectM [data-tm]').forEach(e=>e.textContent=hms((S.up.until-Date.now())/1000));}},1000);}
+function sectOpen(){if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});sectTick();sectSel=null;show('#sectM',true);sectRender();clearInterval(sectIv);sectIv=setInterval(()=>{if(!$('#sectM').classList.contains('on')){clearInterval(sectIv);return;}const S=SECT.load();if(S.up){if(SNOW()>=S.up.until){sectTick();sectRender();lobbyInfo();}else document.querySelectorAll('#sectM [data-tm]').forEach(e=>e.textContent=hms((S.up.until-SNOW())/1000));}},1000);}
 window.addEventListener('resize',()=>{if($('#sectM').classList.contains('on'))sectRender();});
 $('#sClose').addEventListener('click',()=>{show('#sectM',false);lobbyInfo();});
 ['#lzSect','#pzSect','#pzBuild'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',sectOpen);});
