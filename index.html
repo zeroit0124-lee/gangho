@@ -327,6 +327,19 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .pbtn{height:44px;line-height:1;box-sizing:border-box;margin:0}
 .pbtn.sub{background:#2a251e;color:#d8c9a6;border:1px solid #5a4a2e}
 .pbtn:disabled{opacity:.5}
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.duse{padding:9px 14px;border-radius:10px;border:1px solid #6b5631;background:#241e16;color:#e9dcbc;font-weight:700;cursor:pointer}
+.duse.on{background:linear-gradient(#c9952f,#8a5a12);color:#fffbe8;border-color:#f0c24b}
+.dng{font-size:13px;color:#cdbf9f}.dng b{color:#ffe6a0}
+.dslots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.dslot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;background:#1b1712;border:1px solid #4d3f27;cursor:default;min-width:0}
+.dslot img,.dslot i{width:40px;height:40px;border-radius:8px;display:block}.dslot i{border:1px dashed #5a4a2e}
+.dslot small{font-size:10px;color:#a8987a}.dslot b{font-size:11px;color:#efe3c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dslot.empty b{color:#6d6250;font-weight:400}
+.dnote{font-size:11.5px;color:#a8987a;margin:2px 0 8px;line-height:1.5}
+.dgr{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:700;vertical-align:1px}
+.dgr.g0{background:#3a352c;color:#d6ceba}.dgr.g1{background:#5a3b1c;color:#f0c08a}.dgr.g2{background:#3d4656;color:#e6eefa}.dgr.g3{background:#6a5114;color:#ffe27a}.dgr.g4{background:#6a1d12;color:#ffb08a;box-shadow:0 0 6px #ff6a4a88}
+.dty{margin-left:6px;font-size:10.5px;color:#a8987a;font-weight:400}
 </style>
 </head>
 <body>
@@ -406,7 +419,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
       <div class="lzplate" style="left:37.500%;top:75.111%;width:25.000%"><img data-ui="p_plate" alt=""><b id="lzSectN">무당파</b></div>
       <button class="sect lzs" data-s="hwasan" aria-pressed="true" style="left:26.875%;top:52.222%;width:7.000%" aria-label="무당파 선택"><canvas data-p="hwasan" width="144" height="192"></canvas><img data-ui="rf_blue" alt=""><b>무당</b></button>
       <button class="sect lzs" data-s="dang" aria-pressed="false" style="left:66.125%;top:52.222%;width:7.000%" aria-label="사천당문 선택"><canvas data-p="dang" width="144" height="192"></canvas><img data-ui="rf_purple" alt=""><b>당문</b></button>
-      <div class="lzpanel" style="left:72.625%;top:14.222%;width:26.500%;height:46.889%"><img data-ui="p_main" alt=""><h2>강호 명인록</h2><div class="lzrank"><div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="week" role="tab">주간</button></div><p class="mine" id="mineT"></p><ol class="board" id="boardT"></ol><p class="bstat" id="bstatT"></p></div></div>
+      <div class="lzpanel" style="left:72.625%;top:14.222%;width:26.500%;height:46.889%"><img data-ui="p_main" alt=""><h2>강호 명인록</h2><div class="lzrank"><div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="disc" role="tab">제자</button><button class="lbtab" data-t="week" role="tab">주간</button></div><p class="mine" id="mineT"></p><ol class="board" id="boardT"></ol><p class="bstat" id="bstatT"></p></div></div>
       <button class="lzb" data-dev="편성" style="left:35.000%;top:90.222%;width:7.625%" aria-label="편성 (개발중)"><img data-ui="btn_form" alt=""><i class="chip">개발중</i></button>
       <button class="lzb" data-dev="강화" style="left:43.125%;top:90.222%;width:7.625%" aria-label="강화 (개발중)"><img data-ui="btn_up" alt=""><i class="chip">개발중</i></button>
       <button class="lzb" data-dev="승급" style="left:51.250%;top:90.222%;width:7.625%" aria-label="승급 (개발중)"><img data-ui="btn_promo" alt=""><i class="chip">개발중</i></button>
@@ -479,7 +492,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
   <section id="rankM" class="screen modal" aria-label="강호 명인록">
     <div class="card zc" style="max-width:520px">
       <h2>강호 명인록</h2>
-      <div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="week" role="tab">주간</button></div>
+      <div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="disc" role="tab">제자</button><button class="lbtab" data-t="week" role="tab">주간</button></div>
       <p class="mine" id="mineR"></p>
       <ol class="board" id="boardR"></ol>
       <div class="btns"><button class="lzb zok" data-close="#rankM" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
@@ -490,7 +503,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
     <div class="card zc mgcard">
       <h2>무공 수련</h2>
       <p class="mgbal"><span>은자 <b id="mgGold">0</b></span><span>금자 <b id="mgGeum">0</b></span><span>비급 조각 <b id="mgScroll">0</b></span></p>
-      <div class="sktabs" role="tablist"><button class="sktab mgtab" data-s="hwasan" role="tab">무당파</button><button class="sktab mgtab" data-s="dang" role="tab">사천당문</button></div>
+      <div class="sktabs" role="tablist"><button class="sktab mgtab" data-s="hwasan" role="tab">무당파</button><button class="sktab mgtab" data-s="dang" role="tab">사천당문</button><button class="sktab mgtab" data-s="disc" role="tab">내 제자</button></div>
       <div class="mgbody" id="mgBody"></div>
       <div class="btns"><button class="lzb zok" data-close="#mgM" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
     </div>
@@ -683,7 +696,7 @@ const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},nextItemAt:50,itemT:10,ult:0,ultCool:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name});
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},nextItemAt:50,itemT:10,ult:0,ultCool:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name});
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0};
   heartKey='';
 }
@@ -709,7 +722,7 @@ function cdMul(){return G.buffs.aspd>0?1/1.4:1;}
 function fireDang(){P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(620);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;
   for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,pierce:P.pierce,bounce:P.bounce,hits:[]});}
   if(Math.abs(Math.cos(base))>0.2)P.face=Math.cos(base)<0?-1:1;sfx({k:'d_fan',follow:1,ox:Math.cos(base)*16,oy:Math.sin(base)*16-6,ang:base,sc:0.32+0.03*Math.min(n,6),dur:0.22,fl:Math.cos(base)<0});}
-function swingHwasan(ex){if(!ex)P.combo++;const fin=!ex&&P.combo%5===0;if(!ex&&!fin&&P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))P.pend=0.15;P.atkT=P.atkMax=fin?0.46:0.36;P.atkFin=fin;SND.sfx(fin?'sfx_sword_spin':'sfx_sword_slash',{vol:fin?0.9:0.7,rate:0.94+Math.random()*0.12});const ang=Math.atan2(P.dy,P.dx);const Rr=fin?P.range*1.3:P.range;
+function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;const fin=!ex&&P.combo%5===0;if(!ex&&!fin&&P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))P.pend=0.15;P.atkT=P.atkMax=fin?0.46:0.36;P.atkFin=fin;SND.sfx(fin?'sfx_sword_spin':'sfx_sword_slash',{vol:fin?0.9:0.7,rate:0.94+Math.random()*0.12});const ang=Math.atan2(P.dy,P.dx);const Rr=fin?P.range*1.3:P.range;
   query(P.x,P.y,Rr,tmp);const cand=[];
   for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>Rr+e.r)continue;
     if(!fin){let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI/4+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
@@ -741,7 +754,7 @@ function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.
    case 'magnet':for(const g of G.gems){g.mag=true;g.fast=true;}ring(P.x,P.y,10,320,0.6,'#5ad1e6');break;
    default:G.buffs[it.k]=15;}
 }
-function hurt(d){P.hp-=d;SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=1.5;G.hurt=0.35;if(!RM)G.shake=Math.max(G.shake,8);query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;e.kx+=dx/l*220*res;e.ky+=dy/l*220*res;}}
+function hurt(d){if(P.shield&&d<50){P.shield=0;P.gjT=Math.max(8,20-3*(P.gj-1));P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,'금종조','#ffd36b');return;}P.hp-=d;SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=1.5;G.hurt=0.35;if(!RM)G.shake=Math.max(G.shake,8);query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;e.kx+=dx/l*220*res;e.ky+=dy/l*220*res;}}
   if(P.hp<=0){P.hp=0;state='dying';G.overT=1.1;for(let i=0;i<40;i++){const a=Math.random()*6.283;part(P.x,P.y,Math.cos(a)*rand(40,160),Math.sin(a)*rand(40,160),rand(.5,1),i%2?'#c8323c':'#ece3d0',4);}}}
 
 /* ---------- 사냥터(랜덤 맵 4종) ---------- */
@@ -835,7 +848,7 @@ function update(dt,rdt){
     if(Math.abs(dx)>farX||Math.abs(dy)>farY){const side=Math.abs(P.dx)>Math.abs(P.dy)?(P.dx>0?1:3):(P.dy>0?2:0);const p=edgePos(side);e.x=p[0];e.y=p[1];dx=P.x-e.x;dy=P.y-e.y;}
     const l=Math.hypot(dx,dy)||1;let vx=dx/l*e.spd,vy=dy/l*e.spd;
     if(d.fly){const w=Math.sin(G.t*6+e.ph)*0.7*e.spd;vx+=-dy/l*w;vy+=dx/l*w;}
-    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}
+    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}
     if(d.boss&&e.sk&&MSPR[e.sk]&&MSPR[e.sk].pat){e.patT-=dt;if(e.patT<=0){e.patT=rand(4.5,6.5);SND.sfx('sfx_warning',{vol:.5,gap:.3});G.hazards.push({x:P.x,y:P.y,sk:e.sk,t:0,warn:0.9,r:48,hit:false,col:({dragon:'#7fb4ff',general:'#ff7040',fox:'#ff8ad0'})[e.sk]||'#ff5050'});}}
     if(d.boss){e.dt-=dt;if(e.st===0&&e.dt<=0){e.st=1;e.dt=0.75;}else if(e.st===1){vx=0;vy=0;if(e.dt<=0){e.st=2;e.dt=0.55;e.ax=dx/l;e.ay=dy/l;}}else if(e.st===2){vx=e.ax*e.spd*5;vy=e.ay*e.spd*5;if(e.dt<=0){e.st=0;e.dt=4.5;}}}
     e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;if(e.t!=='bat'&&e.t!=='magyo'&&!e.reaper)pushObs(e,e.r*0.7,(e.id&1?1:-1)*e.spd*dt*0.9);const kd=Math.min(1,dt*9);e.kx-=e.kx*kd;e.ky-=e.ky*kd;e.flash-=dt;if(e.sq>0)e.sq-=dt;if(Math.abs(dx)>4)e.face=dx<0?-1:1;}
@@ -855,6 +868,7 @@ function update(dt,rdt){
   if(G.clouds.length){let j=0;for(const c of G.clouds){c.t-=dt;c.k-=dt;if(c.k<=0){c.k=0.5;query(c.x,c.y,c.r,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-c.x,e.y-c.y)>c.r+e.r)continue;damage(e,(5+4*P.mist)*atkMul(),0,0,0,false,false,true);}}if(c.t>0)G.clouds[j++]=c;}G.clouds.length=j;}
   if(P.tdg){P.tdgT=(P.tdgT||3)-dt;if(P.tdgT<=0){P.tdgT=Math.max(4,8*Math.pow(.9,P.tdg-1));const Rn=200+20*P.tdg;SND.sfx('sfx_poison_burst');ring(P.x,P.y,10,Rn,0.55,'#b06bff');sfx({k:'d_cloud',x:P.x,y:P.y+Rn*0.5,sc:Rn*2/(FXS.d_cloud?FXS.d_cloud.cw:120),dur:0.9,g:1,alpha:.7});query(P.x,P.y,Rn,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>Rn+e.r)continue;damage(e,35*atkMul()*(1+.25*(P.tdg-1)),e.x-P.x,e.y-P.y,200,false,false,true);if(!e.dead){e.psn=3;e.pT=3;}}}}
   if(P.orb){const n=P.orb,Ro=62;P.orbA+=3.4*dt;query(P.x,P.y,Ro+40,tmp);const hit=tmp.slice();for(let i=0;i<n;i++){const a=P.orbA+i*6.283/n,ox=P.x+Math.cos(a)*Ro,oy=P.y+Math.sin(a)*Ro;for(const e of hit){if(e.dead||(e.oT||0)>G.t)continue;const dx=e.x-ox,dy=e.y-oy;if(dx*dx+dy*dy<(e.r+14)*(e.r+14)){e.oT=G.t+0.45;damage(e,16*atkMul(),e.x-P.x,e.y-P.y,220,false,true,true);}}}}
+  if(P.disc)discUpdate(dt);
   if(P.pend>0){P.pend-=dt;if(P.pend<=0&&P.sect==='hwasan')swingHwasan(true);}
   P.cd-=dt;if(P.cd<=0){if(P.sect==='dang'){fireDang();P.cd=P.rate*cdMul();}else{swingHwasan();P.cd=P.swing*cdMul();}}
   const pd=20*atkMul()*P.ddm;let j=0;
@@ -939,6 +953,7 @@ function render(){
     if(e.sq>0){const q=e.sq/0.16,sx=1+0.22*q,sy=1-0.18*q;ctx.drawImage(e.flash>0?S.wn:S.n,(e.x-ax*sx)|0,(e.y+S.h/2-S.h*sy)|0,(S.w*sx)|0,(S.h*sy)|0);}else ctx.drawImage(e.flash>0?S.wn:S.n,(e.x-ax)|0,(e.y-S.h/2)|0);
     if(d.elite){ctx.fillStyle='#000';ctx.fillRect(e.x-20,e.y-S.h/2-9,40,5);ctx.fillStyle='#e0414f';ctx.fillRect(e.x-20,e.y-S.h/2-9,40*Math.max(0,e.hp/e.mhp),5);}}
   if(!playerDrawn){flushObs(P.y);drawPlayer();}flushObs(1e9);
+  discRender(vis);
   for(const p of G.proj){if(!vis(p.x,p.y))continue;ctx.strokeStyle='rgba(200,215,240,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-p.vx*0.05,p.y-p.vy*0.05);ctx.lineTo(p.x,p.y);ctx.stroke();
     const c=Math.cos(p.a)*DZ,s=Math.sin(p.a)*DZ;ctx.setTransform(c,s,-s,c,(p.x-cx)*DZ,(p.y-cy)*DZ);const HF=FXS.h_fsword;if(p.fs&&HF){const fr=HF.fr[Math.min(HF.fr.length-1,(((0.7-p.life)*14)|0))],k=0.5;ctx.drawImage(fr,-HF.cw*k*0.75,-HF.ch*k/2,HF.cw*k,HF.ch*k);}else{const DF=FXS.d_dart;if(DF){const fr=DF.fr[Math.min(DF.fr.length-1,(((1.3-p.life)*14)|0))],k=p.m?0.5:0.42;ctx.drawImage(fr,-DF.cw*k+6,-DF.ch*k/2,DF.cw*k,DF.ch*k);}else ctx.drawImage(DART,-18,-5);}ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
   ctx.lineCap='round';
@@ -983,7 +998,7 @@ function banner(t,s){const b=$('#banner');b.textContent='';const h=document.crea
 const show=(id,on)=>$(id).classList.toggle('on',on);
 let curOpts=[];
 function openLevelUp(){state='lvup';SND.sfx('sfx_level_up');P.hp=Math.min(P.maxHp,P.hp+1);heartKey='';hudT=0;hud(0);
-  const L=P.lv-G.pendingLv+1;let list=UPS[P.sect].map((u,i)=>({u,i})).filter(o=>P.ups[o.i]<(o.u.max||MAXUP)&&(!o.u.lock||MG.unl(o.u.lock))&&(!o.u.every5||L%5===0));
+  const L=P.lv-G.pendingLv+1;let list=(P.disc?P.pool:UPS[P.sect].map((u,i)=>({u,i}))).filter(o=>P.ups[o.i]<(o.u.max||MAXUP)&&(P.disc||!o.u.lock||MG.unl(o.u.lock))&&(!o.u.every5||L%5===0));
   if(list.length>3){const sp=list.filter(o=>o.u.every5),ot=list.filter(o=>!o.u.every5).sort(()=>Math.random()-0.5);list=ot.slice(0,3-sp.length).concat(sp);}curOpts=list.length?list:[{u:FALLBACK,i:-1}];
   $('#lvT').textContent='레벨 '+L+' 달성';
   $('#opts').innerHTML=curOpts.map((o,n)=>`<button class="opt" data-i="${n}">${o.u.ic?`<img class="hzi" src="${SKI[o.u.ic]}" alt="">`:`<span class="hz">${o.u.hz}</span>`}<b>${n+1}. ${o.u.name}</b><span>${o.u.d()}</span><em>${o.i>=0?'단계 '+P.ups[o.i]+' / '+(o.u.max||MAXUP):'무한'}</em></button>`).join('');
@@ -996,7 +1011,7 @@ function dash(){if(state!=='play'||P.dashCd>0)return;P.dashCd=DASHCD;SND.sfx('sf
 
 /* ---------- 필살기 ---------- */
 const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다']};
-function ultimate(){if(state!=='play'||G.ult<100)return;G.ult=0;G.ultCool=10;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');const n=ULTN[P.sect];banner(n[0],n[1]);G.ultFx=0.7;P.inv=Math.max(P.inv,0.6);hudT=0;
+function ultimate(){if(P&&P.disc)return;if(state!=='play'||G.ult<100)return;G.ult=0;G.ultCool=10;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');const n=ULTN[P.sect];banner(n[0],n[1]);G.ultFx=0.7;P.inv=Math.max(P.inv,0.6);hudT=0;
   if(!RM)G.shake=10;ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
   if(P.sect==='hwasan')G.ultH={t:1.75,tick:0};else{G.ultD={n:12,tick:0,ang:Math.atan2(P.dy,P.dx)};sfx({k:'d_spin',follow:1,sc:1.25,dur:0.7});}}
 function updateUlt(dt,rdt){
@@ -1015,15 +1030,15 @@ function updateUlt(dt,rdt){
       if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true);}if(!RM)G.shake=Math.max(G.shake,7);}}}
 }
 function togglePause(){if(state==='play'){state='pause';show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
-async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);newGame(nm);mgApply();buildWorld();
-  $('#ultHz').textContent=sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;startWave();}
+async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const _ks=sect,_ud=DISC.use();if(_ud)sect=DISC.body();newGame(nm);sect=_ks;if(_ud)discApply();else{mgApply();$('#ultBtn').style.display='';}buildWorld();
+  $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;startWave();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
 function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마에게 쓰러지다':'강호에 쓰러지다';$('#over .seal').textContent=G.reaper?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
-  const rec={name:G.name,sect:P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};
+  const rec={name:G.name,sect:P.disc?'disc':P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};
   const st=[['생존',mmss(rec.time)],['처치',fmt(rec.kills)],['레벨',rec.lv],['보스 격파',rec.bosses]];
   $('#ostats').innerHTML=st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');$('#oscore').textContent=fmt(rec.score);
   show('#over',true);$('#againBtn').focus({preventScroll:true});submitScore(rec);
-  {const gg=Math.floor(rec.score/10),gj=G.bosses+(G.reaper?5:0),sc=G.elites+G.bosses*3;store.set('gh-gold',String(ACC.gold+gg));store.set('gh-geum',String(ACC.geum+gj));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');$('#oreward').textContent='보상 · 은자 +'+fmt(gg)+(gj?' · 금자 +'+gj:'')+(sc?' · 비급 조각 +'+sc:'')+Object.entries(G.frags||{}).map(([k,n])=>' · '+MGNEW[k].name+' 비급 조각 +'+n).join('')+' · 협객 경험치 +'+fmt(rec.score);}}
+  {const gg=Math.floor(rec.score/10),gj=G.bosses+(G.reaper?5:0),sc=G.elites+G.bosses*3;store.set('gh-gold',String(ACC.gold+gg));store.set('gh-geum',String(ACC.geum+gj));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');$('#oreward').textContent='보상 · 은자 +'+fmt(gg)+(gj?' · 금자 +'+gj:'')+(sc?' · 비급 조각 +'+sc:'')+Object.entries(G.frags||{}).map(([k,n])=>' · '+(MGNEW[k]||MUG[k]).name+' 비급 조각 +'+n).join('')+' · 협객 경험치 +'+fmt(rec.score);}}
 
 /* ---------- 랭킹 (Supabase) ---------- */
 // ▼ Supabase 프로젝트 설정값 두 개를 여기에 붙여넣으세요 (Project Settings > API)
@@ -1032,11 +1047,11 @@ const SB_KEY='sb_publishable_HDDqX9jRidc9-f5HmUEErg_4ujx1N3L';
 let board=[],boardState='loading',localBest=+(store.get('gh-best')||0)||0;
 let myIds=[];try{myIds=JSON.parse(store.get('gh-ids')||'[]');}catch(e){myIds=[];}
 const PID=(()=>{let p=store.get('gh-pid');if(!p||p.length<8){p=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));store.set('gh-pid',p);}return p;})();
-const sectName=s=>s==='dang'?'당문':'무당';
+const sectName=s=>s==='dang'?'당문':s==='disc'?'제자':'무당';
 const SB_ON=!!(SB_URL&&SB_KEY);
 const sbH=extra=>Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{},extra||{});
 async function sbFetch(path,opt){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,opt);if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(r.status+' '+t);e.status=r.status;throw e;}return r;}
-const LBT={all:['lb_all',''],hwasan:['lb_sect','&sect=eq.hwasan'],dang:['lb_sect','&sect=eq.dang'],week:['lb_week','']};
+const LBT={all:['lb_all',''],hwasan:['lb_sect','&sect=eq.hwasan'],dang:['lb_sect','&sect=eq.dang'],disc:['lb_sect','&sect=eq.disc'],week:['lb_week','']};
 let lbTab='all';const lbCache={},lbMine={};
 const isMe=r=>r&&((ACC.id&&r.name===ACC.id)||r.pid===PID||myIds.includes(r.id));
 function fillBoard(ol){if(!ol)return;ol.textContent='';const rows=board.slice(0,10);
@@ -1103,7 +1118,7 @@ $('#homeBtn').addEventListener('click',()=>toLobby());
 const SKI={"sk_moon": "assets/b4f179fdaa50.webp", "sk_mist": "assets/6416979280a5.webp", "sk_ultd2": "assets/28cad8d520df.webp", "sk_tiandi": "assets/0ee277ea4714.webp","sk_dbl_h": "assets/a775337cf6c0.webp","sk_poison_d": "assets/fb0bf5e7ccc7.webp", "sk_orb_h": "assets/b9db8f39c78a.webp","sk_basic_h": "assets/d658eaf531f5.webp", "sk_range_h": "assets/d4ddb406f8e1.webp", "sk_fast_h": "assets/e517595e224b.webp", "sk_fly_h": "assets/77447e68cddd.webp", "sk_multi_h": "assets/0443953d7cc9.webp", "sk_ult_h": "assets/d68dd87bf2e4.webp", "sk_basic_d": "assets/344e51dec8cd.webp", "sk_cnt_d": "assets/7478a3d756fc.webp", "sk_rate_d": "assets/c43dede3e24a.webp", "sk_pierce_d": "assets/113e92b1a24c.webp", "sk_bounce_d": "assets/33967f23f2e4.webp", "sk_ult_d": "assets/431251fd8fa3.webp", "sk_cloud_d": "assets/28cad8d520df.webp", "sk_neigong": "assets/096d5b13951f.webp", "sk_dash": "assets/0ff4029bf8f0.webp", "sk_dash2": "assets/8bdaa584fc87.webp"};
 const SKLIST={hwasan:[['sk_basic_h','태극검기','기본 공격','이동 방향 90° 범위를 베고 적을 밀어낸다. 다섯 번째 막타는 원형으로 휩쓴다.'],['sk_range_h','검기 확장','레벨업','타격 반경이 넓어진다.'],['sk_fast_h','쾌검','레벨업','베는 간격이 짧아진다.'],['sk_fly_h','어검술','레벨업','벨 때마다 비검이 날아가 적을 꿰뚫는다. 단계가 오를수록 비검 수와 관통 수가 함께 늘어난다.'],['sk_dbl_h','이연참','레벨업','벨 때 일정 확률로 반대 방향에서 한 번 더 벤다. 단계당 15%, 최대 75%.'],['sk_multi_h','태극연환','5레벨마다','한 번에 베는 적 수가 늘어난다.'],['sk_ult_h','태극검진','필살기','검진을 펼쳐 주변을 연속으로 베고, 마지막에 비검을 사방으로 날린다.'],['sk_dash','경공','이동기','바라보는 방향으로 순간 도약. 도약 중엔 무적.']],
  dang:[['sk_basic_d','암기투척','기본 공격','가장 가까운 적에게 비도를 자동으로 던진다. 맞은 적은 잠깐 경직된다(보스 제외).'],['sk_cnt_d','암기 추가','레벨업','한 번에 던지는 비도가 늘어난다.'],['sk_rate_d','속사','레벨업','던지는 간격이 짧아진다.'],['sk_pierce_d','관통','레벨업','비도가 일직선상의 적을 꿰뚫는다.'],['sk_poison_d','맹독','레벨업','비도에 독을 발라 지속 피해를 준다. 같은 적에게 최대 3번까지 겹친다.'],['sk_bounce_d','연쇄비도','5레벨마다','맞힌 뒤 가장 가까운 적에게 튕겨 한 번 더 친다.'],['sk_ultd2','만천화우','필살기','바라보는 방향으로 비도를 쏟아붓고, 끝에 독무를 터뜨린다.'],['sk_dash','경공','이동기','바라보는 방향으로 순간 도약. 도약 중엔 무적.']]};
-function skillModal(s){document.querySelectorAll('.sktab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));const L=$('#skList');L.textContent='';
+function skillModal(s){if(!SKLIST[s])return;document.querySelectorAll('.sktab:not(.mgtab)').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));const L=$('#skList');L.textContent='';
   for(const [ic,nm,tag,ds] of SKLIST[s]){const d=document.createElement('div');d.className='skc';const im=document.createElement('img');im.src=SKI[ic];im.alt='';const b=document.createElement('b');b.textContent=nm;const i=document.createElement('i');i.textContent=tag;b.append(i);const sp=document.createElement('span');sp.textContent=ds;d.append(im,b,sp);L.append(d);}}
 document.querySelectorAll('.sktab').forEach(t=>t.addEventListener('click',()=>skillModal(t.dataset.s)));
 $('#lzSkill').addEventListener('click',()=>{skillModal(sect);show('#skillM',true);});
@@ -1122,11 +1137,126 @@ const MG={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(stor
 function mgApply(){const L=MG.load()[P.sect],l=i=>L[i]|0;
   if(P.sect==='hwasan'){P.range*=1+.05*l(0);P.swing*=1-.04*l(1);P.flyM=1+.1*l(2);P.dblB=.04*l(3);P.mdmg=1+.05*l(4);}
   else{P.ddm=1+.06*l(0)+.06*l(4);P.rate*=1-.04*l(1);P.plife=1+.1*l(2);P.psnM=1+.15*l(3);}}
-function mgDrop(e,d){const cand=Object.entries(MGNEW).filter(([k,m])=>m.sect===P.sect&&!MG.unl(k));
+function mgDrop(e,d){if(P.disc)discDrop(e,d);const cand=Object.entries(MGNEW).filter(([k,m])=>m.sect===P.sect&&!MG.unl(k));
   for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);if(p&&Math.random()<p){const D=MG.load();D.frag[k]=(D.frag[k]|0)+1;MG.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+1;text(e.x,e.y-e.r-40,m.name+' 비급 조각 +1',m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
+
+/* ---------- 내 제자 (커스텀 캐릭터) · 외공 / 심법 ---------- */
+const DGR=['기본','하승','중승','상승','절세'],DGK=['g0','g1','g2','g3','g4'],NGMAX=8;
+var MUG={
+ sj:{n:'삼재검법',g:0,t:'main',ln:'sword',hz:'三',c:'#9fc3ff',d:'앞쪽 부채꼴 베기. 기본 검법'},
+ bd:{n:'비도술',g:0,t:'main',ln:'dagger',hz:'飛',c:'#e6e0c8',d:'가장 가까운 적에게 비도를 던진다. 기본 암기'},
+ tn:{n:'토납법',g:0,t:'sim',hz:'吐',c:'#9be3b0',d:'40초마다 체력 1 회복'},
+ hw:{n:'혼원공',g:1,t:'sim',hz:'元',c:'#ffb070',cost:2,buy:['gold',2000],d:'공격력 +10%'},
+ tc:{n:'태청심법',g:2,t:'sim',hz:'淸',c:'#a8d8ff',cost:3,buy:['geum',4],d:'최대 체력 +1 · 공격 간격 -8%'},
+ ny:{n:'낙엽검',g:1,t:'ext',ln:'sword',hz:'葉',c:'#9be36b',cost:2,buy:['gold',1500],d:'벨 때마다 잎사귀 검기가 여러 갈래로 날아간다'},
+ cj:{n:'철질려',g:1,t:'ext',ln:'dagger',hz:'菱',c:'#c8ccd8',cost:2,buy:['gold',1500],d:'마름쇠를 뿌려 밟은 적을 느리게 하고 피해'},
+ iyc:{n:'이연참',g:1,t:'ext',ln:'sword',ic:'sk_dbl_h',cost:2,buy:['gold',2000],up:['hwasan',3],d:'벨 때 확률로 한 번 더 벤다'},
+ gt:{n:'관통',g:1,t:'ext',ln:'dagger',ic:'sk_pierce_d',cost:2,buy:['gold',1500],up:['dang',2],d:'비도가 일직선의 적을 꿰뚫는다'},
+ md:{n:'맹독',g:1,t:'ext',ln:'dagger',ic:'sk_poison_d',cost:2,buy:['gold',2000],up:['dang',3],d:'비도에 독을 발라 지속 피해'},
+ mh:{n:'매화검법',g:2,t:'ext',ln:'sword',hz:'梅',c:'#ff9ac0',cost:3,buy:['geum',3],d:'꽃잎 검기가 원형으로 퍼져 주변을 벤다'},
+ py:{n:'폭우이화침',g:2,t:'ext',ln:'dagger',hz:'針',c:'#dfe7f0',cost:3,buy:['geum',3],d:'바늘을 부채꼴로 쏟아낸다'},
+ gj:{n:'금종조',g:2,t:'ext',hz:'鐘',c:'#ffd36b',cost:3,buy:['geum',4],d:'주기적으로 피해 1회를 막는 금빛 보호막'},
+ ygs:{n:'어검술',g:2,t:'ext',ln:'sword',ic:'sk_fly_h',cost:3,buy:['geum',3],up:['hwasan',2],d:'베기마다 비검이 날아가 꿰뚫는다'},
+ yb:{n:'연쇄비도',g:2,t:'ext',ln:'dagger',ic:'sk_bounce_d',cost:3,buy:['geum',3],up:['dang',6],d:'맞힌 비도가 다음 적에게 튕긴다'},
+ nj:{n:'뇌전검',g:3,t:'ext',ln:'sword',hz:'雷',c:'#8fd0ff',cost:4,frag:5,unlock:['gold',1500],d:'번개 검기가 적 사이를 튀며 연쇄 피해'},
+ hy:{n:'혈영보',g:3,t:'ext',hz:'血',c:'#ff6070',cost:3,frag:5,unlock:['gold',1500],d:'대시 경로에 핏빛 잔상이 남아 적을 벤다'},
+ moon:{n:'월하난무',g:3,t:'ext',ln:'sword',ic:'sk_moon',cost:4,ref:'moon',up:['hwasan',4],d:'달빛 검기가 적 위로 내리꽂힌다'},
+ mist:{n:'독무',g:3,t:'ext',ln:'dagger',ic:'sk_mist',cost:4,ref:'mist',up:['dang',4],d:'지나간 자리에 독안개'},
+ tjh:{n:'태극혜검',g:4,t:'ext',ln:'sword',ic:'sk_neigong',cost:5,ref:'tjh',up:['hwasan',5],d:'태극 검진이 주변을 연속으로 벤다'},
+ tdg:{n:'천독신공',g:4,t:'ext',ln:'dagger',ic:'sk_ult_d',cost:5,ref:'tdg',up:['dang',5],d:'독기를 폭발시켜 넓은 범위를 중독'}};
+(()=>{for(const [k,m] of Object.entries(MUG)){if(m.ic)continue;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(48,40,6,48,48,60);gr.addColorStop(0,'#3a3226');gr.addColorStop(1,'#120f0b');g.fillStyle=gr;g.fillRect(0,0,96,96);
+  g.strokeStyle=m.c;g.globalAlpha=.55;g.lineWidth=3;g.strokeRect(5,5,86,86);g.globalAlpha=1;g.fillStyle=m.c;g.shadowColor=m.c;g.shadowBlur=14;
+  g.font='bold 58px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.hz,48,52);SKI['mg_'+k]=c.toDataURL();}})();
+const icOf=k=>MUG[k].ic||('mg_'+k);
+var DISC={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-mg2')||'null');}catch(_){}
+    if(!d){d={own:{},frag:{},eq:{main:'sj',ext:[],sim:'tn'},use:0};const L=MG.load();
+      if(L.hwasan[3])d.own.iyc=1;if(L.hwasan[2])d.own.ygs=1;if(L.dang[2])d.own.gt=1;if(L.dang[3])d.own.md=1;if(L.dang[4])d.own.yb=1;this.d=d;this.save();}
+    d.own=d.own||{};d.frag=d.frag||{};d.eq=d.eq||{main:'sj',ext:[],sim:'tn'};d.eq.ext=d.eq.ext||[];this.d=d;return d;},
+  save(){store.set('gh-mg2',JSON.stringify(this.d));},
+  own(k){const m=MUG[k];if(!m)return false;if(m.g===0)return true;if(m.ref)return MG.unl(m.ref);return !!this.load().own[k];},
+  use(){return !!this.load().use;},setUse(v){const d=this.load();if(!!d.use===!!v)return;d.use=v?1:0;this.save();},
+  eq(){return this.load().eq;},line(){return MUG[this.eq().main].ln;},body(){return this.line()==='sword'?'hwasan':'dang';},
+  ng(){const e=this.eq();let n=(MUG[e.sim]&&MUG[e.sim].cost)||0;for(const k of e.ext)n+=MUG[k].cost||0;return n;}};
+function discLabel(){if(DISC&&DISC.use()){const e=DISC.eq();return '내 제자 · '+MUG[e.main].n;}return sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';}
+const NUPS={
+ ny:{name:'낙엽검',ic:'mg_ny',max:5,d:()=>`벨 때마다 잎사귀 검기 ${P.ny?(2+P.ny)+'갈래 → ':''}${3+(P.ny||0)}갈래 (피해 증가)`,ap:()=>{P.ny=(P.ny||0)+1;}},
+ cj:{name:'철질려',ic:'mg_cj',max:5,d:()=>`마름쇠 ${P.cj?P.cj+'단계 → ':''}${(P.cj||0)+1}단계 (범위·피해 증가, 주기 단축)`,ap:()=>{P.cj=(P.cj||0)+1;}},
+ mh:{name:'매화검법',ic:'mg_mh',max:5,d:()=>`꽃잎 검기 ${P.mh?P.mh+'단계 → ':''}${(P.mh||0)+1}단계 (범위·피해 증가, 주기 단축)`,ap:()=>{P.mh=(P.mh||0)+1;}},
+ py:{name:'폭우이화침',ic:'mg_py',max:5,d:()=>`바늘 ${P.py?(8+3*P.py)+'개 → ':''}${11+3*(P.py||0)}개 (주기 단축)`,ap:()=>{P.py=(P.py||0)+1;}},
+ gj:{name:'금종조',ic:'mg_gj',max:5,d:()=>`보호막 재생 ${P.gj?Math.max(8,20-3*(P.gj-1))+'초 → ':''}${Math.max(8,20-3*(P.gj||0))}초마다`,ap:()=>{P.gj=(P.gj||0)+1;if(P.gj===1)P.gjT=1;}},
+ nj:{name:'뇌전검',ic:'mg_nj',max:5,d:()=>`번개가 ${P.nj?(3+P.nj)+'명 → ':''}${4+(P.nj||0)}명까지 튄다 (피해 증가, 주기 단축)`,ap:()=>{P.nj=(P.nj||0)+1;}},
+ hy:{name:'혈영보',ic:'mg_hy',max:5,d:()=>`대시 잔상 ${P.hy?P.hy+'단계 → ':''}${(P.hy||0)+1}단계 (피해·지속 증가)`,ap:()=>{P.hy=(P.hy||0)+1;}}};
+function discApply(){const E=DISC.eq();P.disc=1;P.ups=new Array(30).fill(0);$('#ultBtn').style.display='none';
+  if(P.sect==='hwasan'){P.range=58;P.swing=0.8;P.targets=2;P.mdmg=0.85;}else{P.rate=1.0;P.ddm=0.85;}
+  P.sim=E.sim;P.tnT=40;if(E.sim==='hw')P.bonus+=0.10;if(E.sim==='tc'){P.maxHp++;P.hp++;P.swing*=.92;P.rate*=.92;}
+  const pool=[];let i=0;for(const k of (P.sect==='hwasan'?[0,1,6]:[0,1]))pool.push({u:UPS[P.sect][k],i:i++});
+  for(const id of E.ext){const m=MUG[id];if(!m||!DISC.own(id))continue;if(m.ln&&m.ln!==DISC.line())continue;if(m.up)pool.push({u:UPS[m.up[0]][m.up[1]],i:i++});else if(NUPS[id])pool.push({u:NUPS[id],i:i++});}
+  P.pool=pool;}
+function discDrop(e,d){const D=DISC.load();for(const k of ['nj','hy']){if(DISC.own(k))continue;const m=MUG[k];if(m.ln&&m.ln!==DISC.line())continue;const p=d.boss?0.4:d.elite?0.12:0;
+  if(p&&Math.random()<p){D.frag[k]=(D.frag[k]|0)+1;DISC.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+1;text(e.x,e.y-e.r-54,m.n+' 비급 조각 +1','#ff9ab0');SND.sfx('sfx_pickup');}}}
+function discLeaf(){const a0=Math.atan2(P.dy,P.dx),n=2+P.ny;for(let i=0;i<n;i++){const a=a0+(i/(n-1)-.5)*.8;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*380,vy:Math.sin(a)*380,life:.55,r:9,dmg:18*atkMul()*(1+.12*(P.ny-1)),pierce:2,hits:[],sh:'leaf'});}}
+function discUpdate(dt){const am=atkMul();
+  if(P.sim==='tn'){P.tnT-=dt;if(P.tnT<=0){P.tnT=40;if(P.hp<P.maxHp){P.hp++;heartKey='';text(P.x,P.y-34,'토납법 +1','#9be3b0');}}}
+  if(P.gj&&!P.shield){P.gjT=(P.gjT==null?1:P.gjT)-dt;if(P.gjT<=0){P.shield=1;ring(P.x,P.y,30,10,.35,'#ffd36b');}}
+  if(P.cj){P.cjT=(P.cjT||1)-dt;if(P.cjT<=0){P.cjT=Math.max(2.2,5-.6*(P.cj-1));const tg=nearest(260);const x=tg?tg.x:P.x+P.dx*80,y=tg?tg.y:P.y+P.dy*80;G.dz.push({x,y,r:42+6*P.cj,t:4,k:0,kind:'cj',seed:Math.random()*1000});SND.sfx('sfx_dart',{vol:.35,rate:.7});}}
+  if(P.mh){P.mhT=(P.mhT||1.5)-dt;if(P.mhT<=0){P.mhT=Math.max(2,4.5-.5*(P.mh-1));const R=90+14*P.mh;SND.sfx('sfx_sword_spin',{vol:.5,rate:1.2});ring(P.x,P.y,10,R,.45,'#ff9ac0');
+    for(let q=0;q<26;q++){const a=q/26*6.283;part(P.x+Math.cos(a)*20,P.y+Math.sin(a)*20,Math.cos(a)*R*2.2,Math.sin(a)*R*2.2,.45,q%3?'#ff9ac0':'#ffffff',3);}
+    query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,30*am*(1+.2*(P.mh-1)),e.x-P.x,e.y-P.y,140,false,true,true);}}}
+  if(P.py){P.pyT=(P.pyT||1.2)-dt;if(P.pyT<=0){P.pyT=Math.max(1.6,3.5-.35*(P.py-1));const tg=nearest(520);const b=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=8+3*P.py;SND.sfx('sfx_dart',{vol:.5,rate:1.3});
+    for(let i=0;i<n;i++){const a=b+(i/(n-1)-.5)*1.1+rand(-.04,.04),sp=rand(520,640);G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,r:6,dmg:12*am*(1+.15*(P.py-1)),pierce:1,hits:[],sh:'needle'});}}}
+  if(P.nj){P.njT=(P.njT||1)-dt;if(P.njT<=0){P.njT=Math.max(1.4,3.2-.35*(P.nj-1));let cur=nearest(320);if(cur){SND.sfx('sfx_sword_energy',{vol:.45,rate:1.5});let px=P.x,py=P.y-10;const ids=[];const n=3+P.nj;
+    for(let k=0;k<n&&cur;k++){G.bolts.push({x0:px,y0:py,x1:cur.x,y1:cur.y-8,t:.22});damage(cur,28*am*(1+.2*(P.nj-1)),cur.x-px,cur.y-py,80,false,false,true);cur.stun=Math.max(cur.stun||0,.15);ids.push(cur.id);px=cur.x;py=cur.y-8;
+      let nb=null,bd=170*170;query(px,py,170,tmp);for(const o of tmp){if(o.dead||ids.includes(o.id))continue;const d2=(o.x-px)**2+(o.y-py)**2;if(d2<bd){bd=d2;nb=o;}}cur=nb;}}}}
+  if(P.hy&&P.dashT>0){P.hyk=(P.hyk||0)-dt;if(P.hyk<=0){P.hyk=.03;G.dz.push({x:P.x,y:P.y+6,r:26,t:.9+.15*P.hy,k:0,kind:'hy'});}}
+  let j=0;for(const z of G.dz){z.t-=dt;z.k-=dt;if(z.k<=0){z.k=z.kind==='hy'?.25:.5;query(z.x,z.y,z.r,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-z.x,e.y-z.y)>z.r+e.r)continue;
+      if(z.kind==='cj'){damage(e,(6+4*P.cj)*am,0,0,0,false,false,true);e.slT=.6;}else damage(e,(12+6*P.hy)*am,0,0,0,false,false,true);}}if(z.t>0)G.dz[j++]=z;}G.dz.length=j;
+  j=0;for(const p of G.np){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;let alive=p.life>0;if(alive){query(p.x,p.y,p.r+4,tmp);for(const e of tmp){if(e.dead||p.hits.includes(e.id))continue;
+      if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+p.r)**2){damage(e,p.dmg,p.vx,p.vy,50,false,false,true);p.hits.push(e.id);if(--p.pierce<=0){alive=false;break;}}}}if(alive)G.np[j++]=p;}G.np.length=j;
+  j=0;for(const b of G.bolts){b.t-=dt;if(b.t>0)G.bolts[j++]=b;}G.bolts.length=j;}
+function discRender(vis){if(!P||!P.disc)return;
+  for(const z of G.dz){if(!vis(z.x,z.y))continue;const a=Math.min(1,z.t/.4);
+    if(z.kind==='cj'){ctx.globalAlpha=.18*a;ctx.fillStyle='#9aa0b0';ctx.beginPath();ctx.ellipse(z.x,z.y,z.r,z.r*.55,0,0,6.283);ctx.fill();ctx.globalAlpha=.95*a;ctx.fillStyle='#e2e6ee';let sd=z.seed;
+      for(let q=0;q<10+P.cj*2;q++){sd=(sd*9301+49297)%233280;const rr=sd/233280*z.r*.9,aa=q*2.4,x=z.x+Math.cos(aa)*rr,y=z.y+Math.sin(aa)*rr*.55;ctx.fillRect(x-3,y-.5,6,1.5);ctx.fillRect(x-.5,y-3,1.5,6);}}
+    else{ctx.globalAlpha=.42*a;ctx.fillStyle='#c8323c';ctx.beginPath();ctx.ellipse(z.x,z.y,z.r,z.r*.5,0,0,6.283);ctx.fill();}}
+  ctx.globalAlpha=1;
+  for(const p of G.np){if(!vis(p.x,p.y))continue;if(p.sh==='needle'){ctx.strokeStyle='#eef4ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-p.vx*.03,p.y-p.vy*.03);ctx.lineTo(p.x,p.y);ctx.stroke();}
+    else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.globalAlpha=.85;ctx.fillStyle='#7fd04f';ctx.beginPath();ctx.ellipse(0,0,11,4.5,0,0,6.283);ctx.fill();ctx.fillStyle='#eaffd0';ctx.fillRect(-9,-.6,18,1.2);ctx.restore();ctx.globalAlpha=1;}}
+  for(const b of G.bolts){ctx.globalAlpha=Math.min(1,b.t/.12);ctx.strokeStyle='#9fd8ff';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(b.x0,b.y0);for(let i=1;i<6;i++){const t=i/6;ctx.lineTo(b.x0+(b.x1-b.x0)*t+rand(-9,9),b.y0+(b.y1-b.y0)*t+rand(-9,9));}ctx.lineTo(b.x1,b.y1);ctx.stroke();ctx.lineWidth=1.2;ctx.strokeStyle='#ffffff';ctx.stroke();}
+  ctx.globalAlpha=1;
+  if(P.shield){ctx.globalAlpha=.4+.15*Math.sin(G.t*6);ctx.strokeStyle='#ffd36b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(P.x,P.y-12,26,0,6.283);ctx.stroke();ctx.globalAlpha=.12;ctx.fillStyle='#ffd36b';ctx.fill();ctx.globalAlpha=1;}}
+function discUI(){const D=DISC.load(),E=D.eq,B=$('#mgBody');B.textContent='';const line=DISC.line(),ng=DISC.ng();
+  const h=t=>{const e=document.createElement('h3');e.textContent=t;B.append(e);};
+  const top=document.createElement('div');top.className='dtop';
+  const ub=document.createElement('button');ub.className='duse'+(D.use?' on':'');ub.textContent=D.use?'✔ 내 제자로 출전 중':'내 제자로 출전하기';ub.addEventListener('click',()=>{DISC.setUse(!D.use);SND.sfx('sfx_click');discUI();lobbyInfo();});
+  const ngb=document.createElement('span');ngb.className='dng';ngb.innerHTML='내공 <b>'+ng+' / '+NGMAX+'</b>';top.append(ub,ngb);B.append(top);
+  const slots=document.createElement('div');slots.className='dslots';
+  const slot=(lab,k,empty)=>{const d=document.createElement('div');d.className='dslot'+(k?'':' empty');const im=document.createElement('img');if(k)im.src=SKI[icOf(k)];else im.alt='';
+    const t=document.createElement('small');t.textContent=lab;const n=document.createElement('b');n.textContent=k?MUG[k].n:empty;d.append(t,k?im:document.createElement('i'),n);
+    if(k&&MUG[k].t==='ext')d.addEventListener('click',()=>{E.ext=E.ext.filter(x=>x!==k);DISC.save();SND.sfx('sfx_click');discUI();});slots.append(d);};
+  slot('주무공',E.main);for(let i=0;i<3;i++)slot('외공 '+(i+1),E.ext[i],'비어 있음');slot('심법',E.sim);B.append(slots);
+  const note=document.createElement('p');note.className='dnote';note.textContent='주무공이 기본 공격을 정하고, 외공은 레벨업 때 선택지로 나옵니다. 장착한 외공을 누르면 해제됩니다. 지금 계열: '+(line==='sword'?'검':'암기');B.append(note);
+  const row=(k)=>{const m=MUG[k],own=DISC.own(k),r=document.createElement('div');const eqd=E.main===k||E.sim===k||E.ext.includes(k);r.className='mgrow'+(eqd?' done':'');
+    const im=document.createElement('img');im.src=SKI[icOf(k)];im.alt='';const b=document.createElement('b');b.textContent=m.n;
+    b.insertAdjacentHTML('beforeend','<span class="dgr '+DGK[m.g]+'">'+DGR[m.g]+'</span><span class="dty">'+(m.t==='sim'?'심법':m.t==='main'?'주무공':'외공')+(m.ln?' · '+(m.ln==='sword'?'검':'암기'):'')+(m.cost?' · 내공 '+m.cost:'')+'</span>');
+    const sp=document.createElement('span');let how='';if(!own){if(m.buy)how=' · 상점가 '+(m.buy[0]==='gold'?'은자 ':'금자 ')+fmt(m.buy[1]);else if(m.frag)how=' · 비급 조각 '+(D.frag[k]|0)+'/'+m.frag+' (정예·보스, 내 제자로 출전 시) + 은자 '+fmt(m.unlock[1]);else if(m.ref)how=' · 비급 개방 필요 (무당파·사천당문 탭)';}
+    sp.textContent=m.d+how;const bt=document.createElement('button');let lb,dis=false,act=null;
+    if(!own){if(m.buy){const cur=m.buy[0]==='gold'?ACC.gold:ACC.geum;lb=cur>=m.buy[1]?'구매 · '+(m.buy[0]==='gold'?'은자 ':'금자 ')+fmt(m.buy[1]):(m.buy[0]==='gold'?'은자':'금자')+' 부족';dis=cur<m.buy[1];
+        act=()=>{store.set(m.buy[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.buy[1]));D.own[k]=1;DISC.save();SND.sfx('sfx_reward');devToast('',m.n+' 습득!');};}
+      else if(m.frag){const got=D.frag[k]|0,ok=got>=m.frag&&ACC.gold>=m.unlock[1];lb=got<m.frag?'조각 '+got+'/'+m.frag:ok?'해방 · 은자 '+fmt(m.unlock[1]):'은자 부족';dis=!ok;
+        act=()=>{store.set('gh-gold',String(ACC.gold-m.unlock[1]));D.frag[k]=got-m.frag;D.own[k]=1;DISC.save();SND.sfx('sfx_level_up');devToast('',m.n+' 해방!');};}
+      else{lb='미개방';dis=true;}}
+    else if(eqd){lb=m.t==='ext'?'해제':'장착 중';dis=m.t!=='ext';act=()=>{E.ext=E.ext.filter(x=>x!==k);};}
+    else if(m.t==='main'){lb='장착';act=()=>{E.main=k;E.ext=E.ext.filter(x=>!MUG[x].ln||MUG[x].ln===m.ln);};}
+    else if(m.t==='sim'){const need=ng-((MUG[E.sim]&&MUG[E.sim].cost)||0)+(m.cost||0);lb=need>NGMAX?'내공 부족':'장착';dis=need>NGMAX;act=()=>{E.sim=k;};}
+    else{if(m.ln&&m.ln!==line){lb=(m.ln==='sword'?'검':'암기')+' 전용';dis=true;}else if(E.ext.length>=3){lb='칸 부족';dis=true;}else if(ng+(m.cost||0)>NGMAX){lb='내공 부족';dis=true;}else{lb='장착';act=()=>{E.ext.push(k);};}}
+    bt.textContent=lb;bt.disabled=dis;if(!dis&&!own)bt.classList.add('ready');bt.addEventListener('click',()=>{if(dis||!act)return;act();DISC.save();if(own)SND.sfx('sfx_click');mgRender();lobbyInfo();});r.append(im,b,sp,bt);B.append(r);};
+  h('주무공');Object.keys(MUG).filter(k=>MUG[k].t==='main').forEach(row);
+  h('외공');Object.keys(MUG).filter(k=>MUG[k].t==='ext').sort((a,b)=>MUG[a].g-MUG[b].g).forEach(row);
+  h('심법');Object.keys(MUG).filter(k=>MUG[k].t==='sim').sort((a,b)=>MUG[a].g-MUG[b].g).forEach(row);}
 let mgSect='hwasan';
 function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.gold);$('#mgGeum').textContent=fmt(ACC.geum);$('#mgScroll').textContent=fmt(ACC.scroll);
-  document.querySelectorAll('.mgtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));
+  document.querySelectorAll('.mgtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));if(s==='disc'){discUI();return;}
   const B=$('#mgBody');B.textContent='';const h=t=>{const e=document.createElement('h3');e.textContent=t;B.append(e);};
   const row=(ic,title,tag,desc,btn,dis,done,extra)=>{const r=document.createElement('div');r.className='mgrow'+(done?' done':'');const im=document.createElement('img');im.src=SKI[ic];im.alt='';const b=document.createElement('b');b.textContent=title;if(tag)b.insertAdjacentHTML('beforeend',tag);const sp=document.createElement('span');sp.textContent=desc;const bt=document.createElement('button');bt.textContent=btn;bt.disabled=!!dis;r.append(im,b,sp,bt);B.append(r);return bt;};
   h('기본 무공 강화 · 비급 조각');
@@ -1140,7 +1270,7 @@ function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.
     const lb=ok?'개방됨':got<m.need?'조각 '+got+'/'+m.need:cur<m.cost[1]?cn+' 부족':'개방 · '+cn+' '+fmt(m.cost[1]);
     const bt=row(m.ic,m.name,tag,desc,lb,ok||got<m.need||cur<m.cost[1],ok);if(!ok&&got>=m.need&&cur>=m.cost[1])bt.classList.add('ready');
     bt.addEventListener('click',()=>{if(ok||got<m.need||cur<m.cost[1])return;store.set(m.cost[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.cost[1]));D.frag[k]=got-m.need;D.unl[k]=1;MG.save();SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');mgRender();lobbyInfo();});}}
-function openMg(){mgSect=sect;mgRender();show('#mgM',true);}
+function openMg(){mgSect=DISC.use()?'disc':sect;mgRender();show('#mgM',true);}
 document.querySelectorAll('.mgtab').forEach(t=>t.addEventListener('click',()=>{mgSect=t.dataset.s;mgRender();}));
 $('#lzMugong').addEventListener('click',openMg);
 
@@ -1210,7 +1340,7 @@ function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock
   .catch(()=>{$('#acStart').disabled=false;say('');store.set('gh-pin',pin);acNick.value=pNick.value='';finishEnter(id,nick);setTimeout(()=>banner('오프라인','서버에 연결할 수 없어 이 기기 기록으로 시작합니다'),300);});}
 function finishEnter(id,nick){store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
 /* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
-const SYNCK=['gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
+const SYNCK=['gh-mg2','gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
 let ghMute=false,ghT=0,pinCtx=null;
 const ghLogin=(id,pin)=>ghRpc('gh_login',{p_name:id,p_pin:pin});
 function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}return o;}
@@ -1259,7 +1389,7 @@ $('#pAgree').addEventListener('click',()=>setAgree(!agreed));$('#pTerms').addEve
 $('#pzStart').addEventListener('click',startGame);
 $('#pzRank').addEventListener('click',()=>{renderBoards();show('#rankM',true);});
 $('#pzSkill').addEventListener('click',()=>openMg());
-document.querySelectorAll('.lzs2,.lzs3').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
+document.querySelectorAll('.lzs2,.lzs3').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);DISC.setUse(0);lobbyInfo();}));
 $('#pzDex').addEventListener('click',()=>show('#dex',true));
 
 [acId,acNick].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}}));
@@ -1268,12 +1398,12 @@ $('#lzDex').addEventListener('click',()=>show('#dex',true));
 const BIGI={};
 function lobbyInfo(){$('#nm').value=ACC.id;$('#lzName').textContent=ACC.id||'무명객';$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
   const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);$('#lzGeum').textContent=fmt(ACC.geum);$('#lzScroll').textContent=fmt(ACC.scroll);
-  $('#lzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
-  document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=sect==='dang'?'사천당문 · 암기':'무당파 · 태극검';
+  $('#lzSectN').textContent=discLabel();
+  document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=discLabel();
   $('#pzName').textContent='Lv.'+a.L+' '+(ACC.id||'무명객');$('#pzSub').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);$('#pzGold').textContent=fmt(ACC.gold);$('#pzGeum').textContent=fmt(ACC.geum);$('#pzScroll').textContent=fmt(ACC.scroll);
   const pc=$('#lzPf'),g=pc.getContext('2d');const draw=im=>{g.clearRect(0,0,160,160);g.imageSmoothingEnabled=true;const k=230/im.height;g.drawImage(im,80-im.width*k/2,-8,im.width*k,im.height*k);};
   const draw2=im=>{draw(im);const p2=$('#pzPf');if(p2){const g2=p2.getContext('2d');g2.clearRect(0,0,160,160);g2.drawImage(pc,0,0);}};if(BIGI[sect])draw2(BIGI[sect]);else loadImg(PASSETS[sect+'_big']).then(im=>{BIGI[sect]=im;draw2(im);}).catch(()=>{});}
-document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);lobbyInfo();}));
+document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);DISC.setUse(0);lobbyInfo();}));
 let heroOn=false;function heroLoop(){if(heroOn)return;heroOn=true;const c=$('#lzHero'),g=c.getContext('2d');
   const tick=t=>{if(!$('#lobby').classList.contains('on')){heroOn=false;return;}g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;const PS=PSPR[sect];
     if(PS){const fr=PS.idle[((t/1000*4)|0)%PS.idle.length],k=4;g.globalAlpha=.45;g.fillStyle='#000';g.beginPath();g.ellipse(160,282,62,12,0,0,6.283);g.fill();g.globalAlpha=1;g.drawImage(fr.n,160-PS.ax*k,286-PS.h*k,PS.w*k,PS.h*k);}
