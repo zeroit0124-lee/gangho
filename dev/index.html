@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>강호생존기</title>
+<meta name="description" content="사방에서 몰려드는 적을 베고 살아남는 무협 로그라이크 웹 게임">
+<meta property="og:title" content="강호생존기">
+<meta property="og:description" content="화산파의 검, 사천당문의 암기로 얼마나 버틸 수 있을까?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밤의 강호, 먹과 붉은 낙관.
+   IDEA: 무협지 표지 + 도트 액션.
+   PICTURE: 붉은 달 아래 산수, 도트 협객 두 명.
+   COLOUR and TYPE: 먹색 바탕, 낙관 빨강, 매화 분홍, 금색 / 나눔명조 + 본고딕.
+   LAYOUT: 화면 전체가 게임 무대, 위에 메뉴와 HUD가 겹친다. */
+:root{color-scheme:dark;--ink:#0e0f13;--ink2:#16171d;--paper:#ece3d0;--mute:#a9a293;--red:#c8323c;--gold:#e2b552;--plum:#f08ca0;--jade:#57b38a;--line:rgba(236,227,208,.16)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden;container:stage/size;background:#1d2620;touch-action:none;user-select:none;-webkit-user-select:none}
+#rotTip{display:none;position:absolute;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,7,16,.94);color:#f1d48a;font:800 20px 'Nanum Myeongjo',serif;text-align:center;padding:24px}
+#rotTip svg{width:72px;height:72px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,8,.55) 100%)}
+.screen{position:absolute;inset:0;display:none;overflow:auto}
+.screen.on{display:block}
+.modal.on{display:flex;flex-direction:column;align-items:center;background:rgba(8,9,12,.74);padding:16px}
+.modal.on>.card{margin:auto 0;flex:0 0 auto}
+.serif{font-family:"Nanum Myeongjo",serif}
+
+/* title */
+#title{background:radial-gradient(circle at 80% 20%,#c8323c 0 64px,rgba(200,50,60,.22) 66px,transparent 230px),linear-gradient(#171b25,#0e0f13 75%)}
+#title svg.mt{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;pointer-events:none}
+.tw{position:relative;max-width:1120px;margin:0 auto;min-height:100%;padding:clamp(20px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-content:center}
+.seal{display:inline-block;margin:0 0 10px;padding:4px 8px;border:2px solid var(--red);color:var(--red);font:800 15px "Nanum Myeongjo",serif;letter-spacing:.12em;transform:rotate(-2deg)}
+h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:balance;text-shadow:0 4px 0 #000}
+.sub{margin:10px 0 22px;color:var(--mute);max-width:34em}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.fld input{width:100%;max-width:360px;height:48px;padding:0 14px;font:700 17px "Noto Sans KR",sans-serif;color:var(--paper);background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:8px}
+.sects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.sect{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;text-align:left;padding:12px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.03)}
+.sect canvas{grid-row:1/4;width:72px;height:96px;image-rendering:pixelated;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.08),transparent 70%)}
+.sect b{font:800 20px "Nanum Myeongjo",serif}
+.sect small{color:var(--gold);font-size:13px}
+.sect p{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.sect[aria-pressed=true]{border-color:var(--red);background:rgba(200,50,60,.14)}
+.go{height:52px;padding:0 28px;border:0;border-radius:10px;background:var(--red);font:800 19px "Nanum Myeongjo",serif;box-shadow:0 4px 0 #6d1219}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #6d1219}
+.ghost{height:52px;padding:0 22px;border:1px solid var(--line);border-radius:10px;background:transparent}
+.keys{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.rank{align-self:center;background:rgba(14,15,19,.78);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+.rank h2,.card h3{margin:0 0 4px;font:800 22px "Nanum Myeongjo",serif}
+.mine{margin:0 0 10px;font-size:14px;color:var(--gold);min-height:1.4em}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--line)}
+.board li:first-child{border-top:0}
+.board .rk{font:800 17px "Nanum Myeongjo",serif;color:var(--mute);text-align:center}
+.board li:nth-child(1) .rk{color:var(--gold)}
+.board li:nth-child(2) .rk{color:#d6d6de}
+.board li:nth-child(3) .rk{color:#d08a55}
+.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm small{display:block;font-size:13px;color:var(--mute)}
+.board .sc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board li.me{background:rgba(226,181,82,.1);border-radius:6px}
+.board li.empty{display:block;color:var(--mute);font-size:14px;padding:12px 4px}
+.bstat{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.formula{margin:10px 0 0;font-size:13px;color:var(--mute)}
+
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ig{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}.ig canvas{grid-row:1/3;width:40px;height:40px;image-rendering:pixelated}.ig b{font-size:14px}.ig small{font-size:13px;color:var(--mute)}.ig>div{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}.ig i{white-space:nowrap;font-style:normal;font-size:12px;font-weight:800;padding:1px 6px;border:1px solid currentColor;border-radius:4px;justify-self:start}
+/* hud */
+#hud{position:absolute;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+.xp{height:8px;background:rgba(0,0,0,.55)}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9c76,#a6edc9)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;text-shadow:0 1px 2px #000,0 0 6px #000}
+.hl{display:flex;flex-direction:column;gap:4px}
+#hearts{display:flex;flex-wrap:wrap;gap:3px;max-width:200px}
+#hearts svg{width:22px;height:19px}
+.hrt{display:inline-block;width:26px;height:26px;background:var(--heart) -104px 0/130px 26px no-repeat;image-rendering:pixelated}.hrt.e{background-position:0 0}
+.lv{font:800 16px "Nanum Myeongjo",serif}
+.hc{text-align:center;font:800 18px "Nanum Myeongjo",serif}
+.hc span{display:block}
+.hc #time{font:700 22px "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px}
+.hr b{font-size:17px;font-variant-numeric:tabular-nums}
+#pauseBtn{pointer-events:auto;width:44px;height:44px;margin-top:4px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.5);font-weight:700}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
+.buff{padding:2px 8px;border-radius:99px;font-size:13px;background:rgba(0,0,0,.6);border:1px solid currentColor}
+#ultBtn{pointer-events:auto;position:absolute;right:max(24px,calc(env(safe-area-inset-right) + 6px));bottom:max(118px,calc(env(safe-area-inset-bottom) + 100px));width:72px;height:72px;border-radius:50%;border:3px solid #3a2a50;color:#fff;display:grid;place-content:center;line-height:1;background:conic-gradient(rgba(0,0,0,.72) calc(var(--cd,1)*360deg),transparent 0),var(--ulti,none) center/cover,#6b3c8f;box-shadow:0 4px 0 #2a1a3a,0 0 0 4px rgba(0,0,0,.35);touch-action:none}
+#ultBtn b{display:none}#ultBtn small{font-size:12px;margin-top:38px;font-weight:700;text-shadow:0 1px 2px #000,0 0 4px #000}
+#ultBtn.ready{border-color:var(--gold);animation:ultp 1s ease-in-out infinite}
+@keyframes ultp{50%{box-shadow:0 4px 0 #2a1a3a,0 0 0 4px rgba(0,0,0,.35),0 0 22px 6px rgba(242,201,74,.75)}}
+@media(prefers-reduced-motion:reduce){#ultBtn.ready{animation:none}}
+#dashBtn{pointer-events:auto;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;border:3px solid #6d1219;color:#fff;display:grid;place-content:center;gap:0;background:conic-gradient(rgba(0,0,0,.72) calc(var(--cd,0)*360deg),transparent 0),var(--dashi,none) center/cover,var(--red);box-shadow:0 4px 0 #6d1219,0 0 0 4px rgba(0,0,0,.35);touch-action:none;line-height:1}
+#dashBtn b{display:none}
+#dashBtn small{font-size:13px;margin-top:46px;font-weight:700;text-shadow:0 1px 2px #000,0 0 4px #000}
+#dashBtn.ready{border-color:var(--gold)}
+#dashBtn:active{transform:translateY(2px)}
+#bossbar{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:min(440px,72%);display:none;text-align:center;text-shadow:0 1px 3px #000}
+#bossbar.on{display:block}
+#bossbar b{font:800 16px "Nanum Myeongjo",serif;color:#ff8a8a}
+#bossbar div{height:10px;border:1px solid #000;background:rgba(0,0,0,.6);margin-top:3px}
+#bossbar i{display:block;height:100%;background:linear-gradient(90deg,#8d1520,#e0414f)}
+#banner{position:absolute;left:0;right:0;top:26%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 3px 0 #000,0 0 18px #000}
+#banner b{display:block;font:800 clamp(30px,6vw,46px)/1.1 "Nanum Myeongjo",serif}
+#banner span{display:block;margin-top:6px;font-size:16px;color:var(--gold)}
+#banner.show{animation:ban 2.2s ease-out forwards}
+@keyframes ban{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+
+/* modals */
+.card{width:100%;max-width:760px;background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{margin:0;font:800 clamp(28px,5vw,40px)/1.1 "Nanum Myeongjo",serif}
+.card .lead{margin:6px 0 18px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;min-height:180px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.03)}
+.opt:hover,.opt:focus-visible{border-color:var(--gold);background:rgba(226,181,82,.08)}
+.opt .hz{width:46px;height:46px;display:grid;place-items:center;background:var(--red);color:#fff;font:800 26px "Nanum Myeongjo",serif;border-radius:6px}
+.opt b{font:800 20px "Nanum Myeongjo",serif}
+.opt span{font-size:14px;color:var(--mute)}
+.opt em{margin-top:auto;font-style:normal;font-size:13px;color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:rgba(255,255,255,.04);border-radius:10px;padding:10px;text-align:center}
+.stats small{display:block;font-size:13px;color:var(--mute)}
+.stats b{font-size:19px;font-variant-numeric:tabular-nums}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.big b{font:800 clamp(32px,6vw,44px) "Nanum Myeongjo",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.card h3{margin-top:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@container stage (max-width:820px){.tw{grid-template-columns:minmax(0,1fr)}.rank{align-self:start}}
+@container stage (max-width:600px){.sects,.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.opt span{flex-basis:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hc{font-size:15px}.hc #time{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#banner.show{animation-duration:1.6s}}
+.opt .hzi{width:64px;height:53px;border-radius:8px;box-shadow:0 0 0 2px #b8954c,0 3px 8px rgba(0,0,0,.5);object-fit:cover}
+.sktabs{display:flex;gap:8px;margin:10px 0 12px}.sktab{padding:6px 16px;border-radius:99px;border:1px solid rgba(226,181,82,.5);background:transparent;color:#cfc6b0;font-weight:700}
+.sktab[aria-selected=true]{background:#7a1f26;color:#fff3d6;border-color:#e2b552}
+.sklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;max-height:52vh;overflow:auto}
+.skc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px;border-radius:10px;border:1px solid rgba(226,181,82,.25);background:rgba(255,255,255,.03)}
+.skc img{grid-row:1/3;width:64px;height:53px;border-radius:8px;box-shadow:0 0 0 2px #b8954c}
+.skc b{font:800 16px "Nanum Myeongjo",serif;color:#f6e7c2}.skc b i{font:700 11px "Noto Sans KR",sans-serif;font-style:normal;color:#e2b552;margin-left:6px}
+.skc span{font-size:13px;color:#b9b0a0;line-height:1.4}
+
+@container stage (max-height:560px){.modal.on{padding:8px}.card{padding:12px 16px;border-radius:12px}.card h2{font-size:24px}.card .seal{margin-bottom:4px}.card .lead{margin:2px 0 8px;font-size:13px}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0;gap:6px}.stats div{padding:5px}.stats b{font-size:16px}.big{padding:6px 0}.big b{font-size:28px}
+ #boardO,#over h3{display:none}#osave{margin:4px 0 0;font-size:12px}#oreward{margin:4px 0 0;font-size:13px}.btns{margin-top:8px}.opt{min-height:0;padding:10px}.opts{gap:8px}.zterms,.sklist{max-height:52vh}}
+
+@container stage (orientation:portrait) and (max-height:900px){.card{padding:14px 16px}.card h2{font-size:24px}.card .lead{margin:2px 0 8px;font-size:13px}
+ .opts{grid-template-columns:minmax(0,1fr);gap:8px}.opt{min-height:0;padding:10px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}.opt .hzi{width:48px;height:40px}.opt b{font-size:17px}.opt span{flex-basis:100%;font-size:13px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.stats div{padding:6px}.big{padding:8px 0}.big b{font-size:30px}#boardO{max-height:150px;overflow:auto}.btns{margin-top:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pv2{display:none;position:absolute;inset:0;container-type:size;overflow:hidden}
+@container stage (orientation:portrait){#lobby>.pv2{display:block}}
+.p2bg{position:absolute;inset:0;background-size:cover;background-position:center 40%}
+.p2shade{position:absolute;inset:0;background:linear-gradient(rgba(6,8,18,.75),transparent 26%,transparent 58%,rgba(6,8,18,.85) 80%)}
+.pv2 button{position:absolute;padding:0;border:0;background:transparent;line-height:0}
+.pv2 button>img{width:100%;height:auto;display:block;transition:filter .15s,transform .15s}
+.pv2 button:hover>img,.pv2 button:focus-visible>img{filter:brightness(1.18) drop-shadow(0 0 1.4cqw rgba(255,210,120,.75));outline:0}
+.pv2 button:active>img{transform:scale(.96)}
+.pv2 .chip{position:absolute;right:2%;top:0;padding:.3cqw 1.2cqw;border-radius:99px;background:rgba(14,10,24,.88);border:1px solid rgba(226,181,82,.75);color:#f1d48a;font:700 max(8px,2.2cqw)/1.3 "Noto Sans KR",sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
+.p2prof{position:absolute;left:3cqw;top:3cqw;width:62cqw;aspect-ratio:250/72;line-height:1.2}
+.p2prof img{position:absolute;inset:0;width:100%;height:100%}
+#pzPf{position:absolute;left:3.5%;top:9%;width:24%;height:82%;border-radius:50%;z-index:1}
+.p2prof b{position:absolute;left:33%;right:5%;top:12%;font:800 3.9cqw "Nanum Myeongjo",serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.p2prof span{position:absolute;left:33%;right:8%;top:58%;font:700 2.8cqw "Noto Sans KR",sans-serif;color:#e2b552;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2ic{width:10cqw}
+.p2res{position:absolute;top:24cqw;width:46cqw;line-height:0}.p2res img{width:100%;height:auto}
+.p2res b{position:absolute;left:20%;right:18%;top:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;font:700 3.2cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums}
+.p2res button{right:0;top:0;width:18%;height:100%}
+.p2sys{position:absolute;right:3cqw;top:35cqw;display:flex;gap:2cqw}.p2sys button{position:relative;width:10cqw}
+.pv2 .sndT[aria-pressed=false]::after{content:'';position:absolute;left:10%;right:10%;top:50%;height:.9cqw;background:#ff5a5a;transform:rotate(-40deg);border-radius:99px}
+.p2ban{position:absolute;left:3cqw;right:3cqw;top:48cqw;display:flex;gap:3cqw}.p2ban button{position:relative;flex:1}
+.p2ban b{position:absolute;left:0;right:0;bottom:10%;text-align:center;font:800 4cqw/1 "Nanum Myeongjo",serif;color:#fff3d6;text-shadow:0 2px 3px #000,0 0 8px #000}
+#pzHero{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4cqh + 58cqw);width:60cqw;height:auto;aspect-ratio:320/300;image-rendering:pixelated;pointer-events:none}
+.lzs3{bottom:calc(4cqh + 66cqw);width:21cqw;aspect-ratio:108/113;opacity:.72;filter:saturate(.7);transition:opacity .15s,filter .15s,transform .15s}
+.lzs3 canvas{position:absolute;left:14%;top:20%;width:72%;height:70%;border-radius:50%;z-index:1}
+.lzs3 img{position:absolute;inset:0;width:100%;height:100%}
+.lzs3 b{position:absolute;left:0;right:0;top:100%;text-align:center;font:800 3.4cqw/1.4 "Nanum Myeongjo",serif;color:#e8dcc0;text-shadow:0 2px 3px #000}
+.lzs3[aria-pressed=true]{opacity:1;filter:drop-shadow(0 0 2cqw rgba(255,214,120,.85));transform:scale(1.06)}
+.lzs3[aria-pressed=true] b{color:#ffd36b}
+.p2plate{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4cqh + 45cqw);width:64cqw;line-height:0}.p2plate img{width:100%;height:auto}
+.p2plate b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 4.2cqw/1 "Nanum Myeongjo",serif;color:#f6dfa0;text-shadow:0 2px 3px #000}
+.p2rowA,.p2rowB{position:absolute;left:3cqw;right:3cqw;display:flex;justify-content:space-between;align-items:flex-end}
+.p2rowA{bottom:calc(3cqh + 21cqw)}.p2rowB{bottom:3cqh}
+.p2rowA .p2m{position:relative;width:21cqw}
+@container (min-aspect-ratio:10/19.5){.p2ban{display:none}#pzHero{width:52cqw}}.p2rowA .p2go{width:27cqw}.p2rowB .p2m{position:relative;width:18cqw}
+
+.lzresic{position:absolute;left:1%;top:4%;width:auto!important;height:92%!important}
+.lzrescap{position:absolute;left:30%;top:0;bottom:0;display:flex;align-items:center;font:700 .8cqw "Noto Sans KR",sans-serif;color:#cdbbe6}
+.p2scr{position:absolute;left:3cqw;top:35cqw;display:flex;align-items:center;gap:1.5cqw;height:9cqw;padding:0 3cqw 0 1cqw;border-radius:99px;background:rgba(12,10,22,.82);border:1px solid rgba(226,181,82,.6)}
+.p2scr img{height:8cqw;width:auto}.p2scr span{font:700 2.8cqw "Noto Sans KR",sans-serif;color:#cdbbe6}.p2scr b{font:800 3.4cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums}
+.mgcard{max-width:760px}
+.mgbal{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0;font-size:14px;color:#cfc6b0}.mgbal b{color:#ffd36b;font-variant-numeric:tabular-nums}
+.mgbody{max-height:56vh;overflow:auto;padding-right:4px}
+.mgbody h3{margin:12px 0 8px;font:800 16px "Nanum Myeongjo",serif;color:#f1d48a}
+.mgrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid rgba(226,181,82,.22);background:rgba(255,255,255,.03)}
+.mgrow img{grid-row:1/3;width:56px;height:46px;border-radius:8px;box-shadow:0 0 0 2px #b8954c}
+.mgrow b{font:800 16px "Nanum Myeongjo",serif;color:#f6e7c2}.mgrow b i{font:700 12px "Noto Sans KR",sans-serif;font-style:normal;color:#e2b552;margin-left:6px}
+.mgrow span{font-size:13px;color:#b9b0a0;line-height:1.4}
+.mgrow button{grid-row:1/3;grid-column:3;min-width:112px;padding:8px 12px;border-radius:10px;border:1px solid #b8954c;background:linear-gradient(#8a2129,#5d1218);color:#fff3d6;font-weight:800;font-size:13px;line-height:1.3}
+.mgrow button.ready{background:linear-gradient(#c9952f,#8a5a12);color:#fffbe8;box-shadow:0 0 10px #f0c24b88}
+.mgrow button:disabled{background:#2a2730;color:#8d8678;border-color:#4a4552;cursor:not-allowed}
+.mgrow.done button{background:#1f3a2a;border-color:#5fbf8a;color:#bff0d0}
+.grade{display:inline-block;padding:1px 8px;border-radius:99px;font:800 11px "Noto Sans KR",sans-serif;margin-left:6px;vertical-align:2px}
+.grade.s{background:#d9dde6;color:#2a2d35}.grade.g{background:linear-gradient(#ffe27a,#d9a21e);color:#3b2504}
+.mgpips{display:inline-flex;gap:3px;margin-left:8px;vertical-align:1px}.mgpips i{width:8px;height:8px;border-radius:2px;background:#3a3542}.mgpips i.on{background:#ffd36b}
+
+.lbtabs{display:flex;gap:4px;margin:0 0 6px}.lbtab{flex:1;padding:3px 0;border-radius:99px;border:1px solid rgba(226,181,82,.45);background:rgba(10,8,18,.5);color:#cfc6b0;font:700 max(10px,.8cqw) "Noto Sans KR",sans-serif}
+.lbtab[aria-selected=true]{background:#7a1f26;color:#fff3d6;border-color:#e2b552}
+#rankM .lbtab{font-size:13px;padding:6px 0}
+.board li.sep{justify-content:center;color:#8d8678;padding:2px 0;border:0;background:none}
+.board li.me{outline:1px solid rgba(255,211,107,.7)}
+
+/* start & lobby (rebuild) */
+.pv,.pvb{display:none}
+.pv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*449/787));container-type:inline-size}
+.pvb{position:absolute;inset:-40px;background-position:center;background-size:cover;filter:blur(18px) brightness(.5)}
+@container stage (orientation:portrait){#start>.sz,#lobby>.lz,#start>.z-blur,#lobby>.z-blur{display:none}.pv,.pvb{display:block}}
+.pv .z-in{font-size:3.4cqw;padding:0 2cqw;background:#151826;border-radius:1cqw}
+.pv .z-msg{font-size:3cqw}
+.pv .z-hs{border-radius:2.5cqw}
+.pv .z-toast{font-size:max(12px,3.4cqw);padding:2cqw 5cqw;top:45%}
+.p-agree{display:flex;align-items:center;gap:2cqw;padding:0 1cqw!important}
+.p-box{flex:0 0 auto;width:5cqw;height:5cqw;border-radius:.8cqw;background:#11131d;box-shadow:inset 0 0 0 .4cqw #b8954c;display:grid;place-items:center}
+#pAgree[aria-checked=true] .p-box::after{content:'';width:2.4cqw;height:1.3cqw;border:solid #ffd36b;border-width:0 0 .7cqw .7cqw;transform:translateY(-.4cqw) rotate(-45deg)}
+.p-agree span,.p-lab span{background:#141726;color:#e8dcc0;font:700 3.3cqw "Noto Sans KR",sans-serif;padding:.4cqw 1.5cqw;border-radius:1cqw}
+.p-lab{display:grid;place-items:center}.p-lab span{background:#20170f;color:#f1d48a}
+.p-snd{position:absolute;right:3%;top:2%;width:11cqw;height:11cqw;border-radius:50%;border:.5cqw solid #b8954c;background:rgba(14,12,24,.8);display:grid;place-items:center;padding:1.8cqw}
+.p-snd svg{width:100%;height:100%}
+.p-snd[aria-pressed=false] .w{display:none}.p-snd[aria-pressed=false]::after{content:'';position:absolute;left:20%;right:20%;top:50%;height:.8cqw;background:#ff5a5a;transform:rotate(-40deg)}
+.pv .sndT[aria-pressed=false]:not(.p-snd)::after{content:'';position:absolute;left:15%;right:15%;top:50%;height:.8cqw;background:#ff5a5a;transform:rotate(-40deg);border-radius:99px}
+.p-prof{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:.3cqw;padding:0 1.5cqw;background:linear-gradient(90deg,#12131f,#191a2a);border-radius:1.5cqw;line-height:1.2}
+.p-prof b{font:800 4cqw "Nanum Myeongjo",serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-prof span{font:700 3cqw "Noto Sans KR",sans-serif;color:#e2b552;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-val{position:absolute;display:flex;align-items:center;justify-content:flex-end;padding-right:1cqw;background:#15161f;border-radius:1cqw;font:700 3cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums}
+.p-sect{position:absolute;display:flex;gap:1.2cqw}
+.lzs2{flex:1;border-radius:99px;border:.4cqw solid rgba(226,181,82,.6);background:rgba(14,12,24,.82);color:#cfc6b0;font:800 3.4cqw "Nanum Myeongjo",serif;padding:0}
+.lzs2[aria-pressed=true]{background:linear-gradient(#8a2129,#5d1218);color:#fff3d6;border-color:#ffd36b;box-shadow:0 0 3cqw rgba(255,190,90,.5)}
+
+#start,#lobby{background:#0b0d1a;overflow:hidden}
+.z-blur{position:absolute;inset:-40px;background-position:center;background-size:cover;filter:blur(20px) brightness(.5)}
+.sz,.lz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);container-type:inline-size}
+.sz{width:min(100cqw,calc(100cqh*1672/941));aspect-ratio:1672/941}
+.lz{width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9}
+@container stage (orientation:portrait){.sz{width:calc(100cqw*1672/740)}.z-in{font-size:1.7cqw}.z-msg{font-size:1.5cqw}}
+#lobby .z-blur{inset:0;filter:none;background-position:center 62%}
+#lobby .lz>.z-img{display:none}
+.z-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.z-in{position:absolute;border:0;border-radius:.3cqw;background:#14161f;color:#f3e6c6;font:500 1.45cqw "Noto Sans KR",sans-serif;padding:0 .8cqw}
+.z-in::placeholder{color:#a79d88}
+.z-in:focus{outline:2px solid #e2b552;outline-offset:1px}
+.z-hs{position:absolute;padding:0;border:0;background:transparent;border-radius:1cqw;transition:box-shadow .15s,background .15s}
+.z-hs:hover,.z-hs:focus-visible,.lzb:hover>img,.lzb:focus-visible>img{outline:0}
+.z-hs:hover,.z-hs:focus-visible{background:rgba(255,225,160,.08);box-shadow:0 0 0 2px rgba(242,201,110,.8),0 0 18px rgba(242,201,110,.35)}
+.z-go{border-radius:3cqw}
+.z-box{position:absolute;top:8%;height:84%;border-radius:.3cqw;background:#121420;box-shadow:inset 0 0 0 .18cqw #b8954c}
+#acAgree[aria-checked=true] .z-box{display:none}
+#sndBtn[aria-pressed=false]::after{content:'';position:absolute;left:18%;right:18%;top:50%;height:.35cqw;background:#ff5a5a;transform:rotate(-40deg);border-radius:99px;box-shadow:0 0 0 .12cqw #200}
+.z-msg{position:absolute;margin:0;display:flex;align-items:center;justify-content:center;font:700 1.15cqw "Noto Sans KR",sans-serif;color:#f1d48a;text-shadow:0 1px 3px #000}
+.z-msg.bad{color:#ff8f8f}.z-msg.ok{color:#9be3b8}
+.z-toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;padding:.8cqw 2cqw;border-radius:99px;background:rgba(10,8,20,.9);border:1px solid rgba(226,181,82,.6);font:700 max(12px,1.4cqw) "Noto Sans KR",sans-serif;color:#f6e7c2;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:5}
+.z-toast.on{opacity:1}
+.lzi,.lzb,.lzpf,.lzres,.lzbar,.lzplate,.lzpanel,.lzs,.lzname,.lznick,#lzHero{position:absolute}
+.lzi{display:block;height:auto;pointer-events:none}
+.lzb{padding:0;border:0;background:transparent;line-height:0}
+.lzb>img{width:100%;height:auto;display:block;transition:filter .15s,transform .15s}
+.lzb:hover>img,.lzb:focus-visible>img{filter:brightness(1.18) drop-shadow(0 0 .6cqw rgba(255,210,120,.7))}
+.lzb:active>img{transform:translateY(1px)}
+.lzb[aria-current=page]>img{filter:drop-shadow(0 0 .7cqw rgba(255,120,90,.55))}
+.lzb .chip{position:absolute;right:6%;top:-8%;padding:.12cqw .45cqw;border-radius:99px;background:rgba(14,10,24,.88);border:1px solid rgba(226,181,82,.75);color:#f1d48a;font:700 max(8px,.72cqw)/1.3 "Noto Sans KR",sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
+.lzb>.lzbadge{position:absolute;right:2%;top:-14%;width:28%;pointer-events:none;animation:none;filter:none}
+#lzPf,#lobby .lzs canvas{z-index:1}
+.lzpf{aspect-ratio:1;line-height:0}.lzpf img{position:absolute;inset:0;width:100%;height:100%}
+#lzPf{position:absolute;left:14%;top:17%;width:72%;height:72%;border-radius:50%}
+.lzname{margin:0;color:#fff3d6;font:800 1.85cqw "Nanum Myeongjo",serif;text-shadow:0 2px 3px #000,0 0 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lzname span{font:700 1.15cqw "Noto Sans KR",sans-serif;color:#e2b552}
+.lznick{margin:0;color:#d9cfee;font:500 1.05cqw "Noto Sans KR",sans-serif;text-shadow:0 1px 3px #000}
+.lzbar{line-height:0}.lzbar img{width:100%;height:auto}
+.lzfill{position:absolute;left:31.2%;top:31%;width:63.5%;height:38%;background:#17140f;border-radius:99px;overflow:hidden}
+.lzfill i{display:block;height:100%;width:0;background:linear-gradient(#ffe27a,#d9a21e);border-radius:99px}
+.lzres{line-height:0}.lzres img{width:100%;height:auto}
+.lzres b{position:absolute;left:28%;right:24%;top:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;font:700 1.12cqw "Noto Sans KR",sans-serif;color:#f6e7c2;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.lzres button{position:absolute;right:0;top:0;width:24%;height:100%;padding:0;border:0;background:transparent;border-radius:50%}
+.lzres button:hover,.lzres button:focus-visible{box-shadow:0 0 0 2px rgba(242,201,110,.8)}
+#lzHero{image-rendering:pixelated;pointer-events:none}
+.lzplate{line-height:0}.lzplate img{width:100%;height:auto}
+.lzplate b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 1.7cqw "Nanum Myeongjo",serif;color:#f6dfa0;text-shadow:0 2px 3px #000;line-height:1}
+.lzs{padding:0;border:0;background:transparent;aspect-ratio:108/113;display:block;grid-template-columns:none}
+#lobby .lzs canvas{position:absolute;left:14%;top:20%;width:72%;height:70%;border-radius:50%;object-fit:cover;background:none;grid-row:auto;image-rendering:auto}
+#lobby .lzs img{position:absolute;inset:0;width:100%;height:100%}
+#lobby .lzs b{position:absolute;left:0;right:0;top:100%;text-align:center;font:800 1.35cqw "Nanum Myeongjo",serif;color:#e8dcc0;text-shadow:0 2px 3px #000}
+#lobby .lzs{opacity:.72;filter:saturate(.7);transition:opacity .15s,filter .15s,transform .15s}
+#lobby .lzs[aria-pressed=true]{opacity:1;filter:drop-shadow(0 0 .9cqw rgba(255,214,120,.85));transform:scale(1.06)}
+#lobby .lzs[aria-pressed=true] b{color:#ffd36b}
+#lobby .lzs:hover{opacity:1}
+.lzpanel{line-height:0}.lzpanel>img{position:absolute;inset:0;width:100%;height:100%}
+.lzpanel h2{position:absolute;left:0;right:0;top:1.4%;margin:0;text-align:center;font:800 1.3cqw/1.6 "Nanum Myeongjo",serif;color:#f1d48a;text-shadow:0 1px 2px #000}
+.lzrank{position:absolute;left:8.5%;right:8.5%;top:15%;bottom:7%;overflow:auto;line-height:1.4;font-size:max(11px,1cqw);scrollbar-width:thin}
+.lzrank .mine{font-size:max(11px,1cqw);margin:0 0 .4cqw}
+.lzrank .board li{padding:.35cqw .2cqw;gap:.5cqw}
+.lzrank .board .rk{font-size:max(12px,1.1cqw)}
+.lzrank .board .nm small{font-size:max(10px,.8cqw)}
+.lzrank .bstat{font-size:max(10px,.85cqw)}
+.lzgo>img{filter:drop-shadow(0 0 1cqw rgba(255,150,80,.45))}
+@keyframes lzglow{50%{filter:drop-shadow(0 0 1.6cqw rgba(255,180,90,.85)) brightness(1.08)}}
+.lzgo>img{animation:lzglow 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.lzgo>img{animation:none}}
+.zc{border:1px solid rgba(226,181,82,.45);background:linear-gradient(#1a1626,#100e18)}
+.zc h2{color:#f1d48a}
+.zok{width:150px}
+.zterms{max-height:46vh;overflow:auto;font-size:14px;color:#d8d0c0}
+.zterms p{margin:0 0 10px}
+#oreward{margin:10px 0 0;color:#f1d48a;font-weight:700}
+#pinM{z-index:60}
+.pinc{max-width:340px;width:88%;margin:8vh auto 0;padding:22px 20px;text-align:center;background:#16130f;border:1px solid #6b5631;border-radius:14px;color:#efe3c6}
+.pinc h2{margin:0 0 8px;font-size:20px}
+.pind{font-size:13px;line-height:1.55;color:#cdbf9f;margin:0 0 14px}
+.pinin{width:160px;font-size:26px;letter-spacing:12px;text-align:center;padding:8px 6px;border-radius:10px;border:1px solid #8a6d38;background:#0c0a08;color:#ffe9b0;outline:none}
+.pinin:focus{border-color:#f0c24b;box-shadow:0 0 0 2px #f0c24b44}
+.pinmsg{min-height:18px;font-size:13px;margin:10px 0 4px;color:#e9a0a0}
+.pinmsg.ok{color:#a8e0a0}
+.pinb{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.pbtn{min-width:110px;padding:10px 14px;border-radius:10px;border:0;font-size:15px;font-weight:700;background:linear-gradient(#c94a3c,#8c2a20);color:#fff;cursor:pointer}
+.pinin::placeholder{font-size:15px;letter-spacing:2px;color:#7d6c4c}
+.pbtn{height:44px;line-height:1;box-sizing:border-box;margin:0}
+.pbtn.sub{background:#2a251e;color:#d8c9a6;border:1px solid #5a4a2e}
+.pbtn:disabled{opacity:.5}
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.duse{padding:9px 14px;border-radius:10px;border:1px solid #6b5631;background:#241e16;color:#e9dcbc;font-weight:700;cursor:pointer}
+.duse.on{background:linear-gradient(#c9952f,#8a5a12);color:#fffbe8;border-color:#f0c24b}
+.dng{font-size:13px;color:#cdbf9f}.dng b{color:#ffe6a0}
+.dslots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.dslot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;background:#1b1712;border:1px solid #4d3f27;cursor:default;min-width:0}
+.dslot img,.dslot i{width:40px;height:40px;border-radius:8px;display:block}.dslot i{border:1px dashed #5a4a2e}
+.dslot small{font-size:10px;color:#a8987a}.dslot b{font-size:11px;color:#efe3c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dslot.empty b{color:#6d6250;font-weight:400}
+.dnote{font-size:11.5px;color:#a8987a;margin:2px 0 8px;line-height:1.5}
+.dgr{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:700;vertical-align:1px}
+.dgr.g0{background:#3a352c;color:#d6ceba}.dgr.g1{background:#5a3b1c;color:#f0c08a}.dgr.g2{background:#3d4656;color:#e6eefa}.dgr.g3{background:#6a5114;color:#ffe27a}.dgr.g4{background:#6a1d12;color:#ffb08a;box-shadow:0 0 6px #ff6a4a88}
+.dty{margin-left:6px;font-size:10.5px;color:#a8987a;font-weight:400}
+#sectM{z-index:55;background:#07060c}
+#sectM .sbox{position:relative;height:100%;width:min(100%,calc(100vh*0.5628));margin:0 auto;overflow:hidden}
+#sectM .stop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(#07060ce6,#07060c00);color:#efe3c6;font-size:12px}
+#sectM .stit{font-size:16px;color:#ffe6a0}#sectM #sRes{flex:1;text-align:right}#sectM #sRes b{color:#ffe6a0}
+#sectM .sx{width:34px;height:34px;border-radius:50%;border:1px solid #6b5631;background:#1b1712;color:#efe3c6;font-size:16px;cursor:pointer}
+#sectM .smap{position:absolute;inset:0}#sectM .sbg{width:100%;height:100%;object-fit:contain;display:block}
+#sectM .smap{background:radial-gradient(#1c2340,#07060c)}
+#splots{position:absolute;inset:0}
+.splot{position:absolute;cursor:pointer}
+.splot img.bi{position:absolute;left:50%;bottom:-14%;width:128%;transform:translateX(-50%);filter:drop-shadow(0 6px 6px #0008);pointer-events:none}
+.splot.big img.bi{width:78%;bottom:-6%}
+.splot.soon img.bi{filter:grayscale(.85) brightness(.6) drop-shadow(0 6px 6px #0008)}
+.mgrow .dico{grid-row:1/3;position:relative;width:50px;height:50px;margin:4px}
+.mgrow .dico img{width:100%;height:100%;border-radius:4px;box-shadow:none;display:block}
+.mgrow .dico img.f{position:absolute;left:-15%;top:-15%;width:130%;height:130%;border-radius:0}
+.dslot img{object-fit:cover}
+.splot.lock img.bi{width:112%;bottom:-6%;opacity:.95}
+.splot .bl{position:absolute;left:50%;bottom:-2%;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:9px;background:#0d0b08d9;border:1px solid #8a6d38;color:#ffe6a0;font:700 11px/1.4 "Noto Sans KR",sans-serif;pointer-events:none}
+.splot .bl small{color:#cdbf9f;font-weight:400;margin-left:3px}
+.splot .bl.tm{border-color:#5fa0e0;color:#bfe0ff}
+.splot.empty .plus{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);white-space:nowrap;font:700 12px "Noto Sans KR",sans-serif;color:#fff3c9;background:#1b1712cc;border:1px dashed #c9a24b;border-radius:10px;padding:5px 10px;pointer-events:none}
+.splot.sel{outline:2px solid #f0c24b;outline-offset:2px;border-radius:8px}
+.spanel{position:absolute;left:0;right:0;bottom:0;z-index:4;max-height:56%;overflow:auto;background:#141109f2;border-top:1px solid #6b5631;border-radius:16px 16px 0 0;padding:12px 14px 16px;color:#efe3c6;font-size:13px;display:none}
+.spanel.on{display:block}
+.spanel h3{margin:0 0 4px;font-size:17px;color:#ffe6a0}.spanel h3 small{font-size:12px;color:#cdbf9f;margin-left:6px}
+.spanel .sd{color:#cdbf9f;font-size:12px;line-height:1.5;margin:0 0 10px}
+.spanel .sh{margin:12px 0 6px;font-size:13px;color:#f0c24b}
+.sbtn{padding:9px 12px;border-radius:10px;border:0;background:linear-gradient(#c94a3c,#8c2a20);color:#fff;font-weight:700;cursor:pointer;font-size:13px}
+.sbtn.sub{background:#2a251e;color:#d8c9a6;border:1px solid #5a4a2e}.sbtn.gold{background:linear-gradient(#c9952f,#8a5a12)}
+.sbtn:disabled{opacity:.45;cursor:default}
+.srow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:#1d1912;border:1px solid #3d3322;margin:5px 0}
+.srow b{flex:1;font-weight:700}.srow small{color:#a8987a}
+.sbar{height:5px;background:#2b2418;border-radius:3px;overflow:hidden;margin-top:3px}.sbar i{display:block;height:100%;background:#f0c24b}
+.sclose{position:absolute;right:10px;top:8px;background:none;border:0;color:#cdbf9f;font-size:18px;cursor:pointer}
+.ssel{max-width:42%;padding:7px 6px;border-radius:8px;background:#0e0c09;color:#efe3c6;border:1px solid #5a4a2e;font-size:12px}
+.srow{flex-wrap:wrap}
+.dchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.dchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;border-radius:10px;border:1px solid #4d3f27;background:#1b1712;color:#efe3c6;cursor:pointer}
+.dchip b{font-size:13px}.dchip small{font-size:10.5px;color:#a8987a}.dchip.on{border-color:#f0c24b;background:#3a2c12}
+#lobby [data-dev],#start [data-dev]{display:none!important}
+#pzBuild{display:none!important}
+.p2rowB{justify-content:center;gap:4cqw}
+.dlook{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;background:#1b1712;border:1px solid #4d3f27;margin:4px 0 8px}
+.dlook canvas{width:96px;height:96px;image-rendering:pixelated;background:radial-gradient(#3a3226,#120f0b);border-radius:10px;flex:0 0 auto}
+.dlookr{display:flex;flex-direction:column;gap:6px;min-width:0}.dlookr b{font-size:13px;color:#ffe6a0}
+.dlrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dlrow small{width:30px;color:#a8987a;font-size:11px}
+.ddye{width:24px;height:24px;border-radius:50%;border:2px solid #3a3226;cursor:pointer;padding:0}.ddye.on{border-color:#f0c24b;box-shadow:0 0 6px #f0c24b}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="vig"></div>
+
+  <div id="hud">
+    <div class="xp"><i id="xpbar"></i></div>
+    <div class="hrow">
+      <div class="hl"><div id="hearts"></div><div class="lv">Lv <span id="lv">1</span></div></div>
+      <div class="hc"><span id="wave">제 1 파</span><span id="time">00:00</span></div>
+      <div class="hr"><span>처치 <b id="kills">0</b></span><span>점수 <b id="score">0</b></span><button id="pauseBtn" aria-label="일시정지">II</button></div>
+    </div>
+    <div id="buffs"></div>
+    <button id="ultBtn" aria-label="필살기"><b id="ultHz">劍</b><small>필살기</small></button>
+    <button id="dashBtn" class="ready" aria-label="경공 - 앞으로 도약"><b>輕</b><small>경공</small></button>
+    <div id="bossbar"><b>석마령</b><div><i id="bosshp"></i></div></div>
+  </div>
+  <div id="banner"></div>
+
+  <div id="rotTip" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="#f1d48a" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a9 9 0 0 1 5-5M21 15a9 9 0 0 1-5 5"/><path d="M8 4l0 3 3 0M16 20l0-3-3 0"/></svg>휴대폰을 가로로 돌려 주세요<small style="font:500 14px 'Noto Sans KR',sans-serif;color:#cfc6e6">로비와 전투는 가로 화면 전용입니다</small></div>
+  <section id="start" class="screen on" aria-label="시작 화면">
+    <div class="z-blur" data-bg="start"></div>
+    <div class="sz">
+      <img class="z-img" data-bg="start" alt="강호생존기 시작 화면: 달밤의 무협 산수와 삿갓 협객">
+      <input id="acId" class="z-in" style="left:36.603%;top:51.753%;width:22.488%;height:4.888%" maxlength="8" placeholder="아이디 (명인록 이름 · 8자)" autocomplete="off" spellcheck="false" aria-label="아이디">
+      <button class="z-hs" id="acDup" style="left:60.885%;top:51.222%;width:8.014%;height:5.739%" aria-label="아이디 중복확인"></button>
+      <input id="acNick" class="z-in" style="left:36.603%;top:60.255%;width:22.488%;height:4.888%" maxlength="4" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="비밀번호 (숫자 4자리)" autocomplete="off" spellcheck="false" aria-label="비밀번호 4자리">
+      <p class="z-msg" id="acMsg" role="status" aria-live="polite" style="left:32.297%;top:65.887%;width:35.885%;height:3.401%"></p>
+      <button class="z-hs z-go" id="acStart" style="left:34.211%;top:69.926%;width:31.699%;height:10.202%" aria-label="게임 시작"></button>
+      <button class="z-hs" id="acAgree" role="checkbox" aria-checked="false" style="left:31.340%;top:85.228%;width:26.555%;height:4.888%" aria-label="이용약관 및 개인정보처리방침에 동의"><i class="z-box" style="left:0.90%;width:8.56%"></i></button>
+      <button class="z-hs" id="acTerms" style="left:60.167%;top:84.803%;width:8.971%;height:5.526%" aria-label="약관 자세히 보기"></button>
+      <button class="z-hs" data-dev="설정" style="left:88.397%;top:1.488%;width:4.665%;height:8.289%" aria-label="설정 (개발중)"></button>
+      <button class="z-hs sndT" id="sndBtn" aria-pressed="true" style="left:94.258%;top:1.488%;width:4.545%;height:8.289%" aria-label="소리 켜기/끄기"></button>
+      <p class="z-toast" role="status" aria-live="polite"></p>
+    </div>
+    <div class="pvb" data-bg="pstart"></div>
+    <div class="pv" style="aspect-ratio:449/787">
+      <img class="z-img" data-bg="pstart" alt="강호생존기 세로 시작 화면">
+      <p class="z-msg" id="pMsg" role="status" aria-live="polite" style="left:13.36%;top:56.16%;width:73.27%;height:3.05%"></p>
+      <input id="pId" class="z-in p-in" style="left:30.51%;top:59.72%;width:51.22%;height:4.07%" maxlength="8" placeholder="아이디 (명인록 이름 · 8자)" autocomplete="off" spellcheck="false" aria-label="아이디">
+      <input id="pNick" class="z-in p-in" style="left:30.51%;top:66.45%;width:51.22%;height:3.81%" maxlength="4" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="비밀번호 (숫자 4자리)" autocomplete="off" spellcheck="false" aria-label="비밀번호 4자리">
+      <button class="z-hs p-agree" id="pAgree" role="checkbox" aria-checked="false" style="left:37.42%;top:72.17%;width:32.07%;height:4.07%" aria-label="이용약관 및 개인정보처리방침 동의"><i class="p-box"></i><span>약관 동의</span></button>
+      <button class="z-hs z-go" id="pStart" style="left:18.93%;top:77.64%;width:63.25%;height:8.51%" aria-label="게임 시작"></button>
+      <button class="z-hs p-lab" id="pTerms" style="left:22.72%;top:89.71%;width:25.61%;height:4.07%" aria-label="약관 보기"><span>약관 보기</span></button>
+      <button class="z-hs" data-dev="계정 찾기" style="left:51.22%;top:89.71%;width:26.06%;height:4.07%" aria-label="계정 찾기 (개발중)"></button>
+      <button class="p-snd sndT" aria-pressed="true" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24" fill="none" stroke="#f1d48a" stroke-width="1.8" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f1d48a" fill-opacity=".25"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <p class="z-toast" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="lobby" class="screen" aria-label="로비">
+    <div class="z-blur" data-bg="lobby"></div>
+    <div class="lz">
+      <img class="z-img" data-bg="lobby" alt="">
+      <div class="lzpf" style="left:1.125%;top:1.333%;width:7.375%"><canvas id="lzPf" width="160" height="160"></canvas><img data-ui="rf_gold" alt=""></div>
+      <p class="lzname" style="left:8.875%;top:2.000%;width:20.625%"><b id="lzName">무명객</b> <span id="lzLv">Lv.1</span></p>
+      <p class="lznick" id="lzNick" style="left:8.875%;top:6.222%;width:20.625%"></p>
+      <div class="lzbar" style="left:8.625%;top:9.111%;width:18.750%"><img data-ui="bar_lv" alt=""><i class="lzfill"><i id="lzExp"></i></i></div>
+      <img class="lzi " data-ui="logo" alt="" style="left:36.875%;top:0.000%;width:20.625%">
+      <div class="lzres" style="left:57.812%;top:2.444%;width:9.500%"><img data-pv2="r_silver" alt=""><b id="lzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
+      <div class="lzres" style="left:67.812%;top:2.444%;width:9.375%"><img data-ui="r_gold" alt=""><b id="lzGeum">0</b><button data-dev="금자 충전" aria-label="금자 충전 (개발중)"></button></div>
+      <div class="lzres" style="left:77.688%;top:2.444%;width:8.750%"><img data-ui="r_jade" alt=""><img class="lzresic" data-pv2="s_scroll" alt=""><b id="lzScroll">0</b><span class="lzrescap">비급</span></div>
+      <button class="lzb" data-dev="우편함" style="left:87.375%;top:1.778%;width:3.625%" aria-label="우편함 (개발중)"><img data-ui="i_mail" alt=""></button>
+      <button class="lzb" data-dev="알림" style="left:91.375%;top:1.333%;width:3.625%" aria-label="알림 (개발중)"><img data-ui="i_bell" alt=""></button>
+      <button class="lzb" data-dev="설정" style="left:95.500%;top:1.778%;width:3.625%" aria-label="설정 (개발중)"><img data-ui="i_gear" alt=""></button>
+      <button class="lzb" aria-current="page" style="left:0.875%;top:16.667%;width:14.500%" aria-label="전투"><img data-ui="m_battle" alt=""></button>
+      <button class="lzb" id="lzSect" style="left:0.875%;top:25.769%;width:12.500%" aria-label="문파"><img src="assets/9f0dec9dcd79.webp" alt=""><i class="chip">NEW</i></button>
+      <button class="lzb" id="lzSkill" style="left:0.875%;top:33.414%;width:12.500%" aria-label="스킬"><img data-ui="m_skill" alt=""></button>
+      <button class="lzb" id="lzMugong" style="left:0.875%;top:41.187%;width:12.500%" aria-label="무공 수련"><img data-ui="m_mugong" alt=""></button>
+      <button class="lzb" data-dev="장비" style="left:0.875%;top:48.960%;width:12.500%" aria-label="장비 (개발중)"><img data-ui="m_equip" alt=""><i class="chip">개발중</i></button>
+      <button class="lzb" id="lzDex" style="left:0.875%;top:48.960%;width:12.500%" aria-label="도감"><img data-ui="m_dex" alt=""><img class="lzbadge" data-ui="b_new" alt=""></button>
+      <button class="lzb" data-dev="업적" style="left:0.875%;top:64.699%;width:12.500%" aria-label="업적 (개발중)"><img data-ui="m_achv" alt=""><i class="chip">개발중</i></button>
+      <button class="lzb" data-dev="상점" style="left:0.875%;top:72.666%;width:12.500%" aria-label="상점 (개발중)"><img data-ui="m_shop" alt=""><i class="chip">개발중</i></button>
+      
+      <canvas id="lzHero" width="320" height="300" style="left:40.000%;top:38.889%;width:20.000%;height:33.333%" aria-label="선택한 협객"></canvas>
+      <div class="lzplate" style="left:37.500%;top:75.111%;width:25.000%"><img data-ui="p_plate" alt=""><b id="lzSectN">무당파</b></div>
+      <button class="sect lzs" data-s="hwasan" aria-pressed="true" style="left:26.875%;top:52.222%;width:7.000%" aria-label="무당파 선택"><canvas data-p="hwasan" width="144" height="192"></canvas><img data-ui="rf_blue" alt=""><b>무당</b></button>
+      <button class="sect lzs" data-s="dang" aria-pressed="false" style="left:66.125%;top:52.222%;width:7.000%" aria-label="사천당문 선택"><canvas data-p="dang" width="144" height="192"></canvas><img data-ui="rf_purple" alt=""><b>당문</b></button>
+      <div class="lzpanel" style="left:72.625%;top:14.222%;width:26.500%;height:46.889%"><img data-ui="p_main" alt=""><h2>강호 명인록</h2><div class="lzrank"><div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="disc" role="tab">제자</button><button class="lbtab" data-t="week" role="tab">주간</button></div><p class="mine" id="mineT"></p><ol class="board" id="boardT"></ol><p class="bstat" id="bstatT"></p></div></div>
+      <button class="lzb" data-dev="편성" style="left:35.000%;top:90.222%;width:7.625%" aria-label="편성 (개발중)"><img data-ui="btn_form" alt=""><i class="chip">개발중</i></button>
+      <button class="lzb" data-dev="강화" style="left:43.125%;top:90.222%;width:7.625%" aria-label="강화 (개발중)"><img data-ui="btn_up" alt=""><i class="chip">개발중</i></button>
+      <button class="lzb" data-dev="승급" style="left:51.250%;top:90.222%;width:7.625%" aria-label="승급 (개발중)"><img data-ui="btn_promo" alt=""><i class="chip">개발중</i></button>
+      
+      <input id="nm" type="hidden">
+      <button class="lzb lzgo" id="startBtn" style="left:73.750%;top:84.444%;width:25.625%" aria-label="전투 시작"><img data-ui="btn_start" alt=""></button>
+      <p class="z-toast" role="status" aria-live="polite"></p>
+    </div>
+    <div class="pv2">
+      <div class="p2bg" data-pv2bg="bg"></div><div class="p2shade"></div>
+      <div class="p2prof"><canvas id="pzPf" width="160" height="160"></canvas><img data-pv2="prof" alt=""><b id="pzName">Lv.1 무명객</b><span id="pzSub">최고 점수 0</span></div>
+      <button class="p2ic sndT" style="right:3cqw;top:3cqw" aria-pressed="true" aria-label="소리 켜기/끄기"><img data-pv2="s_sound" alt=""></button>
+      <button class="p2ic" data-dev="설정" style="right:15cqw;top:3cqw" aria-label="설정 (개발중)"><img data-pv2="s_gear" alt=""></button>
+      <div class="p2res" style="left:3cqw"><img data-pv2="r_silver" alt=""><b id="pzGold">0</b><button data-dev="은자 충전" aria-label="은자 충전 (개발중)"></button></div>
+      <div class="p2res" style="right:3cqw"><img data-pv2="r_gold" alt=""><b id="pzGeum">0</b><button data-dev="금자 충전" aria-label="금자 충전 (개발중)"></button></div>
+      <div class="p2scr"><img data-pv2="s_scroll" alt=""><span>비급 조각</span><b id="pzScroll">0</b></div>
+      <div class="p2sys">
+        <button class="p2ic" data-dev="우편함" aria-label="우편함 (개발중)"><img data-pv2="s_mail" alt=""></button>
+        <button class="p2ic" id="pzRank" aria-label="강호 명인록"><img data-pv2="s_trophy" alt=""></button>
+        <button class="p2ic" data-dev="출석부" aria-label="출석부 (개발중)"><img data-pv2="s_cal" alt=""></button>
+        <button class="p2ic" data-dev="선물함" aria-label="선물함 (개발중)"><img data-pv2="s_gift" alt=""></button>
+        <button class="p2ic" id="pzDex" aria-label="도감"><img data-pv2="s_scroll" alt=""></button>
+      </div>
+      <div class="p2ban">
+        <button data-dev="이벤트 던전" aria-label="이벤트 던전 (개발중)"><img data-pv2="banner1" alt=""><b>이벤트 던전</b><i class="chip">개발중</i></button>
+        <button data-dev="보스 레이드" aria-label="보스 레이드 (개발중)"><img data-pv2="banner2" alt=""><b>보스 레이드</b><i class="chip">개발중</i></button>
+      </div>
+      <canvas id="pzHero" width="320" height="300" aria-label="선택한 협객"></canvas>
+      <button class="lzs3" data-s="hwasan" aria-pressed="true" style="left:4cqw" aria-label="무당파 선택"><canvas data-p="hwasan" width="144" height="192"></canvas><img data-ui="rf_blue" alt=""><b>무당</b></button>
+      <button class="lzs3" data-s="dang" aria-pressed="false" style="right:4cqw" aria-label="사천당문 선택"><canvas data-p="dang" width="144" height="192"></canvas><img data-ui="rf_purple" alt=""><b>당문</b></button>
+      <div class="p2plate"><img data-pv2="plate" alt=""><b id="pzSectN">무당파 · 태극검</b></div>
+      <div class="p2rowA">
+        <button class="p2m" id="pzSect" aria-label="문파"><img data-pv2="m_sect" alt=""><i class="chip">NEW</i></button>
+        <button class="p2m" data-dev="문원" aria-label="문원 (개발중)"><img data-pv2="m_member" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" data-dev="연맹" aria-label="연맹 (개발중)"><img data-pv2="m_union" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m p2go" id="pzStart" aria-label="전투 시작"><img data-pv2="m_battle" alt=""></button>
+      </div>
+      <div class="p2rowB">
+        <button class="p2m" data-dev="수련" aria-label="수련 (개발중)"><img data-pv2="m_train" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" id="pzBuild" aria-label="건설" hidden><img data-pv2="m_build" alt=""></button>
+        <button class="p2m" data-dev="확장" aria-label="확장 (개발중)"><img data-pv2="m_expand" alt=""><i class="chip">개발중</i></button>
+        <button class="p2m" id="pzSkill" aria-label="무공 수련 (연구)"><img data-pv2="m_research" alt=""></button>
+        <button class="p2m" data-dev="상점" aria-label="상점 (개발중)"><img data-pv2="m_shop" alt=""><i class="chip">개발중</i></button>
+      </div>
+      <p class="z-toast" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="title" class="screen" hidden></section>
+
+  <section id="dex" class="screen modal" aria-label="도감">
+    <div class="card zc">
+      <h2>도감 · 아이템</h2>
+      <p class="lead">전투 중 캐릭터 주변에 15~22초마다 무작위로 나타납니다. 화면 밖이면 가장자리 화살표로 방향과 거리를 알려 주고, 30초 뒤 사라집니다.</p>
+      <div class="items" id="itemGuide"></div>
+      <p class="formula">점수 = 처치×10 + 생존 초×2 + 레벨×50 + 정예×300 + 보스×2000 · 전투가 끝나면 점수의 10%를 은자로 받습니다.</p>
+      <div class="btns"><button class="lzb zok" data-close="#dex" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
+    </div>
+  </section>
+
+  <section id="skillM" class="screen modal" aria-label="스킬">
+    <div class="card zc">
+      <h2>무공 일람</h2>
+      <div class="sktabs" role="tablist"><button class="sktab" data-s="hwasan" role="tab">무당파</button><button class="sktab" data-s="dang" role="tab">사천당문</button></div>
+      <div class="sklist" id="skList"></div>
+      <div class="btns"><button class="lzb zok" data-close="#skillM" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
+    </div>
+  </section>
+
+  <section id="rankM" class="screen modal" aria-label="강호 명인록">
+    <div class="card zc" style="max-width:520px">
+      <h2>강호 명인록</h2>
+      <div class="lbtabs" role="tablist"><button class="lbtab" data-t="all" role="tab">전체</button><button class="lbtab" data-t="hwasan" role="tab">무당</button><button class="lbtab" data-t="dang" role="tab">당문</button><button class="lbtab" data-t="disc" role="tab">제자</button><button class="lbtab" data-t="week" role="tab">주간</button></div>
+      <p class="mine" id="mineR"></p>
+      <ol class="board" id="boardR"></ol>
+      <div class="btns"><button class="lzb zok" data-close="#rankM" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
+    </div>
+  </section>
+
+  <section id="mgM" class="screen modal" aria-label="무공 수련">
+    <div class="card zc mgcard">
+      <h2>무공 수련</h2>
+      <p class="mgbal"><span>은자 <b id="mgGold">0</b></span><span>금자 <b id="mgGeum">0</b></span><span>비급 조각 <b id="mgScroll">0</b></span></p>
+      <div class="sktabs" role="tablist"><button class="sktab mgtab" data-s="hwasan" role="tab">무당파</button><button class="sktab mgtab" data-s="dang" role="tab">사천당문</button><button class="sktab mgtab" data-s="disc" role="tab">내 제자</button></div>
+      <div class="mgbody" id="mgBody"></div>
+      <div class="btns"><button class="lzb zok" data-close="#mgM" aria-label="닫기"><img data-ui="btn_ok" alt=""></button></div>
+    </div>
+  </section>
+
+  <section id="sectM" class="screen modal" aria-label="문파">
+    <div class="sbox">
+      <div class="stop"><b class="stit">문파 본산</b><span id="sRes"></span><button class="sx" id="sClose" aria-label="닫기">✕</button></div>
+      <div class="smap" id="smap"><img class="sbg" src="assets/7b9f32ebdc4e.webp" alt=""><div id="splots"></div></div>
+      <div class="spanel" id="spanel"></div>
+    </div>
+  </section>
+
+  <section id="pinM" class="screen modal" aria-label="계정 비밀번호">
+    <div class="card zc pinc">
+      <h2 id="pinT">비밀번호</h2>
+      <p id="pinD" class="pind"></p>
+      <input id="pinIn" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="비밀번호 4자리">
+      <p id="pinMsg" class="pinmsg"></p>
+      <div class="pinb"><button id="pinOk" class="pbtn">들어가기</button><button id="pinNo" class="pbtn sub">취소</button></div>
+    </div>
+  </section>
+
+  <section id="terms" class="screen modal" aria-label="이용약관 및 개인정보처리방침">
+    <div class="card zc">
+      <h2>이용약관 · 개인정보처리방침</h2>
+      <div class="zterms">
+        <p><b>1. 수집하는 정보</b> 아이디(명인록 이름), 4자리 비밀번호(암호화해 저장), 닉네임, 선택한 문파, 재화·무공 수련 등 진행 정보, 점수·처치 수·생존 시간·레벨·보스 격파 수.</p>
+        <p><b>2. 이용 목적</b> 명인록(랭킹) 표시, 내 기록·진행 정보 저장(다른 기기에서 이어하기)에만 씁니다. 연락처 등 개인 정보는 받지 않습니다. 비밀번호는 다른 곳에서 쓰는 번호를 쓰지 마세요.</p>
+        <p><b>3. 공개 범위</b> 아이디와 기록은 명인록에서 다른 이용자에게 공개됩니다. 비밀번호·진행 정보는 공개되지 않습니다.</p>
+        <p><b>4. 보관·삭제</b> 진행 정보는 서버에 저장되어 같은 아이디·비밀번호로 어느 기기에서든 이어집니다. 계정·기록 삭제는 운영자에게 요청하세요.</p>
+        <p><b>5. 이용 규칙</b> 타인을 사칭하거나 불쾌감을 주는 이름은 예고 없이 삭제될 수 있습니다.</p>
+      </div>
+      <div class="btns"><button class="lzb zok" id="termsOk" aria-label="동의하고 닫기"><img data-ui="btn_ok" alt=""></button><button class="lzb zok" data-close="#terms" aria-label="닫기"><img data-ui="btn_no" alt=""></button></div>
+    </div>
+  </section>
+
+  <section id="lvup" class="screen modal" aria-label="레벨업">
+    <div class="card">
+      <p class="seal">破境</p>
+      <h2 id="lvT">레벨 2 달성</h2>
+      <p class="lead">체력 1 회복. 익힐 무공을 하나 고르세요. (키보드 1·2·3)</p>
+      <div class="opts" id="opts"></div>
+    </div>
+  </section>
+
+  <section id="pause" class="screen modal" aria-label="일시정지">
+    <div class="card" style="max-width:420px;text-align:center">
+      <h2>운기조식 중</h2>
+      <p class="lead">잠시 숨을 고릅니다.</p>
+      <div class="btns" style="justify-content:center"><button class="go" id="resumeBtn">계속하기</button><button class="ghost" id="quitBtn">포기하고 기록 남기기</button><button class="ghost sndT" data-lab="1">소리 끄기</button><button class="ghost" id="groundBtn">바닥: 새 그림</button></div>
+    </div>
+  </section>
+
+  <section id="over" class="screen modal" aria-label="게임 종료">
+    <div class="card">
+      <p class="seal">敗北</p>
+      <h2>강호에 쓰러지다</h2>
+      <div class="stats" id="ostats"></div>
+      <p class="big"><span>최종 점수</span><b id="oscore">0</b></p>
+      <p class="bstat" id="osave"></p>
+      <h3>명인록 TOP 10</h3>
+      <ol class="board" id="boardO"></ol>
+      <p id="oreward"></p>
+      <div class="btns"><button class="go" id="againBtn">다시 도전</button><button class="ghost" id="homeBtn">로비로</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/00_core.js?v=58"></script>
+<script src="js/01_assets.js?v=58"></script>
+<script src="js/02_defs.js?v=58"></script>
+<script src="js/03_env.js?v=58"></script>
+<script src="js/10_battle.js?v=58"></script>
+<script src="js/11_world.js?v=58"></script>
+<script src="js/12_update.js?v=58"></script>
+<script src="js/13_render.js?v=58"></script>
+<script src="js/14_flow.js?v=58"></script>
+<script src="js/20_net.js?v=58"></script>
+<script src="js/21_input.js?v=58"></script>
+<script src="js/30_martial.js?v=58"></script>
+<script src="js/31_disc.js?v=58"></script>
+<script src="js/32_sect.js?v=58"></script>
+<script src="js/33_look.js?v=58"></script>
+<script src="js/40_ui.js?v=58"></script>
+<script src="js/90_main.js?v=58"></script>
+<script src="js/99_test.js?v=58"></script>
+</body>
+</html>
