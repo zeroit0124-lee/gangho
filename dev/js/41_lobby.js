@@ -7,7 +7,7 @@ const lbSoon=what=>devToast('',what+' · 준비 중 · 다음 단계에 열립�
 function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}sectOpen();}
   else if(k==='Mw'){mwSel=null;mwOpen('st');}else lbSoon(k==='Duel'?'대련':k==='Shop'?'상점':'연맹');}
 function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
-  else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
+  else{SND.sfx('sfx_click');gdOpen(k,true);return;}SND.sfx('sfx_click');lobbyInfo();}
 function lbMake(pre,k){
   if(k==='menu'){return LBMENU.map(([id,n,src])=>{const b=btn_('lbMenu',null,()=>lbMenuGo(id));b.id=pre+'m'+id;b.setAttribute('aria-label',n);const im=el_('img');im.src=src();im.alt='';b.append(im);
     if(id==='Duel'||id==='Shop'||id==='Union')b.append(el_('i','chip','준비 중'));if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
@@ -46,10 +46,10 @@ function lbMake(pre,k){
 let lbSprKey='',lbSpr=null;
 function lbHeroSprite(){const F=fighter();if(F.k!=='head')return PSPR[F.s];const q=F.q,body=eqWeapon(q.eq)==='sword'?'hwasan':'dang',key=q.id+body+JSON.stringify(q.look||{});
   if(key!==lbSprKey&&PSPR[body]){lbSprKey=key;lbSpr=buildDiscSpr(body,q.look||{robe:'blue',hair:'blk'});}return lbSpr;}
-function lobbyPick(){const F=fighter(),on=F.k==='head'?'head':F.s,h=DISC.head(),open=sectFounded();
+function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.head(),open=sectFounded();
   document.querySelectorAll('.lbSlot').forEach(b=>{const pk=b.dataset.pk;b.setAttribute('aria-pressed',String(pk===on));b.classList.toggle('lock',pk==='head'&&!h);
-    const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n:'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else lbFace(cv,{k:'hero',s:pk});});
-  for(const id of ['#lzSectN','#pzSectN'])$(id).textContent=F.k==='head'?'장문인 '+F.q.n+' · Lv'+F.q.lv:F.s==='dang'?'당문 호법':'무당 호법';
+    const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n:'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else{const q=DISC.guard(pk),nm=pk==='hwasan'?'무당':'당문',g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',nm+' 호법'+(q?' '+q.n:''));b.querySelector('b').textContent=q?q.n:nm;lbFace(cv,q?{k:'q',id:q.id}:{k:'hero',s:pk});}});
+  for(const id of ['#lzSectN','#pzSectN'])$(id).textContent=F.k==='head'?(F.g?'호법 ':'장문인 ')+F.q.n+' · Lv'+F.q.lv:F.s==='dang'?'당문 호법':'무당 호법';
   const txt=MAPS4[huntId()].name+' 사냥터 · 강호 1등급 ▾';for(const id of ['#lzHunt','#pzHunt'])$(id).textContent=txt;
   for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);}
 /* 3칸 초상: 선 자세의 윗부분 */

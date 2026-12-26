@@ -94,7 +94,8 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .hc #hunt{margin-top:2px;font-size:12px;font-weight:700;color:#f3d98a}
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;margin-left:auto}
 .hr b{font-size:14px;font-variant-numeric:tabular-nums}
-#pauseBtn{pointer-events:auto;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:rgba(20,8,6,.8);font-weight:700}
+.hbtns{display:flex;gap:6px}#spdBtn{pointer-events:auto;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(20,8,6,.8);font:800 16px "Noto Sans KR",sans-serif;padding:0;cursor:pointer}#spdBtn.fast{color:#ffd36b;border-color:#e2b552;background:rgba(90,30,20,.9)}
+#pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(20,8,6,.8);font-weight:700}
 #buffs{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
 .buff{padding:2px 8px;border-radius:99px;font-size:13px;background:rgba(0,0,0,.6);border:1px solid currentColor}
 #ultBtn{pointer-events:auto;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(40px,env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:3px solid #3a2a50;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 0 12px;line-height:1;background:linear-gradient(transparent 45%,rgba(0,0,0,.72)),var(--ulti,none) center/cover,#6b3c8f;touch-action:none}
@@ -452,8 +453,8 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .dual{display:grid;grid-template-columns:42% minmax(0,1fr);gap:10px;align-items:start}
 .mwCard{min-width:0;border:1px solid #6e5a35;border-radius:12px;background:#1d150f;padding:10px;display:flex;flex-direction:column;gap:8px}
 .mwInfo{flex-direction:row;align-items:flex-start}
-.mwFace{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid #6e5a35;border-radius:10px;background:radial-gradient(#3a2e1e,#120f0b);color:inherit;font:inherit}
-button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rendering:pixelated}.mwFace b{font:800 15px "Nanum Myeongjo",serif;text-align:center;white-space:nowrap}.mwFace small{font-size:11px;color:var(--mute)}
+.mwFace{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;color:inherit;font:inherit;align-self:flex-start}
+button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .mwTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px}.mwApt{font-weight:700;color:var(--gold)}
 .mwExp{height:6px;border-radius:3px;background:#3a2a1e;overflow:hidden}.mwExp i{display:block;height:100%;background:#f0c75a}
 .mwStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.mwStats b{color:var(--gold)}
@@ -476,7 +477,55 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
 .eqInfo img{width:44px;height:44px;border-radius:6px}.eqInfo>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.eqInfo b{font-size:14px}.eqInfo b small{font-size:11px;color:#8ec5ff}.eqInfo span{font-size:12px;color:#d8c79c;line-height:1.35}
 .eqAct{flex:0 0 auto;max-width:130px;min-height:44px}.sbtn:disabled{opacity:.55}
 .mwSubHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mwSubHead b{font:800 16px "Nanum Myeongjo",serif;color:var(--gold)}.mwSubHead small{font-size:12px;color:var(--mute);margin-left:auto}
-.mwRow{display:flex;gap:10px;align-items:center;padding:6px 10px;border:1px solid #6e5a35;border-radius:10px;background:#1d150f;color:inherit;font:inherit;text-align:left;cursor:pointer}.mwRow.sel{border-color:var(--gold)}.mwRow span{display:flex;flex-direction:column;min-width:0}.mwRow small{font-size:12px;color:var(--mute)}.mwRow canvas{width:44px;height:48px;image-rendering:pixelated}
+/* 등급 카드 */
+.gcard{display:block;position:relative;flex:0 0 auto;background:center/100% 100% no-repeat;pointer-events:none}.gcard canvas{position:absolute;left:8%;top:15%;width:84%;height:62%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.gcard.g-cheon canvas{top:18%;height:56%}
+.gcard.big{width:132px;height:190px}.gcard.big b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;line-height:1}
+.gcard.big.g-cheon b{top:77.5%}.gcard.big.g-gi b{top:80.5%}
+.gcard.seat{width:72px;height:104px}.gcard.sm{width:40px;height:58px}
+.mwRec{position:relative;padding-left:60px!important;min-height:76px}.mwRec>.gcard{position:absolute;left:10px;top:8px}
+@container stage (orientation:landscape) and (max-height:560px){.gcard.seat{width:56px;height:81px}}
+/* 모집 카드 */
+#rcM.on{padding:8px;overflow:hidden;z-index:56;background:#0f0b08}
+#rcM .mwHead h2{flex:1}#rcM .mwHead h2 small{font-size:13px;color:#d8c79c}
+.rcInfo{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d8c79c}
+.rcMain{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.rcStage{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.rcCards{display:flex;gap:14px;align-items:flex-end;justify-content:center;perspective:900px}
+.rcCard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:#d8c79c;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
+.rcFlip{display:block;position:relative;border-radius:14px}
+.rcCard.main .gcard.rc{width:158px;height:232px}.rcCard.prev .gcard.rc{width:132px;height:194px}
+.gcard.rc b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;white-space:nowrap}
+.gcard.rc.g-cheon b{top:77.5%}.gcard.rc.g-gi b{top:80.5%}
+.rcCard.g-cheon .gcard.rc{filter:drop-shadow(0 0 10px rgba(255,207,74,.9))}.rcCard.g-cheon small{color:#ffcf4a}
+.rcCard.fresh .rcFlip{animation:rcFlip .6s ease-out both}
+.rcCard.fresh.g-su .gcard.rc{animation:rcShine 1s .5s ease-out 1}
+.rcCard.fresh.g-gi .gcard.rc{animation:rcAura 2.4s .5s ease-in-out infinite}
+.rcCard.fresh.g-cheon .rcFlip::after{content:"";position:absolute;inset:-6px;border-radius:18px;pointer-events:none;background:radial-gradient(circle,rgba(255,244,200,.95),rgba(255,196,60,.55) 45%,transparent 72%);animation:rcBurst 1.1s .35s ease-out both}
+@keyframes rcFlip{from{transform:rotateY(-90deg) scale(.9)}to{transform:none}}
+@keyframes rcShine{40%{filter:brightness(1.6) drop-shadow(0 0 14px #dfe8ff)}}
+@keyframes rcAura{50%{filter:drop-shadow(0 0 14px rgba(190,110,255,.95))}}
+@keyframes rcBurst{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+.rcCtl{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #6e5a35;border-radius:12px;background:#24170f}
+.rcBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rcBtn{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border:1px solid #b8913f;border-radius:12px;background:#2a1a12;color:#f6ead0;font:inherit;cursor:pointer}
+.rcBtn.paid{border:2px solid #f0c75a;background:#9b1f1a;color:#fff4d8}.rcBtn:disabled{filter:grayscale(.7) brightness(.75);cursor:default}
+.rcBtn b{font:800 17px "Nanum Myeongjo",serif}.rcBtn span{font-size:12px;color:#ffe39a}.rcBtn em{font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.rcPity{font-size:11px;color:#d8c79c;text-align:center}
+.rcRate{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;font-size:11px;color:#a89a7c;text-align:center}.rcRate i{font-style:normal;color:#d8c79c}
+.rcWarn{margin:0;font-size:13px;color:#ff9a8a;text-align:center}
+@container stage (orientation:landscape){.rcMain{flex-direction:row}.rcStage{flex:1 1 0;min-width:0;overflow:auto;justify-content:safe center}.rcCtl{flex:0 0 min(360px,46%);align-self:center;max-height:100%;overflow:auto}}
+@container stage (orientation:landscape) and (max-height:560px){.rcStage{gap:4px}.rcCard.main .gcard.rc{width:128px;height:188px}.rcCard.prev .gcard.rc{width:106px;height:156px}.rcBtn{min-height:60px}.rcCtl{gap:6px;padding:8px}}
+/* 호법 변경 */
+#gdM.on{padding:8px;z-index:57;background:rgba(8,6,4,.86);display:flex;align-items:center;justify-content:center}
+#gdBody{width:100%;max-width:640px;max-height:100%;overflow:auto}#gdBody.ask{max-width:360px}#gdBody>*{flex:0 0 auto}
+.gdAsk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gdAsk .sbtn{min-height:52px;font-size:16px}
+.mwRec.off{opacity:.45}.gdRec:disabled{cursor:default}
+.mwGuard{min-width:0;display:flex;flex-direction:column;gap:4px}.mwGuard .mwSeat{flex:1;width:100%}.mwGuard .mwChg{min-height:44px}
+.mwGuard.h1{grid-area:h1}.mwGuard.h2{grid-area:h2}
+@container stage (orientation:landscape){.gdRecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+#rcM .mwToast{bottom:auto;top:64px}
+.mwRow{display:flex;gap:10px;align-items:center;padding:6px 10px;border:1px solid #6e5a35;border-radius:10px;background:#1d150f;color:inherit;font:inherit;text-align:left;cursor:pointer}.mwRow.sel{border-color:var(--gold)}.mwRow span{display:flex;flex-direction:column;min-width:0}.mwRow small{font-size:12px;color:var(--mute)}
 .mwScroll summary{cursor:pointer;min-height:36px;font-weight:700;color:var(--gold)}.mwScroll h3{font-size:14px;margin:8px 0 4px}
 .mwAsk{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)}
 .mwAsk>div{width:100%;max-width:360px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #b8913f;border-radius:14px;background:#1d150f}.mwAsk p{margin:0;font-size:14px;line-height:1.6}.mwAskB{display:flex;gap:8px}.mwAskB button{flex:1;height:44px;margin:0}
@@ -486,9 +535,9 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
 @container stage (orientation:landscape){.mwHead h2{flex:0 0 auto}.mwTabs{order:0;width:auto;flex:1}.mwNav.top{display:flex}.mwNav.top .mwBtn{min-height:40px}.mwNav.bottom{display:none}}
 .mwSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "h1 h2" "elder elder";gap:8px}
 .mwSeat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid #b8913f;border-radius:12px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer}
-.mwSeat.head{grid-area:head;justify-self:center;width:62%;border-width:2px}.mwSeat.h1{grid-area:h1}.mwSeat.h2{grid-area:h2}.mwSeat.elder{grid-area:elder;justify-self:center;width:62%;cursor:default}
+.mwSeat.head{grid-area:head;justify-self:center;width:62%;border-width:2px}.mwSeat.elder{grid-area:elder;justify-self:center;width:62%;cursor:default}
 .mwSeat.lock{border-style:dashed;border-color:#6e5a35;color:#8a7e66}.mwSeat.sel{background:#3a2214;border-color:#ffcf4a}
-.mwSeat small{font-size:11px;color:#d8c79c}.mwSeat b{font-size:13px;text-align:center;word-break:break-all}.mwSeat span{font-size:11px;color:var(--mute)}.mwSeat canvas{width:72px;height:84px;image-rendering:pixelated}
+.mwSeat small{font-size:11px;color:#d8c79c}.mwSeat b{font-size:13px;text-align:center;word-break:break-all}.mwSeat span{font-size:11px;color:var(--mute)}
 .mwSheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:62%;overflow:auto;z-index:5;box-shadow:0 -12px 30px rgba(0,0,0,.75)}
 .mwSheetH{display:flex;gap:6px;align-items:center}.mwSheetH h4{flex:1}
 .mwRecs{display:flex;flex-direction:column;gap:6px}
@@ -500,7 +549,7 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
 .infoC{max-width:360px;text-align:center}.infoC p{margin:0 0 14px;line-height:1.6}.infoC button{min-height:44px;width:100%}
 #infoM.on{z-index:25}
 @container stage (orientation:landscape){.mwSeats{grid-template-columns:1fr 1.15fr 1fr;grid-template-areas:"h1 head h2" "elder elder elder";align-items:end}.mwSeat.head{width:100%}.mwSeat.elder{width:40%}.mwSheet{position:static;max-height:none;box-shadow:none}.mwPos .mwRecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mwDex{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container stage (orientation:landscape) and (max-height:560px){.mwSeat{padding:5px 3px}.mwSeat canvas{width:54px;height:63px}}
+@container stage (orientation:landscape) and (max-height:560px){.mwSeat{padding:5px 3px}}
 /* 1단계 로비 */
 #lobby [hidden]{display:none!important}
 .lz>.lbMenu,.lz>.lbPick,.lz>.lbHunt,.lz>.lbItem,.lz>.lbBag{position:absolute}
@@ -567,7 +616,7 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
     <div class="hrow">
       <div class="hl"><div id="hpbar" role="img"><i id="hpFill"></i><b id="hpTx"></b></div><div id="hearts" hidden></div><div class="lvrow"><div class="lv">Lv <span id="lv">1</span></div><div class="xp"><i id="xpbar"></i></div></div></div>
       <div class="hc"><span id="wave" hidden>제 1 파</span><span id="time">00:00</span><span id="hunt"></span></div>
-      <div class="hr"><button id="pauseBtn" aria-label="일시정지">II</button><span>점수 <b id="score">0</b></span><span hidden>처치 <b id="kills">0</b></span></div>
+      <div class="hr"><div class="hbtns"><button id="spdBtn" aria-label="전투 배속">1×</button><button id="pauseBtn" aria-label="일시정지">II</button></div><span>점수 <b id="score">0</b></span><span hidden>처치 <b id="kills">0</b></span></div>
     </div>
     <div id="buffs"></div>
     <button id="item1" class="itm" aria-label="소모품 1">+</button><button id="item2" class="itm" aria-label="소모품 2">+</button>
@@ -717,6 +766,8 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
 
   <section id="mwM" class="screen modal" aria-label="문원"><div id="mwBody" class="mw"></div><p class="z-toast mwToast" role="status"></p></section>
   <section id="huntM" class="screen modal" aria-label="사냥터 선택"><div id="huntBody" class="mw"></div><p class="z-toast mwToast" role="status"></p></section>
+  <section id="rcM" class="screen modal" aria-label="제자 모집"><div id="rcBody" class="mw"></div><p class="z-toast mwToast" role="status"></p></section>
+  <section id="gdM" class="screen modal" aria-label="호법 변경"><div id="gdBody" class="mwCard"></div><p class="z-toast mwToast" role="status"></p></section>
   <section id="infoM" class="screen modal" aria-label="안내"><div class="card infoC"><p id="infoT"></p><button class="sbtn gold" data-close="#infoM">확인</button></div></section>
 
   <section id="mgM" class="screen modal" aria-label="무공 수련">
@@ -800,30 +851,30 @@ button.mwFace{cursor:pointer}.mwFace canvas{width:100px;height:125px;image-rende
   </section>
 </div>
 
-<script src="js/00_core.js?v=79"></script>
-<script src="js/01_assets.js?v=79"></script>
-<script src="js/02_defs.js?v=79"></script>
-<script src="js/03_env.js?v=79"></script>
-<script src="js/10_battle.js?v=79"></script>
-<script src="js/11_world.js?v=79"></script>
-<script src="js/12_update.js?v=79"></script>
-<script src="js/13_render.js?v=79"></script>
-<script src="js/14_flow.js?v=79"></script>
-<script src="js/20_net.js?v=79"></script>
-<script src="js/21_input.js?v=79"></script>
-<script src="js/30_martial.js?v=79"></script>
-<script src="js/31_disc.js?v=79"></script>
-<script src="js/32_sect.js?v=79"></script>
-<script src="js/33_look.js?v=79"></script>
-<script src="js/34_csdef.js?v=79"></script>
-<script src="js/35_mig.js?v=79"></script>
-<script src="js/36_loadout.js?v=79"></script>
-<script src="js/37_combat.js?v=79"></script>
-<script src="js/38_equipui.js?v=79"></script>
-<script src="js/39_munwon.js?v=79"></script>
-<script src="js/40_ui.js?v=79"></script>
-<script src="js/41_lobby.js?v=79"></script>
-<script src="js/90_main.js?v=79"></script>
-<script src="js/99_test.js?v=79"></script>
+<script src="js/00_core.js?v=80"></script>
+<script src="js/01_assets.js?v=80"></script>
+<script src="js/02_defs.js?v=80"></script>
+<script src="js/03_env.js?v=80"></script>
+<script src="js/10_battle.js?v=80"></script>
+<script src="js/11_world.js?v=80"></script>
+<script src="js/12_update.js?v=80"></script>
+<script src="js/13_render.js?v=80"></script>
+<script src="js/14_flow.js?v=80"></script>
+<script src="js/20_net.js?v=80"></script>
+<script src="js/21_input.js?v=80"></script>
+<script src="js/30_martial.js?v=80"></script>
+<script src="js/31_disc.js?v=80"></script>
+<script src="js/32_sect.js?v=80"></script>
+<script src="js/33_look.js?v=80"></script>
+<script src="js/34_csdef.js?v=80"></script>
+<script src="js/35_mig.js?v=80"></script>
+<script src="js/36_loadout.js?v=80"></script>
+<script src="js/37_combat.js?v=80"></script>
+<script src="js/38_equipui.js?v=80"></script>
+<script src="js/39_munwon.js?v=80"></script>
+<script src="js/40_ui.js?v=80"></script>
+<script src="js/41_lobby.js?v=80"></script>
+<script src="js/90_main.js?v=80"></script>
+<script src="js/99_test.js?v=80"></script>
 </body>
 </html>

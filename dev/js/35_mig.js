@@ -42,9 +42,22 @@ DISC.setHead=function(id){const d=this.load();d.pos.head=id;if(id==null)d.use=0;
 /* 문파 해금(1단계의 창설) = 전투 1판 완료 또는 기존 건물 있음 */
 function sectFounded(){const b=SECT.load().b;return (ACC.aexp|0)>0||Object.keys(b).some(k=>k!=='main'&&(b[k]|0)>0);}
 function mainWpnAdj(w){return 0;}   // 문파 주무기 보정 자리(2단계)
-function fighter(){const d=DISC.load(),h=DISC.head();return d.use&&h?{k:'head',q:h}:{k:'hero',s:sect==='dang'?'dang':'hwasan'};}
+/* 호법 두 자리(무당·당문). 비어 있으면(null) 기본 호법. 제자를 세우면 pos.guard[자리]=id.
+   자리에서 내려간 시각은 pos.gcd['h:자리'|'q:id'] 에 두고 6시간 동안 다시 올릴 수 없다. */
+const GUARD_WAIT=6*3600000;
+DISC.guard=function(s){const d=this.load(),id=d.pos&&d.pos.guard&&d.pos.guard[s];return id==null?null:(d.list.find(q=>q.id===id)||null);};
+DISC.guardSlot=function(q){return q?['hwasan','dang'].find(s=>this.guard(s)===q)||null:null;};
+const gKey=(s,q)=>q?'q:'+q.id:'h:'+s;
+function guardWait(key){const d=DISC.load(),t=d.pos&&d.pos.gcd&&d.pos.gcd[key];return t?Math.max(0,Math.min(GUARD_WAIT,t+GUARD_WAIT-SNOW())):0;}
+/* 올릴 수 없는 까닭. q=null 은 그 자리의 기본 호법 */
+function guardBlock(s,q){if(DISC.guard(s)===q)return'현재 호법';if(q&&DISC.head()===q)return'장문인';if(q&&DISC.guardSlot(q))return'다른 호법 자리';
+  const w=guardWait(gKey(s,q));if(w){const m=Math.ceil(w/60000);return'대기 '+(m>=60?Math.floor(m/60)+'시간 '+m%60+'분':m+'분')+' 남음';}return'';}
+DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;const d=this.load(),p=d.pos;p.guard=p.guard||{hwasan:null,dang:null};p.gcd=p.gcd||{};
+  p.gcd[gKey(s,this.guard(s))]=SNOW();delete p.gcd[gKey(s,q)];p.guard[s]=q?q.id:null;this.save();return true;};
+/* 장문인도 호법 제자도 k:'head'(제자 본인의 무공·성장)로 싸운다. 호법 자리면 g 에 자리 이름 */
+function fighter(){const d=DISC.load(),h=DISC.head();if(d.use&&h)return{k:'head',q:h};const s=sect==='dang'?'dang':'hwasan',q=DISC.guard(s);return q?{k:'head',q,g:s}:{k:'hero',s};}
 function fightBlock(q){return q&&NOFIGHT[q.post]?q.n+'은(는) '+NOFIGHT[q.post]+'이라 출전할 수 없습니다':'';}
-function fighterLabel(){const F=fighter();if(F.k==='head'){const q=F.q;return '장문인 '+q.n+' Lv'+q.lv+' · '+MUG[q.eq.cs[0]].n;}return F.s==='dang'?'당문 호법 · 비도술':'무당 호법 · 삼재검법';}
+function fighterLabel(){const F=fighter();if(F.k==='head'){const q=F.q;return (F.g?'호법 ':'장문인 ')+q.n+' Lv'+q.lv+' · '+MUG[q.eq.cs[0]].n;}return F.s==='dang'?'당문 호법 · 비도술':'무당 호법 · 삼재검법';}
 /* 자질 6종(1단계 계산값). 호법은 고정값, 제자는 5 + 깨달음 */
 const HERO_JL={hwasan:{gn:4,ch:3,sb:3,ng:4,os:3,ss:3},dang:{gn:3,ch:3,sb:5,ng:3,os:3,ss:3}};
 function jl(q,s){if(!q)return Object.assign({},HERO_JL[s==='dang'?'dang':'hwasan']);const st=q.st||{};return{gn:5,ch:5+(st.hp|0),sb:5,ng:5+(st.ng|0),os:5+(st.wu|0),ss:5};}

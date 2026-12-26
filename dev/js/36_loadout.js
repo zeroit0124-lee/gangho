@@ -99,7 +99,7 @@ function csUpdate(dt){const L=P.ld,B=L.baseS;
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
 
-/* ---------- 판 끝 성장: 장문인 판만 경험치·숙련 (호법은 협객 경험치만) ---------- */
+/* ---------- 판 끝 성장: 장문인·호법으로 세운 제자만 경험치·숙련 (기본 호법은 협객 경험치만) ---------- */
 function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,o.sim?e.si:null,e.mv];
   return [...new Set(ids.filter(id=>id&&MUG[id]&&DISC.own(id)))];}
 function pfAdd(q,v){q.pf=q.pf||{};for(const id of eqOpenIds(q))q.pf[id]=(q.pf[id]||0)+v;}
