@@ -43,10 +43,14 @@ const CSF={
   byt(S){const t=nearest(RNG_D);if(!t)return;G.dz.push({x:t.x,y:t.y,r:90*RS*S.m.area,t:0.5,k:1e9,kind:'byt',dmg:CS_DEF.byt.dmg*atkMul(),src:S});SND.sfx('sfx_dart',{vol:.4,rate:.6});}};
 
 /* ---------- 경공 효과 ---------- */
-const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1};
+const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1},SRC_GGB={id:'ggb',mot:'quake',po:.5,nofx:1};
 const mainHit=()=>{const B=P.ld.baseS;return (!B||B.id==='sj'?45*P.mdmg:B.id==='bd'?20*P.ddm:B.def.dmg)*atkMul();};
 function dashFx(when){
   if(when==='start'&&P.ayb){const b=Math.atan2(-P.dy,-P.dx);for(let i=-1;i<=1;i++){const a=b+i*0.2;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1*P.plife,pierce:1,bounce:0,hits:[],dmg:20*P.ddm*atkMul(),src:SRC_AYB});}}
+  if(when==='start'&&P.wind){P.windOn=1;P.wx=P.x;P.wy=P.y;}
+  if(when==='end'&&P.quake){const Q=MVFX.quake,R=Q.r*RS,d=Q.dmg*mainHit()*P.quake;query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||e.reaper||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,d,e.x-P.x,e.y-P.y,0,false,false,true,SRC_GGB);}
+    ring(P.x,P.y,10,R,.35,'#ffd36b');ring(P.x,P.y,6,R*.6,.25,'#c9a15a');G.shake=Math.max(G.shake,5);SND.sfx('sfx_monster_hit',{vol:.6,rate:.55});
+    for(let i=0;i<14;i++){const a=i/14*6.283;part(P.x+Math.cos(a)*R*.5,P.y+14+Math.sin(a)*R*.3,Math.cos(a)*90,Math.sin(a)*50-30,.4,'#c9a15a',3);}}
   if(when==='end'&&P.dsm){const R=100*RS;query(P.x,P.y,R,tmp);for(const e of tmp){if(e.dead||e.reaper||ET[e.t].boss||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;e.stun=Math.max(e.stun||0,0.5*P.dsm*(ET[e.t].elite?.5:1));}ring(P.x,P.y,10,R,.35,'#e6f3ff');}}
 
 /* ---------- 절초: 필살기 칸의 초식(없으면 기본 초식)을 크게 한 번. 속성·음양 효과는 맞은 적마다 첫 타에 ---------- */
@@ -60,7 +64,7 @@ function jcElem(J,e){if(e.dead||e.reaper)return;const el=J.el,boss=!!ET[e.t].bos
 const jcBurn=(J,x,y)=>G.dz.push({x,y,r:40,t:3,k:0,dmg:J.hit*0.05,kind:'burn'});
 function jcBoom(J,x,y){const R=90*RS;query(x,y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-x,e.y-y)>R+e.r)continue;damage(e,J.hit*0.5,e.x-x,e.y-y,0,true,false,false,Object.assign({},J.src,{po:0}));}
   ring(x,y,10,R,.4,'#ffd36b');sfx({k:'h_burst',x,y:y+18,sc:1,dur:0.45,g:1});G.ult=Math.min(100,G.ult+20);}
-function jcEnd(J){if(J.el==='wood')heal(P.maxHp*.1);if(J.yy==='yin')heal(Math.min(J.sum*.1,P.maxHp*.2));}
+function jcEnd(J){if(J.el==='wood')heal(P.maxHp*.1*(P.woodHeal||1));if(J.yy==='yin')heal(Math.min(J.sum*.1,P.maxHp*.2));}
 function jeolcho(){const L=P.ld,basic=L.ult==null,S=(!basic&&L.cs[L.ult])||L.cs[0],simD=L.sim?SIM_DEF[L.sim.id]:null;
   const mul=basic?ULT_BASE:ULT_MUL[S.def.gr],area=basic?1:ULT_AREA[S.def.gr];
   const el=basic?(simD?simD.el:'none'):S.def.el,yy=basic?(simD?simD.yy:null):S.def.yy;

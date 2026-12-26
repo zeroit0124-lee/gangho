@@ -24,14 +24,18 @@ function dash(){if(state!=='play'||P.dashCh<=0)return;P.dashCh--;if(P.dashCd<=0)
 /* ---------- 필살기 ---------- */
 const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다']};
 /* 판 보상은 한 판에 한 번만 (G.rew) */
+/* 통과한 파 = 쓰러진 파 − 1. 지금 판 구조에는 100파 클리어가 없다 */
+function runPay(){const passed=Math.max(0,G.wave-1);let s=0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
+  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*RUN.g)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss)*RUN.g),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*RUN.g)};}
 function runReward(rec){
-  const gg=Math.floor(rec.score/10)+G.skipN*SKIP_GOLD,gj=G.bosses+(G.reaper?5:0),sc=G.elites+G.bosses*3;
-  store.set('gh-gold',String(ACC.gold+gg));store.set('gh-geum',String(ACC.geum+gj));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');
+  const pay=runPay(),gg=pay.gold,sc=pay.frag;
+  store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');rlGold('run',gg);
   const g=runGrowth(),box=$('#oreward');box.textContent='';
   const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
-  cell('은자','+'+fmt(gg));if(gj)cell('금자','+'+gj);if(sc)cell('비급 조각','+'+sc);
+  cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+sc);
   for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
-  if(g){cell('경험치','+'+fmt(g.ex));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);}else cell('협객 경험치','+'+fmt(rec.score));
+  if(g){cell('경험치','+'+fmt(g.ex));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(rec.score));
+  rlRun(rec,pay,g?g.add:0);if(G.wave>=1){msBest(G.wave);msHit('fight');msHit('boss',G.bosses);}
   const goal=nextGoal();if(goal){const e=document.createElement('span');e.className='rsNext';e.textContent=goal;box.append(e);}
   const pb=$('#opfBox'),P_=$('#opf');P_.textContent='';pb.hidden=!(g&&g.lines.length&&g.add>0);if(pb.hidden)return;
   const row=(cls,name,html)=>{const r=document.createElement('div');r.className='pfRow'+cls;const a=document.createElement('span');a.textContent=name;const b=document.createElement('span');b.innerHTML=html;r.append(a,b);P_.append(r);};
@@ -65,7 +69,7 @@ function updateUlt(dt,rdt){
       if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,SRC_UD);}}}}
 }
 function togglePause(){if(state==='play'){state='pause';show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
-async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
+async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
   $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;startWave();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
 function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마에게 쓰러지다':'강호에 쓰러지다';$('#over .seal').textContent=G.reaper?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');

@@ -1,28 +1,42 @@
+/* ---------- 돈 흐름 검증 기록 (ECONOMY §8-3). 테스트 서버에서만, 이 기기에만 남긴다(ghdev-rlog). 운영에서는 아무것도 하지 않음 ---------- */
+const RL_KEY='gh-rlog',RL_DAYS=60,RL_RUNS=500;
+const rlDay=()=>new Date(SNOW()+9*3600000).toISOString().slice(0,10);
+function rlLoad(){let d=null;try{d=JSON.parse(store.get(RL_KEY)||'null');}catch(_){}return d||{runs:[],day:{}};}
+function rlSave(d){const k=Object.keys(d.day).sort();while(k.length>RL_DAYS)delete d.day[k.shift()];d.runs=d.runs.slice(-RL_RUNS);store.set(RL_KEY,JSON.stringify(d));}
+function rlGold(src,n){if(!GH_DEV||!n)return;const d=rlLoad(),x=d.day[rlDay()]||(d.day[rlDay()]={in:{},out:{}}),o=n>0?x.in:x.out;o[src]=(o[src]||0)+Math.abs(n);rlSave(d);}
+function rlRun(rec,pay,pf){if(!GH_DEV)return;const d=rlLoad(),F=fighter();
+  d.runs.push({at:new Date(SNOW()).toISOString(),map:WM.id,grade:1,wave:G.wave,dead:G.wave,kills:rec.kills,gold:pay.gold,frag:pay.frag,xp:pay.xp,pf:+(+pf).toFixed(3),spd:gameSpd,real:Math.round((performance.now()-(G.rt0||performance.now()))/1000),game:Math.floor(G.t),who:F.k==='hero'?F.s:(F.g?'호법 ':'장문인 ')+F.q.lv});rlSave(d);}
 /* ---------- QA 훅 (?test=1 이면서 localhost 또는 테스트 서버일 때만) ---------- */
 if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))window.__t={
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
   GH_DEV:()=>GH_DEV,
   get CS_DEF(){return CS_DEF},get SIM_DEF(){return SIM_DEF},get EX_DEF(){return EX_DEF},get MV_DEF(){return MV_DEF},get MAIN_OF(){return MAIN_OF},
-  simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
+  simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,TAL_SOON,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
   setPf(qi,id,v){const d=DISC.load();d.list[qi].pf[id]=v;DISC.save();},setHead(qi){const d=DISC.load();DISC.setHead(d.list[qi].id);},
 };
-/* ---------- 테스트 서버 지원: 테스트 계정(검운)에 재화·무공·건물·제자 지급 ---------- */
+/* ---------- 테스트 서버 지원: 모든 계정에 재화(금자·은자·비급 조각)만 채움. 건물·제자·무공은 주지 않는다 (ANSWERS 19:44) ---------- */
 if(GH_DEV){
-  const DEV_ACC=['검운'];
-  window.devGrant=function(){
-    store.set('gh-gold','9999999');store.set('gh-geum','9999');store.set('gh-scroll','99999');store.set('gh-aexp','9999999');
-    const L=MG.load();L.hwasan=L.hwasan.map(()=>MGMAX);L.dang=L.dang.map(()=>MGMAX);for(const k in MGNEW)L.unl[k]=1;MG.save();
-    const D=DISC.load();for(const k in MUG)D.own[k]=1;
-    const S=SECT.load();for(const k in BLD)S.b[k]=BLD[k].max;S.up=null;SECT.save();
-    const cap=SECT.cap(),used=D.list.map(q=>q.n);let id=Math.max(0,...D.list.map(q=>q.id|0));
-    for(const n of DNAMES){if(D.list.length>=cap)break;if(used.includes(n))continue;D.list.push({id:++id,n,lv:1,exp:0,eq:newEq('sword'),apt:'beom',pf:{},post:null,look:window.DYEK?{robe:DYEK.robe[id%7],hair:'blk'}:undefined,st:{hp:0,ng:0,wu:0},pt:0});}
-    for(const q of D.list){const add=DMAXLV-q.lv;if(add>0){q.lv=DMAXLV;q.exp=0;}if(typeof STMAX!=="undefined")q.st={hp:STMAX.hp,ng:STMAX.ng,wu:STMAX.wu};}
-    DISC.save();
-    try{lobbyInfo();}catch(_){}
-    try{devToast('','테스트 계정 지급 완료 · 은자·금자·비급 조각, 무공 전부, 건물 최대, 제자 Lv'+DMAXLV);}catch(_){}
-  };
+  const DEV_ACC=['검운'],DEV_FILL={'gh-geum':9999,'gh-gold':9999999,'gh-scroll':9999};   // DEV_ACC = 설정 창(처음부터·기록)을 쓰는 계정
+  window.devGrant=function(){let n=0;for(const k in DEV_FILL)if((+store.get(k)||0)<DEV_FILL[k]){store.set(k,String(DEV_FILL[k]));n++;}
+    if(n)try{lobbyInfo();devToast('','테스트 서버 · 금자·은자·비급 조각을 채웠습니다');}catch(_){}};
+  /* 문파·제자만 지우고 창설 창부터 다시 (계정 경험치·무공은 유지, 재화는 채움). 지우기 전 사본을 남긴다 */
+  window.devReset=function(){
+    for(const [name,key] of [['reset-sect2','gh-sect2'],['reset-mg2','gh-mg2']]){const raw=store.get(key);if(raw!=null)store.set(sectBak(name),raw);}
+    store.del('gh-sect2');store.del('gh-mg2');SECT.d=null;DISC.d=null;
+    SECT.load();SECT.save();DISC.load();DISC.save();devGrant();};
+  /* 테스트 계정의 설정 창. 다른 계정이면 false(원래 「준비 중」 안내) */
+  window.devSettings=function(){if(!DEV_ACC.includes(ACC.id))return false;
+    let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','테스트 설정');$('#stage').append(m);}
+    const card=el_('div','card infoC'),close=()=>show('#setM',false);
+    const ask=()=>{card.textContent='';card.append(el_('p',null,'문파·제자를 지우고 처음부터 시작합니다. 되돌릴 사본은 이 기기에 남습니다.'),
+      btn_('sbtn gold','지우고 처음부터',()=>{close();devReset();}),btn_('sbtn sub','취소',close));};
+    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn','문파 처음부터',ask),
+      btn_('sbtn gold','재화 채우기',()=>{close();devGrant();}),
+      btn_('sbtn','플레이 기록 복사',()=>{const t=JSON.stringify(rlLoad()),ok=()=>devToast('','플레이 기록을 복사했습니다 · 판 '+rlLoad().runs.length+'개'),manual=()=>{card.textContent='';const a=el_('textarea');a.readOnly=true;a.value=t;a.style.cssText='width:100%;height:200px';card.append(el_('p',null,'아래 글을 모두 골라 복사하세요'),a,btn_('sbtn sub','닫기',close));a.focus();a.select();};
+        try{navigator.clipboard.writeText(t).then(ok,manual);}catch(_){manual();}}),
+      btn_('sbtn sub','기록 지우기',()=>{store.del(RL_KEY);devToast('','플레이 기록을 지웠습니다');}),btn_('sbtn sub','닫기',close));
+    m.textContent='';m.append(card);show('#setM',true);return true;};
   const fe=finishEnter;
-  window.finishEnter=finishEnter=function(id,nick){fe(id,nick);if(DEV_ACC.includes((id||'').trim()))setTimeout(devGrant,300);};
-  setTimeout(()=>{if(DEV_ACC.includes(ACC.id))devGrant();},1500);
+  window.finishEnter=finishEnter=function(id,nick){fe(id,nick);devGrant();};
 }

@@ -40,7 +40,7 @@ function heroScrollUI(B,s,redraw){const D=MG.load();
     const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+') · '+cn+' '+fmt(m.cost[1]);
     const lb=ok?'개방됨':got<m.need?'조각 '+got+'/'+m.need:cur<m.cost[1]?cn+' 부족':'개방 · '+cn+' '+fmt(m.cost[1]);
     const bt=row(m.ic,m.name,tag,desc,lb,ok||got<m.need||cur<m.cost[1],ok);if(!ok&&got>=m.need&&cur>=m.cost[1])bt.classList.add('ready');
-    bt.addEventListener('click',()=>{if(ok||got<m.need||cur<m.cost[1])return;store.set(m.cost[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.cost[1]));D.frag[k]=got-m.need;D.unl[k]=1;MG.save();SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');redraw();lobbyInfo();});}
+    bt.addEventListener('click',()=>{if(ok||got<m.need||cur<m.cost[1])return;store.set(m.cost[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.cost[1]));if(m.cost[0]==='gold')rlGold('unl',-m.cost[1]);D.frag[k]=got-m.need;D.unl[k]=1;MG.save();SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');redraw();lobbyInfo();});}
 }
 function openMg(){mgSect=DISC.use()?'disc':sect;mgRender();show('#mgM',true);}
 document.querySelectorAll('.mgtab').forEach(t=>t.addEventListener('click',()=>{mgSect=t.dataset.s;mgRender();}));

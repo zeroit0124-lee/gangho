@@ -46,11 +46,11 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src)hitFx(e,d,kx,ky,src);
   else{if(melee)e.stun=Math.max(e.stun||0,e.t==='boss'?0:e.t==='elite'?0.15:(big?0.5:0.35));const l=Math.hypot(kx,ky)||1,res=e.t==='boss'?0.08:e.t==='elite'?0.35:1;e.kx+=kx/l*kn*res;e.ky+=ky/l*kn*res;}
   if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
-function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);
+function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);
   if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +1','#d9b8ff');}
-  if(d.boss){G.bosses++;text(e.x,e.y-e.r-26,'비급 조각 +3 · 금자 +1','#ffd36b');for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');}
+  if(d.boss){G.bosses++;text(e.x,e.y-e.r-26,'비급 조각 +2','#ffd36b');for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');}
   
 }
 function dropGem(x,y,v){{const o={x,y};clampArena(o);pushObs(o,10);x=o.x;y=o.y;}if(G.gems.length>=MAXG){const g=G.gems[(Math.random()*G.gems.length)|0];g.v+=v;return;}G.gems.push({x,y,v,mag:false});}
@@ -70,7 +70,7 @@ const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*GRADE_ATK[G.grade||1]*((e&&e.dmg)||
 const hitKind=e=>ET[e.t].boss?'boss':ET[e.t].elite?'elite':'mob';
 function heal(v,quiet){if(v<=0||P.hp<=0)return;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */
-function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;P.ultK=1+0.03*P.jl.ng;}
+function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;const q=F.k==='head'?F.q:null;P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
 function hurt(d){const doom=d>=1e8;if(!doom&&P.ignP&&Math.random()<P.ignP){P.inv=HURT_INV;text(P.x,P.y-34,'회피','#cfe0ff');return;}
   if(P.shield&&!doom){P.shield=0;bfx('gjb',P.x,P.y-12,90,.35);P.gjT=P.gjP;P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,'금종조','#ffd36b');ultGain(2);return;}if(!doom){d*=P.dmgTake;if(P.drT>0)d*=0.7;}P.hp-=d;ultGain(2);SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=HURT_INV;G.hurt=0.35;query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;e.kx+=dx/l*220*res;e.ky+=dy/l*220*res;}}
   if(P.hp<=0){P.hp=0;state='dying';G.overT=1.1;for(let i=0;i<40;i++){const a=Math.random()*6.283;part(P.x,P.y,Math.cos(a)*rand(40,160),Math.sin(a)*rand(40,160),rand(.5,1),i%2?'#c8323c':'#ece3d0',4);}}}

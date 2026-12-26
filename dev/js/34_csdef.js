@@ -5,11 +5,17 @@ const GR=['입문','상승','절세'];
 const ULT_MUL=[3.0,4.5,6.0],ULT_AREA=[1,1.2,1.4],ULT_BASE=2.0;
 const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
 const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
-const SLOT_LV={cs:[1,10,20,30],ex:5,sim:15,mv:1,ult:25};
+const SLOT_LV={cs:[1,1,10,20,30],ex:5,sim:15,mv:1,ult:25,bj:40};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
+const BJ_RLM=3,BJ_MSG='비전 무공은 조각을 모아 완성합니다';   // 비전 칸: Lv40 또는 절정 돌파(rlm 3). 무공 목록과 얻는 법은 2c
 const LVM=[1,1.25,1.5],SIM_LVM=[1,1.5,2],MV_CDM=[1,.9,.8];
 const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
+/* 경공 부가 효과(2a). wind=능운보 바람 자국, quake=금강보 땅울림. 피해·범위·시간은 여기 한 곳에서 고친다.
+   땅울림 피해 = 그 제자의 주초식 1타(mainHit) × dmg × 성취 보정 */
+const MVFX={wind:{r:26,gap:18,life:1.5,slow:.3,dur:2,tick:.1},quake:{r:80,dmg:.8}};
 const BRK_T=2,BLEED_T=3,BLEED_P=0.05;
 const SKIP_GOLD=50,LV_HEAL=0.10;
+/* 판 보상 (ECONOMY §2 rev3): 통과한 파 n마다 은자 40+n, 정예·중간 보스·100파 클리어 덤. 등급 배율은 1등급(1)만 있다. 금자 0 */
+const RUN={base:40,elite:50,boss:200,clear:1000,g:1,frag:{elite:1,boss:2,clear:5},xp:{wave:40,elite:100,boss:500},pfWave:30};
 /* 생명력: 적 피해 = 내 최대 생명력 × 비율 × 강호 등급(1단계 1). 판 안에서 최대 생명력은 늘지 않는다 */
 const NEWBIE_DMG=0.5,NEWBIE_END=30;   // 저레벨 제자 피해 보정: Lv1 +50% → Lv30 0% (선형)
 const newbieK=lv=>1+NEWBIE_DMG*Math.max(0,Math.min(1,(NEWBIE_END-(lv||1))/(NEWBIE_END-1)));
@@ -19,9 +25,9 @@ const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무�
 const MAIN_OF={sword:['sj','yus','syg'],dagger:['bd','yb','tlm']};
 
 /* 타격 종류: 경직(초) / 밀려남(기획px) / 강인도 깎기 */
-const MOT={slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},dot:{st:0,kb:0,po:0}};
+const MOT={slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},quake:{st:.15,kb:18,po:.5},dot:{st:0,kb:0,po:0}};
 
-/* 초식 22종. role: main(초식1 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
+/* 초식 22종. role: main(주공격 칸 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
 const csd=(w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3)=>({w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3});
 const CS_DEF={
  sj:csd('sword',0,'none',null,'main','base',null,'slash',0,45,0,'area'),
@@ -63,10 +69,10 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
-  add('syg','cs',2,'소요검','逍','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주초식','mi_SW04','sword');
+  add('syg','cs',2,'소요검','逍','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주공격','mi_SW04','sword');
   add('shb','cs',1,'산화비영','散','#e6e0c8','적 쪽으로 비도 5자루를 부채꼴로 던진다 (3초)','mi_DG02','dagger');
   add('chh','cs',1,'추혼침','追','#9fd8ff','적을 쫓는 침 2개가 중독시킨다 (5초)','mi_DG03','dagger');
-  add('tlm','cs',2,'천라지망','網','#d9c8ff','사방 12방향으로 비도를 뿌린다. 암기 주초식','mi_DG04','dagger');
+  add('tlm','cs',2,'천라지망','網','#d9c8ff','사방 12방향으로 비도를 뿌린다. 암기 주공격','mi_DG04','dagger');
   add('byt','cs',2,'벽력탄','雷','#ffa04d','적 무리에 던져 폭발시킨다 (7초)','mi_byt','dagger');
   add('cm','sim',0,'청목심법','木','#9be36b','목(木) 속성 초식 강화','mi_IN01');
   add('tg','sim',2,'태극심법','極','#f4f2f7','모든 초식 피해 +12.5%','mi_IN02');
@@ -79,8 +85,8 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복','mi_ycg');
   add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%','mi_cps');
   add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');
-  add('nwb','mv',0,'능운보','雲','#cfe0ff','경공 거리 +25%','mi_MV01');
-  add('ggb','mv',0,'금강보','剛','#ffd36b','경공 뒤 0.5초 더 무적 · 거리 -20%','mi_ggb');
+  add('nwb','mv',0,'능운보','雲','#cfe0ff','경공 거리 +25% · 지나간 길의 바람에 닿은 적 2초 둔화 30%','mi_MV01');
+  add('ggb','mv',0,'금강보','剛','#ffd36b','경공 뒤 0.5초 더 무적 · 거리 -20% · 끝날 때 땅울림(피해·밀어냄)','mi_ggb');
   add('ysb','mv',1,'유수신법','流','#8fd0ff','경공 무적 0.6초 · 맞을 때 8% 회피','mi_ysb');
   add('ayb','mv',1,'암영보','影','#b0a0e0','경공할 때 뒤쪽으로 비도 3개','mi_ayb');
   add('dsm','mv',2,'답설무흔','雪','#e6f3ff','경공 재사용 -40% · 끝나면 주변 적 경직','mi_dsm');
@@ -89,7 +95,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   set('hw',{d:'판 안 공격력 +10%'});
   set('tc',{d:'받는 피해 -10% · 공격 간격 -8%'});
   set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});
-  set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주초식'});
+  set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주공격'});
 })();
 
 /* 초식 레벨 효과: inLv = 판 안 피해 합에 더하는 값 */

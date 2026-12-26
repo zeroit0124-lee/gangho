@@ -40,7 +40,7 @@ function update(dt,rdt){
     if(Math.abs(dx)>farX||Math.abs(dy)>farY){const side=Math.abs(P.dx)>Math.abs(P.dy)?(P.dx>0?1:3):(P.dy>0?2:0);const p=edgePos(side);e.x=p[0];e.y=p[1];dx=P.x-e.x;dy=P.y-e.y;}
     const l=Math.hypot(dx,dy)||1;let vx=dx/l*e.spd,vy=dy/l*e.spd;
     if(d.fly){const w=Math.sin(G.t*6+e.ph)*0.7*e.spd;vx+=-dy/l*w;vy+=dx/l*w;}
-    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}
+    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.wsT>0)e.wsT-=dt;if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}else if(e.wsT>0){vx*=1-MVFX.wind.slow;vy*=1-MVFX.wind.slow;}
     if(d.boss&&e.sk&&MSPR[e.sk]&&MSPR[e.sk].pat&&!(e.brk>0)){e.patT-=dt;if(e.patT<=0){e.patT=rand(4.5,6.5);SND.sfx('sfx_warning',{vol:.5,gap:.3});G.hazards.push({x:P.x,y:P.y,sk:e.sk,t:0,warn:0.9,r:48,hit:false,col:({dragon:'#7fb4ff',general:'#ff7040',fox:'#ff8ad0'})[e.sk]||'#ff5050'});}}
     if(d.boss){e.dt-=dt;if(e.st===0&&e.dt<=0){e.st=1;e.dt=0.75;}else if(e.st===1){vx=0;vy=0;if(e.dt<=0){e.st=2;e.dt=0.55;e.ax=dx/l;e.ay=dy/l;}}else if(e.st===2){vx=e.ax*e.spd*5;vy=e.ay*e.spd*5;if(e.dt<=0){e.st=0;e.dt=4.5;}}}
     if(e.brk>0||e.root>0||e.frz>0){vx=0;vy=0;}

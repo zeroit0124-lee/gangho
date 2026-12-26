@@ -48,7 +48,7 @@ function checkId(){/* 아이디 정책 확정 전: 막지 않고 정리만 해�
   let id=acId.value.replace(/[<>\s]/g,'').slice(0,8);if(!id)id=ACC.id||('무명객'+Math.floor(Math.random()*900+100));
   acId.value=id;if(typeof pId!=='undefined'&&pId)pId.value=id;dupOk=id;say('');return true;}
 $('#acDup').addEventListener('click',checkId);
-function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM','#mgM','#mwM','#infoM','#huntM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
+function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM','#mgM','#mwM','#infoM','#huntM','#fdM','#mlM','#msM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
 const toLobby=goLobby;
 function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
@@ -63,11 +63,9 @@ function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock
     else say(j.status==='bad'?(typed?'비밀번호가 맞지 않아요. (10번 틀리면 10분간 잠깁니다)':'비밀번호를 입력해 주세요.'):j.status==='locked'?'여러 번 틀려 10분간 잠겼어요. 잠시 뒤 다시 시도해 주세요.':'아이디나 비밀번호 형식이 맞지 않아요.','bad');})
   .catch(()=>{$('#acStart').disabled=false;say('');store.set('gh-pin',pin);acNick.value=pNick.value='';finishEnter(id,nick);setTimeout(()=>banner('오프라인','서버에 연결할 수 없어 이 기기 기록으로 시작합니다'),300);});}
 function ghClaim(){const id=ACC.id,pin=store.get('gh-pin');if(!SB_ON||!id||!pin||store.get('gh-acct')!==id)return;
-  ghRpc('gh_claim',{p_name:id,p_pin:pin}).then(j=>{const g=j&&j.gift;if(!g||!Object.keys(g).length)return;const parts=[];
-    if(g.gold){store.set('gh-gold',String(ACC.gold+(+g.gold|0)));parts.push('은자 +'+fmt(+g.gold));}
-    if(g.geum){store.set('gh-geum',String(ACC.geum+(+g.geum|0)));parts.push('금자 +'+fmt(+g.geum));}
-    if(g.scroll){store.set('gh-scroll',String(ACC.scroll+(+g.scroll|0)));parts.push('비급 조각 +'+fmt(+g.scroll));}
-    if(parts.length){ghSyncNow();lobbyInfo();SND.sfx('sfx_reward');devToast('',(g.msg?g.msg+' · ':'선물 도착 · ')+parts.join(' · '));}}).catch(()=>{});}
+  ghRpc('gh_claim',{p_name:id,p_pin:pin}).then(j=>{const g=j&&j.gift;if(!g||!Object.keys(g).length)return;
+    const r={};if(+g.gold|0)r.gold=+g.gold|0;if(+g.geum|0)r.geum=+g.geum|0;if(+g.scroll|0)r.scroll=+g.scroll|0;
+    if(Object.keys(r).length){mailSend({src:'gift',title:g.msg?String(g.msg).slice(0,40):'운영자의 선물',r});SECT.save();ghSyncNow();lobbyInfo();mailRender();SND.sfx('sfx_reward');devToast('','선물이 우편으로 도착했습니다');}}).catch(()=>{});}
 setInterval(()=>{if(state==='title')ghClaim();},60000);
 function finishEnter(id,nick){setTimeout(ghClaim,1200);store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
 /* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
@@ -128,18 +126,24 @@ $('#pzDex').addEventListener('click',()=>show('#dex',true));
 $('#lzDex').addEventListener('click',()=>show('#dex',true));
 const BIGI={};
 /* 긴 이름은 잘리지 않게 칸에 맞춰 글자를 줄인다 */
-function fitNames(){for(const e of [$('#pzName'),$('#lzName')]){if(!e)continue;e.style.fontSize='';if(!e.clientWidth)continue;let fs=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&fs>8){fs-=.5;e.style.fontSize=fs+'px';}}}
+function fitNames(){const pn=$('#pzName'),ps=$('#pzSub'),ln=$('#lzName').parentElement;
+  if(pn.dataset.full){pn.textContent=pn.dataset.full;ps.textContent=ps.dataset.full;}
+  const shrink=(e,min)=>{e.style.fontSize='';if(!e.clientWidth)return;let fs=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&fs>min){fs-=.5;e.style.fontSize=fs+'px';}};
+  shrink(pn,pn.dataset.split?9:7);shrink(ln,7);shrink(ps,8);
+  /* 「이름 · 문파명」이 가장 작은 글씨로도 안 들어가면 문파명은 둘째 줄로 (나눈 뒤 두 줄 다시 맞춤) */
+  if(pn.clientWidth&&pn.scrollWidth>pn.clientWidth&&pn.dataset.split){const [a,b]=JSON.parse(pn.dataset.split);pn.textContent=a;ps.textContent=b;shrink(pn,9);shrink(ps,8);}}
 /* 로비 칸·직위 칸의 긴 이름. 폭은 Range 실측(정수인 scrollWidth 는 1px 안쪽 넘침을 놓친다).
    로비 칸은 늘 한 줄(7px 까지 축소), 직위 칸은 8.5px 까지 줄이고 넘치면 네 글자씩 두 줄 */
 const textOver=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.01;};
 function fitCards(){for(const e of document.querySelectorAll('.lbSlot b,.mwSeat b')){e.style.cssText='';if(!e.clientWidth)continue;e.style.whiteSpace='nowrap';const seat=!!e.closest('.mwSeat');let fs=parseFloat(getComputedStyle(e).fontSize);
     while(textOver(e)&&fs>(seat?8.5:7)){fs-=.25;e.style.fontSize=fs+'px';}if(seat&&textOver(e)){e.style.whiteSpace='normal';e.style.wordBreak='break-all';e.style.fontSize='9px';e.style.lineHeight='1.15';e.style.maxWidth=(Math.ceil(e.textContent.length/2)+.3)+'em';}}}
 addEventListener('resize',()=>requestAnimationFrame(()=>{fitNames();fitCards();}));if(document.fonts)document.fonts.ready.then(()=>{fitNames();fitCards();});
-function lobbyInfo(){requestAnimationFrame(fitNames);$('#nm').value=ACC.id;$('#lzName').textContent=ACC.id||'무명객';$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
+function lobbyInfo(){requestAnimationFrame(fitNames);$('#nm').value=ACC.id;const SS=SECT.load(),sn=SS.founded?SS.name:'',who=(ACC.id||'무명객')+(sn?' · '+sn:'');$('#lzName').textContent=who;$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
   const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);$('#lzGeum').textContent=fmt(ACC.geum);$('#lzScroll').textContent=fmt(ACC.scroll);
   $('#lzSectN').textContent=discLabel();
   document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=discLabel();
-  $('#pzName').textContent='Lv.'+a.L+' '+(ACC.id||'무명객');$('#pzSub').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);$('#pzGold').textContent=fmt(ACC.gold);$('#pzGeum').textContent=fmt(ACC.geum);$('#pzScroll').textContent=fmt(ACC.scroll);
+  {const pn=$('#pzName'),ps=$('#pzSub'),sub=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);pn.textContent=sn?who:'Lv.'+a.L+' '+who;ps.textContent=(sn?'Lv.'+a.L+' · ':'')+sub;
+    pn.dataset.full=pn.textContent;ps.dataset.full=ps.textContent;pn.dataset.split=sn?JSON.stringify([ACC.id||'무명객',sn+' · Lv.'+a.L]):'';}$('#pzGold').textContent=fmt(ACC.gold);$('#pzGeum').textContent=fmt(ACC.geum);$('#pzScroll').textContent=fmt(ACC.scroll);
   const pc=$('#lzPf'),g=pc.getContext('2d');const draw=im=>{g.clearRect(0,0,160,160);g.imageSmoothingEnabled=true;const k=230/im.height;g.drawImage(im,80-im.width*k/2,-8,im.width*k,im.height*k);};
   const draw2=im=>{draw(im);const p2=$('#pzPf');if(p2){const g2=p2.getContext('2d');g2.clearRect(0,0,160,160);g2.drawImage(pc,0,0);}};if(BIGI[sect])draw2(BIGI[sect]);else loadImg(PASSETS[sect+'_big']).then(im=>{BIGI[sect]=im;draw2(im);}).catch(()=>{});if(window.lobbyPick)lobbyPick();}
 document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);DISC.setUse(0);lobbyInfo();}));
