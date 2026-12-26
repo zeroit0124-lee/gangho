@@ -9,9 +9,9 @@ const ET={
  boss:{hp:2200,spd:44,r:38,exp:220,dmg:2,col:'#8a8270',boss:1}
 };
 const IT={
- heal:{ch:'藥',name:'금창약',lab:'HP +1',col:'#ff6b6b',w:40,desc:'체력 1 회복'},
+ heal:{ch:'藥',name:'금창약',lab:'HP +30%',col:'#ff6b6b',w:40,desc:'생명력 30% 회복'},
  bomb:{ch:'爆',name:'벽력탄',lab:'BOMB',col:'#ff9a4d',w:14,desc:'주변 적 섬멸'},
- maxhp:{ch:'丹',name:'대환단',lab:'MAX HP +1',col:'#f2c94a',w:8,desc:'최대 체력 +1'},
+ maxhp:{ch:'丹',name:'대환단',lab:'HP +50%',col:'#f2c94a',w:8,desc:'생명력 50% 회복'},
  lvup:{ch:'靈',name:'공청석유',lab:'LV UP',col:'#6fc3ff',w:10,desc:'즉시 레벨업'},
  atk:{ch:'力',name:'투신부',lab:'ATK UP',col:'#ff6070',w:13,desc:'15초간 공격력 +50%'},
  spd:{ch:'風',name:'경공비급',lab:'SPD UP',col:'#7be0b0',w:12,desc:'15초간 이동속도 +40%'},
@@ -28,11 +28,11 @@ const UPS={
  dang:[
   {name:'암기 추가',ic:'sk_cnt_d',hz:'雙',d:()=>`한 번에 던지는 암기 ${P.cnt}개 → ${P.cnt+1}개`,ap:()=>{P.cnt++;}},
   {name:'속사',ic:'sk_rate_d',hz:'疾',d:()=>`발사 간격 ${P.rate.toFixed(2)}초 → ${(P.rate*0.86).toFixed(2)}초`,ap:()=>{P.rate*=0.86;}},
-  {name:'관통',ic:'sk_pierce_d',hz:'穿',d:()=>`비도가 일직선상의 적을 꿰뚫음 ${P.pierce}명 → ${P.pierce+1}명`,ap:()=>{P.pierce++;}},
-  {name:'맹독',ic:'sk_poison_d',hz:'毒',d:()=>`비도에 독을 바른다. 맞은 적이 3초간 중첩당 초당 ${P.poison?(3+3*P.poison)+' → ':''}${3+3*(P.poison+1)} 피해 (최대 3중첩)`,ap:()=>{P.poison++;}},
-  {name:'독무',ic:'sk_mist',hz:'霧',lock:'mist',max:5,d:()=>`지나간 자리에 독안개 ${P.mist?(P.mist+' → '):''}${P.mist+1}단계 (범위·피해 증가)`,ap:()=>{P.mist++;}},
-  {name:'천독신공',ic:'sk_ult_d',hz:'天',lock:'tdg',max:5,d:()=>`독기 폭발 ${P.tdg?(P.tdg+' → '):''}${P.tdg+1}단계 (범위·피해 증가, 주기 단축)`,ap:()=>{P.tdg++;}},
-  {name:'연쇄비도',ic:'sk_bounce_d',hz:'連',d:()=>`맞힌 뒤 가장 가까운 적에게 튕겨 추가 타격 ${P.bounce}회 → ${P.bounce+1}회 (5레벨마다 등장)`,ap:()=>{P.bounce++;},every5:1}],
+  {name:'관일표',ic:'sk_pierce_d',hz:'穿',d:()=>`비도가 일직선상의 적을 꿰뚫음 ${P.pierce}명 → ${P.pierce+1}명`,ap:()=>{P.pierce++;}},
+  {name:'단장독침',ic:'sk_poison_d',hz:'毒',d:()=>`비도에 독을 바른다. 맞은 적이 3초간 중첩당 초당 ${P.poison?(3+3*P.poison)+' → ':''}${3+3*(P.poison+1)} 피해 (최대 3중첩)`,ap:()=>{P.poison++;}},
+  {name:'만천독무',ic:'sk_mist',hz:'霧',lock:'mist',max:5,d:()=>`지나간 자리에 독안개 ${P.mist?(P.mist+' → '):''}${P.mist+1}단계 (범위·피해 증가)`,ap:()=>{P.mist++;}},
+  {name:'천독마공',ic:'sk_ult_d',hz:'天',lock:'tdg',max:5,d:()=>`독기 폭발 ${P.tdg?(P.tdg+' → '):''}${P.tdg+1}단계 (범위·피해 증가, 주기 단축)`,ap:()=>{P.tdg++;}},
+  {name:'연환비도',ic:'sk_bounce_d',hz:'連',d:()=>`맞힌 뒤 가장 가까운 적에게 튕겨 추가 타격 ${P.bounce}회 → ${P.bounce+1}회 (5레벨마다 등장)`,ap:()=>{P.bounce++;},every5:1}],
  hwasan:[
   {name:'검기 확장',ic:'sk_range_h',hz:'廣',d:()=>`타격 반경 ${Math.round(P.range)} → ${Math.round(P.range*1.08)}`,ap:()=>{P.range*=1.08;}},
   {name:'쾌검',ic:'sk_fast_h',hz:'快',d:()=>`타격 간격 ${P.swing.toFixed(2)}초 → ${(P.swing*0.92).toFixed(2)}초`,ap:()=>{P.swing*=0.92;}},

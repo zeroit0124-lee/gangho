@@ -6,6 +6,7 @@ $('#startBtn').addEventListener('click',startGame);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startGame();}});
 $('#pauseBtn').addEventListener('click',togglePause);
 $('#ultBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ultimate();});
+document.querySelectorAll('.itm').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play')text(P.x,P.y-56,'소모품 · 준비 중','#ffd36b',1.4);}));
 $('#dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash();});
 $('#dashBtn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dash();}});
 $('#resumeBtn').addEventListener('click',togglePause);

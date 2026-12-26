@@ -1,6 +1,7 @@
 const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 window.addEventListener('keydown',e=>{
-  if(state==='lvup'&&/^Digit[1-3]$/.test(e.code)){choose(+e.code.slice(5)-1);e.preventDefault();return;}
+  if(state==='lvup'&&/^Digit[1-4]$/.test(e.code)){choose(+e.code.slice(5)-1);e.preventDefault();return;}
+  if(state==='lvup'&&(e.code==='KeyR'||e.code==='KeyS')){(e.code==='KeyR'?lvReroll:lvSkip)();e.preventDefault();return;}
   if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'||state==='pause'){togglePause();e.preventDefault();}return;}
   if(state==='play'&&(e.code==='KeyE'||e.code==='KeyQ')){if(!e.repeat)ultimate();e.preventDefault();return;}
   if(state==='play'&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')){if(!e.repeat)dash();e.preventDefault();return;}

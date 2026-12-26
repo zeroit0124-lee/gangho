@@ -1,0 +1,113 @@
+/* ---------- 1단계: 무공 정의 (초식·심법·외공·경공) · 상수 · 숙련 ---------- */
+const RS=0.7,RS_R=1.9,KB_RS=0.7;              // 근접·범위 반경 / 원거리 사거리 / 밀려남 거리 (기획px → 월드)
+const RNG_D=320*RS_R;                          // 암기 조준 거리
+const GR=['입문','상승','절세'];
+const ULT_MUL=[3.0,4.5,6.0],ULT_AREA=[1,1.2,1.4],ULT_BASE=2.0;
+const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
+const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
+const SLOT_LV={cs:[1,10,20,30],ex:5,sim:15,mv:1,ult:25};
+const LVM=[1,1.25,1.5],SIM_LVM=[1,1.5,2],MV_CDM=[1,.9,.8];
+const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
+const BRK_T=2,BLEED_T=3,BLEED_P=0.05;
+const SKIP_GOLD=50,LV_HEAL=0.10;
+/* 생명력: 적 피해 = 내 최대 생명력 × 비율 × 강호 등급(1단계 1). 판 안에서 최대 생명력은 늘지 않는다 */
+const HURT_INV=0.6,HIT_R={mob:.10,elite:.24,boss:.30,pat:.30},GRADE_ATK=[1,1,1.3,1.6,2.0,2.5];
+const CH_DR=0.02,CH_DR_MAX=0.20;               // 체질 1당 받는 피해 -2%, 최대 -20%
+const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무공 내공 비용·가격 (입문/상승/절세)
+const MAIN_OF={sword:['sj','yus','syg'],dagger:['bd','yb','tlm']};
+
+/* 타격 종류: 경직(초) / 밀려남(기획px) / 강인도 깎기 */
+const MOT={slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},dot:{st:0,kb:0,po:0}};
+
+/* 초식 22종. role: main(초식1 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
+const csd=(w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3)=>({w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3});
+const CS_DEF={
+ sj:csd('sword',0,'none',null,'main','base',null,'slash',0,45,0,'area'),
+ ny:csd('sword',1,'wood','yin','mod','legacy','ny','qi',0,18,0,null),
+ iyc:csd('sword',1,'metal','yang','mod','legacy','dbl','slash',0,45,0,null),
+ mh:csd('sword',1,'wood','yin','atk','legacy','mh','qi',.25,30,0,'area'),
+ ygs:csd('sword',1,'metal','yang','mod','legacy','fly','qi',0,44,0,null),
+ yus:csd('sword',1,'metal','yang','main','new',null,'thrust',0,38,0,'area'),
+ nj:csd('sword',2,'wood','yang','atk','legacy','nj','qi',.25,28,0,'cnt'),
+ moon:csd('sword',2,'water','yin','atk','legacy','moon','qi',.25,40,0,'cnt'),
+ tjh:csd('sword',2,'fire','yang','atk','legacy','tjh','qi',.25,30.5,0,'area'),
+ dwg:csd('sword',2,'metal','yang','atk','new',null,'qi',0,80,5,'area'),
+ syg:csd('sword',2,'none',null,'main','new',null,'qi',0,10,0,'area'),   // 틱(sygTick 0.25초)이 주기라 rh 없음
+ bd:csd('dagger',0,'none',null,'main','base',null,'throw',0,20,0,'cnt'),
+ cj:csd('dagger',1,'earth','yang','atk','legacy','cj','throw',.25,10,0,'area'),
+ gt:csd('dagger',1,'metal',null,'mod','legacy','pierce','throw',0,20,0,null),
+ md:csd('dagger',1,'water','yin','mod','legacy','poison','throw',0,20,0,null),
+ yb:csd('dagger',1,'metal',null,'main','new',null,'throw',0,20,0,'cnt'),
+ shb:csd('dagger',1,'none',null,'atk','new',null,'throw',0,24,3,'cnt'),
+ chh:csd('dagger',1,'water','yin','atk','new',null,'throw',0,35,5,'cnt'),
+ py:csd('dagger',2,'water','yin','atk','legacy','py','throw',0,12,0,'cnt'),
+ mist:csd('dagger',2,'water','yin','atk','legacy','mist','throw',.25,9,0,'area'),
+ tlm:csd('dagger',2,'none',null,'main','new',null,'throw',0,18,0,'cnt'),
+ byt:csd('dagger',2,'fire','yang','atk','new',null,'throw',0,90,7,'area')};
+const SIM_DEF={tn:{gr:0,el:'none'},gg:{gr:0,el:'metal'},cm:{gr:0,el:'wood'},hb:{gr:0,el:'water'},jy:{gr:0,el:'fire'},ht:{gr:0,el:'earth'},
+ sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'}};
+const EX_DEF={ycg:{gr:0},cps:{gr:0},gj:{gr:1}};
+const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},dsm:{gr:2}};
+
+/* MUG(31_disc) 확장. OLD_IDS = 옛 클라이언트가 아는 id (저장 거울에 넣어도 되는 것) */
+const OLD_IDS=new Set(Object.keys(MUG));
+function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(48,40,6,48,48,60);gr.addColorStop(0,'#3a3226');gr.addColorStop(1,'#120f0b');g.fillStyle=gr;g.fillRect(0,0,96,96);
+  g.strokeStyle=m.c;g.globalAlpha=.55;g.lineWidth=3;g.strokeRect(5,5,86,86);g.globalAlpha=1;g.fillStyle=m.c;g.shadowColor=m.c;g.shadowBlur=14;
+  g.font='bold 58px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.hz,48,52);SKI['mg_'+k]=c.toDataURL();}
+(()=>{
+  const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
+  for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
+  for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
+  add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
+  add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
+  add('syg','cs',2,'소요검','逍','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주초식','mi_SW04','sword');
+  add('shb','cs',1,'산화비영','散','#e6e0c8','적 쪽으로 비도 5자루를 부채꼴로 던진다 (3초)','mi_DG02','dagger');
+  add('chh','cs',1,'추혼침','追','#9fd8ff','적을 쫓는 침 2개가 중독시킨다 (5초)','mi_DG03','dagger');
+  add('tlm','cs',2,'천라지망','網','#d9c8ff','사방 12방향으로 비도를 뿌린다. 암기 주초식','mi_DG04','dagger');
+  add('byt','cs',2,'벽력탄','雷','#ffa04d','적 무리에 던져 폭발시킨다 (7초)',null,'dagger');
+  add('cm','sim',0,'청목심법','木','#9be36b','목(木) 속성 초식 강화','mi_IN01');
+  add('tg','sim',2,'태극심법','極','#f4f2f7','모든 초식 피해 +12.5%','mi_IN02');
+  add('gg','sim',0,'경금심법','金','#ffe27a','금(金) 속성 초식 강화','mi_IN03');
+  add('hb','sim',0,'현빙심법','水','#8fd0ff','수(水) 속성 초식 강화','mi_IN04');
+  add('jy','sim',0,'적염심법','火','#ff7a50','화(火) 속성 초식 강화','mi_IN05');
+  add('ht','sim',0,'후토심법','土','#d8a860','토(土) 속성 초식 강화','mi_IN06');
+  add('sy','sim',0,'소음심법','陰','#b0a0e0','음(陰) 초식 강화');
+  add('sg','sim',0,'소양심법','陽','#ffb070','양(陽) 초식 강화');
+  add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복');
+  add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%');
+  add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');
+  add('nwb','mv',0,'능운보','雲','#cfe0ff','경공 거리 +25%','mi_MV01');
+  add('ggb','mv',0,'금강보','剛','#ffd36b','경공 뒤 0.5초 더 무적 · 거리 -20%');
+  add('ysb','mv',1,'유수신법','流','#8fd0ff','경공 무적 0.6초 · 맞을 때 8% 회피');
+  add('ayb','mv',1,'암영보','影','#b0a0e0','경공할 때 뒤쪽으로 비도 3개');
+  add('dsm','mv',2,'답설무흔','雪','#e6f3ff','경공 재사용 -40% · 끝나면 주변 적 경직');
+  const set=(id,p)=>Object.assign(MUG[id],p);
+  set('tn',{d:'40초마다 생명력 8% 회복'});
+  set('hw',{d:'판 안 공격력 +10%'});
+  set('tc',{d:'받는 피해 -10% · 공격 간격 -8%'});
+  set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});
+  set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주초식'});
+})();
+
+/* 초식 레벨 효과: inLv = 판 안 피해 합에 더하는 값 */
+function csMods(def,lv,sx){const c3=lv>=3?1:0;return{
+  inLv:(lv>=2?0.2:0)+(lv>=5?0.3:0),
+  area:(c3&&def.lv3==='area'?1.2:1)*(sx&&def.lv3==='area'?1.15:1),
+  cnt:(c3&&def.lv3==='cnt'?1:0)+(sx&&def.lv3==='cnt'?1:0),
+  cd:lv>=4?0.85:1,sp:lv>=5};}
+/* 심법 속성 보너스: 판 밖 합에 더할 값 */
+function simBonus(sim,simLv,simPwE,cs){
+  if(!sim)return 0;const base=[0.10,0.15,0.25][sim.gr];let b=0;
+  if(sim.yy)b=cs.yy===sim.yy?base:0;
+  else if(sim.el==='none')b=base/2;
+  else if(cs.el===sim.el)b=base;
+  else if(GEN[sim.el]===cs.el)b=0.05;
+  return b*SIM_LVM[(simLv||1)-1]*(simPwE==null?1:simPwE);}
+
+/* 숙련: 저장은 「판 수」, 등급은 자질 표로 계산 */
+const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',dun:'둔재'};
+const PF_TIER={beom:[2,4,7,11],su:[1,3,5,8],gi:[1,2,4,6],cheon:[1,2,3,4],dun:[2,5,9,14]};
+const RANKN=['D','C','B','A','S'],PF_ADD=[0,.05,.10,.15,.20];
+const pfRank=(q,id)=>{const t=PF_TIER[(q&&q.apt)||'beom'],v=(q&&q.pf&&q.pf[id])||0;let r=0;while(r<4&&v>=t[r]-1e-9)r++;return r;};
+const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.pf[id])||0;return{r,txt:RANKN[r]+(r<4?' ('+(+v.toFixed(2))+'/'+t[r]+'판)':'')};};

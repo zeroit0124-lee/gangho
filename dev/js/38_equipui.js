@@ -1,0 +1,82 @@
+/* ---------- 1단계: 무공 8칸 그리기 · 무공 고르기 · 비급 구매 ---------- */
+const SLOT_N=['초식1','초식2','초식3','초식4','외공','심법','경공','필살기'];
+const SLOT_KEY=[null,null,null,null,'ex','si','mv','ult'];
+let eqSel=null,eqSlot=null,eqFilter='all';
+const el_=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const btn_=(cls,text,fn)=>{const b=el_('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
+const slotId=(E,i)=>i<4?E.cs[i]:i===7?(E.ult==null||E.ult==='w'?null:E.cs[E.ult]):E[SLOT_KEY[i]];
+const slotLv=i=>i<4?SLOT_LV.cs[i]:i===4?SLOT_LV.ex:i===5?SLOT_LV.sim:i===7?SLOT_LV.ult:1;
+/* 8칸 격자. o = {q(제자, 호법이면 null), E(장착), sel(고른 칸), pick(칸 누름; 없으면 보기만)} */
+function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL_OPEN;
+  for(let i=0;i<8;i++){const id=slotId(o.E,i),lock=i<4?!open.cs[i]:i===4?!open.ex:i===5?!open.sim:i===7?!open.ult:false;
+    const b=btn_('eqSlot'+(lock?' lock':'')+(o.sel===i?' sel':''),null,o.pick?()=>o.pick(i):null);if(!o.pick)b.disabled=true;if(o.sel!=null)b.setAttribute('aria-pressed',String(o.sel===i));
+    b.append(el_('small',null,SLOT_N[i]));
+    let name;
+    if(i===7){const n=o.E.ult==='w'?(o.sect==='dang'?'만천화우':'태극검진'):id?MUG[id].n+' 절초':'기본 절초';name=n;
+      const im=el_('img');im.alt='';im.src=SKI[id?icOf(id):(o.E.ult==='w'?(o.sect==='dang'?'sk_ultd2':'sk_ult_h'):(eqWeapon(o.E)==='sword'?'sk_ult_h':'sk_ultd2'))];b.append(im);}
+    else if(id){const im=el_('img');im.alt='';im.src=SKI[icOf(id)];b.append(im);name=MUG[id].n;if(q)b.append(el_('em','eqRk',RANKN[pfRank(q,id)]));}
+    else{b.append(el_('i','eqNone','+'));name='비어 있음';}
+    b.append(el_('b',null,name));if(lock)b.append(el_('span','eqLk','잠김 Lv'+slotLv(i)));
+    b.setAttribute('aria-label',SLOT_N[i]+' '+name+(lock?' 잠김 Lv'+slotLv(i):''));g.append(b);}
+  return g;}
+/* 칸에 넣을 수 있는 것: {id, own, r} (id null = 비우기/기본 절초) */
+function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
+  if(i===0)ids=[...MAIN_OF.sword,...MAIN_OF.dagger];
+  else if(i<4)ids=Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&CS_DEF[k].role!=='main');
+  else if(i===4)ids=Object.keys(EX_DEF);else if(i===5)ids=Object.keys(SIM_DEF);else if(i===6)ids=Object.keys(MV_DEF);
+  else return[{id:null,idx:null,own:true,r:0},...E.cs.map((id,idx)=>id?{id,idx,own:true,r:pfRank(q,id)}:null).filter(Boolean)];
+  return ids.filter(k=>MUG[k]).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
+/* 새 장착표(저장 전). 다른 칸에 있으면 맞바꿈, 필살기는 초식을 따라간다 */
+function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const ultId=E.ult!=null?E.cs[E.ult]:null,id=c.id;
+  if(i===7){E.ult=c.idx;return E;}
+  if(i>=4)E[SLOT_KEY[i]]=id;
+  else if(i===0){const w=CS_DEF[id].w;if(w!==eqWeapon(E))E.cs=[id,null,null,null];else E.cs[0]=id;}
+  else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
+  if(ultId){const k=E.cs.indexOf(ultId);E.ult=k<0?null:k;}
+  return E;}
+const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
+function eqBlock(q,i,c){if(i===7)return c.id&&c.r<3?'숙련 A 필요':'';
+  const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
+function eqSave(q,E){q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
+/* 미보유 무공: 구매 / 조각 해방 / 비급 개방 안내 */
+function mgBuyBtn(k,done){const m=MUG[k],D=DISC.load();
+  if(m.buy){const gold=m.buy[0]==='gold',cur=gold?ACC.gold:ACC.geum,cn=gold?'은자':'금자',ok=cur>=m.buy[1];
+    const b=btn_('sbtn eqAct',(ok?'구매 · ':cn+' 부족 · ')+cn+' '+fmt(m.buy[1]),()=>{const now=gold?ACC.gold:ACC.geum;if(now<m.buy[1]||DISC.own(k))return;store.set(gold?'gh-gold':'gh-geum',String(now-m.buy[1]));D.own[k]=1;DISC.save();SND.sfx('sfx_reward');lobbyInfo();done();});b.disabled=!ok;return b;}
+  if(m.frag){const got=D.frag[k]|0,price=m.unlock[1],ok=got>=m.frag&&ACC.gold>=price;
+    const b=btn_('sbtn eqAct',got<m.frag?'해방 · 조각 '+got+'/'+m.frag:'해방 · 은자 '+fmt(price),()=>{if((D.frag[k]|0)<m.frag||ACC.gold<price||DISC.own(k))return;store.set('gh-gold',String(ACC.gold-price));D.frag[k]-=m.frag;D.own[k]=1;DISC.save();SND.sfx('sfx_level_up');lobbyInfo();done();});b.disabled=!ok;return b;}
+  const b=btn_('sbtn eqAct','비급 개방 필요');b.disabled=true;return b;}
+function eqDesc(q,i,id){if(!id)return i===7?'장착한 기본 초식으로 크게 한 번 친다':'이 칸을 비운다';
+  const m=MUG[id],r=pfRank(q,id),pf=pfInfo(q,id);
+  return '숙련 '+pf.txt+(r?' · 위력 +'+Math.round(PF_ADD[r]*100)+'%':'')+(i<4?(r>=3?' · 판 안 Lv2로 시작':r>=2&&i>0?' · 판 안 Lv1로 켜짐':''):r>=3?' · 판 안 Lv2로 시작':'')+(r===4?' · 고유 효과':'')+' — '+m.d;}
+function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const g=m.gr!=null?GR[m.gr]:DGR[m.g];const a=[g];
+  if(d&&d.el)a.push(EL_N[d.el]);if(d&&d.yy)a.push(YY_N[d.yy]);if(m.cost)a.push('내공 '+m.cost);return a.join(' · ');}
+/* 고른 칸의 후보 목록 화면. host 에 그리고, redraw 로 다시 그린다 */
+function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
+  const cands=slotCands(q,i),sim=E.si&&SIM_DEF[E.si];
+  const bonus=id=>sim&&CS_DEF[id]?simBonus(sim,1,1,CS_DEF[id]):0;
+  let list=cands.filter(c=>c.id);
+  if(eqFilter==='el')list=list.filter(c=>bonus(c.id)>0);
+  if(eqFilter==='pf')list.sort((a,b)=>b.r-a.r);if(eqFilter==='gr')list.sort((a,b)=>(MUG[b.id].gr||0)-(MUG[a.id].gr||0));
+  list.sort((a,b)=>b.own-a.own);
+  if(i===4||i===5||i===7)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
+  const cur=i===7?(E.ult==null?null:E.cs[E.ult]):slotId(E,i);
+  if(eqSel===undefined||!list.some(c=>c.id===eqSel))eqSel=list.some(c=>c.id===cur)?cur:(list[0]?list[0].id:null);
+  const title=el_('h4','eqTitle',SLOT_N[i]+' 칸에 넣을 무공');title.append(el_('small',null,i===0?' 주초식 · 무기가 정해집니다':i<4?' '+(eqWeapon(E)==='sword'?'검':'암기')+' 보조 초식':i===7?' 숙련 A 이상 초식':''));host.append(title);
+  if(i!==7){const chips=el_('div','eqChips');for(const [k,n] of [['all','전체'],['pf','숙련순'],['gr','등급순'],['el','속성 맞춤']]){const b=btn_('eqChip',n,()=>{eqFilter=k;redraw();});b.setAttribute('aria-pressed',String(eqFilter===k));chips.append(b);}host.append(chips);}
+  const grid=el_('div','eqCands');
+  for(const c of list){const equipped=c.id&&(i===7?false:i<4?E.cs.includes(c.id):E[SLOT_KEY[i]]===c.id);
+    const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own||(i===7&&c.id&&c.r<3)?' no':''),null,()=>{eqSel=c.id;redraw();});b.setAttribute('aria-pressed',String(c.id===eqSel));
+    if(c.id){const im=el_('img');im.alt='';im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n+(i===7?' 절초':'')));
+      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':i===7&&c.r<3?'숙련 A 필요':bn>0?EL_N[CS_DEF[c.id].el]+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
+    else{b.append(el_('i','eqNone','－'),el_('b',null,i===7?'기본 절초':'비우기'));}
+    grid.append(b);}
+  if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
+  host.append(grid);
+  const sel=list.find(c=>c.id===eqSel);if(!sel)return;
+  const bar=el_('div','eqInfo');if(sel.id){const im=el_('img');im.alt='';im.src=SKI[icOf(sel.id)];bar.append(im);}
+  const tx=el_('div');const nm=el_('b',null,sel.id?MUG[sel.id].n:i===7?'기본 절초':'비우기');if(sel.id)nm.append(el_('small',null,' '+eqKind(sel.id)));tx.append(nm,el_('span',null,eqDesc(q,i,sel.id)));bar.append(tx);
+  if(!sel.own)bar.append(mgBuyBtn(sel.id,redraw));
+  else{const same=sel.id===cur,why=same?'장착 중':eqBlock(q,i,sel);
+    const b=btn_('sbtn eqAct',why||'장착',()=>{const next=eqWith(q,i,sel),wipe=i===0&&sel.id&&CS_DEF[sel.id].w!==eqWeapon(E)&&E.cs.slice(1).some(Boolean);
+      const go=()=>{eqSave(q,next);redraw();};if(wipe)mwAsk('무기가 바뀝니다. 초식2~4가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
+  host.append(bar);}

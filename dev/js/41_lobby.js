@@ -1,0 +1,69 @@
+/* ---------- 1단계: 로비(메뉴 5 · 출전 3칸 · 사냥터 · 소모품/행낭 자리) · 사냥터 선택 ---------- */
+const LBIC={arena:'assets/02550f5cf71f.webp',bag:'assets/0f93549c33d2.webp'};
+const HUNT=['plain','forest','river','mount'];
+const huntId=()=>{const v=store.get('gh-hunt');return HUNT.includes(v)?v:'plain';};
+const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],['Duel','대련',()=>LBIC.arena],['Shop','상점',()=>PV2.m_shop],['Union','연맹',()=>PV2.m_union]];
+const lbSoon=what=>devToast('',what+' · 준비 중 · 다음 단계에 열립니다');
+function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}sectOpen();}
+  else if(k==='Mw'){mwSel=null;mwOpen('st');}else lbSoon(k==='Duel'?'대련':k==='Shop'?'상점':'연맹');}
+function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
+  else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
+function lbMake(pre,k){
+  if(k==='menu'){return LBMENU.map(([id,n,src])=>{const b=btn_('lbMenu',null,()=>lbMenuGo(id));b.id=pre+'m'+id;b.setAttribute('aria-label',n);const im=el_('img');im.src=src();im.alt='';b.append(im);
+    if(id==='Duel'||id==='Shop'||id==='Union')b.append(el_('i','chip','준비 중'));if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
+  if(k==='pick'){const box=el_('div','lbPick');box.id=pre==='l'?'pick3':'pzPick3';for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const b=btn_('lbSlot'+(pk==='head'?' mid':''),null,()=>lbPick(pk));b.dataset.pk=pk;b.setAttribute('aria-label',n);
+      const im=el_('img','fr');im.src=UIA[pk==='hwasan'?'rf_blue':pk==='dang'?'rf_purple':'rf_gold'];im.alt='';const cv=el_('canvas');cv.width=96;cv.height=96;b.append(cv,im,el_('b',null,pk==='head'?'장문인':pk==='hwasan'?'무당':'당문'));box.append(b);}return box;}
+  if(k==='hunt'){const b=btn_('lbHunt',null,huntOpen);b.id=pre+'zHunt';return b;}
+  if(k==='item')return[1,2].map(i=>{const b=btn_('lbItem','+',()=>lbSoon('소모품'));b.id=pre+'zItem'+i;b.setAttribute('aria-label','소모품 칸 '+i);return b;});
+  if(k==='sys')return[['Mail','우편함',pre==='l'?UIA.i_mail:PV2.s_mail],['Set','설정',pre==='l'?UIA.i_gear:PV2.s_gear]].map(([id,n,src])=>{const b=btn_('lbSys',null,()=>lbSoon(n));b.id=pre+'z'+id;b.setAttribute('aria-label',n+' (준비 중)');const im=el_('img');im.src=src;im.alt='';b.append(im);return b;});
+  const b=btn_('lbBag',null,()=>lbSoon('행낭'));b.id=pre+'zBag';b.setAttribute('aria-label','행낭');const im=el_('img');im.src=LBIC.bag;im.alt='';b.append(im);return b;}
+(function lobbyBuild(){
+  const lz=$('#lobby .lz'),pv=$('#lobby .pv2');
+  /* 옛 버튼은 지우지 않고 숨긴다(로드 때 연결된 처리기가 있음) */
+  lz.querySelectorAll('.lzb[aria-current],#lzSect,#lzSkill,#lzMugong,#lzDex,.lzb[data-dev],.lzs').forEach(e=>e.hidden=true);
+  pv.querySelectorAll('.p2sys,.p2ban,.lzs3,.p2rowA,.p2rowB,.p2plate').forEach(e=>e.hidden=true);
+  lz.querySelectorAll('.lzres').forEach(e=>{const b=e.querySelector('b');if(b)e.classList.add('r_'+b.id);});
+  const more=btn_('lzRankAll','순위 ▾',()=>{renderBoards();show('#rankM',true);});more.id='lzRankAll';lz.querySelector('.lzrank').prepend(more);
+  const toast=lz.querySelector('.z-toast'),at=(e,css)=>{e.style.cssText+=css;lz.insertBefore(e,toast);return e;};
+  lbMake('l','menu').forEach((b,i)=>at(b,'left:.6%;width:8.8%;height:16.2%;top:'+(16.9+i*16.3)+'%'));
+  at($('#lzHero'),'left:35%;top:13.5%;width:28%;height:40%');
+  const plate=lz.querySelector('.lzplate');at(plate,'left:32.5%;top:54%;width:33%');plate.id='lzWho';
+  at(lbMake('l','pick'),'left:36%;top:62.5%;width:26%');
+  at(lbMake('l','hunt'),'left:34.6%;top:80.5%;width:25.8%;height:10%');
+  lbMake('l','item').forEach((b,i)=>at(b,'left:'+(61.6+i*5.8)+'%;bottom:2%;width:5.2%'));
+  at(lbMake('l','bag'),'left:87.6%;top:1.6%;width:4.2%');
+  lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(92.2+i*3.9)+'%;top:2%;width:3.7%'));
+  /* 세로: 아래에서부터 쌓는 한 칸(화면이 짧아도 겹치지 않게) */
+  const col=el_('div','pzCol'),top=el_('div','pzTop'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
+  const rank=btn_('pzRankB','강호 명인록 ▾',()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';top.append(rank);
+  const who=el_('div','pzWho');who.id='pzWho';who.append($('#pzSectN'));
+  $('#pzStart').querySelector('img').src=UIA.btn_start;row.append(...lbMake('p','item'),$('#pzStart'));menu.append(...lbMake('p','menu'));
+  col.append(top,$('#pzHero'),who,lbMake('p','pick'),lbMake('p','hunt'),row,menu);
+  pv.insertBefore(col,pv.querySelector('.z-toast'));
+  lbMake('p','sys').forEach((b,i)=>{b.style.right='calc(3cqw + '+(2-i)*44+'px)';pv.insertBefore(b,pv.querySelector('.z-toast'));});pv.insertBefore(lbMake('p','bag'),pv.querySelector('.z-toast'));
+})();
+/* 선택한 출전 인물 그리기: 호법은 문파 검객, 장문인은 염색한 모습 */
+let lbSprKey='',lbSpr=null;
+function lbHeroSprite(){const F=fighter();if(F.k!=='head')return PSPR[F.s];const q=F.q,body=eqWeapon(q.eq)==='sword'?'hwasan':'dang',key=q.id+body+JSON.stringify(q.look||{});
+  if(key!==lbSprKey&&PSPR[body]){lbSprKey=key;lbSpr=buildDiscSpr(body,q.look||{robe:'blue',hair:'blk'});}return lbSpr;}
+function lobbyPick(){const F=fighter(),on=F.k==='head'?'head':F.s,h=DISC.head(),open=sectFounded();
+  document.querySelectorAll('.lbSlot').forEach(b=>{const pk=b.dataset.pk;b.setAttribute('aria-pressed',String(pk===on));b.classList.toggle('lock',pk==='head'&&!h);
+    const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n:'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else lbFace(cv,{k:'hero',s:pk});});
+  for(const id of ['#lzSectN','#pzSectN'])$(id).textContent=F.k==='head'?'장문인 '+F.q.n+' · Lv'+F.q.lv:F.s==='dang'?'당문 호법':'무당 호법';
+  const txt=MAPS4[huntId()].name+' 사냥터 · 강호 1등급 ▾';for(const id of ['#lzHunt','#pzHunt'])$(id).textContent=txt;
+  for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);}
+/* 3칸 초상: 선 자세의 윗부분 */
+function lbFace(cv,p){const draw=()=>{const q=p.k==='q'?mwQ(p):null,body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
+    const fr=q?dyeCanvas(S.idle[0].n,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const h=fr.height*.7,k=cv.height/h;g.drawImage(fr,0,0,fr.width,h,(cv.width-fr.width*k)/2,0,fr.width*k,cv.height);};draw();}
+/* ---------- 사냥터 선택 ---------- */
+let huntSel='plain';
+function huntRender(){const box=$('#huntBody');box.textContent='';
+  const head=el_('div','mwHead');head.append(el_('h2',null,'사냥터 선택'),btn_('mwBtn','닫기',()=>show('#huntM',false)));box.append(head);
+  const d=el_('div','dual'),list=el_('div','huntList'),det=el_('div','mwCard');
+  for(const id of HUNT){const b=btn_('huntRow'+(id===huntSel?' sel':''),null,()=>{huntSel=id;SND.sfx('sfx_click');huntRender();});b.setAttribute('aria-pressed',String(id===huntSel));b.append(el_('b',null,MAPS4[id].name),el_('small',null,id===huntSel?'선택':''));list.append(b);}
+  const gr=el_('div','huntGrades');for(let g=1;g<=5;g++){const b=btn_('huntGr'+(g===1?' sel':' lock'),g===1?'1':g+' 잠김',g===1?null:()=>devToast('','강호 등급은 다음 단계에 열립니다'));if(g>1)b.setAttribute('aria-disabled','true');else b.setAttribute('aria-pressed','true');gr.append(b);}
+  const mul=el_('div','huntMul');for(const t of ['적 체력 ×1','적 공격 ×1','보상 ×1'])mul.append(el_('span',null,t));
+  det.append(el_('h4','eqTitle',MAPS4[huntSel].name+' · 강호 등급'),gr,mul,btn_('huntOk',MAPS4[huntSel].name+' · 강호 1등급으로 정하기',()=>{store.set('gh-hunt',huntSel);SND.sfx('sfx_click');show('#huntM',false);lobbyInfo();}));
+  d.append(list,det);box.append(d);}
+function huntOpen(){huntSel=huntId();huntRender();show('#huntM',true);}
+lobbyPick();

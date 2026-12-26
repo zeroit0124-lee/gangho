@@ -4,6 +4,6 @@ const GH_DEV=/\/dev(\/|$)/.test(location.pathname)||/[?&]dev=1(&|$)/.test(locati
 if(GH_DEV){
   const mk=k=>typeof k==='string'&&k.startsWith('gh-')?'ghdev-'+k.slice(3):k;
   for(const f of ['get','set','del']){const o=store[f];store[f]=function(k,v){return o.call(store,mk(k),v);};}
-  document.body.insertAdjacentHTML('beforeend','<div id="devBadge" style="position:fixed;left:6px;top:6px;z-index:2147483647;pointer-events:none;padding:2px 8px;border-radius:4px;background:rgba(200,30,40,.75);color:#fff;font:bold 12px/1.6 sans-serif">테스트 서버</div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="devBadge" style="position:fixed;right:0;top:58%;writing-mode:vertical-rl;z-index:2147483647;pointer-events:none;padding:6px 0;border-radius:4px 0 0 4px;background:rgba(200,30,40,.75);color:#fff;font:bold 10px/14px sans-serif">테스트 서버</div>');
   document.title='[테스트] '+document.title;
 }

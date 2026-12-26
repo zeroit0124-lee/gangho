@@ -39,7 +39,7 @@ function render(){
     let S=null;const cyc=(a,sp,t)=>a[((t*sp)|0)%a.length];
     if(state==='dying'||state==='over'){const a=PS.death;S=a[Math.min(a.length-1,Math.floor(Math.max(0,1.1-G.overT)/0.85*a.length))];}
     else if(G.hurt>0&&P.atkT<=0&&P.dashT<=0)S=PS.hurt[0];
-    else if(!(P.inv>0&&G.hurt<=0&&((G.t*18)|0)%2)){
+    else if(!(P.inv>0&&G.hurt<=0&&P.dashT<=0&&((G.t*18)|0)%2)){
       if(P.atkT>0){const a=P.atkFin&&P.sect==='hwasan'?PS.fin:PS.atk;S=a[Math.min(a.length-1,Math.floor((1-P.atkT/(P.atkMax||0.3))*a.length))];}
       else if(P.dashT>0)S=cyc(PS.dash,14,P.anim);else if(P.moving&&G.buffs.spd>0)S=cyc(PS.run,12,P.anim);
       else if(P.moving)S=cyc(PS.walk,9,P.anim);else S=cyc(PS.idle,4,G.t);}
@@ -56,15 +56,18 @@ function render(){
     if(d.boss&&e.st===1){ctx.strokeStyle='rgba(255,70,80,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r+10+Math.sin(G.t*30)*4,0,6.283);ctx.stroke();ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(P.x,P.y);ctx.stroke();ctx.setLineDash([]);}
     ctx.drawImage(SHADOW,(e.x-S.w*0.35)|0,(e.y+S.h/2-7+(d.fly?12:0))|0,(S.w*0.7)|0,8);
     if(e.sq>0){const q=e.sq/0.16,sx=1+0.22*q,sy=1-0.18*q;ctx.drawImage(e.flash>0?S.wn:S.n,(e.x-ax*sx)|0,(e.y+S.h/2-S.h*sy)|0,(S.w*sx)|0,(S.h*sy)|0);}else ctx.drawImage(e.flash>0?S.wn:S.n,(e.x-ax)|0,(e.y-S.h/2)|0);
+    if(e.blT>0||e.pT>0||e.brk>0||e.frz>0){const hy=e.y-S.h/2-(d.elite?16:8);if(e.blT>0){ctx.fillStyle='#ff3b48';for(let i=0;i<e.bl;i++)ctx.fillRect((e.x-e.bl*3+i*6)|0,hy|0,4,6);}if(e.pT>0){ctx.fillStyle='#9be36b';ctx.fillRect((e.x+14)|0,hy|0,6,6);}
+      if(e.frz>0){ctx.strokeStyle='#9fd8ff';ctx.lineWidth=2;ctx.strokeRect((e.x-S.w*.35)|0,(e.y-S.h*.35)|0,(S.w*.7)|0,(S.h*.7)|0);}
+      if(e.brk>0){ctx.font='800 18px "Nanum Myeongjo",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('破',e.x,hy-6);ctx.fillStyle='#ffd36b';ctx.fillText('破',e.x,hy-6);}}
     if(d.elite){ctx.fillStyle='#000';ctx.fillRect(e.x-20,e.y-S.h/2-9,40,5);ctx.fillStyle='#e0414f';ctx.fillRect(e.x-20,e.y-S.h/2-9,40*Math.max(0,e.hp/e.mhp),5);}}
   if(!playerDrawn){flushObs(P.y);drawPlayer();}flushObs(1e9);
   discRender(vis);
-  for(const p of G.proj){if(!vis(p.x,p.y))continue;ctx.strokeStyle='rgba(200,215,240,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-p.vx*0.05,p.y-p.vy*0.05);ctx.lineTo(p.x,p.y);ctx.stroke();
-    const c=Math.cos(p.a)*DZ,s=Math.sin(p.a)*DZ;ctx.setTransform(c,s,-s,c,(p.x-cx)*DZ,(p.y-cy)*DZ);const HF=FXS.h_fsword;if(p.fs&&HF){const fr=HF.fr[Math.min(HF.fr.length-1,(((0.7-p.life)*14)|0))],k=0.5;ctx.drawImage(fr,-HF.cw*k*0.75,-HF.ch*k/2,HF.cw*k,HF.ch*k);}else{const DF=FXS.d_dart;if(DF){const fr=DF.fr[Math.min(DF.fr.length-1,(((1.3-p.life)*14)|0))],k=p.m?0.5:0.42;ctx.drawImage(fr,-DF.cw*k+6,-DF.ch*k/2,DF.cw*k,DF.ch*k);}else ctx.drawImage(DART,-18,-5);}ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
+  for(const p of G.proj){if(!vis(p.x,p.y))continue;ctx.beginPath();ctx.moveTo(p.x-p.vx*0.05,p.y-p.vy*0.05);ctx.lineTo(p.x,p.y);ctx.strokeStyle='rgba(12,16,30,.6)';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='rgba(225,238,255,.9)';ctx.lineWidth=2.5;ctx.stroke();   // 어두운 테두리: 밝은 바닥에서도 보이게
+    const c=Math.cos(p.a)*DZ,s=Math.sin(p.a)*DZ;ctx.setTransform(c,s,-s,c,(p.x-cx)*DZ,(p.y-cy)*DZ);const HF=FXS.h_fsword;if(p.fs&&HF){const fr=HF.fr[Math.min(HF.fr.length-1,(((0.7-p.life)*14)|0))],k=0.5;ctx.drawImage(fr,-HF.cw*k*0.75,-HF.ch*k/2,HF.cw*k,HF.ch*k);}else{const DF=FXS.d_dart;if(DF){const fr=DF.fr[Math.min(DF.fr.length-1,(Math.max(0,(1.3-p.life)*14)|0))],k=p.m?0.5:0.42;ctx.drawImage(fr,-DF.cw*k+6,-DF.ch*k/2,DF.cw*k,DF.ch*k);}else ctx.drawImage(DART,-18,-5);}ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
   ctx.lineCap='round';
   for(const s of G.slashes){if(s.spr)continue;const p=1-s.life/s.max;drawSlash(s,p);}
   for(const f of G.sfx)if(!f.g)drawFX(f,cx,cy,DZ);
-  if(G.tjT>0&&FXS.h_fsword){const F=FXS.h_fsword,fr=F.fr[3],k=0.6,Rj=110+10*P.tjh,n=8;for(let i=0;i<n;i++){const a=(P.tjA||0)+i*6.283/n,x=P.x+Math.cos(a)*Rj*0.8,y=P.y+Math.sin(a)*Rj*0.8-6,r=a+Math.PI/2,c=Math.cos(r)*DZ,sn=Math.sin(r)*DZ;ctx.globalAlpha=Math.min(1,G.tjT*3);ctx.setTransform(c,sn,-sn,c,(x-cx)*DZ,(y-cy)*DZ);ctx.drawImage(fr,-F.cw*k/2,-F.ch*k/2,F.cw*k,F.ch*k);}ctx.globalAlpha=1;ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
+  if(G.tjT>0&&FXS.h_fsword){const F=FXS.h_fsword,fr=F.fr[3],k=0.6,Rj=(110+10*P.tjh)*(P.sx.tjh?1.15:1),n=8;for(let i=0;i<n;i++){const a=(P.tjA||0)+i*6.283/n,x=P.x+Math.cos(a)*Rj*0.8,y=P.y+Math.sin(a)*Rj*0.8-6,r=a+Math.PI/2,c=Math.cos(r)*DZ,sn=Math.sin(r)*DZ;ctx.globalAlpha=Math.min(1,G.tjT*3);ctx.setTransform(c,sn,-sn,c,(x-cx)*DZ,(y-cy)*DZ);ctx.drawImage(fr,-F.cw*k/2,-F.ch*k/2,F.cw*k,F.ch*k);}ctx.globalAlpha=1;ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
   if(P.orb&&FXS.h_fsword){const F=FXS.h_fsword,fr=F.fr[3],k=0.5;for(let i=0;i<P.orb;i++){const a=P.orbA+i*6.283/P.orb,x=P.x+Math.cos(a)*62,y=P.y+Math.sin(a)*62-6,r=a+Math.PI/2,c=Math.cos(r)*DZ,sn=Math.sin(r)*DZ;ctx.setTransform(c,sn,-sn,c,(x-cx)*DZ,(y-cy)*DZ);ctx.drawImage(fr,-F.cw*k/2,-F.ch*k/2,F.cw*k,F.ch*k);}ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
   for(const r of G.rings){const k=r.life/r.max;ctx.globalAlpha=k;ctx.strokeStyle=r.col;ctx.lineWidth=10*k+2;ctx.beginPath();ctx.arc(r.x,r.y,r.r1-(r.r1-r.r0)*k,0,6.283);ctx.stroke();}
   ctx.lineCap='butt';
@@ -92,10 +95,10 @@ const HF='<i class="hrt"></i>',HE='<i class="hrt e"></i>';
 let heartKey='',hudT=0,buffKey='';
 function score(){return G.kills*10+Math.floor(G.t)*2+P.lv*50+G.elites*300+G.bosses*2000;}
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;
-  const hk=P.hp+'/'+P.maxHp;if(hk!==heartKey){heartKey=hk;let s='';for(let i=0;i<P.maxHp;i++)s+=i<P.hp?HF:HE;$('#hearts').innerHTML=s;$('#hearts').setAttribute('aria-label','체력 '+hk);}
-  $('#xpbar').style.width=(100*P.exp/P.next).toFixed(1)+'%';$('#lv').textContent=P.lv;$('#wave').textContent='제 '+G.wave+' 파';$('#time').textContent=mmss(G.t);$('#kills').textContent=fmt(G.kills);$('#score').textContent=fmt(score());
+  const hk=Math.ceil(P.hp)+' / '+P.maxHp;if(hk!==heartKey){heartKey=hk;const r=Math.max(0,P.hp/P.maxHp),b=$('#hpbar');$('#hpFill').style.width=(r*100).toFixed(1)+'%';$('#hpTx').textContent=hk;b.classList.toggle('low',r<=.25);b.setAttribute('aria-label','생명력 '+hk);}
+  $('#xpbar').style.width=(100*P.exp/P.next).toFixed(1)+'%';$('#lv').textContent=P.lv;$('#wave').textContent='제 '+G.wave+' 파';{const h=(WM.m?WM.m.name+' · ':'')+'강호 '+(G.grade||1)+'등급',el=$('#hunt');if(el.textContent!==h)el.textContent=h;}$('#time').textContent=mmss(G.t);$('#kills').textContent=fmt(G.kills);$('#score').textContent=fmt(score());
   let bk='',bh='';for(const k in G.buffs)if(G.buffs[k]>0){const sec=Math.ceil(G.buffs[k]);bk+=k+sec;bh+=`<span class="buff" style="color:${BUFFN[k][1]}">${BUFFN[k][0]} ${sec}초</span>`;}if(bk!==buffKey){buffKey=bk;$('#buffs').innerHTML=bh;}
-  const ub=$('#ultBtn');ub.style.setProperty('--cd',(1-G.ult/100).toFixed(3));ub.classList.toggle('ready',G.ult>=100);ub.querySelector('small').textContent=G.ultCool>0?'재충전 '+Math.ceil(G.ultCool):G.ult>=100?'필살기':Math.floor(G.ult)+'%';const db_=$('#dashBtn');db_.style.setProperty('--cd',(P.dashCd/DASHCD).toFixed(3));db_.classList.toggle('ready',P.dashCd<=0);
+  const ub=$('#ultBtn'),lock=!!(P.ld&&P.ld.ultLock);ub.style.setProperty('--ult',(G.ult/100).toFixed(3));ub.classList.toggle('ready',!lock&&G.ult>=100);ub.classList.toggle('lock',lock);ub.querySelector('strong').textContent=P.ld&&P.ld.ult==='w'?'필살기':lock?'필살기':'절초';ub.querySelector('small').textContent=lock?'제자 Lv25':'기세 '+Math.floor(G.ult)+'%';const db_=$('#dashBtn');db_.style.setProperty('--cd',(P.dashCh<P.dashMax?P.dashCd/(DASHCD*P.dashCdM):0).toFixed(3));db_.classList.toggle('ready',P.dashCh>0);db_.querySelector('small').textContent=P.dashCh>0?'경공':'경공 '+Math.ceil(P.dashCd);{const c=db_.querySelector('em');c.hidden=P.dashMax<2;c.textContent=P.dashCh;}
   const bb=$('#bossbar');if(G.boss&&!G.boss.dead){bb.classList.add('on');$('#bosshp').style.width=(100*Math.max(0,G.boss.hp/G.boss.mhp)).toFixed(1)+'%';}else bb.classList.remove('on');}
 function banner(t,s){const b=$('#banner');b.textContent='';const h=document.createElement('b');h.textContent=t;b.append(h);if(s){const p=document.createElement('span');p.textContent=s;b.append(p);}b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
 
