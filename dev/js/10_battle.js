@@ -41,11 +41,11 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
   if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(1+k+(src.inLv||0))/(1+k);}
   if(e.brk>0)d*=1.2;if(e.vulT>0)d*=1.3;if(e.frz>0){d*=1.3;e.frz=0;}
-  SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});e.hp-=d;e.flash=0.09;e.sq=0.16;
+  SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});const dk=d*((P&&P.dmgK)||1);e.hp-=dk;e.flash=0.09;e.sq=0.16;
   if(melee)for(let i=0;i<3;i++)part(e.x+rand(-6,6),e.y+rand(-6,6),rand(-90,90),rand(-90,90),0.2,'#ffffff',2);
   if(src)hitFx(e,d,kx,ky,src);
   else{if(melee)e.stun=Math.max(e.stun||0,e.t==='boss'?0:e.t==='elite'?0.15:(big?0.5:0.35));const l=Math.hypot(kx,ky)||1,res=e.t==='boss'?0.08:e.t==='elite'?0.35:1;e.kx+=kx/l*kn*res;e.ky+=ky/l*kn*res;}
-  if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(d),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
+  if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
 function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);

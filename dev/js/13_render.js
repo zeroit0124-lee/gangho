@@ -2,6 +2,8 @@
 
 /* 검기 궤적: 꼬리는 가늘고 머리는 두꺼운 초승달이 휘둘러지는 방향으로 쓸고 지나간다 */
 const easeOut=t=>1-(1-t)*(1-t)*(1-t);
+/* 주인공 발밑 고리: 어두운 테두리 + 밝은 선이라 밝은 바닥·어두운 바닥 모두에서 보인다 */
+function footRing(x,y){ctx.beginPath();ctx.ellipse(x,y,21,9,0,0,6.283);ctx.lineWidth=5;ctx.strokeStyle='rgba(8,6,4,.8)';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#ffe27a';ctx.stroke();}
 function crescent(cx,cy,r,aT,aH,wMax,col,alpha){const N=16;ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();
   for(let i=0;i<=N;i++){const t=i/N,a=aT+(aH-aT)*t,w=wMax*Math.pow(t,1.4);ctx.lineTo(cx+Math.cos(a)*(r+w*0.6),cy+Math.sin(a)*(r+w*0.6));}
   for(let i=N;i>=0;i--){const t=i/N,a=aT+(aH-aT)*t,w=wMax*Math.pow(t,1.4);ctx.lineTo(cx+Math.cos(a)*(r-w*0.4),cy+Math.sin(a)*(r-w*0.4));}
@@ -43,6 +45,7 @@ function render(){
       if(P.atkT>0){const a=P.atkFin&&P.sect==='hwasan'?PS.fin:PS.atk;S=a[Math.min(a.length-1,Math.floor((1-P.atkT/(P.atkMax||0.3))*a.length))];}
       else if(P.dashT>0)S=cyc(PS.dash,14,P.anim);else if(P.moving&&G.buffs.spd>0)S=cyc(PS.run,12,P.anim);
       else if(P.moving)S=cyc(PS.walk,9,P.anim);else S=cyc(PS.idle,4,G.t);}
+    footRing(P.x,P.y+PS.oy-3);   // 무적 깜빡임으로 몸이 안 그려지는 프레임에도 보이게
     if(S){ctx.drawImage(SHADOW,(P.x-16)|0,(P.y+PS.oy-7)|0,32,8);ctx.drawImage(P.face<0?S.f:S.n,(P.x-axf(P.face))|0,(P.y+PS.oy-PS.h)|0);if(P.disc&&P.dname)badge(P.x,(P.y+PS.oy-PS.h+2)|0,P.dname,'#ffe6a0',9);}};
   if(G.ultH&&FXS.h_form){const u=G.ultH,F=FXS.h_form,el=1.75-u.t,i=el<0.5?Math.floor(el/0.5*3):3+(((el*6)|0)%2),k=(150*2.1)/F.cw;ctx.globalAlpha=u.t<0.25?u.t/0.25:1;ctx.drawImage(F.fr[i],P.x-F.cw*k/2,P.y+26-F.ch*k+18,F.cw*k,F.ch*k);ctx.globalAlpha=1;}
   for(const f of G.sfx)if(f.g)drawFX(f,cx,cy,DZ);

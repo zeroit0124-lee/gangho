@@ -34,6 +34,20 @@ function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
   for(const q of D.list){if(q.post&&!BUSY.includes(q.post)&&!(BLD[q.post].slots&&BLD[q.post].slots[S.b[q.post]|0]))q.post=null;}
   SECT.save();DISC.save();if(done)devToast('',BLD[done].n+' 공사 완료! Lv '+S.b[done]);return done;}
 let sectSel=null,sectIv=0;
+/* 첫 객잔 건설은 무료(객잔은 Lv0 으로 돌아가지 않으므로 한 번뿐) */
+const bCost=(k,nx)=>k==='inn'&&nx===1?0:BLD[k].cost[nx];
+/* 결과 화면의 「다음 목표」 한 줄. 먼저 sectTick() 으로 판 중에 끝난 공사를 반영한다.
+   순서: 첫 모집 무료 → 공사 중 → 객잔 무료 건설 → 정원이 찼으면 숙소 → 가장 싼 건설·모집 */
+function nextGoal(){if(!sectFounded())return'';sectTick();const S=SECT.load(),D=DISC.load(),inn=S.b.inn|0;
+  if(inn&&rcFree())return'다음 목표 · 객잔의 첫 모집이 무료입니다';
+  if(S.up)return BLD[S.up.k].n+' 공사 중 · 남은 시간 '+hms((S.up.until-SNOW())/1000);
+  if(!inn)return'다음 목표 · 문파에서 객잔을 무료로 지을 수 있습니다';
+  const can=k=>{const lv=S.b[k]|0,nx=lv+1;return lv<BLD[k].max&&(k==='main'||nx<=(S.b.main|0))&&((BLD[k].geum||[])[nx]||0)<=ACC.geum;},goal=k=>{const lv=S.b[k]|0;return[bCost(k,lv+1),BLD[k].n+(lv?' 승급':' 건설')];};
+  const full=D.list.length>=SECT.cap();let G;
+  if(full&&can('dorm'))G=[goal('dorm')];
+  else{G=Object.keys(BLD).filter(can).map(goal);if(!full)G.push([RECRUIT[inn],'객잔 모집']);}
+  if(!G.length)return'';const [c,n]=G.sort((a,b)=>a[0]-b[0])[0];
+  return c>ACC.gold?'다음 목표까지 은자 '+fmt(c-ACC.gold)+' · '+n:'지금 「'+n+'」을(를) 할 수 있습니다';}
 const hms=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
 function bImg(k,lv){return SIMG['b_'+k+Math.max(1,lv)]||SIMG.b_lock;}
 for(const k in MUG)if(SIMG['ic_'+k])SKI['mg_'+k]=SIMG['ic_'+k];
@@ -55,8 +69,8 @@ function sectPanel(){const P_=$('#spanel'),k=sectSel;if(!k){P_.classList.remove(
   add('h3','',B.n+'<small>Lv '+lv+' / '+B.max+(B.tmp?' · 임시 그림':'')+'</small>');add('p','sd',B.d);
   // 공사
   if(S.up&&S.up.k===k){const left=(S.up.until-SNOW())/1000,g=Math.max(1,Math.ceil(left/600));const r=add('div','srow','<b>공사 중 · 남은 시간 <span data-tm>'+hms(left)+'</span></b>');const bt=document.createElement('button');bt.className='sbtn gold';bt.textContent='즉시 완료 · 금자 '+g;bt.disabled=ACC.geum<g;bt.addEventListener('click',()=>{if(ACC.geum<g)return;store.set('gh-geum',String(ACC.geum-g));S.up.until=SNOW()-1;SECT.save();sectTick();SND.sfx('sfx_level_up');sectRender();lobbyInfo();});r.append(bt);}
-  else if(lv<B.max){const nx=lv+1,c=B.cost[nx],gz=(B.geum||[])[nx]||0,t=B.time[nx];let why='';if(S.up)why=BLD[S.up.k].n+' 공사 중';else if(k!=='main'&&nx>(S.b.main|0))why='본전 Lv'+nx+' 필요';else if(ACC.gold<c)why='은자 부족';else if(ACC.geum<gz)why='금자 부족';
-    const r=add('div','srow','<b>'+(lv?'Lv '+nx+' 승급':'건설')+'</b><small>은자 '+fmt(c)+(gz?' · 금자 '+gz:'')+' · '+(t>=60?Math.round(t/60)+'분':t+'초')+'</small>');const bt=document.createElement('button');bt.className='sbtn';bt.textContent=why||(lv?'승급':'건설');bt.disabled=!!why;
+  else if(lv<B.max){const nx=lv+1,c=bCost(k,nx),gz=(B.geum||[])[nx]||0,t=B.time[nx];let why='';if(S.up)why=BLD[S.up.k].n+' 공사 중';else if(k!=='main'&&nx>(S.b.main|0))why='본전 Lv'+nx+' 필요';else if(ACC.gold<c)why='은자 부족';else if(ACC.geum<gz)why='금자 부족';
+    const r=add('div','srow','<b>'+(lv?'Lv '+nx+' 승급':'건설')+'</b><small>'+(c?'은자 '+fmt(c):'첫 건설 무료')+(gz?' · 금자 '+gz:'')+' · '+(t>=60?Math.round(t/60)+'분':t+'초')+'</small>');const bt=document.createElement('button');bt.className='sbtn';bt.textContent=why||(lv?'승급':'건설');bt.disabled=!!why;
     if(why.startsWith('본전')){bt.disabled=false;bt.className='sbtn gold';bt.textContent='본전 먼저 승급하기';bt.addEventListener('click',()=>{sectSel='main';SND.sfx('sfx_click');sectRender();});r.append(bt);add('p','sd','이 건물을 Lv '+nx+'로 올리려면 본전이 Lv '+nx+' 이상이어야 합니다.');}else{
     bt.addEventListener('click',()=>{if(why)return;store.set('gh-gold',String(ACC.gold-c));if(gz)store.set('gh-geum',String(ACC.geum-gz));S.up={k,until:SNOW()+t*1000};SECT.save();SND.sfx('sfx_construction');sectRender();lobbyInfo();});r.append(bt);}}
   else add('p','sd','최고 레벨입니다.');

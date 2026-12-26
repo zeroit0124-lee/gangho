@@ -32,10 +32,11 @@ function runReward(rec){
   cell('은자','+'+fmt(gg));if(gj)cell('금자','+'+gj);if(sc)cell('비급 조각','+'+sc);
   for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
   if(g){cell('경험치','+'+fmt(g.ex));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);}else cell('협객 경험치','+'+fmt(rec.score));
+  const goal=nextGoal();if(goal){const e=document.createElement('span');e.className='rsNext';e.textContent=goal;box.append(e);}
   const pb=$('#opfBox'),P_=$('#opf');P_.textContent='';pb.hidden=!(g&&g.lines.length&&g.add>0);if(pb.hidden)return;
   const row=(cls,name,html)=>{const r=document.createElement('div');r.className='pfRow'+cls;const a=document.createElement('span');a.textContent=name;const b=document.createElement('span');b.innerHTML=html;r.append(a,b);P_.append(r);};
   const up=g.lines.filter(l=>l.r>l.r0).sort((a,b)=>b.r-a.r).slice(0,2),rest=g.lines.filter(l=>!up.includes(l));
-  for(const l of up)row('',l.n,RANKN[l.r0]+' → <b>'+RANKN[l.r]+'</b>'+(l.r===4?'<em>고유 효과 개방</em>':''));
+  for(const l of up)row('',l.n,rankFull(l.r0)+' → <b>'+rankFull(l.r)+'</b>'+(l.r===4?'<em>고유 효과 개방</em>':''));
   if(rest.length)row(' rest',rest[0].n+(rest.length>1?' 외 '+(rest.length-1)+'개':''),'+'+(+g.add.toFixed(2))+'판');}
 
 /* 기세: 모든 증가에 P.ultK(내공 자질) 곱. 필살기가 나가는 동안에는 오르지 않는다 */

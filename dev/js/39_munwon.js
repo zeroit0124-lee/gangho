@@ -14,7 +14,7 @@ function mwState(q){if(!q.post)return'출전 가능';if(NOFIGHT[q.post])return N
 function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
   show('#mwM',true);mwRender();
-  const D=DISC.load();if(!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 8칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
+  const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 8칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
 function mwClose(){mwGuideHome();show('#mwM',false);eqSlot=null;mwPick=false;lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
@@ -43,7 +43,7 @@ function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on
   const body=el_('div','mwBody');host.append(body);
   if(mwList)mwListView(body);else if(mwTab==='st')mwStatus(body);else mwOther(body);
   if(mwTab==='st'&&!mwList&&eqSlot==null){const n=nav();n.classList.add('bottom');host.append(n);}
-  body.scrollTop=y;const g=body.querySelector('.eqCands');if(g)g.scrollTop=cy;}
+  fitCards();body.scrollTop=y;const g=body.querySelector('.eqCands');if(g)g.scrollTop=cy;}
 const heroState=s=>DISC.guard(s)?'자리에서 내려옴':'출전 가능';
 function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().list.length+' / '+SECT.cap()+'명 · 기본 호법 2명은 정원 밖'));
   const h=DISC.head();
@@ -124,15 +124,16 @@ function rcState(){const S=SECT.load(),c=S.rc||(S.rc={day:0,n:0,pn:0,pp:0,last:[
 function rcRoll(paid,lv,c,rnd=Math.random()){if(paid&&c.pp>=RC_PITY_P-1)return'cheon';let w=paid?RC_RATE.p:RC_RATE.n[lv];if(!paid&&c.pn>=RC_PITY_N)w=[0,0,w[2],w[3]];
   let x=rnd*w.reduce((a,b)=>a+b,0);for(let i=0;i<4;i++){x-=w[i];if(x<0)return RC_G[i];}return'cheon';}
 let rcFresh=null,rcBusy=false;
+const rcFree=()=>!rcState().f&&!DISC.load().list.length;   // 첫 모집(일반) 무료, 한 번
 const rcInnLv=()=>Math.max(1,SECT.load().b.inn|0);
-function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())return'정원 부족';if(!paid&&c.n>=RC_DAY)return'오늘 모두 모집';
+function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())return'정원 부족';if(!paid&&rcFree())return'';if(!paid&&c.n>=RC_DAY)return'오늘 모두 모집';
   if(paid?ACC.geum<RC_PAID:ACC.gold<RECRUIT[rcInnLv()])return paid?'금자 부족':'은자 부족';return'';}
-function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c);
-  if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=apt==='cheon'?0:c.pp+1;}else{store.set('gh-gold',String(ACC.gold-RECRUIT[lv]));c.n++;c.pn=apt==='gi'||apt==='cheon'?0:c.pn+1;}
+function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c),free=!paid&&rcFree();
+  if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=apt==='cheon'?0:c.pp+1;}else{if(!free){store.set('gh-gold',String(ACC.gold-RECRUIT[lv]));c.n++;}c.pn=apt==='gi'||apt==='cheon'?0:c.pn+1;}
   const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n));let k=D.list.length+1;while(used.includes('제자'+k))k++;
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
   const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
-  D.list.push(q);c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;SND.sfx(apt==='cheon'?'sfx_level_up':'sfx_reward');
+  D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;SND.sfx(apt==='cheon'?'sfx_level_up':'sfx_reward');
   rcBusy=true;setTimeout(()=>{rcBusy=false;rcRender();},700);rcRender();lobbyInfo();devToast('',n+' 입문! ('+APT[apt]+')');return q;}
 function rcOpen(){rcFresh=null;show('#rcM',true);rcRender();}
 function rcClose(){show('#rcM',false);if($('#sectM').classList.contains('on'))sectRender();}
@@ -141,7 +142,7 @@ function rcCard(q,main){const b=btn_('rcCard '+(main?'main':'prev')+' g-'+q.apt+
   const w=el_('span','rcFlip');w.append(gradeCard({k:'q',id:q.id},'rc',120,150,q.n));b.append(w,el_('small',null,APT[q.apt]));return b;}
 function rcRender(){const host=$('#rcBody');if(!$('#rcM').classList.contains('on'))return;host.textContent='';
   const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
-  const head=el_('div','mwHead');const back=btn_('mwBack','‹',rcClose);back.setAttribute('aria-label','문파로');const h=el_('h2',null,BLD.inn.n+' 모집 ');h.append(el_('small',null,'Lv'+lv));head.append(back,h);
+  const head=el_('div','mwHead');const back=btn_('mwBack','‹',rcClose);back.setAttribute('aria-label','문파로');const h=el_('h2',null,BLD.inn.n+' 모집 ');h.append(el_('small',null,'Lv'+lv));const bim=el_('img','rcBld');bim.src=SIMG['b_inn'+lv];bim.alt='';head.append(back,bim,h);
   if(lv<BLD.inn.max)head.append(btn_('mwBtn','승급 · 은자 '+fmt(BLD.inn.cost[lv+1]),()=>{sectSel='inn';rcClose();}));
   const info=el_('div','rcInfo');info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,'은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)));
   const main=el_('div','rcMain'),stage=el_('div','rcStage'),row=el_('div','rcCards');
@@ -151,12 +152,12 @@ function rcRender(){const host=$('#rcBody');if(!$('#rcM').classList.contains('on
   const ctl=el_('div','rcCtl'),btns=el_('div','rcBtns');
   if(full)ctl.append(el_('p','rcWarn','숙소 정원 부족 · 숙소를 승급하면 더 모집할 수 있습니다'));
   for(const paid of [false,true]){const why=rcBlock(paid),b=btn_('rcBtn'+(paid?' paid':''),null,()=>rcDo(paid));b.disabled=!!why||rcBusy;
-    b.append(el_('b',null,paid?'유료 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':'은자 '+fmt(RECRUIT[lv])+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
+    b.append(el_('b',null,paid?'유료 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':rcFree()?'첫 모집 무료':'은자 '+fmt(RECRUIT[lv])+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
     if(why)b.append(el_('em',null,why));btns.append(b);}
   const pity=el_('div','rcBtns rcPity'),ln=Math.max(1,RC_PITY_N+1-c.pn),lp=Math.max(1,RC_PITY_P-c.pp);
   pity.append(el_('span',null,ln>1?'기재 이상 보장까지 '+ln+'회':'다음 일반 모집은 기재 이상'),el_('span',null,lp>1?'천재 보장까지 '+lp+'회':'다음 유료 모집은 천재'));
   const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));RC_G.forEach((g,i)=>d.append(el_('span',null,APT[g]+' '+w[i]+'%')));return d;};
-  ctl.append(btns,pity,rate('일반',RC_RATE.n[lv]),rate('유료',RC_RATE.p));
+  ctl.append(btns,pity,el_('p','rcBase','기본 확률 · 보장이 걸리면 실제는 더 높습니다'),rate('일반',RC_RATE.n[lv]),rate('유료',RC_RATE.p));
   main.append(stage,ctl);host.append(head,info,main);}
 /* ---------- 호법 변경 ---------- */
 let gdSlot='hwasan';

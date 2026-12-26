@@ -51,7 +51,7 @@ function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.
     const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n:'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else{const q=DISC.guard(pk),nm=pk==='hwasan'?'무당':'당문',g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',nm+' 호법'+(q?' '+q.n:''));b.querySelector('b').textContent=q?q.n:nm;lbFace(cv,q?{k:'q',id:q.id}:{k:'hero',s:pk});}});
   for(const id of ['#lzSectN','#pzSectN'])$(id).textContent=F.k==='head'?(F.g?'호법 ':'장문인 ')+F.q.n+' · Lv'+F.q.lv:F.s==='dang'?'당문 호법':'무당 호법';
   const txt=MAPS4[huntId()].name+' 사냥터 · 강호 1등급 ▾';for(const id of ['#lzHunt','#pzHunt'])$(id).textContent=txt;
-  for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);}
+  for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);requestAnimationFrame(fitCards);}
 /* 3칸 초상: 선 자세의 윗부분 */
 function lbFace(cv,p){const draw=()=>{const q=p.k==='q'?mwQ(p):null,body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
     const fr=q?dyeCanvas(S.idle[0].n,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const h=fr.height*.7,k=cv.height/h;g.drawImage(fr,0,0,fr.width,h,(cv.width-fr.width*k)/2,0,fr.width*k,cv.height);};draw();}

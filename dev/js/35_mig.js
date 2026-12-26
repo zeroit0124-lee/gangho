@@ -28,12 +28,14 @@ const bakKey=()=>'gh-bak1-mg2-'+(store.get('gh-acct')||'local');
 function discMigrate(d){let ch=false;
   if(d.ver!==2){const raw=store.get('gh-mg2');if(raw&&store.get(bakKey())==null)store.set(bakKey(),raw);
     if(d.use){d.use=0;store.set('gh-sect','hwasan');sect='hwasan';}
-    d.pos=d.pos||{head:null,elder:[]};d.ver=2;ch=true;}
+    d.pos=d.pos||{head:null,elder:[]};d.ver=2;if(d.list.length)d.old8=1;ch=true;}
   if(!d.pos){d.pos={head:null,elder:[]};ch=true;}
   for(const q of d.list){if(!q.apt){q.apt='beom';ch=true;}
     if(!q.eq||q.eq.v!==2){migSafe(q,q.eq||{main:'sj',ext:[],sim:'tn'},null);ch=true;}
     else if(q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}
     if(!q.pf){q.pf={};ch=true;}}
+  /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
+  const gd=d.pos.guard;if(gd)for(const s of ['hwasan','dang']){const id=gd[s];if(id==null)continue;if(!d.list.some(q=>q.id===id)||id===d.pos.head||(s==='dang'&&id===gd.hwasan)){gd[s]=null;ch=true;}}
   if(ch){if(!store.get('gh-mig2'))store.set('gh-mig2',new Date().toISOString());DISC.save();}}
 function ghRestore1(){const raw=store.get(bakKey());if(raw==null)return false;store.set('gh-mg2',raw);DISC.d=null;return true;}
 

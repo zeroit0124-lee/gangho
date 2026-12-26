@@ -11,6 +11,8 @@ const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
 const BRK_T=2,BLEED_T=3,BLEED_P=0.05;
 const SKIP_GOLD=50,LV_HEAL=0.10;
 /* 생명력: 적 피해 = 내 최대 생명력 × 비율 × 강호 등급(1단계 1). 판 안에서 최대 생명력은 늘지 않는다 */
+const NEWBIE_DMG=0.5,NEWBIE_END=30;   // 저레벨 제자 피해 보정: Lv1 +50% → Lv30 0% (선형)
+const newbieK=lv=>1+NEWBIE_DMG*Math.max(0,Math.min(1,(NEWBIE_END-(lv||1))/(NEWBIE_END-1)));
 const HURT_INV=0.6,HIT_R={mob:.10,elite:.24,boss:.30,pat:.30},GRADE_ATK=[1,1,1.3,1.6,2.0,2.5];
 const CH_DR=0.02,CH_DR_MAX=0.20;               // 체질 1당 받는 피해 -2%, 최대 -20%
 const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무공 내공 비용·가격 (입문/상승/절세)
@@ -109,5 +111,6 @@ function simBonus(sim,simLv,simPwE,cs){
 const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',dun:'둔재'};
 const PF_TIER={beom:[2,4,7,11],su:[1,3,5,8],gi:[1,2,4,6],cheon:[1,2,3,4],dun:[2,5,9,14]};
 const RANKN=['D','C','B','A','S'],PF_ADD=[0,.05,.10,.15,.20];
+const RANKT=['초보','숙련','고수','달인','명인'],rankFull=r=>RANKN[r]+' · '+RANKT[r];   // 배지는 RANKN, 글자 자리가 있는 곳은 rankFull
 const pfRank=(q,id)=>{const t=PF_TIER[(q&&q.apt)||'beom'],v=(q&&q.pf&&q.pf[id])||0;let r=0;while(r<4&&v>=t[r]-1e-9)r++;return r;};
-const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.pf[id])||0;return{r,txt:RANKN[r]+(r<4?' ('+(+v.toFixed(2))+'/'+t[r]+'판)':'')};};
+const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.pf[id])||0;return{r,txt:rankFull(r)+(r<4?' ('+(+v.toFixed(2))+'/'+t[r]+'판)':'')};};

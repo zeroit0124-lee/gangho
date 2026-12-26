@@ -3,7 +3,7 @@ const WB=2560;
 const WMD={"tiles": {"plain": ["assets/feb2066c01c7.webp", "assets/b1f8056cfde1.webp", "assets/520054796629.webp", "assets/661e1c0bb82d.webp", "assets/92c9c6698878.webp", "assets/fd376562fb6c.webp"], "mount": ["assets/950843b565d0.webp", "assets/b01d5bfd6dce.webp", "assets/c2a49c07a8a8.webp", "assets/351566595189.webp", "assets/84c6eb9d3706.webp", "assets/fe276789fefc.webp"], "forest": ["assets/13a9085d7958.webp", "assets/3568e6091e1e.webp", "assets/d66e65369c55.webp", "assets/1c01b1de1ec3.webp", "assets/89db49cb12fe.webp", "assets/ddf53ddbd328.webp"], "river": ["assets/547d0417c9e2.webp", "assets/92011e3475d8.webp", "assets/cb7c6b82c7f1.webp", "assets/c6fd6f25dfae.webp", "assets/efce243719e1.webp", "assets/09c3417296d7.webp"]}, "spr": {"rock_big": "assets/fa703a41d1b6.webp", "rock_moss": "assets/af04497061d9.webp", "tree1": "assets/b6921f29c594.webp", "tree2": "assets/50d2a392e2c8.webp", "tree_pink": "assets/5da87a8f605c.webp", "bush1": "assets/730d86008907.webp", "bush2": "assets/f41b0c37e907.webp", "bush3": "assets/71815fab0cba.webp", "bush4": "assets/3b12e7f8bb4c.webp", "bamboo": "assets/f15bc2be133c.webp", "stump": "assets/7e5f4ec91f64.webp", "srock1": "assets/2d492e7fe31f.webp", "srock2": "assets/a68e155d85f5.webp", "flower1": "assets/5ba30d3244f4.webp", "flower2": "assets/c80ae99e5dce.webp", "flower3": "assets/a137b5e07dc1.webp", "pebble1": "assets/bd64b6381895.webp", "pebble2": "assets/ef75f273259a.webp", "pebble3": "assets/aa8006913180.webp", "grass1": "assets/43c9d454abb8.webp", "grass2": "assets/afc25ea35ccb.webp", "grass3": "assets/a9e38cf9502c.webp", "waterfall": "assets/e1534ab281d8.webp", "fallrock": "assets/ab1bca76fb13.webp", "pond1": "assets/4d20c3d6aebe.webp", "pond2": "assets/91ad2ed266c9.webp", "lily": "assets/078bc2688101.webp", "rock49": "assets/af36ecc0fd9f.webp", "reeds": "assets/ff93b3deee5e.webp", "banner1": "assets/90aa130907b5.webp", "banner2": "assets/66b168d977e2.webp", "lantern1": "assets/2cb38213cfd7.webp", "lantern2": "assets/2e40ca680fa8.webp", "rock_s0": "assets/63093653e7ab.webp", "rock_s1": "assets/e9acb0e6009b.webp", "rock_s2": "assets/e1cc7a9c68dd.webp"}, "tiles2": {"plain": "assets/2e5a0dccc7fa.webp", "forest": "assets/72844e6eee95.webp", "mount": "assets/87d6279c39b3.webp", "river": "assets/4ef6abaf84b0.webp"}};
 const WT={},WS={},WT2={};
 // 새 바닥(v0.5): 테마별 512px 타일 한 장을 T2(월드) 크기로 반복. 일시정지 버튼이나 ?oldground=1 로 예전 바닥
-const T2=320,NG2=()=>store.get('gh-ground')!=='old'&&!/[?&]oldground=1/.test(location.search);
+const T2=320,NG2=()=>!(typeof GH_DEV!=='undefined'&&GH_DEV&&store.get('gh-ground')==='old')&&!/[?&]oldground=1/.test(location.search);
 const wmapP=(async()=>{for(const m in WMD.tiles)WT[m]=await Promise.all(WMD.tiles[m].map(loadImg));for(const k in WMD.spr)WS[k]=await loadImg(WMD.spr[k]);for(const m in WMD.tiles2)WT2[m]=await loadImg(WMD.tiles2[m]);})();
 const COL={tree1:[.16,.94],tree2:[.16,.94],tree_pink:[.16,.94],rock_big:[.38,.72],rock_moss:[.38,.7],rock_s0:[.4,.72],rock_s1:[.38,.72],rock_s2:[.4,.72],bush1:[.33,.75],bush2:[.33,.75],bush3:[.33,.75],bush4:[.33,.75],bamboo:[.26,.92],stump:[.38,.62],srock1:[.38,.66],srock2:[.38,.66],waterfall:[.42,.64],fallrock:[.4,.64],pond1:[.43,.56],pond2:[.43,.58],rock49:[.38,.7],banner1:[.18,.95],banner2:[.18,.95],lantern1:[.25,.93],lantern2:[.25,.93]};
 const MAPS4={
@@ -36,14 +36,21 @@ function pushObs(o,rad,slide){if(!WM.m)return false;let hit=false;for(const b of
 const _h=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return (h^(h>>>16))>>>0;};
 const _vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,s=t=>t*t*(3-2*t),r=(a,b)=>(_h(a,b)%1000)/1000;const a=r(xi,yi),b=r(xi+1,yi),c=r(xi,yi+1),d=r(xi+1,yi+1),u=s(fx),v=s(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
 const GC=new Map(),CHK=512;
+/* 바닥 덧그림(흙·물) 한 조각: 타일 한 장에 둥글게 흐려지는 가면을 씌워 네모 경계를 없앤다 */
+const SOFTP=new Map();
+function softPatch(e,T){const key=e[0]+e[1]+':'+T;let c=SOFTP.get(key);if(c)return c;const n=Math.round(T*1.8),im=WT[e[0]][e[1]];c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.drawImage(im,0,0,n,n);   // 한 장을 늘려 그린다(이어 깔면 타일 안쪽에 줄무늬가 생김)
+  const r=g.createRadialGradient(n/2,n/2,n*.24,n/2,n/2,n*.5);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=r;g.fillRect(0,0,n,n);SOFTP.set(key,c);return c;}
 function gchunk(ix,iy){const key=ix*100000+iy;let c=GC.get(key);if(c){GC.delete(key);GC.set(key,c);return c;}
   const M=WM.m,T=M.T||96,ox=ix*CHK,oy=iy*CHK;c=document.createElement('canvas');c.width=c.height=CHK;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=M.out;g.fillRect(0,0,CHK,CHK);
   const bg=NG2()&&WT2[WM.id];
   if(bg){g.imageSmoothingEnabled=true;for(let ty=Math.floor(oy/T2)*T2;ty<oy+CHK;ty+=T2)for(let tx=Math.floor(ox/T2)*T2;tx<ox+CHK;tx+=T2){if(tx<-WB-T2||tx>WB+T2||ty<-WB-T2||ty>WB+T2)continue;g.drawImage(bg,tx-ox,ty-oy,T2+1,T2+1);}g.imageSmoothingEnabled=false;}
-  for(let ty=Math.floor(oy/T);ty<=Math.floor((oy+CHK)/T);ty++)for(let tx=Math.floor(ox/T);tx<=Math.floor((ox+CHK)/T);tx++){const wx=tx*T,wy=ty*T;if(wx<-WB-T||wx>WB+T||wy<-WB-T||wy>WB+T)continue;const h=_h(tx,ty);let e;
+  const soft=bg&&M.patch?1:0;   // 덧그림은 가장자리가 흐려지며 이웃 칸까지 번지므로 한 칸 바깥부터
+  for(let ty=Math.floor(oy/T)-soft;ty<=Math.floor((oy+CHK)/T)+soft;ty++)for(let tx=Math.floor(ox/T)-soft;tx<=Math.floor((ox+CHK)/T)+soft;tx++){const wx=tx*T,wy=ty*T;if(wx<-WB-T||wx>WB+T||wy<-WB-T||wy>WB+T)continue;const h=_h(tx,ty);let e;
     if(M.patch&&_vn(tx*.17,ty*.17)>M.pt)e=M.patch[h%M.patch.length];else{let sm=0;for(const b of M.base)sm+=b[2];let r=h%1000/1000*sm;e=M.base[0];for(const b of M.base){r-=b[2];if(r<=0){e=b;break;}}}
     if(bg&&!(M.patch&&M.patch.includes(e)))continue; // 새 바닥 위에는 물웅덩이 조각만 덧그림
-    const im=WT[e[0]]&&WT[e[0]][e[1]];if(im)g.drawImage(im,wx-ox,wy-oy,T+1,T+1);}
+    const im=WT[e[0]]&&WT[e[0]][e[1]];if(!im)continue;
+    if(soft){const b=softPatch(e,T),jx=((h>>>8)%100/100-.5)*T*.24,jy=((h>>>16)%100/100-.5)*T*.24,o=(b.width-T)/2;g.drawImage(b,wx-ox-o+jx,wy-oy-o+jy);}else g.drawImage(im,wx-ox,wy-oy,T+1,T+1);}
   if(M.tint){g.fillStyle=M.tint;g.fillRect(0,0,CHK,CHK);}
   for(const d of WM.dec){const im=WS[d.k];if(!im)continue;const w=im.width*d.s,h=im.height*d.s,l=d.x-w/2,t=d.y-h;if(l>ox+CHK||l+w<ox||t>oy+CHK||t+h<oy)continue;g.drawImage(im,(l-ox)|0,(t-oy)|0,w|0,h|0);}
   GC.set(key,c);if(GC.size>36)GC.delete(GC.keys().next().value);return c;}
@@ -53,5 +60,5 @@ function drawGround(cx,cy){const M=WM.m;if(!M)return;ctx.fillStyle=M.out;ctx.fil
 let OL=[],oi=0;
 function prepObs(cx,cy){OL.length=0;oi=0;if(!WM.m)return;nearObs(cx+VW/2,cy+VH/2,Math.max(VW,VH)/2+260,OL);OL=OL.filter(o=>o.x>cx-200&&o.x<cx+VW+200&&o.y>cy-40&&o.y<cy+VH+260).sort((a,b)=>a.y-b.y);}
 function flushObs(y){while(oi<OL.length&&OL[oi].y<=y){const o=OL[oi++],im=WS[o.k];if(!im)continue;const w=im.width*o.s,h=im.height*o.s,l=o.x-w/2,t=o.y-h*o.by;
-  const behind=P&&P.y<o.y&&P.y>t+8&&P.x>l+6&&P.x<l+w-6;if(behind)ctx.globalAlpha=.5;ctx.drawImage(im,l|0,t|0,w|0,h|0);ctx.globalAlpha=1;}}
+  const behind=P&&o.y>P.y&&l<P.x+34&&l+w>P.x-34&&t<P.y+24;if(behind)ctx.globalAlpha=.4;/* 주인공 근처에서 앞을 가리는 것은 반투명 */ctx.drawImage(im,l|0,t|0,w|0,h|0);ctx.globalAlpha=1;}}
 

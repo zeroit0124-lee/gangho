@@ -12,6 +12,7 @@ $('#dashBtn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
 $('#resumeBtn').addEventListener('click',togglePause);
 const groundLab=()=>{$('#groundBtn').textContent=NG2()?'바닥: 새 그림':'바닥: 예전';};
 $('#groundBtn').addEventListener('click',()=>{store.set('gh-ground',NG2()?'old':'new');GC.clear();groundLab();});groundLab();
+if(!(typeof GH_DEV!=='undefined'&&GH_DEV))$('#groundBtn').style.display='none';   // 개발용: 테스트 서버에서만
 $('#quitBtn').addEventListener('click',()=>{show('#pause',false);showOver();});
 $('#againBtn').addEventListener('click',startGame);
 $('#homeBtn').addEventListener('click',()=>toLobby());

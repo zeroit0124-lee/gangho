@@ -11,12 +11,12 @@ function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL
   for(let i=0;i<8;i++){const id=slotId(o.E,i),lock=i<4?!open.cs[i]:i===4?!open.ex:i===5?!open.sim:i===7?!open.ult:false;
     const b=btn_('eqSlot'+(lock?' lock':'')+(o.sel===i?' sel':''),null,o.pick?()=>o.pick(i):null);if(!o.pick)b.disabled=true;if(o.sel!=null)b.setAttribute('aria-pressed',String(o.sel===i));
     b.append(el_('small',null,SLOT_N[i]));
-    let name;
+    let name,full;
     if(i===7){const n=o.E.ult==='w'?(o.sect==='dang'?'만천화우':'태극검진'):id?MUG[id].n+' 절초':'기본 절초';name=n;
       const im=el_('img');im.alt='';im.src=SKI[id?icOf(id):(o.E.ult==='w'?(o.sect==='dang'?'sk_ultd2':'sk_ult_h'):(eqWeapon(o.E)==='sword'?'sk_ult_h':'sk_ultd2'))];b.append(im);}
-    else if(id){const im=el_('img');im.alt='';im.src=SKI[icOf(id)];b.append(im);name=MUG[id].n;if(q)b.append(el_('em','eqRk',RANKN[pfRank(q,id)]));}
+    else if(id){const im=el_('img');im.alt='';im.src=SKI[icOf(id)];b.append(im);name=MUG[id].n;if(q){b.append(el_('em','eqRk',RANKN[pfRank(q,id)]));full=rankFull(pfRank(q,id));}}
     else{b.append(el_('i','eqNone','+'));name='비어 있음';}
-    b.append(el_('b',null,name));if(lock)b.append(el_('span','eqLk','잠김 Lv'+slotLv(i)));
+    b.append(el_('b',null,name));if(full)b.append(el_('small','eqRkN',full));if(lock)b.append(el_('span','eqLk','잠김 Lv'+slotLv(i)));
     b.setAttribute('aria-label',SLOT_N[i]+' '+name+(lock?' 잠김 Lv'+slotLv(i):''));g.append(b);}
   return g;}
 /* 칸에 넣을 수 있는 것: {id, own, r} (id null = 비우기/기본 절초) */

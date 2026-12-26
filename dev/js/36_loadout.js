@@ -85,7 +85,7 @@ function cardView(c){
   if(c.t==='fb')return{ic:FALLBACK.ic,tag:'심득 · 공통',name:FALLBACK.name,em:'무한',desc:FALLBACK.d()};
   const S=c.S,m=MUG[S.id];
   const kind=S.k==='cs'?(S.def.role==='main'?'주초식':'보조 초식')+' · '+EL_N[S.def.el]:S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
-  return{ic:icOf(S.id),rk:P.ld.who==='head'?RANKN[S.r]:'',tag:kind+(c.t==='open'?' · 처음 사용':''),name:m.n,em:c.t==='open'?'새로 켜기':'Lv'+S.lv+' → '+(S.lv+1),desc:c.t==='open'?m.d:upText(S)};}
+  return{ic:icOf(S.id),rk:P.ld.who==='head'?RANKN[S.r]:'',tag:kind+(c.t==='open'?' · 처음 사용':'')+(P.ld.who==='head'?' · '+rankFull(S.r):''),name:m.n,em:c.t==='open'?'새로 켜기':'Lv'+S.lv+' → '+(S.lv+1),desc:c.t==='open'?m.d:upText(S)};}
 /* 자동 선택: 단계가 낮은 심득부터 */
 function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
   if(D.length){const min=Math.min(...D.map(k=>P.ld.sd[k])),c=shuffle(D.filter(k=>P.ld.sd[k]===min))[0],n=P.ld.sd[c];cardApply({t:'sd',key:c});text(P.x,P.y-40,SD_DEF[c].n+' '+n+'→'+(n+1),'#a6edc9',1.2);}
