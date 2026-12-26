@@ -21,8 +21,9 @@ const qRate=(q,Q)=>Math.max(.25,Math.min(.98,.6+.06*(q.lv-Q.need)));const BANKR=
 const TRAIN_PF=[0,1,1.25,1.5],CAVE_XPH=200,QUEST_XPH=400,TRAINR=[0,300,450,600],LIBR=[0,.25,.35,.5],RECRUIT=[0,1000,800,600],DMAXLV=30;
 const DNAMES=['청풍','운학','백리','소연','진무','한설','월영','태호','서린','무진','청아','혜운','도경','하린','석현','유월'];
 const dneed=l=>Math.floor(120*Math.pow(l,1.5));
+const DCAP_BASE=10;   // 기본 제자 정원(숙소 Lv당 +2). 정원은 저장하지 않고 늘 계산
 var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0,quest:0,cave:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||SNOW();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;return d;},
-  save(){store.set('gh-sect2',JSON.stringify(this.d));},cap(){return 1+2*(this.load().b.dorm|0);}};
+  save(){store.set('gh-sect2',JSON.stringify(this.d));},cap(){return DCAP_BASE+2*(this.load().b.dorm|0);}};
 function discGain(q,ex){q.exp+=ex;let up=0;while(q.lv<DMAXLV&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;}if(q.lv>=DMAXLV)q.exp=0;return up;}
 const libTargets=()=>['nj','hy','moon','mist','tjh','tdg'].filter(k=>!DISC.own(k));
 function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
@@ -45,7 +46,7 @@ function nextGoal(){if(!sectFounded())return'';sectTick();const S=SECT.load(),D=
   const can=k=>{const lv=S.b[k]|0,nx=lv+1;return lv<BLD[k].max&&(k==='main'||nx<=(S.b.main|0))&&((BLD[k].geum||[])[nx]||0)<=ACC.geum;},goal=k=>{const lv=S.b[k]|0;return[bCost(k,lv+1),BLD[k].n+(lv?' 승급':' 건설')];};
   const full=D.list.length>=SECT.cap();let G;
   if(full&&can('dorm'))G=[goal('dorm')];
-  else{G=Object.keys(BLD).filter(can).map(goal);if(!full)G.push([RECRUIT[inn],'객잔 모집']);}
+  else{G=Object.keys(BLD).filter(can).map(goal);const w=rcBlock(false);if(!w||w==='은자 부족')G.push([RECRUIT[inn],'객잔 모집']);}   // 버튼과 같은 조건(정원·하루 횟수)
   if(!G.length)return'';const [c,n]=G.sort((a,b)=>a[0]-b[0])[0];
   return c>ACC.gold?'다음 목표까지 은자 '+fmt(c-ACC.gold)+' · '+n:'지금 「'+n+'」을(를) 할 수 있습니다';}
 const hms=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
@@ -112,7 +113,7 @@ function sectPanel(){const P_=$('#spanel'),k=sectSel;if(!k){P_.classList.remove(
     const hp=D.list.filter(q=>q.pt>0);if(hp.length){add('div','sh','깨달음 사용');for(const q of hp){const r=add('div','srow');const nm=document.createElement('b');nm.textContent=q.n+' ';const sm=document.createElement('small');sm.textContent='깨달음 '+q.pt+' · 근골 '+q.st.hp+'/'+STMAX.hp+' · 내공 '+q.st.ng+'/'+STMAX.ng+' · 오성 '+q.st.wu+'/'+STMAX.wu;nm.append(sm);r.append(nm);
       for(const [key,lab] of [['hp','근골'],['ng','내공'],['wu','오성']]){const bt=document.createElement('button');bt.className='sbtn sub';bt.textContent=lab+' +1';bt.disabled=q.st[key]>=STMAX[key];bt.addEventListener('click',()=>{if(q.pt<1||q.st[key]>=STMAX[key])return;q.pt--;q.st[key]++;DISC.save();SND.sfx('sfx_upgrade');sectRender();});r.append(bt);}}}
     add('p','sd','근골: 체질 +1 (최대 3) · 내공: 무공 장착 한도 +1 (최대 5) · 오성: 공격력 +3% (최대 10)');}
-  if(k==='dorm'){add('p','sd','지금 거느릴 수 있는 제자 '+SECT.cap()+'명'+(lv<B.max?' · Lv '+(lv+1)+'이 되면 '+(3+2*lv)+'명':''));}
+  if(k==='dorm'){add('p','sd','지금 거느릴 수 있는 제자 '+SECT.cap()+'명'+(lv<B.max?' · Lv '+(lv+1)+'이 되면 '+(DCAP_BASE+2*(lv+1))+'명':''));}
   if(k==='main'){if(lv<B.max)add('p','sd','본전 Lv '+(lv+1)+' 달성 시: 모든 건물을 Lv '+(lv+1)+'까지 승급할 수 있습니다.');add('div','sh','문파 현황 (최대 레벨 = 본전 Lv '+lv+')');for(const b of ['lib','train','inn','dorm','bank','quest','cave'])add('div','srow','<b>'+BLD[b].n+'</b><small>Lv '+(S.b[b]|0)+' / '+BLD[b].max+'</small>');}}
 function sectOpen(){if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});sectTick();sectSel=null;show('#sectM',true);sectRender();clearInterval(sectIv);sectIv=setInterval(()=>{if(!$('#sectM').classList.contains('on')){clearInterval(sectIv);return;}const S=SECT.load();if(S.up){if(SNOW()>=S.up.until){sectTick();sectRender();lobbyInfo();}else document.querySelectorAll('#sectM [data-tm]').forEach(e=>e.textContent=hms((S.up.until-SNOW())/1000));}
   let fin=false;document.querySelectorAll('#sectM [data-tm-q]').forEach(e=>{const l=(+e.dataset.tmQ-SNOW())/1000;if(l<=0)fin=true;e.textContent=hms(l);});if(fin)sectRender();},1000);}
