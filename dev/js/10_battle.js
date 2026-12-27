@@ -49,8 +49,8 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
 function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);
-  if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +1','#d9b8ff');}
-  if(d.boss){G.bosses++;text(e.x,e.y-e.r-26,'비급 조각 +2','#ffd36b');for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');}
+  if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +'+RUN.frag.elite*DROP_X,'#d9b8ff');}
+  if(d.boss){G.bosses++;text(e.x,e.y-e.r-26,'비급 조각 +'+RUN.frag.boss*DROP_X,'#ffd36b');for(let i=0;i<3;i++)dropItem(e.x+rand(-40,40),e.y+rand(-40,40));ring(e.x,e.y,10,220,0.8,'#ffd36b');banner((e.nm||'보스')+' 격파','명성이 강호에 울려 퍼진다');}
   
 }
 function dropGem(x,y,v){{const o={x,y};clampArena(o);pushObs(o,10);x=o.x;y=o.y;}if(G.gems.length>=MAXG){const g=G.gems[(Math.random()*G.gems.length)|0];g.v+=v;return;}G.gems.push({x,y,v,mag:false});}

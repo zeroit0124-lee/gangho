@@ -21,5 +21,5 @@ function mgApply(){const L=MG.load()[P.sect],l=i=>L[i]|0;
   if(P.sect==='hwasan'){P.range*=1+.05*l(0);P.swing*=1-.04*l(1);P.flyM=1+.1*l(2);P.dblB=.04*l(3);P.mdmg=1+.05*l(4);}
   else{P.ddm=1+.06*l(0)+.06*l(4);P.rate*=1-.04*l(1);P.plife=1+.1*l(2);P.psnM=1+.15*l(3);}}
 function mgDrop(e,d){if(P.disc)discDrop(e,d);const cand=Object.entries(MGNEW).filter(([k,m])=>m.sect===P.sect&&!MG.unl(k));
-  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);if(p&&Math.random()<p){const D=MG.load();D.frag[k]=(D.frag[k]|0)+1;MG.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+1;text(e.x,e.y-e.r-40,m.name+' 비급 조각 +1',m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
+  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);const n=p?dropN(p):0;if(n){const D=MG.load();D.frag[k]=(D.frag[k]|0)+n;MG.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-40,m.name+' 비급 조각 +'+n,m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
 

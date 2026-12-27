@@ -26,13 +26,13 @@ const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 �
 /* 판 보상은 한 판에 한 번만 (G.rew) */
 /* 통과한 파 = 쓰러진 파 − 1. 지금 판 구조에는 100파 클리어가 없다 */
 function runPay(){const passed=Math.max(0,G.wave-1);let s=0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
-  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*RUN.g)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss)*RUN.g),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*RUN.g)};}
+  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*RUN.g)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss)*RUN.g*DROP_X),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*RUN.g)};}
 function runReward(rec){
   const pay=runPay(),gg=pay.gold,sc=pay.frag;
   store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+xgain(rec.score)));SND.sfx('sfx_reward');rlGold('run',gg);
   const g=runGrowth(),box=$('#oreward'),END=runEnd();box.textContent='';
-  const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';if(label.length>5)e.className='wide';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
-  cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+sc);
+  const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';if(label.length>5||String(val).length>14)e.className='wide';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
+  cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+fmt(sc));
   for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
   if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));if(g.lg.length)cell('자질 성장',g.lg.map(x=>JLN[x.k]+' +'+x.n).join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
   for(const [a,b] of END)cell(a,b);
