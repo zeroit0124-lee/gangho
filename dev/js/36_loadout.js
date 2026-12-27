@@ -107,7 +107,7 @@ function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o
   return [...new Set(ids.filter(id=>id&&MUG[id]&&DISC.own(id)))];}
 function pfAdd(q,v){q.pf=q.pf||{};for(const id of eqOpenIds(q))q.pf[id]=(q.pf[id]||0)+v*pfMul(q,id);}
 function runGrowth(){if(!P.ld||P.ld.who!=='head')return null;const q=P.ld.q;
-  const ex=runPay().xp,lv0=q.lv;discGain(q,ex);
+  const ex=runPay().xp,lv0=q.lv,lg0=Object.assign({},q.lg);discGain(q,ex);const lg=Object.keys(JLN).map(k=>({k,n:((q.lg&&q.lg[k])|0)-(lg0[k]|0)})).filter(x=>x.n>0);
   const add=Math.min(1,G.wave/RUN.pfWave),ids=eqOpenIds(q),before=ids.map(id=>pfRank(q,id));pfAdd(q,add);
   const lines=ids.map((id,i)=>({n:MUG[id].n,r0:before[i],r:pfRank(q,id),txt:pfInfo(q,id).txt}));
-  DISC.save();return{q,ex,lv0,lv:q.lv,add,lines};}
+  DISC.save();return{q,ex,lv0,lv:q.lv,lg,add,lines};}

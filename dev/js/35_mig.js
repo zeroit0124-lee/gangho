@@ -70,7 +70,13 @@ function fighterLabel(){const F=fighter();if(F.k==='head'){const q=F.q;return (F
 const HERO_JL={hwasan:{gn:4,ch:3,sb:3,ng:4,os:3,ss:3},dang:{gn:3,ch:3,sb:5,ng:3,os:3,ss:3}};
 /* 자질 = 타고난 값(저장이 없으면 모두 5) + 깨달음(옛 근골·내공·오성 = 체질·내공·오성) */
 function jlUp(q){const st=(q&&q.st)||{},g=(q&&q.gk)||{},o={};for(const k in JLN)o[k]=(g[k]|0);o.ch+=st.hp|0;o.ng+=st.ng|0;o.os+=st.wu|0;return o;}
-function jl(q,s){if(!q)return Object.assign({},HERO_JL[s==='dang'?'dang':'hwasan']);const b=q.jl||{},up=jlUp(q),o={};for(const k in JLN)o[k]=(b[k]||5)+up[k];return o;}
+/* 레벨업 자질 성장 (ANSWERS 12/27 14:18): 레벨이 오를 때마다 확률로 무작위 자질 1개 +1. 등급별 [확률, 합 상한], 자질 1개당 최대 +3.
+   깨달음(gk)과 따로 q.lg 에 둔다. 깨달음 상한·전수 절반에는 들어가지 않는다. 기존 제자의 지난 레벨은 소급하지 않는다 */
+const LG_ROLL={dun:[.15,5],beom:[.2,6],su:[.25,7],gi:[.3,8],cheon:[.35,10],godk:[.5,12]},LG_ONE=3;
+const lgOf=q=>LG_ROLL[(q&&q.apt)||'beom'],lgSum=q=>Object.values((q&&q.lg)||{}).reduce((a,b)=>a+(b|0),0);
+function lvGrow(q,rnd=Math.random){const [p,max]=lgOf(q);if(rnd()>=p||lgSum(q)>=max)return null;const g=q.lg||(q.lg={}),L=Object.keys(JLN).filter(k=>(g[k]|0)<LG_ONE);
+  if(!L.length)return null;const k=L[Math.floor(rnd()*L.length)];g[k]=(g[k]|0)+1;return k;}
+function jl(q,s){if(!q)return Object.assign({},HERO_JL[s==='dang'?'dang':'hwasan']);const b=q.jl||{},g=q.lg||{},up=jlUp(q),o={};for(const k in JLN)o[k]=(b[k]||5)+up[k]+(g[k]|0);return o;}
 const JLN={gn:'근력',ch:'체질',sb:'신법',ng:'내공',os:'오성',ss:'심성'};
 const REALM=[[10,'삼류',1],[20,'이류',1.15],[30,'일류',1.35]];
 function realm(q){if(!q)return REALM[0];return REALM[Math.min(2,rlmOf(q))];}

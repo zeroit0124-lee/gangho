@@ -8,8 +8,10 @@ const libQ=id=>DISC.load().list.find(q=>q.id===id)||null;
 function libCut(q){const c=SECT.load().kyo.lib[0],k=c&&libQ(c.q);let f=1-dangEff('lib');
   if(k){f*=1-Math.min(1,jl(k).os/10)*DANG_MAX;if(hasLife(k,'muhak'))f*=.67;}
   if(q&&hasLife(q,'muhak'))f*=.67;return f;}
-/* 제자 1명당 시간당 조각 */
-function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*(DISC.head()?1.05:1):0;}
+/* 제자 1명당 시간당 조각. 학재: 연구생 본인 +30%, 당주이면 전체 +10% (무학종사 시간 단축과 함께 적용) */
+const HAK_ME=.3,HAK_ALL=.1;
+const hakMul=q=>{const d=dangQ('lib');return(q&&hasLife(q,'hakjae')?1+HAK_ME:1)*(d&&hasLife(d,'hakjae')?1+HAK_ALL:1);};
+function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q)*(DISC.head()?1.05:1):0;}
 const libPick=S=>{const ts=libTargets();return ts.includes(S.rt)?S.rt:ts[0]||'';};
 /* 숙련 연구를 할 수 있는 무공: 장착 + 익힌 것 중 S 가 아닌 것 */
 const libPfList=q=>[...new Set([...eqOpenIds(q),...Object.keys(q.pf||{})])].filter(id=>MUG[id]&&pfRank(q,id)<4);

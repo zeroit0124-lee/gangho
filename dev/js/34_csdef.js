@@ -5,7 +5,7 @@ const GR=['입문','상승','절세'];
 const ULT_MUL=[3.0,4.5,6.0],ULT_AREA=[1,1.2,1.4],ULT_BASE=2.0;
 const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
 const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
-const SLOT_LV={cs:[1,1,10,20,30],ex:5,sim:15,mv:1,ult:25,bj:40};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
+const SLOT_LV={cs:[1,1,10,20,30],ex:5,sim:5,mv:1,ult:25,bj:40};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
 const BJ_RLM=3,BJ_MSG='비전 무공은 조각을 모아 완성합니다';   // 비전 칸: Lv40 또는 절정 돌파(rlm 3). 무공 목록과 얻는 법은 2c
 const LVM=[1,1.25,1.5],SIM_LVM=[1,1.5,2],MV_CDM=[1,.9,.8];
 const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
@@ -127,7 +127,7 @@ function simBonus(sim,simLv,simPwE,cs){
 
 /* 숙련: 저장은 「판 수」, 등급은 자질 표로 계산 */
 const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',godk:'천고기재',dun:'둔재'};
-/* 천고기재의 판 수는 따로 정한 값이 없어 천재와 같게 둔다(사용자 확인 필요). 획득 +100% 는 APT_PF */
+/* 천고기재의 판 수는 천재와 같다(사용자 확정 12/27 16:20). 획득 +100% 는 APT_PF */
 const PF_TIER={beom:[2,4,7,11],su:[1,3,5,8],gi:[1,2,4,6],cheon:[1,2,3,4],godk:[1,2,3,4],dun:[2,5,9,14]};
 const RANKN=['D','C','B','A','S'],PF_ADD=[0,.05,.10,.15,.20];
 const RANKT=['초보','숙련','고수','달인','명인'],rankFull=r=>RANKN[r]+' · '+RANKT[r];   // 배지는 RANKN, 글자 자리가 있는 곳은 rankFull

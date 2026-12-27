@@ -12,7 +12,7 @@ const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
 
-/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 15, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
+/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 16, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
    fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword = 숙련 획득 */
 const TAL_R=['영웅','전설','신화','초월'];
 const tl=(n,r,d,fx)=>({n,r,d,fx});
@@ -21,11 +21,11 @@ const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),
   guyang:tl('구양지체',2,'양 무공 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 무공 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
   ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 회복 2배',{wood:2}),
   cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p · 폐관 깨달음 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
-/* 천고기재의 선천 특성 확률·희귀도는 따로 정한 값이 없어 천재와 같게 둔다(사용자 확인 필요) */
+/* 천고기재의 선천 특성 확률·희귀도는 천재와 같다(사용자 확정 12/27 16:20) */
 const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
 /* 모집 때 생활 재능 [확정 개수, 하나 더 나올 확률] (ANSWERS 12/27 14:39). LIFE_MAX = 전수까지 합친 최대 */
 const LIFE_ROLL={beom:[0,.4],su:[1,.4],gi:[1,.4],cheon:[2,0],godk:[2,0]},LIFE_MAX=3;
-const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장'};
+const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장',hakjae:'학재'};
 const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
 const talents=q=>(q&&(q.tal2||(q.life?[q.life]:[])))||[];
 /* 상태창에 보이는 재능 칸: 2칸, 전수로 3개가 되면 3칸 */
@@ -36,7 +36,7 @@ const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 산삼 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
-  geonchuk:['장문전 당주','공사 시간 30% 줄임']};
+  geonchuk:['장문전 당주','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%']};
 /* 선천 특성·재능 설명 창: 어디서 눌러도 같은 창 (그 화면 위에) */
 const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d:LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
 const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'));
@@ -169,9 +169,9 @@ function sectTick2(S,D,hr){
 /* 관련 자질 0~10 */
 const abOf=(q,b)=>BDEF[b].ab?jl(q)[BDEF[b].ab]:0;
 /* 맞는 생활 재능(금테) */
-const DANG_LIFE={main:'geonchuk',inn:'baekrak',bank:'geosang'};
+const DANG_LIFE={main:'geonchuk',inn:'baekrak',bank:'geosang',lib:'hakjae'};
 const WK_LIFE={bank:['sangjae','geosang'],elix:['sinui','yeondan'],herb:['yakcho','simmani'],mine:['jeryeon'],arm:['jeryeon','singong']};
-const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak'):a.t==='elder'?false:a.t==='dang'?!!DANG_LIFE[a.b]&&hasLife(q,DANG_LIFE[a.b]):hasLife(q,'myeongsa')||(a.b==='lib'&&hasLife(q,'muhak'));
+const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak')||hasLife(q,'hakjae'):a.t==='elder'?false:a.t==='dang'?!!DANG_LIFE[a.b]&&hasLife(q,DANG_LIFE[a.b]):hasLife(q,'myeongsa')||(a.b==='lib'&&hasLife(q,'muhak'));
 /* 그 분야에서 가장 높은 숙련 */
 function fieldBest(q,f){let best={r:0,v:0,id:null};for(const id in (q.pf||{})){if(!MUG[id]||fieldOf(id)!==f)continue;const r=pfRank(q,id),v=q.pf[id]||0;if(best.id===null||r>best.r||(r===best.r&&v>best.v))best={r,v,id};}return best;}
 /* 추천 순서 */
