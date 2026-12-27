@@ -15,9 +15,9 @@ function lbMake(pre,k){
   if(k==='pick'){const box=el_('div','lbPick');box.id=pre==='l'?'pick3':'pzPick3';for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const b=btn_('lbSlot'+(pk==='head'?' mid':''),null,()=>lbPick(pk));b.dataset.pk=pk;b.setAttribute('aria-label',n);
       const im=el_('img','fr');im.src=UIA[pk==='hwasan'?'rf_blue':pk==='dang'?'rf_purple':'rf_gold'];im.alt='';const cv=el_('canvas');cv.width=96;cv.height=96;b.append(cv,im,el_('b',null,pk==='head'?'장문인':pk==='hwasan'?'무당':'당문'));box.append(b);}return box;}
   if(k==='hunt'){const b=btn_('lbHunt',null,huntOpen);b.id=pre+'zHunt';return b;}
-  if(k==='item')return[1,2].map(i=>{const b=btn_('lbItem','+',()=>lbSoon('소모품'));b.id=pre+'zItem'+i;b.setAttribute('aria-label','소모품 칸 '+i);return b;});
+  if(k==='item')return[1,2].map(i=>{const b=btn_('lbItem','+',()=>{SND.sfx('sfx_click');csOpen();});b.id=pre+'zItem'+i;b.setAttribute('aria-label','소모품 칸 '+i);return b;});
   if(k==='sys')return[['Ms','임무',MSLB],['Mail','우편',pre==='l'?UIA.i_mail:PV2.s_mail],['Set','설정',pre==='l'?UIA.i_gear:PV2.s_gear]].map(([id,n,src])=>{const b=btn_('lbSys',null,()=>{if(id==='Ms'){msOpen();return;}if(id==='Mail'){mailOpen();return;}if(window.devSettings&&devSettings())return;lbSoon(n);});b.id=pre+'z'+id;b.setAttribute('aria-label',id==='Set'?n+' (준비 중)':n);const im=el_('img');im.src=src;im.alt='';b.append(im);return b;});
-  const b=btn_('lbBag',null,()=>lbSoon('행낭'));b.id=pre+'zBag';b.setAttribute('aria-label','행낭');const im=el_('img');im.src=LBIC.bag;im.alt='';b.append(im);return b;}
+  const b=btn_('lbBag',null,()=>{SND.sfx('sfx_click');bagOpen();});b.id=pre+'zBag';b.setAttribute('aria-label','행낭');const im=el_('img');im.src=LBIC.bag;im.alt='';b.append(im);return b;}
 (function lobbyBuild(){
   const lz=$('#lobby .lz'),pv=$('#lobby .pv2');
   /* 옛 버튼은 지우지 않고 숨긴다(로드 때 연결된 처리기가 있음) */

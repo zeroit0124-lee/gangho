@@ -10,7 +10,8 @@ function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.ma
 const mwQ=p=>p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null;
 const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
-function mwState(q){const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
+function mwState(q){if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
+let mwSub='mg';
 function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
   show('#mwM',true);mwRender();
@@ -18,7 +19,7 @@ function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
 function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;mwPick=false;lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
-function mwAsk(text,ok){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
+function mwAsk(text,ok,host=$('#mwM')){host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
   const o=el_('div','mwAsk'),c=el_('div');c.setAttribute('role','alertdialog');c.append(el_('p',null,text));const r=el_('div','mwAskB');
   if(ok)r.append(btn_('sbtn sub','취소',()=>o.remove()));r.append(btn_('sbtn gold','확인',()=>{o.remove();if(ok)ok();}));c.append(r);o.append(c);host.append(o);}
 function mwStep(d){const L=mwPeople(),i=Math.max(0,L.findIndex(p=>mwSame(p,mwSel)));mwSel=L[(i+d+L.length)%L.length];eqSlot=null;mwTab='st';SND.sfx('sfx_click');mwRender();}
@@ -27,6 +28,7 @@ const CARDIC={beom:'assets/938237eceeb1.webp',su:'assets/bcc10ed6c35c.webp',gi:'
 const gradeOf=p=>{const q=mwQ(p),a=q&&q.apt;return CARDIC[a]?a:'beom';};
 /* 카드 틀 + 초상(+아래 띠에 이름). cw·ch 는 캔버스 해상도 */
 function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard g-'+g+' '+cls);c.style.backgroundImage='url('+CARDIC[g]+')';const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
+  {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */
 function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
@@ -50,7 +52,7 @@ function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().lis
   for(const p of mwPeople()){const q=mwQ(p),r=btn_('mwRow'+(mwSame(p,mwSel)?' sel':''),null,()=>{mwSel=p;mwList=false;mwTab='st';eqSlot=null;mwRender();});
     const cv=gradeCard(p,'sm',44,60);const t=el_('span');t.append(el_('b',null,mwName(p)),el_('small',null,q?'Lv '+q.lv+' · '+(q===h?'장문인':DISC.guardSlot(q)?'호법':'직위 없음')+' · '+mwState(q):'호법 · '+heroState(p.s)));r.append(cv,t);
     const w=el_('div','mwRowW');w.append(r);if(q){const x=btn_('mwBtn mwExpelB','파문',()=>mwExpel(q));x.setAttribute('aria-label',q.n+' 파문');w.append(x);}body.append(w);}}
-function mwOther(body){if(mwTab==='pos')mwPosition(body);else if(mwTab==='dex')mwCodex(body);else{const c=el_('div','mwCard');c.append(el_('h4','eqTitle','전수'),el_('p','mwNote','준비 중 — 스승이 익힌 무공을 다른 문원에게 물려주는 기능입니다.'));body.append(c);}}
+function mwOther(body){if(mwTab==='pos')mwPosition(body);else if(mwTab==='dex')mwCodex(body);else tsView(body);}
 /* ---------- 직위 ---------- */
 let mwPick=false,mwDexSub='mg';
 /* 추천 순서: Lv → 장착 숙련 합 */
@@ -69,19 +71,38 @@ function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
   const hero=(s,area)=>{const q=DISC.guard(s),p=q?{k:'q',id:q.id}:{k:'hero',s},w=el_('div','mwGuard '+area),b=btn_('mwSeat',null,()=>{mwSel=p;mwTab='st';mwPick=false;mwRender();});
     b.append(el_('small',null,(s==='dang'?'당문':'무당')+' 호법'),face(p),el_('b',null,q?q.n:HERO_N[s]));if(q)b.append(el_('span',null,'Lv '+q.lv));
     const c=btn_('mwBtn mwChg','변경',()=>{mwPick=false;gdOpen(s);});c.setAttribute('aria-label',HERO_N[s]+' 자리 변경');w.append(b,c);return w;};
-  const head=btn_('mwSeat head'+(open?'':' lock')+(mwPick?' sel':''),null,()=>{if(!open){devToast('','전투를 한 판 마치면 장문인을 임명할 수 있습니다');return;}mwPick=!mwPick;SND.sfx('sfx_click');mwRender();});
+  const head=btn_('mwSeat head'+(open?'':' lock')+(mwPick===true?' sel':''),null,()=>{if(!open){devToast('','전투를 한 판 마치면 장문인을 임명할 수 있습니다');return;}mwPick=mwPick!==true;SND.sfx('sfx_click');mwRender();});
   head.append(el_('small',null,'장문인'));
   if(!open)head.append(el_('i','eqNone','鎖'),el_('b',null,'전투 1판 후 임명'));
   else if(h)head.append(face({k:'q',id:h.id}),el_('b',null,h.n),el_('span',null,'Lv '+h.lv+' · 현재 장문인'));
   else head.append(el_('i','eqNone','+'),el_('b',null,'장문인 임명'));
-  const elder=el_('div','mwSeat elder lock');elder.append(el_('small',null,'장로'),el_('b',null,'장로원 필요'),el_('span',null,'다음 단계'));
+  const elder=mwElders(face);
   seats.append(hero('hwasan','h1'),head,hero('dang','h2'),elder);board.append(seats);
+  if(typeof mwPick==='object'&&mwPick){mwElderSheet(d,mwPick.e);return;}
   if(!mwPick){board.append(el_('p','mwNote',open?'장문인 칸을 누르면 추천 제자가 나옵니다. 언제든 바꿀 수 있습니다.':'전투를 한 판 마치면 문파가 열리고 장문인을 임명할 수 있습니다.'));return;}
   const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle','장문인 추천'));
   if(h)top.append(btn_('mwBtn','해임',()=>mwAsk(h.n+'을(를) 장문인에서 해임할까요? 출전 인물은 호법이 됩니다.',()=>{DISC.setHead(null);mwPick=false;mwRender();lobbyInfo();})));
   top.append(btn_('mwBtn','닫기',()=>{mwPick=false;mwRender();}));sheet.append(top);
-  const list=el_('div','mwRecs');for(const q of mwRanked())list.append(mwRecCard(q));
+  const list=el_('div','mwRecs');for(const q of mwRanked())list.append(withTraits(mwRecCard(q),q));
   if(!D.list.length)list.append(el_('p','mwNote','아직 제자가 없습니다. 문파의 객잔에서 모집하세요.'));sheet.append(list);d.append(sheet);}
+/* 장로 칸: 장로원 레벨만큼 열림 */
+function mwElders(face){const lv=SECT.load().lv.elder|0;
+  if(!lv){const e=el_('div','mwSeat elder lock');e.append(el_('small',null,'장로'),el_('b',null,'장로원 필요'),el_('span',null,bdLock('elder')||'문파에서 건설'));return e;}
+  const w=el_('div','mwElders'),n=eldN();
+  for(let i=0;i<3;i++){const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);
+    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,'장로'),el_('i','eqNone','🔒'),el_('span',null,'Lv'+TIER_START[i+1]));w.append(e);continue;}
+    const b=btn_('mwSeat eld'+(mwPick&&mwPick.e===i?' sel':''),null,()=>{mwPick={e:i};SND.sfx('sfx_click');mwRender();});b.dataset.i=i;b.append(el_('small',null,'장로 '+(i+1)));
+    if(q)b.append(face({k:'q',id:q.id}),el_('b',null,q.n),el_('span',null,'Lv '+q.lv));else b.append(el_('i','eqNone','+'),el_('b',null,'임명'));w.append(b);}
+  w.append(el_('p','mwNote eldSum',eldTxt(elderFx())));return w;}
+function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eldData()[i]});
+  const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle','장로 '+(i+1)+' 추천'));
+  const done=msg=>{mwPick=false;SND.sfx('sfx_reward');mwRender();lobbyInfo();if(msg)devToast('',msg);};
+  if(cur)top.append(btn_('mwBtn eldOff','해임',()=>eldConfirm($('#mwM'),cur,()=>{asgSet(a,null);done(cur.n+' 장로 해임');})));
+  top.append(btn_('mwBtn','닫기',()=>{mwPick=false;mwRender();}));sheet.append(top);
+  const list=el_('div','mwRecs');for(const q of asgRank(a)){const me=cur===q,why=me?'':asgCan(q,a),b=btn_('mwRec'+(me?' sel':why?' off':''),null,()=>{if(me)return;const go=()=>{if(asgSet(a,q.id))done(q.n+' 장로 임명');};if(cur)eldConfirm($('#mwM'),cur,go);else go();});
+    b.disabled=!!why;b.append(gradeCard({k:'q',id:q.id},'sm',44,60));const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(me)nm.append(el_('em',null,'현재 장로'));if(why)nm.append(el_('em',null,why));
+    b.append(nm,el_('span',null,'심성 '+jl(q).ss+' · '+realm(q)[1]),el_('small',null,mwState(q)));list.append(withTraits(b,q));}
+  if(!DISC.load().list.length)list.append(el_('p','mwNote','아직 제자가 없습니다.'));sheet.append(list);d.append(sheet);}
 /* ---------- 열람 (도감) ---------- */
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
 function mwGuideHome(){if(IG_EL&&$('#mwBody').contains(IG_EL))IG_NEXT.before(IG_EL);}
@@ -101,26 +122,40 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   /* 정보 */
   const card=q?btn_('mwFace',null,()=>mwDye(q)):el_('div','mwFace');if(q)card.setAttribute('aria-label',q.n+' 외형 바꾸기');card.append(gradeCard(p,'big',120,150,mwName(p)));if(q)card.append(el_('small',null,'누르면 외형 염색'));
   const tx=el_('div','mwTx'),head=q&&DISC.head()===q;
-  tx.append(el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법'));
-  tx.append(el_('div',null,(q?'Lv.'+q.lv+' · ':'')+realm(q)[1]+' 경지'));
+  const apt=el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법');
+  if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
+  const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'')+realm(q)[1]+' 경지');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
   if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=DMAXLV?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
   const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};for(const k in JLN){const s=el_('span',null,JLN[k]+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
   const top=el_('div','mwTop');top.append(card,tx);info.append(top,mwTraits(q));
-  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat',(q?mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
+  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
+  if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
+  const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
+  if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
   const hl=el_('h4','eqTitle','무공 설정');hl.append(el_('small',null,q?' 내공 '+DISC.ng(q)+'/'+DISC.ngMax(q)+' · 배지를 누르면 숙련 출처':' 호법 무공은 고정입니다'));right.append(hl);
   right.append(slotGrid({q,E,sect:p.s,pick:q?i=>{eqSlot=i;eqSel=undefined;eqFilter='all';SND.sfx('sfx_click');mwRender();}:null,src:q?id=>pfSrcOpen(q,id):null}));
   if(!q){const det=el_('details','mwScroll');det.open=!!mwRender.scrollOpen;det.addEventListener('toggle',()=>{mwRender.scrollOpen=det.open;});det.append(el_('summary',null,'호법 비급 강화'));
     det.append(el_('p','mwNote','은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)+' · 비급 조각 '+fmt(ACC.scroll)));const box=el_('div');heroScrollUI(box,p.s,mwRender);det.append(box);right.append(det);}}
+/* 제자 이름: 앞뒤 공백을 뺀 1~8자. 줄바꿈·제어 문자·보이지 않는 글자는 안 받는다. 안 되면 null */
+function discName(v){const n=String(v==null?'':v).trim(),L=[...n].length;return L<1||L>8||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\u115F\u1160\u3164\uFFA0]/u.test(n)?null:n;}
+/* 저장은 기존 이름 필드(q.n). SECT.save 는 장착 장비 명부의 이름도 함께 고친다. 지난 기록·우편 글은 그대로 */
+function discRename(id,v){const n=discName(v),q=DISC.load().list.find(q=>q.id===id);if(n==null||!q)return false;q.n=n;DISC.save();SECT.save();lobbyInfo();if($('#sectM')&&$('#sectM').classList.contains('on'))sectRender();return true;}
+function mwRename(q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
+  const o=el_('div','mwAsk mwNameDlg'),c=el_('div'),inp=el_('input','mwNameIn'),msg=el_('p','mwNameMsg'),r=el_('div','mwAskB');c.setAttribute('role','dialog');c.setAttribute('aria-label','이름 바꾸기');
+  inp.value=q.n;inp.setAttribute('aria-label','새 이름 (1~8자)');inp.autocomplete='off';inp.spellcheck=false;msg.setAttribute('role','alert');
+  const ok=()=>{if(!discRename(q.id,inp.value)){msg.textContent='1~8자로 적어 주세요 (줄바꿈·특수 제어 문자 불가)';return;}o.remove();SND.sfx('sfx_click');mwRender();};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ok();}else if(e.key==='Escape')o.remove();});
+  r.append(btn_('sbtn sub','취소',()=>o.remove()),btn_('sbtn gold','변경',ok));c.append(el_('p',null,'이름 바꾸기 · 1~8자'),inp,msg,r);o.append(c);host.append(o);inp.focus({preventScroll:true});inp.select();}
 /* 특성 두 묶음: [선천] 1칸 · [재능] 2칸 */
 function mwTraits(q){const row=el_('div','mwTraits'),box=(cls,t,chips)=>{const b=el_('div','mwTbox '+cls),c=el_('div','mwChips');b.append(el_('small',null,t),c);c.append(...(chips.length?chips:[el_('span','mwChip none','없음')]));row.append(b);};
-  const t=q&&q.tal&&TAL_DEF[q.tal];let born=[];if(t){const c=btn_('mwChip born','◆ '+t.n,()=>mwAsk(t.n+' ('+TAL_R[t.r]+') · '+t.d+(TAL_SOON[q.tal]?' · '+TAL_SOON[q.tal]:'')));born=[c];}
-  box('born','[선천] 1칸',born);box('life','[재능] 2칸',talents(q).map(k=>el_('span','mwChip',LIFE_DEF[k])));return row;}
+  const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born',q.tal)]:[];
+  box('born','[선천] 1칸',born);box('life','[재능] 2칸',talents(q).filter(k=>LIFE_DEF[k]).map(k=>traitChip('life',k)));return row;}
 /* 파문: 장문인·호법은 먼저 해제. 천재·선천 특성은 두 번 확인. 전별금 은자 Lv×100 */
-function expelBlock(q){return DISC.head()===q||DISC.guardSlot(q)?'직위를 먼저 해제하세요':'';}
+function expelBlock(q){return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
 function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}
   const pay=q.lv*100,t=q.tal&&TAL_DEF[q.tal],away=!!NOFIGHT[postOf(q)];
   const msg=q.n+' ('+APT[q.apt||'beom']+' · Lv'+q.lv+(t?' · ◆ '+t.n:'')+')을(를) 파문할까요? 되돌릴 수 없습니다. 전별금 은자 '+fmt(pay)+'을 받습니다.'+(away?' 지금 '+NOFIGHT[postOf(q)]+'이라 그 보상은 받지 못합니다.':'');
-  const run=()=>{const D=DISC.load(),i=D.list.indexOf(q);if(i<0||expelBlock(q))return;D.list.splice(i,1);D.cur=0;asgDrop(q.id);SECT.save();DISC.save();store.set('gh-gold',String(ACC.gold+pay));rlGold('etc',pay);
+  const run=()=>{const D=DISC.load(),i=D.list.indexOf(q);if(i<0||expelBlock(q))return;D.list.splice(i,1);D.cur=0;asgDrop(q.id);eqpReturn(q);SECT.save();DISC.save();store.set('gh-gold',String(ACC.gold+pay));rlGold('etc',pay);
     mwSel=null;mwList=false;eqSlot=null;SND.sfx('sfx_click');mwRender();lobbyInfo();devToast('',q.n+' 파문 · 은자 +'+fmt(pay));};
   mwAsk(msg,q.apt==='cheon'||t?()=>mwAsk('정말 파문할까요? '+(t?'선천 특성 '+t.n:'천재 제자')+'은(는) 다시 얻기 어렵습니다.',run):run);}
 /* 숙련 얻는 곳 (배지를 누르면): 세로는 아래, 가로는 오른쪽 */
@@ -174,7 +209,7 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
   const info=el_('div','rcInfo');info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,'남은 무료 모집 '+S.free));
   const main=el_('div','rcMain'),stage=el_('div','rcStage'),row=el_('div','rcCards');
   const last=c.last.map(id=>D.list.find(q=>q.id===id)).filter(Boolean);
-  if(last.length){last.forEach((q,i)=>row.append(rcCard(q,!i)));stage.append(row,el_('p','mwNote','카드를 누르면 상태창이 열립니다'));}
+  if(last.length){last.forEach((q,i)=>row.append(rcCard(q,!i)));stage.append(row,...last.map(q=>traitRow(q,q.n)).filter(Boolean),el_('p','mwNote','카드를 누르면 상태창이 열립니다'));}
   else stage.append(el_('p','mwNote','모집하면 제자 카드가 여기에 나타납니다'));
   const ctl=el_('div','rcCtl'),btns=el_('div','rcBtns');
   if(full)ctl.append(el_('p','rcWarn','정원 부족 · 제자원을 승급하면 더 모집할 수 있습니다'));
@@ -203,4 +238,4 @@ function gdRender(){const host=$('#gdBody'),s=gdSlot,q=DISC.guard(s),slot=(s==='
   const top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',slot+' 변경'),btn_('mwBtn','닫기',()=>show('#gdM',false)));host.append(top);
   host.append(el_('p','mwNote','자리에서 내려간 사람은 6시간 뒤에 다시 올릴 수 있습니다'));
   const list=el_('div','mwRecs gdRecs'),all=[null,...mwRanked()],rank=x=>{const w=guardBlock(s,x);return w==='현재 호법'?0:w?2:1;};
-  for(const x of all.slice().sort((a,b)=>rank(a)-rank(b)))list.append(gdCard(x));host.append(list);}
+  for(const x of all.slice().sort((a,b)=>rank(a)-rank(b)))list.append(withTraits(gdCard(x),x));host.append(list);}

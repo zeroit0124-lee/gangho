@@ -1,5 +1,5 @@
 /* ---------- 내 제자 (커스텀 캐릭터) · 외공 / 심법 ---------- */
-const DGR=['기본','하승','중승','상승','절세'],DGK=['g0','g1','g2','g3','g4'],NGMAX=8;
+const DGK=['g0','g3','g4'],NGMAX=8;
 var MUG={
  sj:{ic:'mi_SW01',n:'삼재검법',g:0,t:'main',ln:'sword',hz:'三',c:'#9fc3ff',d:'앞쪽 부채꼴 베기. 기본 검법'},
  bd:{ic:'mi_DG01',n:'비도술',g:0,t:'main',ln:'dagger',hz:'飛',c:'#e6e0c8',d:'가장 가까운 적에게 비도를 던진다. 기본 암기'},
@@ -121,14 +121,12 @@ function discUI(){const D=DISC.load();if(!D.list.length){$('#mgBody').textConten
   slot('주무공',E.main);for(let i=0;i<3;i++)slot('외공 '+(i+1),E.ext[i],'비어 있음');slot('심법',E.sim);B.append(slots);lookUI(B,DISC.cur());
   const note=document.createElement('p');note.className='dnote';note.textContent='주무공이 기본 공격을 정하고, 외공은 레벨업 때 선택지로 나옵니다. 장착한 외공을 누르면 해제됩니다. 지금 계열: '+(line==='sword'?'검':'암기');B.append(note);
   const row=(k)=>{const m=MUG[k],own=DISC.own(k),r=document.createElement('div');const eqd=E.main===k||E.sim===k||E.ext.includes(k);r.className='mgrow'+(eqd?' done':'');
-    const im=document.createElement('span');im.className='dico';im.innerHTML='<img alt="" src="'+SKI[icOf(k)]+'"><img class="f" alt="" src="'+SIMG['fr'+m.g]+'">';const b=document.createElement('b');b.textContent=m.n;
-    b.insertAdjacentHTML('beforeend','<span class="dgr '+DGK[m.g]+'">'+DGR[m.g]+'</span><span class="dty">'+(m.t==='sim'?'심법':m.t==='main'?'주무공':'외공')+(m.ln?' · '+(m.ln==='sword'?'검':'암기'):'')+(m.cost?' · 내공 '+m.cost:'')+'</span>');
-    const sp=document.createElement('span');let how='';if(!own){if(m.buy)how=' · 상점가 '+(m.buy[0]==='gold'?'은자 ':'금자 ')+fmt(m.buy[1]);else if(m.frag)how=' · 비급 조각 '+(D.frag[k]|0)+'/'+m.frag+' (장경각 연구 · 정예·보스) + 은자 '+fmt(m.unlock[1]);else if(m.ref)how=' · 비급 개방 필요 (무당파·사천당문 탭)';}
+    const im=document.createElement('span');im.className='dico';im.innerHTML='<img alt="" src="'+SKI[icOf(k)]+'"><img class="f" alt="" src="'+SIMG['fr'+[1,3,4][mugGr(m)]]+'">';const b=document.createElement('b');b.textContent=m.n;
+    b.insertAdjacentHTML('beforeend','<span class="dgr '+DGK[mugGr(m)]+'">'+gradeName(k)+'</span><span class="dty">'+(m.t==='sim'?'심법':m.t==='main'?'주무공':'외공')+(m.ln?' · '+(m.ln==='sword'?'검':'암기'):'')+(m.cost?' · 내공 '+m.cost:'')+'</span>');
+    const sp=document.createElement('span');let how='';if(!own){if(m.buy)how=' · 상점가 '+mgPayTxt(k);else if(m.frag)how=' · 비급 조각 '+mgFrag(k)+'/'+mgCost(k).frag+(mgPayTxt(k)?' · '+mgPayTxt(k):'')+' (장경각 연구)';else if(m.ref)how=' · 비급 개방 필요';}
     sp.textContent=m.d+how;const bt=document.createElement('button');let lb,dis=false,act=null;
-    if(!own){if(m.buy){const cur=m.buy[0]==='gold'?ACC.gold:ACC.geum;lb=cur>=m.buy[1]?'구매 · '+(m.buy[0]==='gold'?'은자 ':'금자 ')+fmt(m.buy[1]):(m.buy[0]==='gold'?'은자':'금자')+' 부족';dis=cur<m.buy[1];
-        act=()=>{store.set(m.buy[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.buy[1]));if(m.buy[0]==='gold')rlGold('unl',-m.buy[1]);D.own[k]=1;DISC.save();SND.sfx('sfx_reward');devToast('',m.n+' 습득!');};}
-      else if(m.frag){const got=D.frag[k]|0,ok=false;lb=got<m.frag?'조각 '+got+'/'+m.frag:'장경각에서 해방';dis=true;
-        act=()=>{store.set('gh-gold',String(ACC.gold-m.unlock[1]));rlGold('unl',-m.unlock[1]);D.frag[k]=got-m.frag;D.own[k]=1;DISC.save();SND.sfx('sfx_level_up');devToast('',m.n+' 해방!');};}
+    if(!own){if(m.buy){const why=mgBlock(k);lb=(why?why+' · ':'구매 · ')+mgPayTxt(k);dis=!!why;act=()=>{if(mgPay(k)){SND.sfx('sfx_reward');devToast('',m.n+' 습득!');}};}
+      else if(m.frag){lb=mgFrag(k)<mgCost(k).frag?'조각 '+mgFrag(k)+'/'+mgCost(k).frag:'장경각에서 해방';dis=true;}
       else{lb='미개방';dis=true;}}
     else if(eqd){lb=m.t==='ext'?'해제':'장착 중';dis=m.t!=='ext';act=()=>{E.ext=E.ext.filter(x=>x!==k);};}
     else if(m.t==='main'){lb='장착';act=()=>{E.main=k;E.ext=E.ext.filter(x=>!MUG[x].ln||MUG[x].ln===m.ln);};}
@@ -136,6 +134,6 @@ function discUI(){const D=DISC.load();if(!D.list.length){$('#mgBody').textConten
     else{if(m.ln&&m.ln!==line){lb=(m.ln==='sword'?'검':'암기')+' 전용';dis=true;}else if(E.ext.length>=3){lb='칸 부족';dis=true;}else if(ng+(m.cost||0)>NGM){lb='내공 부족';dis=true;}else{lb='장착';act=()=>{E.ext.push(k);};}}
     bt.textContent=lb;bt.disabled=dis;if(!dis&&!own)bt.classList.add('ready');bt.addEventListener('click',()=>{if(dis||!act)return;act();DISC.save();if(own)SND.sfx('sfx_click');mgRender();lobbyInfo();});r.append(im,b,sp,bt);B.append(r);};
   h('주무공');Object.keys(MUG).filter(k=>MUG[k].t==='main').forEach(row);
-  h('외공');Object.keys(MUG).filter(k=>MUG[k].t==='ext').sort((a,b)=>MUG[a].g-MUG[b].g).forEach(row);
-  h('심법');Object.keys(MUG).filter(k=>MUG[k].t==='sim').sort((a,b)=>MUG[a].g-MUG[b].g).forEach(row);}
+  h('외공');Object.keys(MUG).filter(k=>MUG[k].t==='ext').sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b])).forEach(row);
+  h('심법');Object.keys(MUG).filter(k=>MUG[k].t==='sim').sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b])).forEach(row);}
 

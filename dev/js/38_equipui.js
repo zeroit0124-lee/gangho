@@ -41,17 +41,28 @@ const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&M
 function eqBlock(q,i,c){if(i===8)return c.id&&c.r<3?'숙련 A 필요':'';
   const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
 function eqSave(q,E){q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
+/* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 그 무공 조각, pay = [재화, 값] 또는 없음 */
+const CUR={gold:['은자','gh-gold'],geum:['금자','gh-geum']};
+function mgCost(k){const m=MUG[k];if(m.ref){const r=MGNEW[m.ref];return{frag:r.need,pay:r.cost||null};}return{frag:m.frag||0,pay:(m.frag?m.unlock:m.buy)||null};}
+const mgFrag=k=>MUG[k].ref?MG.frag(MUG[k].ref):(DISC.load().frag[k]|0);
+const mgPayTxt=k=>{const p=mgCost(k).pay;return p?CUR[p[0]][0]+' '+fmt(p[1]):'';};
+/* 해금할 수 없는 까닭 ('' = 가능) */
+function mgBlock(k){if(DISC.own(k))return'보유';const c=mgCost(k),f=mgFrag(k);if(f<c.frag)return'조각 '+f+'/'+c.frag;if(c.pay&&ACC[c.pay[0]]<c.pay[1])return CUR[c.pay[0]][0]+' 부족';return'';}
+function mgPay(k){if(mgBlock(k))return false;const m=MUG[k],c=mgCost(k);
+  if(c.pay){store.set(CUR[c.pay[0]][1],String(ACC[c.pay[0]]-c.pay[1]));if(c.pay[0]==='gold')rlGold('unl',-c.pay[1]);}
+  if(m.ref){const L=MG.load();L.frag[m.ref]-=c.frag;L.unl[m.ref]=1;MG.save();}else{const D=DISC.load();if(c.frag)D.frag[k]-=c.frag;D.own[k]=1;DISC.save();}
+  return true;}
+/* 조각이 드는 것의 단추 글: 모자라면 조각 수, 되면 드는 것 */
+const mgFragLabel=(k,verb)=>{const c=mgCost(k),w=mgBlock(k);if(mgFrag(k)<c.frag)return verb+' · 조각 '+mgFrag(k)+'/'+c.frag;return w?w+' · '+mgPayTxt(k):verb+' · '+(mgPayTxt(k)||'조각 '+c.frag);};
 /* 미보유 무공: 구매 / 조각 해방 / 비급 개방 안내 */
-function mgBuyBtn(k,done){const m=MUG[k],D=DISC.load();
-  if(m.buy){const gold=m.buy[0]==='gold',cur=gold?ACC.gold:ACC.geum,cn=gold?'은자':'금자',ok=cur>=m.buy[1];
-    const b=btn_('sbtn eqAct',(ok?'구매 · ':cn+' 부족 · ')+cn+' '+fmt(m.buy[1]),()=>{const now=gold?ACC.gold:ACC.geum;if(now<m.buy[1]||DISC.own(k))return;store.set(gold?'gh-gold':'gh-geum',String(now-m.buy[1]));if(gold)rlGold('unl',-m.buy[1]);D.own[k]=1;DISC.save();SND.sfx('sfx_reward');lobbyInfo();done();});b.disabled=!ok;return b;}
-  if(m.frag){const got=D.frag[k]|0,price=m.unlock[1],ok=got>=m.frag&&ACC.gold>=price;
-    const b=btn_('sbtn eqAct',got<m.frag?'해방 · 조각 '+got+'/'+m.frag:'해방 · 은자 '+fmt(price),()=>{if((D.frag[k]|0)<m.frag||ACC.gold<price||DISC.own(k))return;store.set('gh-gold',String(ACC.gold-price));rlGold('unl',-price);D.frag[k]-=m.frag;D.own[k]=1;DISC.save();SND.sfx('sfx_level_up');lobbyInfo();done();});b.disabled=!ok;return b;}
-  const b=btn_('sbtn eqAct','비급 개방 필요');b.disabled=true;return b;}
+function mgBuyBtn(k,done){const m=MUG[k];
+  if(m.ref){const b=btn_('sbtn eqAct','비급 개방 필요');b.disabled=true;return b;}
+  const why=mgBlock(k),label=m.frag?mgFragLabel(k,'해방'):(why?why+' · ':'구매 · ')+mgPayTxt(k);
+  const b=btn_('sbtn eqAct',label,()=>{if(!mgPay(k))return;SND.sfx(m.frag?'sfx_level_up':'sfx_reward');lobbyInfo();done();});b.disabled=!!why;return b;}
 function eqDesc(q,i,id){if(!id)return i===8?'장착한 기본 초식으로 크게 한 번 친다':'이 칸을 비운다';
   const m=MUG[id],r=pfRank(q,id),pf=pfInfo(q,id);
   return '숙련 '+pf.txt+(r?' · 위력 +'+Math.round(PF_ADD[r]*100)+'%':'')+(i<5?(r>=3?' · 판 안 Lv2로 시작':r>=2&&i>0?' · 판 안 Lv1로 켜짐':''):r>=3?' · 판 안 Lv2로 시작':'')+(r===4?' · 고유 효과':'')+' — '+m.d;}
-function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const g=m.gr!=null?GR[m.gr]:DGR[m.g];const a=[g];
+function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const a=[gradeName(id)];
   if(d&&d.el)a.push(EL_N[d.el]);if(d&&d.yy)a.push(YY_N[d.yy]);if(m.cost)a.push('내공 '+m.cost);return a.join(' · ');}
 /* 고른 칸의 후보 목록 화면. host 에 그리고, redraw 로 다시 그린다 */
 function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;

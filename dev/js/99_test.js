@@ -12,7 +12,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
   GH_DEV:()=>GH_DEV,
   get CS_DEF(){return CS_DEF},get SIM_DEF(){return SIM_DEF},get EX_DEF(){return EX_DEF},get MV_DEF(){return MV_DEF},get MAIN_OF(){return MAIN_OF},
-  simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,TAL_SOON,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
+  svCollect,svResend,svCanResend,tsDo,tsBlock,tsMasterWhy,tsPupilWhy,tsGk,tsSkills,tsTalents,eldData,eldN,elderFx,eldWait,eldCan,armData,armStart,armClaim,armBlock,armSec,armCap,armSlots,enhDo,enhBlock,enhRate,enhList,prodData,prodRate,prodHarvest,prodTick,prodReady,sansamUse,gkLeft,qbClaim,libSync,libOf,libData,libSet,libFragJob,libPfStart,libRate,libCut,libPfList,pfGain,pyoStart,pyoClaim,pyoGold,pyoCan,pyoData,pyoSlots,asgSet,asgCan,rlmOf,capLv,canBreak,brkRate,brkTry,caveStart,caveClaim,caveCancel,discMig2c,discGain,injure,healOne,healAll,injMs,brewStart,brewClaim,brewSec,useCons,consReturn,ldSet,bagAdd,bagGive,bagOf,bagTake,bagCount,bagExpand,eqpSet,eqpOff,eqDismantle,eqSell,eqpFx,bagOpen,mailSend,mailTake,simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
   setPf(qi,id,v){const d=DISC.load();d.list[qi].pf[id]=v;DISC.save();},setHead(qi){const d=DISC.load();DISC.setHead(d.list[qi].id);},
 };
 /* ---------- 테스트 서버 지원: 모든 계정에 재화(금자·은자·비급 조각)만 채움. 건물·제자·무공은 주지 않는다 (ANSWERS 19:44) ---------- */
@@ -25,13 +25,20 @@ if(GH_DEV){
     for(const [name,key] of [['reset-sect2','gh-sect2'],['reset-mg2','gh-mg2']]){const raw=store.get(key);if(raw!=null)store.set(sectBak(name),raw);}
     store.del('gh-sect2');store.del('gh-mg2');SECT.d=null;DISC.d=null;
     SECT.load();SECT.save();DISC.load();DISC.save();devGrant();};
+  /* [처음부터]: 이 기기의 테스트 저장(ghdev-)을 모두 지우고 새로 연다. 운영 저장(gh-)은 건드리지 않는다. 다시 들어오면 새 계정 + 테스트 지급 */
+  window.devWipe=function(){store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
+    try{Object.keys(localStorage).filter(k=>k.startsWith('ghdev-')).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
   /* 테스트 계정의 설정 창. 다른 계정이면 false(원래 「준비 중」 안내) */
   window.devSettings=function(){if(!DEV_ACC.includes(ACC.id))return false;
     let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','테스트 설정');$('#stage').append(m);}
     const card=el_('div','card infoC'),close=()=>show('#setM',false);
+    card.style.cssText='max-height:calc(100% - 16px);overflow-y:auto';   // 낮은 가로 화면(568×320)에서도 [닫기]까지 닿게
     const ask=()=>{card.textContent='';card.append(el_('p',null,'문파·제자를 지우고 처음부터 시작합니다. 되돌릴 사본은 이 기기에 남습니다.'),
       btn_('sbtn gold','지우고 처음부터',()=>{close();devReset();}),btn_('sbtn sub','취소',close));};
-    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn','문파 처음부터',ask),
+    const wipe=(msg,label,next)=>()=>{card.textContent='';card.append(el_('p',null,msg),btn_('sbtn gold',label,next),btn_('sbtn sub','취소',close));};
+    const wipe2=wipe('정말 지울까요? 되돌릴 수 없습니다.','모두 지우기',devWipe),
+      wipe1=wipe('이 기기의 테스트 저장(계정·문파·제자·무공·재화·플레이 기록)을 모두 지우고 새 계정으로 시작합니다.','계속',wipe2);
+    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),
       btn_('sbtn gold','재화 채우기',()=>{close();devGrant();}),
       btn_('sbtn','플레이 기록 복사',()=>{const t=JSON.stringify(rlLoad()),ok=()=>devToast('','플레이 기록을 복사했습니다 · 판 '+rlLoad().runs.length+'개'),manual=()=>{card.textContent='';const a=el_('textarea');a.readOnly=true;a.value=t;a.style.cssText='width:100%;height:200px';card.append(el_('p',null,'아래 글을 모두 골라 복사하세요'),a,btn_('sbtn sub','닫기',close));a.focus();a.select();};
         try{navigator.clipboard.writeText(t).then(ok,manual);}catch(_){manual();}}),

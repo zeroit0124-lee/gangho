@@ -48,7 +48,7 @@ function checkId(){/* 아이디 정책 확정 전: 막지 않고 정리만 해�
   let id=acId.value.replace(/[<>\s]/g,'').slice(0,8);if(!id)id=ACC.id||('무명객'+Math.floor(Math.random()*900+100));
   acId.value=id;if(typeof pId!=='undefined'&&pId)pId.value=id;dupOk=id;say('');return true;}
 $('#acDup').addEventListener('click',checkId);
-function goLobby(){state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM','#mgM','#mwM','#infoM','#huntM','#fdM','#mlM','#msM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
+function goLobby(){consReturn();document.querySelectorAll('#csM,#injM').forEach(e=>e.classList.remove('on'));state='title';$('#hud').classList.remove('on');['#over','#pause','#lvup','#start','#dex','#terms','#skillM','#rankM','#mgM','#mwM','#infoM','#huntM','#fdM','#mlM','#msM'].forEach(s=>show(s,false));show('#lobby',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);orient();lobbyInfo();renderBoards();heroLoop();}
 const toLobby=goLobby;
 function enter(){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();kbLock(false);if((!acId.value.trim()||dupOk!==acId.value.trim())&&!checkId())return;
   if(!agreed){say('이용약관 및 개인정보처리방침에 동의해 주세요.','bad');return;}
@@ -138,7 +138,7 @@ const textOver=e=>{const r=document.createRange();r.selectNodeContents(e);return
 function fitCards(){for(const e of document.querySelectorAll('.lbSlot b,.mwSeat b')){e.style.cssText='';if(!e.clientWidth)continue;e.style.whiteSpace='nowrap';const seat=!!e.closest('.mwSeat');let fs=parseFloat(getComputedStyle(e).fontSize);
     while(textOver(e)&&fs>(seat?8.5:7)){fs-=.25;e.style.fontSize=fs+'px';}if(seat&&textOver(e)){e.style.whiteSpace='normal';e.style.wordBreak='break-all';e.style.fontSize='9px';e.style.lineHeight='1.15';e.style.maxWidth=(Math.ceil(e.textContent.length/2)+.3)+'em';}}}
 addEventListener('resize',()=>requestAnimationFrame(()=>{fitNames();fitCards();}));if(document.fonts)document.fonts.ready.then(()=>{fitNames();fitCards();});
-function lobbyInfo(){requestAnimationFrame(fitNames);$('#nm').value=ACC.id;const SS=SECT.load(),sn=SS.founded?SS.name:'',who=(ACC.id||'무명객')+(sn?' · '+sn:'');$('#lzName').textContent=who;$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
+function lobbyInfo(){requestAnimationFrame(fitNames);requestAnimationFrame(()=>ldPaint());$('#nm').value=ACC.id;const SS=SECT.load(),sn=SS.founded?SS.name:'',who=(ACC.id||'무명객')+(sn?' · '+sn:'');$('#lzName').textContent=who;$('#lzNick').textContent=ACC.nick?'별호 「'+ACC.nick+'」':'최고 점수 '+fmt(localBest);
   const a=accLv(ACC.aexp);$('#lzLv').textContent='Lv.'+a.L;$('#lzExp').style.width=(a.cur/a.need*100).toFixed(1)+'%';$('#lzGold').textContent=fmt(ACC.gold);$('#lzGeum').textContent=fmt(ACC.geum);$('#lzScroll').textContent=fmt(ACC.scroll);
   $('#lzSectN').textContent=discLabel();
   document.querySelectorAll('.lzs,.lzs2,.lzs3').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===sect)));$('#pzSectN').textContent=discLabel();

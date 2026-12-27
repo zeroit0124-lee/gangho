@@ -3,7 +3,8 @@ const ASSETS={"bandit": "assets/f563ff34d4a0.webp", "bat": "assets/b24bc39a66ca.
 const SC={hwasan:3,dang:3,bandit:3,murim:3,magyo:3,elite:4,boss:6,wolf:3,bat:3};
 const SPR={};
 const dirOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
-function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+/* 그림 한 장이 없어도 게임은 시작한다: 실패하면 투명한 1×1 로 대신하고 failed 표시(맵 그림은 건너뜀) */
+function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{console.warn('그림을 불러오지 못했습니다: '+src);const c=document.createElement('canvas');c.width=c.height=1;c.failed=true;res(c);};i.src=src;});}
 function cut(img,fx,fy,sc,white){const c=document.createElement('canvas');c.width=16*sc;c.height=16*sc;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,fx*16,fy*16,16,16,0,0,16*sc,16*sc);if(white){g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);}return c;}
 const GROUND={pat:null,T:384};
 const MAPSRC='';let MAPI=null;const MAPS=2,MAPOX=-775*MAPS,MAPOY=-500*MAPS;const mapP=Promise.resolve();

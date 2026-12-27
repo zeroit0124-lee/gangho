@@ -1,5 +1,5 @@
 /* ---------- 1단계: 저장 변환(gh-mg2 ver 2) · 출전 인물 · 직위 · 자질 ---------- */
-const NOFIGHT={quest:'협행 중',cave:'폐관수련 중'};          // 연무장 배치는 출전 가능
+const NOFIGHT={quest:'협행 중',cave:'폐관수련 중',pyo:'표행 중'};          // 연무장 배치는 출전 가능
 const newEq=w=>legacyMirror({v:2,cs:[w==='dagger'?'bd':'sj',null,null,null,null],ex:null,si:'tn',mv:'csb',ult:null,bj:null});
 const eqWeapon=eq=>{const k=eq&&eq.cs&&eq.cs[0];return (CS_DEF[k]&&CS_DEF[k].w)||(eq&&CS_DEF[eq.main]&&CS_DEF[eq.main].w)||'sword';};
 const sigOf=eq=>eq.main+'|'+(eq.ext||[]).join(',')+'|'+eq.sim;
@@ -41,7 +41,7 @@ function discMigrate(d){let ch=false;
   /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
   const gd=d.pos.guard;if(gd)for(const s of ['hwasan','dang']){const id=gd[s];if(id==null)continue;if(!d.list.some(q=>q.id===id)||id===d.pos.head||(s==='dang'&&id===gd.hwasan)){gd[s]=null;ch=true;}}
   if(ch){if(!store.get('gh-mig2'))store.set('gh-mig2',new Date().toISOString());DISC.save();}
-  if(typeof discMig2b==='function')discMig2b(d);}
+  if(typeof discMig2b==='function'){discMig2b(d);discMig2c(d);}}
 function ghRestore1(){const raw=store.get(bakKey());if(raw==null)return false;store.set('gh-mg2',raw);DISC.d=null;return true;}
 
 DISC.head=function(){const d=this.load(),id=d.pos&&d.pos.head;return id==null?null:(d.list.find(q=>q.id===id)||null);};
@@ -64,7 +64,7 @@ DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;const d=this.load(),
   p.gcd[gKey(s,this.guard(s))]=SNOW();delete p.gcd[gKey(s,q)];p.guard[s]=q?q.id:null;this.save();return true;};
 /* 장문인도 호법 제자도 k:'head'(제자 본인의 무공·성장)로 싸운다. 호법 자리면 g 에 자리 이름 */
 function fighter(){const d=DISC.load(),h=DISC.head();if(d.use&&h)return{k:'head',q:h};const s=sect==='dang'?'dang':'hwasan',q=DISC.guard(s);return q?{k:'head',q,g:s}:{k:'hero',s};}
-function fightBlock(q){return q&&NOFIGHT[postOf(q)]?q.n+'은(는) '+NOFIGHT[postOf(q)]+'이라 출전할 수 없습니다':'';}
+function fightBlock(q){return!q?'':NOFIGHT[postOf(q)]?q.n+'은(는) '+NOFIGHT[postOf(q)]+'이라 출전할 수 없습니다':eldWait(q)?q.n+' · 장로 해임 뒤 대기 · 남은 '+durTxt(Math.ceil(eldWait(q)/60000)*60):injLeft(q)?q.n+' · 부상 중 · 남은 '+durTxt(Math.ceil(injLeft(q)/60000)*60):'';}
 function fighterLabel(){const F=fighter();if(F.k==='head'){const q=F.q;return (F.g?'호법 ':'장문인 ')+q.n+' Lv'+q.lv+' · '+MUG[q.eq.cs[0]].n;}return F.s==='dang'?'당문 호법 · 비도술':'무당 호법 · 삼재검법';}
 /* 자질 6종(1단계 계산값). 호법은 고정값, 제자는 5 + 깨달음 */
 const HERO_JL={hwasan:{gn:4,ch:3,sb:3,ng:4,os:3,ss:3},dang:{gn:3,ch:3,sb:5,ng:3,os:3,ss:3}};
@@ -73,5 +73,5 @@ function jlUp(q){const st=(q&&q.st)||{},g=(q&&q.gk)||{},o={};for(const k in JLN)
 function jl(q,s){if(!q)return Object.assign({},HERO_JL[s==='dang'?'dang':'hwasan']);const b=q.jl||{},up=jlUp(q),o={};for(const k in JLN)o[k]=(b[k]||5)+up[k];return o;}
 const JLN={gn:'근력',ch:'체질',sb:'신법',ng:'내공',os:'오성',ss:'심성'};
 const REALM=[[10,'삼류',1],[20,'이류',1.15],[30,'일류',1.35]];
-function realm(q){if(!q)return REALM[0];return REALM.find(r=>q.lv<=r[0])||REALM[REALM.length-1];}
+function realm(q){if(!q)return REALM[0];return REALM[Math.min(2,rlmOf(q))];}
 function maxHpOf(q,s){return Math.floor((100+jl(q,s).ch*15)*realm(q)[2]);}

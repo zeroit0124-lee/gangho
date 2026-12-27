@@ -35,12 +35,11 @@ function heroScrollUI(B,s,redraw){const D=MG.load();
     const bt=row(ic,nm,pips,'단계마다 '+eff+(l?' · 현재 '+l+'단계':''),l>=MGMAX?'완성':'강화 · 조각 '+c,l>=MGMAX||ACC.scroll<c,l>=MGMAX);
     bt.addEventListener('click',()=>{if(l>=MGMAX||ACC.scroll<c)return;store.set('gh-scroll',String(ACC.scroll-c));D[s][i]=l+1;MG.save();SND.sfx('sfx_upgrade');redraw();lobbyInfo();});});
   h('비전 무공 개방 · 비급');
-  for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),cur=m.cost[0]==='gold'?ACC.gold:ACC.geum,cn=m.cost[0]==='gold'?'은자':'금자';
-    const tag='<span class="grade '+m.grade+'">'+(m.grade==='g'?'금자급':'은자급')+'</span>';
-    const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+') · '+cn+' '+fmt(m.cost[1]);
-    const lb=ok?'개방됨':got<m.need?'조각 '+got+'/'+m.need:cur<m.cost[1]?cn+' 부족':'개방 · '+cn+' '+fmt(m.cost[1]);
-    const bt=row(m.ic,m.name,tag,desc,lb,ok||got<m.need||cur<m.cost[1],ok);if(!ok&&got>=m.need&&cur>=m.cost[1])bt.classList.add('ready');
-    bt.addEventListener('click',()=>{if(ok||got<m.need||cur<m.cost[1])return;store.set(m.cost[0]==='gold'?'gh-gold':'gh-geum',String(cur-m.cost[1]));if(m.cost[0]==='gold')rlGold('unl',-m.cost[1]);D.frag[k]=got-m.need;D.unl[k]=1;MG.save();SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');redraw();lobbyInfo();});}
+  for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),why=ok?'':mgBlock(k),pay=mgPayTxt(k);
+    const tag='<span class="grade '+(mugGr(MUG[k])===2?'g':'s')+'">'+gradeName(k)+'</span>';
+    const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+')'+(pay?' · '+pay:'');
+    const bt=row(m.ic,m.name,tag,desc,ok?'개방됨':mgFragLabel(k,'개방'),ok||!!why,ok);if(!ok&&!why)bt.classList.add('ready');
+    bt.addEventListener('click',()=>{if(!mgPay(k))return;SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');redraw();lobbyInfo();});}
 }
 function openMg(){mgSect=DISC.use()?'disc':sect;mgRender();show('#mgM',true);}
 document.querySelectorAll('.mgtab').forEach(t=>t.addEventListener('click',()=>{mgSect=t.dataset.s;mgRender();}));

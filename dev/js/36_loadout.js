@@ -30,9 +30,9 @@ function ldRecalc(){const L=P.ld,b=L.base;
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
   const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
-  let sp=false;const hel=who?headEl():null;
+  let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
-    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0):0);
+    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
     if(S.id==='sj'){P.range=b.range*m.area;P.swing=b.swing*m.cd;L.baseS=S;}
@@ -55,6 +55,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
     else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}
     P.dashCh=Math.min(P.dashCh,P.dashMax);}
   P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1):0);
+  P.spdM*=1+EQF.spd;P.dashCdM*=1-EQF.cdr;
   if(P.tnP&&P.tnT==null)P.tnT=P.tnP;if(P.gj&&P.gjT==null)P.gjT=1;}
 
 /* ---------- 레벨업 카드 ---------- */

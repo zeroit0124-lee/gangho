@@ -21,7 +21,7 @@ const NEWBIE_DMG=0.5,NEWBIE_END=30;   // 저레벨 제자 피해 보정: Lv1 +50
 const newbieK=lv=>1+NEWBIE_DMG*Math.max(0,Math.min(1,(NEWBIE_END-(lv||1))/(NEWBIE_END-1)));
 const HURT_INV=0.6,HIT_R={mob:.10,elite:.24,boss:.30,pat:.30},GRADE_ATK=[1,1,1.3,1.6,2.0,2.5];
 const CH_DR=0.02,CH_DR_MAX=0.20;               // 체질 1당 받는 피해 -2%, 최대 -20%
-const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무공 내공 비용·가격 (입문/상승/절세)
+const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무공 내공 비용·원래 값 (실제 값은 아래 gradeCost)
 const MAIN_OF={sword:['sj','yus','syg'],dagger:['bd','yb','tlm']};
 
 /* 타격 종류: 경직(초) / 밀려남(기획px) / 강인도 깎기 */
@@ -97,6 +97,18 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});
   set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주공격'});
 })();
+/* 무공 등급은 3단계(입문·상승·절세) = 무공 설정의 gr. gr 이 없으면 MUG g 0~2 입문 · 3 상승 · 4 절세.
+   해금 값은 원래 값(31_disc·30_martial·PRICE)에 등급 규칙을 씌워 여기 한 곳에서 정한다.
+   입문: 원래 은자 값 그대로(원래 금자면 금자 1 = 은자 1,000) · 상승: 금자 2(조각으로 열던 것은 조각 5 + 금자 2) · 절세: 그 무공 조각 15(호법 새 무공 10). 기본 무공(g0)은 처음부터 보유 */
+const mugGr=m=>m.gr!=null?m.gr:m.g>=4?2:m.g===3?1:0;
+const gradeName=k=>GR[mugGr(MUG[k])];
+function gradeCost(gr,was,hadFrag,isNew){
+  if(gr===2)return{frag:isNew?10:15,pay:null};
+  if(gr===1)return{frag:hadFrag?5:0,pay:['geum',2]};
+  return{frag:0,pay:was&&was[0]==='geum'?['gold',was[1]*1000]:was};}
+for(const [k,m] of Object.entries(MUG)){if(m.g===0)continue;const r=m.ref&&MGNEW[m.ref],c=gradeCost(mugGr(m),r?r.cost:m.frag?m.unlock:m.buy,!!(r||m.frag),!OLD_IDS.has(k));
+  delete m.buy;delete m.frag;delete m.unlock;
+  if(r){r.need=c.frag;r.cost=c.pay;}else if(c.frag){m.frag=c.frag;if(c.pay)m.unlock=c.pay;}else m.buy=c.pay;}
 
 /* 초식 레벨 효과: inLv = 판 안 피해 합에 더하는 값 */
 function csMods(def,lv,sx){const c3=lv>=3?1:0;return{

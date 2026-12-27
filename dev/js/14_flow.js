@@ -29,12 +29,13 @@ function runPay(){const passed=Math.max(0,G.wave-1);let s=0;for(let n=1;n<=passe
   return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*RUN.g)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss)*RUN.g),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*RUN.g)};}
 function runReward(rec){
   const pay=runPay(),gg=pay.gold,sc=pay.frag;
-  store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+rec.score));SND.sfx('sfx_reward');rlGold('run',gg);
-  const g=runGrowth(),box=$('#oreward');box.textContent='';
-  const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
+  store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+xgain(rec.score)));SND.sfx('sfx_reward');rlGold('run',gg);
+  const g=runGrowth(),box=$('#oreward'),END=runEnd();box.textContent='';
+  const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';if(label.length>5)e.className='wide';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
   cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+sc);
   for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
-  if(g){cell('경험치','+'+fmt(g.ex));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(rec.score));
+  if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
+  for(const [a,b] of END)cell(a,b);
   rlRun(rec,pay,g?g.add:0);if(G.wave>=1){msBest(G.wave);msHit('fight');msHit('boss',G.bosses);}
   const goal=nextGoal();if(goal){const e=document.createElement('span');e.className='rsNext';e.textContent=goal;box.append(e);}
   const pb=$('#opfBox'),P_=$('#opf');P_.textContent='';pb.hidden=!(g&&g.lines.length&&g.add>0);if(pb.hidden)return;
@@ -45,7 +46,7 @@ function runReward(rec){
 
 /* 기세: 모든 증가에 P.ultK(내공 자질) 곱. 필살기가 나가는 동안에는 오르지 않는다 */
 const ultBusy=()=>!!(G.ultH||G.ultD||G.jc||G.ultNow);
-function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1));}
+function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK||1));}
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
 function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv25에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
@@ -68,9 +69,9 @@ function updateUlt(dt,rdt){
       sfx({k:'d_fan',follow:1,ox:ca*18,oy:sa*18-6,ang:u.ang,sc:0.75,dur:0.2,fl:ca<0});if(Math.abs(ca)>0.2)P.face=ca<0?-1:1;for(let i=0;i<10;i++)part(P.x+Math.cos(u.ang)*14,P.y+Math.sin(u.ang)*14-4,Math.cos(u.ang)*rand(60,220)+rand(-40,40),Math.sin(u.ang)*rand(60,220)+rand(-40,40),0.3,i%2?'#ffffff':'#c59bff',2);
       if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,SRC_UD);}}}}
 }
-function togglePause(){if(state==='play'){state='pause';show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
-async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
-  $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;startWave();}
+function togglePause(){if(state==='play'){state='pause';document.querySelectorAll('#pause .mwAsk').forEach(e=>e.remove());show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
+async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
+  $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();startWave();if(G.pendingLv>0)openLevelUp();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
 function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마에게 쓰러지다':'강호에 쓰러지다';$('#over .seal').textContent=G.reaper?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
   const rec={name:G.name,sect:P.disc?'disc':P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};

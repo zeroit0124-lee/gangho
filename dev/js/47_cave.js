@@ -1,0 +1,105 @@
+/* ---------- 2b 경지 돌파·폐관동 (PLAN §2-7·§3-5, 시안 S2_B6) ---------- */
+const APT_GK={dun:1,beom:2,su:3,gi:4,cheon:5,godk:8},APT_LIFE={dun:1,beom:2,su:3,gi:4,cheon:5,godk:6};
+const CAVE2_P={8:.4,24:.25},BRK_COST=[{silver:5000,scroll:0},{silver:20000,scroll:10}],BRK_WAIT=6*3600000,RLM_CAP=[10,20,DMAXLV],RLM_N=['삼류','이류','일류'];
+/* 돌파한 단계 0·1·2. 값이 없거나(새 제자) 옛 화면에서 상한을 넘겨 온 제자는 레벨로 */
+function rlmOf(q){const by=q.lv>20?2:q.lv>10?1:0;if(q.rlm==null)q.rlm=q.lv>=20?2:q.lv>=10?1:0;if(q.rlm<by)q.rlm=by;return q.rlm;}
+const capLv=q=>RLM_CAP[Math.min(2,rlmOf(q))];
+const canBreak=q=>rlmOf(q)<2&&q.lv>=capLv(q);
+const gkLeft=(q,k)=>Math.max(0,APT_GK[q.apt||'beom']-(jlUp(q)[k]|0));
+const gkRoom=q=>Object.keys(JLN).some(k=>gkLeft(q,k)>0);
+function gkAdd(q,k){if(gkLeft(q,k)<1)return false;q.gk=q.gk||{};q.gk[k]=(q.gk[k]|0)+1;return true;}
+const lifeMax=q=>APT_LIFE[q.apt||'beom'],lifeLeft=q=>Math.max(0,lifeMax(q)-(q.pc|0));
+
+/* ---------- 폐관 ---------- */
+const cave2=(S=SECT.load())=>S.cave2||(S.cave2=[]);
+const caveOld=()=>DISC.load().list.filter(q=>q.post==='cave'&&q.mis);   // 2a 에서 보낸 옛 폐관 (옛 규칙으로 받는다)
+const caveSlots=()=>slotsOf('cave','run',SECT.load().lv.cave|0),caveUsed=()=>cave2().length+caveOld().length;
+const caveHours=h=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*(1-dangEff('cave'));
+/* 보낼 수 없는 까닭 ('' = 가능). 연무장·일꾼은 갈 수 있고 그 자리에서 빠진다 */
+function caveCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);if(r)return roleName(r);
+  return lifeLeft(q)<1?'폐관 0/'+lifeMax(q):'';}
+/* 자동 배치로 보낼 수 있는 사람: 출전 인물(장문인·호법)과 다른 일을 맡은 제자(당주·교관·장로·일꾼·연구·수련·협행·표행)는 빼고, 부상자는 caveCan 이 거른다. 손으로 보내기는 caveCan 그대로 */
+const caveAutoCan=q=>!caveCan(q)&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(q.id)&&!libOf(q.id)&&!q.post&&!SECT.load().trn.includes(q.id);
+/* 후보 순서: 보낼 수 있는 사람 → 돌파 막힌 사람 → 심성 */
+const caveRank=()=>DISC.load().list.slice().sort((a,b)=>(!!caveCan(a))-(!!caveCan(b))||canBreak(b)-canBreak(a)||jl(b).ss-jl(a).ss);
+function caveStart(id,h){sectTick();const S=SECT.load(),q=DISC.load().list.find(q=>q.id===id);if(!q||!CAVE2_P[h]||caveCan(q)||caveUsed()>=caveSlots())return false;
+  asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h)*3600000)});SECT.save();DISC.save();return true;}
+function caveCancel(id){const L=cave2(),i=L.findIndex(c=>c.q===id);if(i<0||SNOW()>=L[i].until)return false;L.splice(i,1);SECT.save();return true;}
+/* 출관: 경험치 시간당 200, 평생 횟수 1회, 깨달음 점수 (8시간 40% 1점 / 24시간 1점 + 25% 1점, 선천도체 +20%p) */
+function caveClaim(id,rnd=Math.random){const L=cave2(),i=L.findIndex(c=>c.q===id),c=L[i];if(!c||SNOW()<c.until)return null;const q=DISC.load().list.find(q=>q.id===id);L.splice(i,1);
+  if(!q){SECT.save();return null;}const p=CAVE2_P[c.h]+(q.tal==='docheche'?.2:0),pts=c.h===8?(rnd()<p?1:0):1+(rnd()<p?1:0),xp=CAVE_XPH*c.h,lv0=q.lv;
+  q.pc=(q.pc|0)+1;q.pt=(q.pt|0)+pts;discGain(q,xp);SECT.save();DISC.save();return{q,pts,xp:xgain(xp),lv0};}
+
+/* ---------- 돌파 ---------- */
+/* dh = 대환단 (null = 안 씀, 0 일반, 1 극품). 최대 95% */
+function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q),c=S.kyo.cave[0],m=c&&c.q!==q.id&&DISC.load().list.find(x=>x.id===c.q);
+  let r=.5+(J.ch+J.ss)*.02+(q.tal==='docheche'?.2:0)+(dh==null?0:dh?.3:.2);
+  if(L)r+=lvv('cave','brk',L)+(m?Math.min(1,jl(m).ch/10)*.15:0);return Math.min(.95,r);}
+function brkBlock(q){if(!canBreak(q))return'아직 돌파할 수 없습니다';const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);
+  if((q.bk||0)>SNOW())return'다시 시도까지 '+durTxt(Math.ceil((q.bk-SNOW())/60000)*60);const c=BRK_COST[rlmOf(q)];if(ACC.gold<c.silver)return'은자 부족';if(ACC.scroll<c.scroll)return'비급 조각 부족';return'';}
+function brkTry(q,useDh,rnd=Math.random){if(brkBlock(q))return null;const c=BRK_COST[rlmOf(q)];let dh=null;
+  if(useDh&&bagCount('daehwan')>0)dh=bagTake('daehwan',bagCount('daehwan',0)?0:1);
+  const rate=brkRate(q,dh),ok=rnd()<rate,pay=(g,s)=>{store.set('gh-gold',String(ACC.gold+g));if(s)store.set('gh-scroll',String(ACC.scroll+s));rlGold('brk',g);};
+  pay(-c.silver,-c.scroll);const back={silver:0,scroll:0};
+  if(ok){q.rlm=rlmOf(q)+1;q.bk=0;}else{back.silver=Math.floor(c.silver/2);back.scroll=Math.floor(c.scroll/2);pay(back.silver,back.scroll);q.bk=SNOW()+BRK_WAIT;injure(q,'brk');}
+  SECT.save();DISC.save();lobbyInfo();return{ok,rate,back,rlm:q.rlm};}
+/* 확인·결과 창 (폐관동 화면·상태창 공통). host = 열려 있는 화면, after = 다시 그리기 */
+function dlgBox(host,label){host.querySelectorAll('.mwAsk').forEach(e=>e.remove());const o=el_('div','mwAsk brkDlg'),c=el_('div');c.setAttribute('role','dialog');c.setAttribute('aria-label',label);o.append(c);host.append(o);c.append(el_('b','dlgT',label));
+  return{c,close:()=>o.remove(),btns:(...b)=>{const r=el_('div','mwAskB');r.append(...b);c.append(r);return r;}};}
+function brkAsk(q,host,after){const d=dlgBox(host,'경지 돌파'),i=rlmOf(q),cost=BRK_COST[i];let use=false;
+  const rate=el_('b','dlgBig'),dhq=()=>bagCount('daehwan')>0?(bagCount('daehwan',0)?0:1):null;
+  const paint=()=>{rate.textContent=Math.round(brkRate(q,use?dhq():null)*100)+'%';if(pill){pill.textContent=use?'대환단 사용 중 · +'+(dhq()?30:20)+'%p':'대환단 1개 사용 (+'+(dhq()?30:20)+'%p)';pill.setAttribute('aria-pressed',String(use));}};
+  const pill=bagCount('daehwan')>0?btn_('sbtn sub dlgPill',null,()=>{use=!use;paint();}):null;
+  d.c.append(el_('p',null,q.n+' · '+RLM_N[i]+' → '+RLM_N[i+1]),rate,el_('p',null,'은자 '+fmt(cost.silver)+(cost.scroll?' · 비급 조각 '+cost.scroll:'')),el_('p','dlgSmall','실패: 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤 재시도'),el_('p','dlgSmall','재료는 절반 돌려받습니다'));
+  if(pill)d.c.append(pill);const why=brkBlock(q);if(why)d.c.append(el_('p','dlgWarn',why));
+  const go=btn_('sbtn gold','돌파',()=>{const r=brkTry(q,use);if(!r){d.close();return;}SND.sfx(r.ok?'sfx_level_up':'sfx_hurt');after();brkResult(r,host);});go.disabled=!!why;
+  d.btns(btn_('sbtn sub','취소',d.close),go);paint();}
+function brkResult(r,host){const d=dlgBox(host,r.ok?'돌파 성공':'돌파 실패');
+  if(r.ok)d.c.append(el_('p',null,RLM_N[r.rlm]+' 경지에 올랐습니다'),el_('p','dlgSmall','다시 경험치가 쌓입니다'));
+  else d.c.append(el_('p','dlgWarn','부상 '+injTxt()),el_('p',null,'6시간 뒤에 다시 시도할 수 있습니다'),el_('p','dlgSmall','은자 '+fmt(r.back.silver)+(r.back.scroll?' · 비급 조각 '+r.back.scroll:'')+'을(를) 돌려받았습니다'));
+  d.btns(btn_('sbtn gold','확인',d.close));}
+/* 깨달음 배분 (옛 깨달음 점수 pt 도 여기서 6종 중 하나에) */
+function gkAsk(q,host,after){const d=dlgBox(host,'깨달음 배분'),left=el_('p',null),g=el_('div','gkGrid');d.c.append(el_('p',null,q.n),left,g,el_('p','dlgSmall','자질마다 깨달음 +'+APT_GK[q.apt||'beom']+'까지'));
+  const paint=()=>{left.textContent='남은 깨달음 '+(q.pt|0);g.textContent='';const J=jl(q),U=jlUp(q);for(const k in JLN){const b=btn_('svBtn',null,()=>{if(!(q.pt>0)||!gkAdd(q,k))return;q.pt--;DISC.save();SND.sfx('sfx_upgrade');paint();after();});b.dataset.k=k;
+      b.append(el_('b',null,JLN[k]+' '+J[k]),el_('small',null,(U[k]?'+'+U[k]+' / ':'')+(gkLeft(q,k)?'올리기':'상한')));b.disabled=!(q.pt>0)||!gkLeft(q,k);g.append(b);}};
+  d.btns(btn_('sbtn gold','확인',d.close));paint();}
+
+/* ---------- 폐관동 화면 ---------- */
+let cavePend=null,caveTab='cave';
+function cavePick(){const box=sheetBox('폐관할 제자'),list=el_('div','asgList');
+  for(const q of caveRank()){const why=caveCan(q),b=btn_('asgCand'+(why?' off':''),null,()=>{cavePend=q.id;sheetClose();sectRender();});b.disabled=!!why;b.dataset.q=q.id;
+    const tx=el_('span','tx');tx.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+RLM_N[rlmOf(q)]+' · 심성 '+jl(q).ss+(canBreak(q)?' · 돌파 가능':'')),el_('small',null,[q.tal?'◆ '+TAL_DEF[q.tal].n:'',lifeTxt(q)].filter(Boolean).join(' · ')),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
+    if(why)tx.append(el_('em',null,why));b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
+  if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));box.append(list);}
+function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P_.append(el_('p','sd',UNLOCK_TXT.cave));return;}
+  const now=SNOW(),n=caveSlots(),brk=D.list.filter(canBreak),pts=D.list.filter(q=>q.pt>0),re=()=>sectRender();
+  if(cavePend!=null){const q=D.list.find(q=>q.id===cavePend);if(!q||caveCan(q)||caveUsed()>=n)cavePend=null;}
+  const tabs=el_('div','mbTabs caveTabs');tabs.setAttribute('role','tablist');for(const [k,t] of [['cave','폐관'],['brk','돌파 '+brk.length]]){const b=btn_('svBtn'+(caveTab===k?' red':''),t,()=>{caveTab=k;SND.sfx('sfx_click');re();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(caveTab===k));tabs.append(b);}
+  const A=el_('div','caveA'+(caveTab==='cave'?' on':'')),B=el_('div','caveB'+(caveTab==='brk'?' on':''));
+  P_.append(el_('p','bdStat','시간 −'+Math.round((1-caveHours(1))*100)+'% · 돌파 +'+Math.round(lvv('cave','brk',lv)*100)+'%p'),tabs,A,B);
+  /* 폐관 칸 */
+  A.append(el_('div','sh','폐관 칸 '+caveUsed()+' / '+n));const g=el_('div','caveGrid');A.append(g);
+  const card=(q,...rows)=>{const c=el_('div','caveSlot');c.dataset.q=q.id;c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),...rows);g.append(c);return c;};
+  for(const c of cave2()){const q=D.list.find(q=>q.id===c.q);if(!q)continue;const done=now>=c.until;
+    const x=card(q,done?el_('small','done','출관!'):tmEl('small',null,c.until,'남은 '),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
+    x.append(done?btn_('svBtn red caveGet','깨달음 받기',()=>{const o=caveClaim(c.q);if(!o)return;SND.sfx('sfx_level_up');devToast('',o.q.n+' 출관! 깨달음 +'+o.pts+' · 경험치 +'+fmt(o.xp));re();if(o.q.pt>0&&gkRoom(o.q))gkAsk(o.q,$('#sectM'),re);})
+      :btn_('svBtn caveStop','취소 · 보상 없음',()=>{const d=dlgBox($('#sectM'),'폐관 취소');d.c.append(el_('p',null,'보상이 없습니다'),el_('p','dlgSmall','깨달음·경험치를 받지 못합니다'),el_('p','dlgSmall','폐관 횟수는 줄지 않습니다'));
+        d.btns(btn_('sbtn sub','계속 폐관',d.close),btn_('sbtn gold','취소하기',()=>{caveCancel(c.q);d.close();re();}));}));}
+  for(const q of caveOld()){const done=now>=q.mis.until,x=card(q,done?el_('small','done','출관!'):tmEl('small',null,q.mis.until,'남은 '));
+    if(done)x.append(btn_('svBtn red caveGet','깨달음 받기',()=>{const h=q.mis.h??((CAVE.find(c=>c.pt===q.mis.pts)||CAVE[0]).h*CAVEM[S.b.cave|0]);q.pt=(q.pt||0)+q.mis.pts;discGain(q,Math.round(CAVE_XPH*h));q.post=null;q.mis=null;DISC.save();SND.sfx('sfx_level_up');re();if(gkRoom(q))gkAsk(q,$('#sectM'),re);}));}
+  for(let i=caveUsed();i<3;i++){if(i>=n){const c=el_('div','caveSlot lock');c.append(el_('i',null,'🔒'),el_('small',null,'Lv'+TIER_START[i+1]+'에 열림'));c.firstChild.textContent='·';g.append(c);continue;}
+    const q=i===caveUsed()&&cavePend!=null&&D.list.find(q=>q.id===cavePend),c=q?btn_('caveSlot empty pend',null,cavePick):el_('div','caveSlot empty');
+    if(q)c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · 심성 '+jl(q).ss),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
+    else c.append(btn_('svBtn caveNew','폐관 시작',cavePick));g.append(c);}
+  const dur=el_('div','caveDur');for(const h of [8,24]){const b=btn_('svBtn',null,()=>{if(cavePend==null)return;if(caveStart(cavePend,h)){cavePend=null;SND.sfx('sfx_click');devToast('','폐관을 시작했습니다');re();}});b.dataset.h=h;
+    b.append(el_('b',null,durTxt(Math.round(caveHours(h)*60)*60)),el_('small',null,h===8?'깨달음 +1 확률 40%':'깨달음 +1 · 25%로 +1 더'));b.disabled=cavePend==null;dur.append(b);}
+  const pq=cavePend!=null&&D.list.find(q=>q.id===cavePend);A.append(el_('div','sh','기간'),dur,el_('p','sd',pq?pq.n+' · 기간을 고르세요':'[폐관 시작]을 눌러 제자를 고르세요'));
+  A.append(btn_('svBtn asgAutoB caveAuto','⚡ 자동 배치',()=>{let k=0;for(const q of caveRank())if(caveAutoCan(q)&&caveStart(q.id,8))k++;cavePend=null;SND.sfx('sfx_click');devToast('',k?k+'명 폐관 시작':'배치할 제자가 없습니다');re();}));
+  /* 깨달음·돌파·교관 */
+  for(const q of pts){const r=el_('div','injRow gkRow'),t=el_('div','injTx');t.append(el_('b',null,q.n),el_('small',null,'남은 깨달음 '+q.pt));r.append(gradeCard({k:'q',id:q.id},'sm',44,60),t,btn_('svBtn red','배분',()=>gkAsk(q,$('#sectM'),re)));A.append(r);}
+  B.append(el_('div','sh','돌파 가능한 제자 '+brk.length+'명'));
+  for(const q of brk){const r=el_('div','injRow brkRow'),t=el_('div','injTx'),why=brkBlock(q),i=rlmOf(q);t.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+RLM_N[i]+' → '+RLM_N[i+1]));if(why)t.append(el_('small','injTime',why));
+    const b=btn_('svBtn red','돌파',()=>brkAsk(q,$('#sectM'),re));b.dataset.q=q.id;r.append(gradeCard({k:'q',id:q.id},'sm',44,60),t,b);B.append(r);}
+  if(!brk.length)B.append(el_('p','sd','레벨 10·20에 닿은 제자가 여기에 나타납니다.'));
+  B.append(el_('p','sd','실패하면 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤에 다시 시도할 수 있습니다'));
+  const ins=el_('div','trnGrid'),a={t:'kyo',b:'cave',i:0},id=asgGet(a),m=id!=null&&D.list.find(q=>q.id===id);ins.append(cardSlot(a,'교관',m?['돌파 +'+Math.round(Math.min(1,jl(m).ch/10)*15)+'%p']:[]));B.append(el_('div','sh','교관 (체질)'),ins);}

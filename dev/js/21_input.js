@@ -6,13 +6,13 @@ $('#startBtn').addEventListener('click',startGame);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startGame();}});
 $('#pauseBtn').addEventListener('click',togglePause);
 $('#ultBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ultimate();});
-document.querySelectorAll('.itm').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play')text(P.x,P.y-56,'소모품 · 준비 중','#ffd36b',1.4);}));
+document.querySelectorAll('.itm').forEach((b,i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();useCons(i);});b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();useCons(i);}});});
 $('#dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash();});
 $('#dashBtn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dash();}});
 $('#resumeBtn').addEventListener('click',togglePause);
-const groundLab=()=>{$('#groundBtn').textContent=NG2()?'바닥: 새 그림':'바닥: 예전';};
-$('#groundBtn').addEventListener('click',()=>{store.set('gh-ground',NG2()?'old':'new');GC.clear();groundLab();});groundLab();
-if(!(typeof GH_DEV!=='undefined'&&GH_DEV))$('#groundBtn').style.display='none';   // 개발용: 테스트 서버에서만
-$('#quitBtn').addEventListener('click',()=>{show('#pause',false);showOver();});
+/* 포기는 한 번 더 확인. 체력 30% 미만에서 포기하면 출전 제자는 쓰러진 것처럼 부상 (runEnd) */
+function quitAsk(){const d=dlgBox($('#pause'),'판을 포기할까요?');d.c.append(el_('p',null,quitNote()));
+  d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','포기',()=>{if(state!=='pause')return;d.close();G.quit=1;show('#pause',false);showOver();}));}
+$('#quitBtn').addEventListener('click',quitAsk);
 $('#againBtn').addEventListener('click',startGame);
 $('#homeBtn').addEventListener('click',()=>toLobby());

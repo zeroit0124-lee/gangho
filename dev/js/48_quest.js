@@ -1,27 +1,36 @@
 /* ---------- 2a: 우편 (PLAN §0-7) · 임무 (PLAN §0-6, ECONOMY §5) · 다음 할 일 ----------
    모두 gh-sect2(SECT.d) 안: mail·mseq·ms·mat(재료, 2b 건물에서 씀)·titles. 새 저장 키 없음 */
 const MAIL={keep:30,got:7,max:100,warn:3},DAY_MS=86400000;
-const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail']};
+const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail'],bag:['행낭','mail']};
 const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['hy','회복단','#ffb070'],['cure','치료약','#ff9ac0']];
 const MSIC={mission:'assets/ui_mission.webp',attendance:'assets/ui_attendance.webp',mail:'assets/ui_mail.webp'};
 
 /* ===== 우편 ===== */
 function mailList(S){S=S||SECT.load();if(!Array.isArray(S.mail))S.mail=[];return S.mail;}
 /* 30일 지난 안 받은 우편, 받은 지 7일 지난 우편을 지운다. 바뀌면 true */
-function mailSweep(){const S=SECT.load(),L=mailList(S),now=SNOW(),n=L.length;S.mail=L.filter(m=>m.got?now-m.got<MAIL.got*DAY_MS:now<m.exp);return S.mail.length!==n;}
+/* 물건(장비·소모품·약초·철광석)이 든 안 받은 우편은 기한으로도 상한으로도 지우지 않는다 */
+const mailGoods=m=>!m.got&&!!(m.r.item||m.r.hy||m.r.cure||m.r.herb||m.r.ore);
+/* 안 받은 금자·은자 우편은 상한(100통)으로만 안 지운다. 30일 기한은 그대로 */
+const mailKeep=m=>mailGoods(m)||!m.got&&!!(m.r.geum||m.r.gold);
+const mailLive=(m,now=SNOW())=>!m.got&&(mailGoods(m)||now<m.exp);
+const mailFull=()=>mailList().filter(mailKeep).length>MAIL.max;
+function mailSweep(){const S=SECT.load(),L=mailList(S),now=SNOW(),n=L.length;S.mail=L.filter(m=>m.got?now-m.got<MAIL.got*DAY_MS:mailLive(m,now));return S.mail.length!==n;}
 /* 저장은 부른 쪽에서(SECT.save) */
 function mailSend(o){const S=SECT.load(),now=SNOW();mailSweep();const L=mailList(S);S.mseq=(S.mseq|0)+1;
-  while(L.length>=MAIL.max){let i=L.findIndex(m=>m.got);if(i<0){i=0;devToast('','우편함이 가득 차 가장 오래된 우편이 사라졌습니다');}L.splice(i,1);}   // 오래된 것이 앞
+  /* 넘치면 받은 것 → 물건·금자·은자가 없는 오래된 것 순으로 지운다. 지킬 우편만 남으면 상한을 넘겨 담는다 */
+  while(L.length>=MAIL.max){let i=L.findIndex(m=>m.got);if(i<0){i=L.findIndex(m=>!mailKeep(m));if(i<0)break;devToast('','우편함이 가득 차 오래된 우편이 사라졌습니다');}L.splice(i,1);}
   L.push({id:'m'+S.mseq,src:o.src,title:o.title,r:o.r,at:now,exp:now+MAIL.keep*DAY_MS,got:0});}
-const mailUnread=()=>mailList().filter(m=>!m.got&&SNOW()<m.exp).length;
-const mailBlocked=m=>m.r.item&&!(typeof bagAdd==='function'&&bagAdd(m.r.item,true))?'행낭 가득':'';   // 행낭은 2b
+const mailUnread=()=>mailList().filter(m=>mailLive(m)).length;
+/* 우편의 행낭 물건: 장비·소모품 1개 + 회복단(hy)·치료약(cure) 보상 */
+const mailItems=r=>[r.item,r.hy&&{t:'cs',k:'hoebok',x:0,n:r.hy},r.cure&&{t:'cs',k:'chiryo',x:0,n:r.cure}].filter(Boolean);
+const mailBlocked=m=>{const L=mailItems(m.r);return L.length&&!bagFits(L)?'행낭 가득':'';};
 function mailGive(m){const r=m.r,S=SECT.load();
-  if(r.gold){store.set('gh-gold',String(ACC.gold+r.gold));rlGold(m.src==='gift'?'mail':'mis',r.gold);}
+  if(r.gold){store.set('gh-gold',String(ACC.gold+r.gold));rlGold(m.src==='gift'?'mail':m.src==='bag'?'bag':'mis',r.gold);}
   if(r.geum)store.set('gh-geum',String(ACC.geum+r.geum));
   if(r.scroll)store.set('gh-scroll',String(ACC.scroll+r.scroll));
-  for(const k of ['herb','ore','hy','cure'])if(r[k]){S.mat=S.mat||{};S.mat[k]=(S.mat[k]|0)+r[k];}
+  for(const k of ['herb','ore'])if(r[k])bagOf(S).mat[k]+=r[k];
   if(r.titles){S.titles=S.titles||[];for(const t of r.titles)if(!S.titles.includes(t))S.titles.push(t);}
-  if(r.item)bagAdd(r.item);
+  for(const it of mailItems(r))bagAdd(it);
   m.got=SNOW();}
 /* 받기: 하나(id) 또는 모두. 받은 통 수를 돌려준다 */
 function mailTake(id){mailSweep();let n=0;for(const m of mailList()){if(m.got||(id&&m.id!==id)||mailBlocked(m))continue;mailGive(m);n++;}
@@ -60,6 +69,11 @@ const STORY=[
     .concat([[0,'입문',10],[1,'상승',20],[2,'절세',40]].map(([g,n,v])=>step('gr'+g,'첫 '+n+' 무공',{scroll:v},()=>ownList().some(k=>MUG[k].gr===g))))
     .concat([['sword','검'],['dagger','암기']].map(([w,n])=>step('set_'+w,n+' 주공격 완성',{gold:10000,titles:[n+'의 주인']},()=>mainSet(w))))}];
 
+/* 상승 무공이 금자가 된 만큼 초반 단계에 금자를 더한다(기존 보상에 더함, 합 10). 표시·우편 모두 STORY 의 r 을 쓴다.
+   소급 없음: 받은 단계는 다시 안 보내고, 처음 켤 때 이미 이뤄 둔 단계(msInit)에는 이 몫을 뺀다 */
+const GEUM_UP={g6:2,m3:2,m5:2,lv10:2,pfB:2};
+for(const c of STORY)for(const s of c.steps)if(GEUM_UP[s.id])s.r.geum=(s.r.geum||0)+GEUM_UP[s.id];
+
 /* ===== 진행 ===== */
 function msDates(){const t=SNOW()+9*3600000,day=new Date(t).toISOString().slice(0,10),dow=(new Date(t).getUTCDay()+6)%7;return{day,wk:new Date(t-dow*DAY_MS).toISOString().slice(0,10)};}
 const cnt=()=>({n:{},done:{}});
@@ -79,13 +93,13 @@ function msComplete(S){const M=S.ms;let ch=false;
 /* 처음 켤 때: 이미 이룬 단계는 한 통으로 묶는다. 창설을 마친 유저의 첫날 안내는 보상 없이 건너뜀 */
 function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};const M=S.ms;let n=0;const sum={};
   if(S.founded)for(const s of STORY[0].steps)M.st[s.id]=1;
-  for(const c of STORY)for(const s of c.steps)if(!M.st[s.id]&&s.ok()){M.st[s.id]=1;n++;addR(sum,s.r);}
+  for(const c of STORY)for(const s of c.steps)if(!M.st[s.id]&&s.ok()){M.st[s.id]=1;n++;const r=Object.assign({},s.r);if(GEUM_UP[s.id]){r.geum-=GEUM_UP[s.id];if(!r.geum)delete r.geum;}addR(sum,r);}
   if(n){M.new=n;mailSend({src:'story',title:'스토리 보상 '+n+'건',r:sum});}return true;}
 /* 첫 협행 전에는 게시판에 Lv1 도 갈 수 있는 산적 소탕이 한 장은 있게 (첫날 안내가 막히지 않게) */
 function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>QB_DEF[x.k].need<=1))return false;c[0].k='bandit';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
-  try{msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
+  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
     const sig=JSON.stringify([mailUnread(),S.ms.new,nextTodo()&&nextTodo().n]);if(ch||sig!==msSig){msSig=sig;msPaint();}}
   finally{msBusy=false;}}
 /* 셈: fight(판 끝) · boss · send(협행 보내기) · rc(모집) · arena */
@@ -98,7 +112,7 @@ function msBest(w){const S=SECT.load();msInit(S);if(w>(S.ms.best|0)){S.ms.best=w
    공사·협행을 기다릴 때는 그 상태를, 재화가 모자란데 우편에 있으면 「우편 받기」를, 막힌 것은 건너뛴다 */
 function goSect(k){if(!sectFounded()){lbMenuGo('Sect');return;}sectOpen();if(k&&$('#sectM').classList.contains('on')){sectSel=k;sectRender();}}
 const todo=(id,n,go)=>({id,n,go});
-const mailHas=k=>mailList().some(m=>!m.got&&SNOW()<m.exp&&!mailBlocked(m)&&m.r[k]);
+const mailHas=k=>mailList().some(m=>mailLive(m)&&!mailBlocked(m)&&m.r[k]);
 function tdFight(id,n){const F=fighter();return F.k==='head'&&fightBlock(F.q)?null:todo(id,n,startGame);}
 /* 은자가 모자랄 때: 우편 → 전투 */
 const tdGold=id=>mailHas('gold')?todo(id,'우편 받기',mailOpen):tdFight(id,'전투로 은자 모으기');
@@ -114,14 +128,14 @@ function tdRecruit(id,n,guide){if(!sectFounded()||!(SECT.load().lv.inn|0))return
   if(w!=='은자 부족')return null;return guide?tdGold(id):mailHas('gold')?todo(id,'우편 받기',mailOpen):null;}
 function tdSend(id,n){if(!(SECT.load().lv.quest|0))return null;const sl=qbSlots(),B=qbData(),L=DISC.load().list;
   if(sl.used<sl.run&&B.cards.some(c=>L.some(q=>!qbCan(q)&&q.lv>=QB_DEF[c.k].need)))return todo(id,n,()=>goSect('quest'));
-  return svCount().done?todo(id,'협행 보상 받기',()=>goSect(null)):null;}
+  return svCount().quest?todo(id,'협행 보상 받기',()=>goSect(null)):null;}
 const STEP_TD={
   g1:id=>tdFight(id,'첫 전투 치르기'),
   g2:id=>sectFounded()?todo(id,'문파 창설',()=>lbMenuGo('Sect')):tdFight(id,'첫 전투 치르기'),
   g3:id=>{const S=SECT.load();if(!(S.lv.train|0))return tdBuild(id,'train','연무장 건설');
     const n=slotsOf('train','trn',S.lv.train|0),L=DISC.load().list;let i=0;while(i<n&&S.trn[i]!=null)i++;
     if(i<n&&L.some(q=>!asgCan(q,{t:'trn',b:'train',i})))return todo(id,'연무장에 수련생 배치',()=>goSect('train'));
-    return svCount().done?todo(id,'협행 보상 받기',()=>goSect(null)):L.length?null:tdRecruit(id,'제자 모집',true);},
+    return svCount().quest?todo(id,'협행 보상 받기',()=>goSect(null)):L.length?null:tdRecruit(id,'제자 모집',true);},
   g4:id=>{const L=DISC.load().list;if(sectFounded()&&L.some(q=>!headBlock(q)))return todo(id,'장문인 임명',()=>{mwSel=null;mwOpen('pos');});
     return L.length?null:tdRecruit(id,'제자 모집',true);},
   g5:id=>tdBuild(id,'main','장문전 Lv3 올리기'),
@@ -137,6 +151,7 @@ function msDue(){const S=SECT.load(),now=SNOW();if(S.ups.some(u=>u.until<=now)||
 
 /* ===== 화면 ===== */
 function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}
+  if(r.item)box.append(el_('span',null,itName(r.item)+(r.item.n>1?' ×'+r.item.n:'')));
   for(const t of r.titles||[])box.append(el_('span','msTitle','칭호 「'+t+'」'));return box;}
 function msScreen(id,label){const m=el_('section','screen modal msScr');m.id=id;m.setAttribute('aria-label',label);const body=el_('div','msWrap');m.append(body,el_('div','z-toast'));$('#stage').append(m);return body;}
 const mlBody=msScreen('mlM','우편함'),msBody=msScreen('msM','임무');
@@ -147,10 +162,10 @@ function mailRender(){if(!$('#mlM').classList.contains('on'))return;const old=ml
   const list=el_('div','mlList');
   if(!L.length){const e=el_('div','mlEmpty'),im=el_('img');im.src=MSIC.mail;im.alt='';e.append(im,el_('p',null,'우편이 없습니다'));list.append(e);}
   for(const m of L){const [sn,ic]=MAIL_SRC[m.src]||MAIL_SRC.gift,row=el_('div','mlRow'+(m.got?' got':'')),src=el_('span','mlSrc'),im=el_('img');im.src=MSIC[ic];im.alt='';src.append(im,el_('small',null,sn));
-    const mid=el_('div','mlMid'),days=Math.max(1,Math.ceil((m.exp-now)/DAY_MS)),why=m.got?'':mailBlocked(m),info=el_('small','mlDays'+(!m.got&&days<=MAIL.warn?' warn':''),m.got?'받음':days+'일 남음');
+    const mid=el_('div','mlMid'),days=Math.max(1,Math.ceil((m.exp-now)/DAY_MS)),why=m.got?'':mailBlocked(m),info=el_('small','mlDays'+(!m.got&&!mailGoods(m)&&days<=MAIL.warn?' warn':''),m.got?'받음':mailGoods(m)?'받을 때까지 보관':days+'일 남음');
     if(why)info.append(el_('em',null,' '+why));mid.append(el_('b',null,m.title),rwChips(m.r),info);
     const bt=btn_('msGo',m.got?'받음':'받기',()=>{mailTake(m.id);mailRender();});bt.disabled=!!(m.got||why);row.dataset.id=m.id;row.append(src,mid,bt);list.append(row);}
-  mlBody.append(msHead('mlM','우편함 '+mailUnread(),all),list,el_('p','msFoot','보관 '+MAIL.keep+'일 · 최대 '+MAIL.max+'통'));list.scrollTop=y;}
+  mlBody.append(msHead('mlM','우편함 '+mailUnread(),all),...(mailFull()?[el_('p','mlFull','우편함이 가득합니다 · 받아 주세요')]:[]),list,el_('p','msFoot','보관 '+MAIL.keep+'일 · 최대 '+MAIL.max+'통 · 물건 우편은 받을 때까지'));list.scrollTop=y;}
 function mailOpen(){msReady=true;msTick();show('#mlM',true);mailRender();}
 let msTab='att',msOpenCh=null;
 function msRow(x,box){const done=box.done[x.k],n=Math.min(box.n[x.k]|0,x.need),row=el_('div','msRow'+(done?' done':''));
