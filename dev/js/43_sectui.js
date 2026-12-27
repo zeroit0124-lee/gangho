@@ -176,7 +176,7 @@ function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return''
   if(k==='bank')return'다음 Lv · 기본 은자 '+nx('gold')+'/시간';
   if(k==='train')return'다음 Lv · 경험치 '+nx('xp')+'/시간 · 숙련 ×'+(+lvv(k,'pf',lv).toFixed(3))+' → ×'+(+lvv(k,'pf',lv+1).toFixed(3))+' (배치 효과 제외)';
   if(k==='dorm'){const a=SECT.cap(),b=Math.max(dormCap(lv+1),S.capMin|0);return'다음 Lv · 정원 '+a+' → '+b+'명';}
-  if(k==='inn')return'다음 Lv · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'% · 금자 천고기재 '+pct2(rcGodkBase(lv))+' → '+pct2(rcGodkBase(lv+1))+'% (당주 제외)';
+  if(k==='inn')return'다음 Lv · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'%'+(GH_DEV?' (당주 제외) · 금자 천고기재 '+DEV_GODK+'% (테스트 서버)':' · 금자 천고기재 '+pct2(rcGodkBase(lv))+' → '+pct2(rcGodkBase(lv+1))+'% (당주 제외)');
   return'';}
 function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   const head=el_('div','svHead bdHead'),l1=el_('div','svLine');

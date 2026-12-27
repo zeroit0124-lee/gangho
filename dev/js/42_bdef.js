@@ -210,9 +210,11 @@ function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L
 /* 금자 모집의 천고기재 %: 초빙관 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
 const GODK_P=[.5,2];
 const rcGodkBase=L=>GODK_P[0]+(GODK_P[1]-GODK_P[0])*(Math.min(BMAX,Math.max(1,L|0))-1)/(BMAX-1);
-const rcGodk=L=>rcGodkBase(L)*(1+dangEff('inn'));
+/* 테스트 서버만 50% 고정, 레벨·당주 보정 없음 (사용자 12/27 22:44). 실서버는 위 규칙 그대로 */
+const DEV_GODK=50;
+const rcGodk=L=>GH_DEV?DEV_GODK:rcGodkBase(L)*(1+dangEff('inn'));
 /* 금자 모집 [범재,수재,기재,천재,천고기재] %. 천고기재는 천재에서 뺀다 */
-const rcPaidRates=L=>{const g=rcGodk(L),w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
+const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(100-g)/100),g];const w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
 /* 일반 모집 은자: 당주 오성 최대 −20% */
 function rcCost(){const q=dangQ('inn'),e=q?Math.min(1,jl(q).os/10)*DANG_MAX:0;return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
