@@ -82,10 +82,12 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P
   const card=(q,...rows)=>{const c=el_('div','caveSlot');c.dataset.q=q.id;c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),...rows);g.append(c);return c;};
   for(const c of cave2()){const q=D.list.find(q=>q.id===c.q);if(!q)continue;const done=now>=c.until;
     const x=card(q,done?el_('small','done','출관!'):tmEl('small',null,c.until,'남은 '),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
+    if(!done)x.append(rushBtn(c,q.n+' · 폐관 '+c.h+'시간 과정','시간만 줄입니다. 깨달음 확률·경험치·폐관 횟수 1회 사용은 그대로입니다'));
     x.append(done?btn_('svBtn red caveGet','깨달음 받기',()=>{const o=caveClaim(c.q);if(!o)return;SND.sfx('sfx_level_up');devToast('',o.q.n+' 출관! 깨달음 +'+o.pts+' · 경험치 +'+fmt(o.xp));re();if(o.q.pt>0&&gkRoom(o.q))gkAsk(o.q,$('#sectM'),re);})
       :btn_('svBtn caveStop','취소 · 보상 없음',()=>{const d=dlgBox($('#sectM'),'폐관 취소');d.c.append(el_('p',null,'보상이 없습니다'),el_('p','dlgSmall','깨달음·경험치를 받지 못합니다'),el_('p','dlgSmall','폐관 횟수는 줄지 않습니다'));
         d.btns(btn_('sbtn sub','계속 폐관',d.close),btn_('sbtn gold','취소하기',()=>{caveCancel(c.q);d.close();re();}));}));}
   for(const q of caveOld()){const done=now>=q.mis.until,x=card(q,done?el_('small','done','출관!'):tmEl('small',null,q.mis.until,'남은 '));
+    if(!done)x.append(rushBtn(q.mis,q.n+' · 폐관','시간만 줄입니다. 보상은 그대로입니다'));
     if(done)x.append(btn_('svBtn red caveGet','깨달음 받기',()=>{const h=q.mis.h??((CAVE.find(c=>c.pt===q.mis.pts)||CAVE[0]).h*CAVEM[S.b.cave|0]);q.pt=(q.pt||0)+q.mis.pts;discGain(q,Math.round(CAVE_XPH*h));q.post=null;q.mis=null;DISC.save();SND.sfx('sfx_level_up');re();if(gkRoom(q))gkAsk(q,$('#sectM'),re);}));}
   for(let i=caveUsed();i<3;i++){if(i>=n){const c=el_('div','caveSlot lock');c.append(el_('i',null,'🔒'),el_('small',null,'Lv'+TIER_START[i+1]+'에 열림'));c.firstChild.textContent='·';g.append(c);continue;}
     const q=i===caveUsed()&&cavePend!=null&&D.list.find(q=>q.id===cavePend),c=q?btn_('caveSlot empty pend',null,cavePick):el_('div','caveSlot empty');

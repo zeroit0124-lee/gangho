@@ -13,7 +13,7 @@ const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
 
-/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 16, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
+/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 17, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
    fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword = 숙련 획득 */
 const TAL_R=['영웅','전설','신화','초월'];
 const tl=(n,r,d,fx)=>({n,r,d,fx});
@@ -26,7 +26,7 @@ const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),
 const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
 /* 모집 때 생활 재능 [확정 개수, 하나 더 나올 확률] (ANSWERS 12/27 14:39). LIFE_MAX = 전수까지 합친 최대 */
 const LIFE_ROLL={beom:[0,.4],su:[1,.4],gi:[1,.4],cheon:[2,0],godk:[2,0]},LIFE_MAX=3;
-const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장',hakjae:'학재'};
+const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장',hakjae:'학재',gyeongse:'경세지재'};
 const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
 const talents=q=>(q&&(q.tal2||(q.life?[q.life]:[])))||[];
 /* 상태창에 보이는 재능 칸: 2칸, 전수로 3개가 되면 3칸 */
@@ -37,7 +37,7 @@ const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 산삼 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
-  geonchuk:['장문전 당주','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%']};
+  geonchuk:['장문전 당주','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문전 당주','전장·표국·철광·약전 생산 +10%']};
 /* 선천 특성·재능 설명 창: 어디서 눌러도 같은 창 (그 화면 위에) */
 const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d+(TAL_OFF.includes(k)?' · 준비 중(목 속성 심법과 함께 적용)':''):LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
 const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'));
@@ -171,16 +171,16 @@ function sectTick2(S,D,hr){
 /* 관련 자질 0~10 */
 const abOf=(q,b)=>BDEF[b].ab?jl(q)[BDEF[b].ab]:0;
 /* 맞는 생활 재능(금테) */
-const DANG_LIFE={main:'geonchuk',inn:'baekrak',bank:'geosang',lib:'hakjae'};
+const DANG_LIFE={main:['geonchuk','gyeongse'],inn:['baekrak'],bank:['geosang'],lib:['hakjae']};
 const WK_LIFE={bank:['sangjae','geosang'],elix:['sinui','yeondan'],herb:['yakcho','simmani'],mine:['jeryeon'],arm:['jeryeon','singong']};
-const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak')||hasLife(q,'hakjae'):a.t==='elder'?false:a.t==='dang'?!!DANG_LIFE[a.b]&&hasLife(q,DANG_LIFE[a.b]):hasLife(q,'myeongsa')||(a.b==='lib'&&hasLife(q,'muhak'));
+const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak')||hasLife(q,'hakjae'):a.t==='elder'?false:a.t==='dang'?(DANG_LIFE[a.b]||[]).some(l=>hasLife(q,l)):hasLife(q,'myeongsa')||(a.b==='lib'&&hasLife(q,'muhak'));
 /* 그 분야에서 가장 높은 숙련 */
 function fieldBest(q,f){let best={r:0,v:0,id:null};for(const id in (q.pf||{})){if(!MUG[id]||fieldOf(id)!==f)continue;const r=pfRank(q,id),v=q.pf[id]||0;if(best.id===null||r>best.r||(r===best.r&&v>best.v))best={r,v,id};}return best;}
 /* 추천 순서 */
 function asgRank(a){const D=DISC.load(),fs=a.t==='trn'?trainKyo().map(c=>c.f):null,left=q=>{const v=pfLeft(q);return v===null?1e9:v;},
     key=q=>a.t==='trn'?[eqOpenIds(q).some(id=>fs.includes(fieldOf(id)))?1:0,-left(q),q.lv]:a.t!=='kyo'?[lifeFit(q,a)?1:0,abOf(q,a.b),q.lv]:a.b!=='train'?[lifeFit(q,a)?1:0,abOf(q,a.b),q.lv]:[fieldBest(q,a.f).r,jl(q).os,lifeFit(q,a)?1:0];
   return D.list.slice().sort((x,y)=>{const bx=asgCan(x,a)?1:0,by=asgCan(y,a)?1:0;if(bx!==by)return bx-by;const p=key(x),r=key(y);for(let i=0;i<p.length;i++)if(p[i]!==r[i])return r[i]-p[i];return 0;});}
-/* 자동 배치: 빈 칸만. 교관은 아직 없는 분야 중 가장 숙련이 높은 사람·분야. 장문전 당주는 건축명장만 앉힌다 */
+/* 자동 배치: 빈 칸만. 교관은 아직 없는 분야 중 가장 숙련이 높은 사람·분야. 장문전 당주는 건축명장·경세지재만 앉힌다 */
 function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
     if(a.t!=='kyo'||a.b!=='train'){const s=a.t==='kyo'?{...a,f:'sword'}:a,q=asgRank(s).find(q=>!asgCan(q,s)&&!((a.t==='lib'||a.t==='elder')&&injLeft(q))&&!(a.t==='dang'&&a.b==='main'&&!lifeFit(q,a)));if(q&&asgSet(s,q.id))n++;continue;}
     let best=null;for(const f in KYO_F){const s={...a,f},q=asgRank(s).find(q=>!asgCan(q,s));if(q){const k=fieldBest(q,f).r*100+jl(q).os;if(!best||k>best.k)best={k,f,q};}}
@@ -189,7 +189,9 @@ function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
 const dangEff=b=>{const q=dangQ(b);return q?Math.min(1,abOf(q,b)/10)*DANG_MAX:0;};
 /* 건물 주 수치에 곱할 값: 1 + 당주 + 장문인 5% (+ 거상 당주 전장 50%) */
-const prodMul=b=>1+dangEff(b)+(DISC.head()?0.05:0)+(b==='bank'&&dangQ(b)&&hasLife(dangQ(b),'geosang')?0.5:0);
+/* 경세지재: 장문전 당주이면 생산 건물 네 곳 +10% (사용자 12/27 19:55) */
+const GYE_UP=.1,GYE_B=['bank','pyo','mine','herb'],gyeOn=()=>{const q=dangQ('main');return!!q&&hasLife(q,'gyeongse');};
+const prodMul=b=>1+dangEff(b)+(DISC.head()?0.05:0)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'&&dangQ(b)&&hasLife(dangQ(b),'geosang')?0.5:0);
 /* 장문인 속성: 익힌 무공 중 숙련이 가장 높은 것(같으면 장착 주초식)의 속성. 속성이 없으면 null */
 function headEl(){const q=DISC.head();if(!q||!q.eq)return null;const score=id=>pfRank(q,id)*1000+((q.pf&&q.pf[id])||0);
   let top=q.eq.cs[0],k=score(top);for(const id in (q.pf||{})){if(MUG[id]&&score(id)>k){k=score(id);top=id;}}
@@ -252,6 +254,10 @@ function bStart(k){const t=bState(k);if(t.st!=='ok'||!bShown(k))return false;con
 /* 가속: 남은 1시간당 금자 2(올림), 1분 미만 무료 */
 function bRush(k){const S=SECT.load(),u=S.ups.find(u=>u.k===k);if(!u)return false;const g=RUSH_GEUM((u.until-SNOW())/1000);if(ACC.geum<g)return false;
   if(g)store.set('gh-geum',String(ACC.geum-g));u.until=SNOW();sectTick();return true;}
+/* 폐관·협행 즉시 완료: 건설 가속과 같은 값. o = until 을 가진 진행 칸(옛 저장은 q.mis). 끝난 상태로만 바꾸고 보상·실패 판정은 받을 때 그대로 한다 */
+const rushCost=o=>RUSH_GEUM((o.until-SNOW())/1000);
+function workRush(o){if(!o||SNOW()>=o.until)return false;const g=rushCost(o);if(ACC.geum<g)return false;
+  if(g)store.set('gh-geum',String(ACC.geum-g));o.until=SNOW();SECT.save();DISC.save();return true;}
 /* 이미 열렸거나 쓰던 건물은 안내 카드를 띄우지 않는다 */
 function unlockSeen(S){const main=S.lv.main|0;for(const k of BKEYS)if(unlockLv(k)<=main||(S.lv[k]|0)>0)S.seen[k]=1;S.seen.par=BUILD_PAR(main);}
 /* 남은 시간은 단위를 붙여 쓴다: 「1시간 40분」「50초」 */
