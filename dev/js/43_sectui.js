@@ -13,7 +13,7 @@ function fdFound(name,wpn){const S=SECT.load();name=String(name).trim();if(S.fou
   S.lv.main=Math.max(1,S.lv.main|0);S.lv.inn=Math.max(1,S.lv.inn|0);S.name=name;S.wpn=wpn||null;S.founded=SNOW();unlockSeen(S);sectMirror(S);
   const got=fdFirstRecruit(S);DISC.save();SECT.save();lobbyInfo();return got;}
 function fdTalText(q){const t=q.tal&&TAL_DEF[q.tal];if(t&&t.r>=2)return'◆ '+t.n+(t.r===3?'(전설)':'(신화)');
-  const l=talents(q)[0];return l?'재능 · '+LIFE_DEF[l]:t?'◆ '+t.n:'재능 없음';}
+  const l=talents(q);return l.length>1?l.map(k=>LIFE_DEF[k]).join('·'):l.length?'재능 · '+LIFE_DEF[l[0]]:t?'◆ '+t.n:'재능 없음';}
 function fdNext(){show('#fdM',false);sectOpen();sectSel='train';sectRender();if(!DISC.head())devToast('','문원 › 직위에서 장문인을 임명하세요');}
 function fdStatus(id){show('#fdM',false);mwBackTo=()=>{show('#fdM',true);fdRender();};mwSel={k:'q',id};mwOpen('st');}
 function fdRender(){const host=$('#fdBody');if(!$('#fdM').classList.contains('on'))return;host.textContent='';
@@ -170,7 +170,7 @@ function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return''
   if(k==='bank')return'다음 Lv · 기본 은자 '+nx('gold')+'/시간';
   if(k==='train')return'다음 Lv · 경험치 '+nx('xp')+'/시간 · 숙련 ×'+(+lvv(k,'pf',lv).toFixed(3))+' → ×'+(+lvv(k,'pf',lv+1).toFixed(3))+' (배치 효과 제외)';
   if(k==='dorm'){const a=SECT.cap(),b=Math.max(dormCap(lv+1),S.capMin|0);return'다음 Lv · 정원 '+a+' → '+b+'명';}
-  if(k==='inn')return'다음 Lv · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'% (당주 제외)';
+  if(k==='inn')return'다음 Lv · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'% · 금자 천고기재 '+pct2(rcGodkBase(lv))+' → '+pct2(rcGodkBase(lv+1))+'% (당주 제외)';
   return'';}
 function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   const head=el_('div','svHead bdHead'),l1=el_('div','svLine');

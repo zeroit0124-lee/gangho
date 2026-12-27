@@ -1,5 +1,5 @@
 /* ---------- 문원 › 전수 (PLAN §0-9, 시안 S2_B1). 스승이 떠나며 제자에게 무공 2개 숙련 · 재능 · 깨달음 절반을 전한다 ---------- */
-const TS_LV=21,TS_MAIN=20,TS_MU=2,TS_TAL=2;
+const TS_LV=21,TS_MAIN=20,TS_MU=2,TS_TAL=LIFE_MAX;
 let tsM=null,tsP=null,tsMu=[],tsTal=[];
 const tsFind=id=>id==null?null:DISC.load().list.find(q=>q.id===id)||null;
 const tsOpen_=()=>(SECT.load().lv.main|0)>=TS_MAIN;

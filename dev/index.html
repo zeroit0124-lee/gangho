@@ -574,7 +574,7 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .dual{display:grid;grid-template-columns:42% minmax(0,1fr);gap:10px;align-items:start}
 .mwCard{min-width:0;border:1px solid #6e5a35;border-radius:12px;background:#1d150f;padding:10px;display:flex;flex-direction:column;gap:8px}
 .mwInfo{gap:8px}.mwTop{display:flex;gap:10px;align-items:flex-start}
-.mwApt.g-su{color:#8ec5ff}.mwApt.g-gi{color:#d9a8ff}.mwApt.g-cheon{color:#ffcf4a}
+.mwApt.g-su{color:#8ec5ff}.mwApt.g-gi{color:#d9a8ff}.mwApt.g-cheon{color:#ffcf4a}.mwApt.g-godk,.rcCard.g-godk.g-cheon>small{color:transparent;background:linear-gradient(100deg,#ff7a7a,#ffc65c,#f4f07a,#7fe89a,#6fc8ff,#b79bff,#ff8fd0);-webkit-background-clip:text;background-clip:text;width:fit-content}
 .mwTraits{display:flex;gap:6px}.mwTbox{min-width:0;flex:1;padding:4px 7px 6px;border:1px solid #6e5a35;border-radius:8px;background:#140e09}.mwTbox.life{flex:1.45}.mwTbox>small{display:block;font-size:10px;color:#d8c79c;margin-bottom:3px}
 .mwChips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:22px}.mwChip{padding:2px 8px;border:1px solid #6e5a35;border-radius:10px;background:none;color:inherit;font:11px/16px "Noto Sans KR",sans-serif;white-space:nowrap}.mwChip.born{border-color:#f0c75a;color:#f3d98a;cursor:pointer}.mwChip.none{border-style:dashed;color:#8a7e66}
 .mwStatRow{display:flex;gap:8px;align-items:center}.mwStatRow .mwStat{flex:1;min-width:0}.mwExpelB{flex:0 0 auto;min-width:56px;min-height:44px;border-color:#7a3a30;color:#ffb0a0}
@@ -621,6 +621,9 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .gcard.seat{width:72px;height:104px}.gcard.sm{width:40px;height:58px}
 .mwRec{position:relative;padding-left:60px!important;min-height:76px}.mwRec>.gcard{position:absolute;left:10px;top:8px}
 @container stage (orientation:landscape) and (max-height:560px){.gcard.seat{width:56px;height:81px}}
+/* 천고기재: 천재 틀의 금테 둘레에 무지개 테두리 */
+.gcard.g-godk::after{content:"";position:absolute;left:-1.5%;right:-1.5%;top:11%;bottom:-1%;padding:var(--rb,3px);border-radius:9% / 7%;background:conic-gradient(from 210deg,#ff5a5a,#ffb340,#f6f05a,#5fe08a,#4cb8ff,#a07bff,#ff6ec4,#ff5a5a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gcard.sm.g-godk{--rb:2px}.gcard.big.g-godk,.gcard.rc.g-godk{--rb:4px}
 /* 모집 카드 */
 .rcInfo{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d8c79c}
 .rcMain{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
@@ -631,7 +634,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .rcCard.main .gcard.rc{width:158px;height:232px}.rcCard.prev .gcard.rc{width:132px;height:194px}
 .gcard.rc b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;white-space:nowrap}
 .gcard.rc.g-cheon b{top:77.5%}.gcard.rc.g-gi b{top:80.5%}
-.rcCard.g-cheon .gcard.rc{filter:drop-shadow(0 0 10px rgba(255,207,74,.9))}.rcCard.g-cheon small{color:#ffcf4a}
+.rcCard.g-cheon .gcard.rc{filter:drop-shadow(0 0 10px rgba(255,207,74,.9))}.rcCard.g-cheon:not(.g-godk) small{color:#ffcf4a}
 .rcCard.fresh .rcFlip{animation:rcFlip .6s ease-out both}
 .rcCard.fresh.g-su .gcard.rc{animation:rcShine 1s .5s ease-out 1}
 .rcCard.fresh.g-gi .gcard.rc{animation:rcAura 2.4s .5s ease-in-out infinite}
@@ -646,7 +649,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .rcBtn.paid{border:2px solid #f0c75a;background:#9b1f1a;color:#fff4d8}.rcBtn:disabled{filter:grayscale(.7) brightness(.75);cursor:default}
 .rcBtn b{font:800 17px "Nanum Myeongjo",serif}.rcBtn span{font-size:12px;color:#ffe39a}.rcBtn em{font-style:normal;font-size:12px;font-weight:700;color:#fff}
 .rcPity{font-size:11px;color:#d8c79c;text-align:center}
-.rcRate{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;font-size:11px;color:#a89a7c;text-align:center}.rcRate i{font-style:normal;color:#d8c79c}
+.rcRate{word-break:keep-all;letter-spacing:-.04em;display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:2px;font-size:11px;color:#a89a7c;text-align:center}.rcRate i{font-style:normal;color:#d8c79c}
 .rcWarn{margin:0;font-size:13px;color:#ff9a8a;text-align:center}
 @container stage (orientation:landscape){.rcMain{flex-direction:row}.rcStage{flex:1 1 0;min-width:0;overflow:auto;justify-content:safe center}.rcCtl{flex:0 0 min(360px,46%);align-self:center;max-height:100%;overflow:auto}}
 @container stage (orientation:landscape) and (max-height:560px){.rcStage{gap:4px}.rcCard.main .gcard.rc{width:128px;height:188px}.rcCard.prev .gcard.rc{width:106px;height:156px}.rcBtn{min-height:60px}.rcCtl{gap:6px;padding:8px}}
@@ -1094,43 +1097,43 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
   </section>
 </div>
 
-<script src="js/00_core.js?v=129"></script>
-<script src="js/01_assets.js?v=129"></script>
-<script src="js/02_defs.js?v=129"></script>
-<script src="js/03_env.js?v=129"></script>
-<script src="js/10_battle.js?v=129"></script>
-<script src="js/11_world.js?v=129"></script>
-<script src="js/12_update.js?v=129"></script>
-<script src="js/13_render.js?v=129"></script>
-<script src="js/14_flow.js?v=129"></script>
-<script src="js/20_net.js?v=129"></script>
-<script src="js/21_input.js?v=129"></script>
-<script src="js/30_martial.js?v=129"></script>
-<script src="js/31_disc.js?v=129"></script>
-<script src="js/32_sect.js?v=129"></script>
-<script src="js/33_look.js?v=129"></script>
-<script src="js/34_csdef.js?v=129"></script>
-<script src="js/35_mig.js?v=129"></script>
-<script src="js/42_bdef.js?v=129"></script>
-<script src="js/45_bag.js?v=129"></script>
-<script src="js/46_run.js?v=129"></script>
-<script src="js/47_cave.js?v=129"></script>
-<script src="js/47_lib.js?v=129"></script>
-<script src="js/47_pyo.js?v=129"></script>
-<script src="js/47_prod.js?v=129"></script>
-<script src="js/47_arm.js?v=129"></script>
-<script src="js/47_elder.js?v=129"></script>
-<script src="js/47_ts.js?v=129"></script>
-<script src="js/36_loadout.js?v=129"></script>
-<script src="js/37_combat.js?v=129"></script>
-<script src="js/38_equipui.js?v=129"></script>
-<script src="js/39_munwon.js?v=129"></script>
-<script src="js/40_ui.js?v=129"></script>
-<script src="js/41_lobby.js?v=129"></script>
-<script src="js/43_sectui.js?v=129"></script>
-<script src="js/44_blds.js?v=129"></script>
-<script src="js/48_quest.js?v=129"></script>
-<script src="js/90_main.js?v=129"></script>
-<script src="js/99_test.js?v=129"></script>
+<script src="js/00_core.js?v=130"></script>
+<script src="js/01_assets.js?v=130"></script>
+<script src="js/02_defs.js?v=130"></script>
+<script src="js/03_env.js?v=130"></script>
+<script src="js/10_battle.js?v=130"></script>
+<script src="js/11_world.js?v=130"></script>
+<script src="js/12_update.js?v=130"></script>
+<script src="js/13_render.js?v=130"></script>
+<script src="js/14_flow.js?v=130"></script>
+<script src="js/20_net.js?v=130"></script>
+<script src="js/21_input.js?v=130"></script>
+<script src="js/30_martial.js?v=130"></script>
+<script src="js/31_disc.js?v=130"></script>
+<script src="js/32_sect.js?v=130"></script>
+<script src="js/33_look.js?v=130"></script>
+<script src="js/34_csdef.js?v=130"></script>
+<script src="js/35_mig.js?v=130"></script>
+<script src="js/42_bdef.js?v=130"></script>
+<script src="js/45_bag.js?v=130"></script>
+<script src="js/46_run.js?v=130"></script>
+<script src="js/47_cave.js?v=130"></script>
+<script src="js/47_lib.js?v=130"></script>
+<script src="js/47_pyo.js?v=130"></script>
+<script src="js/47_prod.js?v=130"></script>
+<script src="js/47_arm.js?v=130"></script>
+<script src="js/47_elder.js?v=130"></script>
+<script src="js/47_ts.js?v=130"></script>
+<script src="js/36_loadout.js?v=130"></script>
+<script src="js/37_combat.js?v=130"></script>
+<script src="js/38_equipui.js?v=130"></script>
+<script src="js/39_munwon.js?v=130"></script>
+<script src="js/40_ui.js?v=130"></script>
+<script src="js/41_lobby.js?v=130"></script>
+<script src="js/43_sectui.js?v=130"></script>
+<script src="js/44_blds.js?v=130"></script>
+<script src="js/48_quest.js?v=130"></script>
+<script src="js/90_main.js?v=130"></script>
+<script src="js/99_test.js?v=130"></script>
 </body>
 </html>

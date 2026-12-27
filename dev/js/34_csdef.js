@@ -126,8 +126,9 @@ function simBonus(sim,simLv,simPwE,cs){
   return b*SIM_LVM[(simLv||1)-1]*(simPwE==null?1:simPwE);}
 
 /* 숙련: 저장은 「판 수」, 등급은 자질 표로 계산 */
-const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',dun:'둔재'};
-const PF_TIER={beom:[2,4,7,11],su:[1,3,5,8],gi:[1,2,4,6],cheon:[1,2,3,4],dun:[2,5,9,14]};
+const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',godk:'천고기재',dun:'둔재'};
+/* 천고기재의 판 수는 따로 정한 값이 없어 천재와 같게 둔다(사용자 확인 필요). 획득 +100% 는 APT_PF */
+const PF_TIER={beom:[2,4,7,11],su:[1,3,5,8],gi:[1,2,4,6],cheon:[1,2,3,4],godk:[1,2,3,4],dun:[2,5,9,14]};
 const RANKN=['D','C','B','A','S'],PF_ADD=[0,.05,.10,.15,.20];
 const RANKT=['초보','숙련','고수','달인','명인'],rankFull=r=>RANKN[r]+' · '+RANKT[r];   // 배지는 RANKN, 글자 자리가 있는 곳은 rankFull
 const pfRank=(q,id)=>{const t=PF_TIER[(q&&q.apt)||'beom'],v=(q&&q.pf&&q.pf[id])||0;let r=0;while(r<4&&v>=t[r]-1e-9)r++;return r;};

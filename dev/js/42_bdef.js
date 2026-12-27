@@ -12,7 +12,7 @@ const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
 
-/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 15, 최대 2칸) (PLAN §2-2) ----------
+/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 15, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
    fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword = 숙련 획득 */
 const TAL_R=['영웅','전설','신화','초월'];
 const tl=(n,r,d,fx)=>({n,r,d,fx});
@@ -21,11 +21,15 @@ const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),
   guyang:tl('구양지체',2,'양 무공 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 무공 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
   ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 회복 2배',{wood:2}),
   cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p · 폐관 깨달음 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
-const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10]};
-const LIFE_P=0.4;
+/* 천고기재의 선천 특성 확률·희귀도는 따로 정한 값이 없어 천재와 같게 둔다(사용자 확인 필요) */
+const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
+/* 모집 때 생활 재능 [확정 개수, 하나 더 나올 확률] (ANSWERS 12/27 14:39). LIFE_MAX = 전수까지 합친 최대 */
+const LIFE_ROLL={beom:[0,.4],su:[1,.4],gi:[1,.4],cheon:[2,0],godk:[2,0]},LIFE_MAX=3;
 const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장'};
 const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
 const talents=q=>(q&&(q.tal2||(q.life?[q.life]:[])))||[];
+/* 상태창에 보이는 재능 칸: 2칸, 전수로 3개가 되면 3칸 */
+const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
 const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['연무장 교관','교관 효과 1.3배'],muhak:['장경각 교관·연구생','연구 시간 33% 줄임'],
@@ -46,9 +50,10 @@ const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r);
 function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];for(;r<3;r++){x-=w[r];if(x<0)break;}const L=talPool(r);return L[Math.floor(rnd()*L.length)];}
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;
 const mythTal=(rnd=Math.random)=>{const L=talPool(2);return L[Math.floor(rnd()*L.length)];};
-function rollLife(rnd=Math.random){if(rnd()>=LIFE_P)return null;const L=Object.keys(LIFE_DEF);return L[Math.floor(rnd()*L.length)];}
+/* 서로 다른 생활 재능 목록 */
+function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=Object.keys(LIFE_DEF),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
-function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.life=rollLife();q.tal2=q.life?[q.life]:[];return q;}
+function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return q;}
 /* 판 밖 합에 더할 특성 값 (초식 정의 d) */
 function talOut(q,d){return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
@@ -198,9 +203,15 @@ function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const
 /* [범재,수재,기재,천재] %. 당주 심성(최대 ×1.2)·백락(×1.3)은 기재·천재에 곱하고 늘어난 만큼 범재에서 뺀다 */
 function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L));const up=m=>{const add=(w[2]+w[3])*(m-1);w[2]*=m;w[3]*=m;w[0]-=add;};
   const q=dangQ('inn');if(q){up(1+dangEff('inn'));if(hasLife(q,'baekrak'))up(1.3);}return w;}
+/* 금자 모집의 천고기재 %: 초빙관 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
+const GODK_P=[.5,2];
+const rcGodkBase=L=>GODK_P[0]+(GODK_P[1]-GODK_P[0])*(Math.min(BMAX,Math.max(1,L|0))-1)/(BMAX-1);
+const rcGodk=L=>rcGodkBase(L)*(1+dangEff('inn'));
+/* 금자 모집 [범재,수재,기재,천재,천고기재] %. 천고기재는 천재에서 뺀다 */
+const rcPaidRates=L=>{const g=rcGodk(L),w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
 /* 일반 모집 은자: 당주 오성 최대 −20% */
 function rcCost(){const q=dangQ('inn'),e=q?Math.min(1,jl(q).os/10)*DANG_MAX:0;return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
-const pct=v=>Math.round(v*10)/10;
+const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
 /* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
 const BKEYS=['main','inn','dorm','train','cave','lib','quest','bank','elix','pyo','herb','arm','mine','elder'];

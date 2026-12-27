@@ -23,11 +23,12 @@ function mwAsk(text,ok,host=$('#mwM')){host.querySelectorAll('.mwAsk,.pfSrc').fo
   const o=el_('div','mwAsk'),c=el_('div');c.setAttribute('role','alertdialog');c.append(el_('p',null,text));const r=el_('div','mwAskB');
   if(ok)r.append(btn_('sbtn sub','취소',()=>o.remove()));r.append(btn_('sbtn gold','확인',()=>{o.remove();if(ok)ok();}));c.append(r);o.append(c);host.append(o);}
 function mwStep(d){const L=mwPeople(),i=Math.max(0,L.findIndex(p=>mwSame(p,mwSel)));mwSel=L[(i+d+L.length)%L.length];eqSlot=null;mwTab='st';SND.sfx('sfx_click');mwRender();}
-/* 등급 카드 틀(범재·수재·기재·천재). 호법은 범재, 둔재·천고기재는 2단계라 범재 틀 */
-const CARDIC={beom:'assets/938237eceeb1.webp',su:'assets/bcc10ed6c35c.webp',gi:'assets/5179639c27dc.webp',cheon:'assets/a8fcb63d5db6.webp'};
+/* 등급 카드 틀(범재·수재·기재·천재). 호법·둔재는 범재 틀, 천고기재는 천재 틀 + 무지개 테두리(CSS g-godk) */
+const CARDIC={beom:'assets/938237eceeb1.webp',su:'assets/bcc10ed6c35c.webp',gi:'assets/5179639c27dc.webp',cheon:'assets/a8fcb63d5db6.webp'};CARDIC.godk=CARDIC.cheon;
+const gCls=a=>a==='godk'?'g-cheon g-godk':'g-'+a;
 const gradeOf=p=>{const q=mwQ(p),a=q&&q.apt;return CARDIC[a]?a:'beom';};
 /* 카드 틀 + 초상(+아래 띠에 이름). cw·ch 는 캔버스 해상도 */
-function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard g-'+g+' '+cls);c.style.backgroundImage='url('+CARDIC[g]+')';const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
+function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gCls(g)+' '+cls);c.style.backgroundImage='url('+CARDIC[g]+')';const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
   {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */
@@ -146,10 +147,10 @@ function mwRename(q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfSrc')
   const ok=()=>{if(!discRename(q.id,inp.value)){msg.textContent='1~8자로 적어 주세요 (줄바꿈·특수 제어 문자 불가)';return;}o.remove();SND.sfx('sfx_click');mwRender();};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ok();}else if(e.key==='Escape')o.remove();});
   r.append(btn_('sbtn sub','취소',()=>o.remove()),btn_('sbtn gold','변경',ok));c.append(el_('p',null,'이름 바꾸기 · 1~8자'),inp,msg,r);o.append(c);host.append(o);inp.focus({preventScroll:true});inp.select();}
-/* 특성 두 묶음: [선천] 1칸 · [재능] 2칸 */
+/* 특성 두 묶음: [선천] 1칸 · [재능] 2칸(전수로 3개면 3칸) */
 function mwTraits(q){const row=el_('div','mwTraits'),box=(cls,t,chips)=>{const b=el_('div','mwTbox '+cls),c=el_('div','mwChips');b.append(el_('small',null,t),c);c.append(...(chips.length?chips:[el_('span','mwChip none','없음')]));row.append(b);};
   const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born',q.tal)]:[];
-  box('born','[선천] 1칸',born);box('life','[재능] 2칸',talents(q).filter(k=>LIFE_DEF[k]).map(k=>traitChip('life',k)));return row;}
+  box('born','[선천] 1칸',born);box('life','[재능] '+lifeSlots(q)+'칸',talents(q).filter(k=>LIFE_DEF[k]).map(k=>traitChip('life',k)));return row;}
 /* 파문: 장문인·호법은 먼저 해제. 천재·선천 특성은 두 번 확인. 전별금 은자 Lv×100 */
 function expelBlock(q){return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
 function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}
@@ -157,7 +158,7 @@ function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}
   const msg=q.n+' ('+APT[q.apt||'beom']+' · Lv'+q.lv+(t?' · ◆ '+t.n:'')+')을(를) 파문할까요? 되돌릴 수 없습니다. 전별금 은자 '+fmt(pay)+'을 받습니다.'+(away?' 지금 '+NOFIGHT[postOf(q)]+'이라 그 보상은 받지 못합니다.':'');
   const run=()=>{const D=DISC.load(),i=D.list.indexOf(q);if(i<0||expelBlock(q))return;D.list.splice(i,1);D.cur=0;asgDrop(q.id);eqpReturn(q);SECT.save();DISC.save();store.set('gh-gold',String(ACC.gold+pay));rlGold('etc',pay);
     mwSel=null;mwList=false;eqSlot=null;SND.sfx('sfx_click');mwRender();lobbyInfo();devToast('',q.n+' 파문 · 은자 +'+fmt(pay));};
-  mwAsk(msg,q.apt==='cheon'||t?()=>mwAsk('정말 파문할까요? '+(t?'선천 특성 '+t.n:'천재 제자')+'은(는) 다시 얻기 어렵습니다.',run):run);}
+  mwAsk(msg,q.apt==='cheon'||q.apt==='godk'||t?()=>mwAsk('정말 파문할까요? '+(t?'선천 특성 '+t.n:APT[q.apt]+' 제자')+'은(는) 다시 얻기 어렵습니다.',run):run);}
 /* 숙련 얻는 곳 (배지를 누르면): 세로는 아래, 가로는 오른쪽 */
 function pfSrcOpen(q,id){const host=$('#mwM'),o=el_('div','pfSrc'),c=el_('div');c.setAttribute('role','dialog');c.setAttribute('aria-label','숙련 얻는 곳');
   const close=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)close();});
@@ -175,13 +176,13 @@ function mwDye(q){const host=$('#mwM'),o=el_('div','mwAsk'),c=el_('div');const d
 /* 안내 창 (로비의 잠긴 칸 등) */
 function infoOpen(text){$('#infoT').textContent=text;show('#infoM',true);}
 /* ---------- 모집 (객잔) · 등급 카드 ---------- */
-const RC_G=['beom','su','gi','cheon'],RC_DAY=5,RC_PAID=10,RC_PITY_N=30,RC_PITY_P=10;
-const RC_RATE={p:[0,60,33,7]};   // 금자 모집. 일반 모집 확률은 42_bdef rcRates(초빙관 Lv)
+const RC_G=['beom','su','gi','cheon','godk'],RC_DAY=5,RC_PAID=10,RC_PITY_N=30,RC_PITY_P=10;
+const RC_RATE={p:[0,60,33,7]};   // 금자 모집(천고기재 몫을 빼기 전). 실제 확률은 rcPaidRates, 일반 모집 확률은 42_bdef rcRates(초빙관 Lv)
 /* 하루 횟수(한국 날짜, 서버 시간)·보장 카운터는 문파 저장(gh-sect2)에 둔다 */
 function rcState(){const S=SECT.load(),c=S.rc||(S.rc={day:0,n:0,pn:0,pp:0,last:[]}),day=Math.floor((SNOW()+9*3600000)/86400000);if(day>c.day){c.day=day;c.n=0;}c.last=c.last||[];return c;}
-/* pn: 일반 모집에서 기재 미만이 이어진 횟수, pp: 유료 모집에서 천재 없이 이어진 횟수 */
-function rcRoll(paid,lv,c,rnd=Math.random()){if(paid&&c.pp>=RC_PITY_P-1)return'cheon';let w=paid?RC_RATE.p:rcRates(lv);if(!paid&&c.pn>=RC_PITY_N)w=[0,0,w[2],w[3]];
-  let x=rnd*w.reduce((a,b)=>a+b,0);for(let i=0;i<4;i++){x-=w[i];if(x<0)return RC_G[i];}return'cheon';}
+/* pn: 일반 모집에서 기재 미만이 이어진 횟수, pp: 금자 모집에서 천재 이상 없이 이어진 횟수 */
+function rcRoll(paid,lv,c,rnd=Math.random()){if(paid&&c.pp>=RC_PITY_P-1)return rnd*100<rcGodk(lv)?'godk':'cheon';let w=paid?rcPaidRates(lv):rcRates(lv);if(!paid&&c.pn>=RC_PITY_N)w=[0,0,w[2],w[3]];
+  let x=rnd*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return RC_G[i];}return'cheon';}
 let rcFresh=null,rcBusy=false;
 const rcFree=()=>!rcState().f&&!DISC.load().list.length;   // 첫 모집(일반) 무료, 한 번
 const rcInnLv=()=>Math.max(1,SECT.load().lv.inn|0);
@@ -193,16 +194,16 @@ function rcNew(D,apt){
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
   const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
   return q;}
-function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c),free=!paid&&(S.free>0||rcFree());
-  if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=apt==='cheon'?0:c.pp+1;}else{if(free){if(S.free>0)S.free--;}else{{const cost=rcCost();store.set('gh-gold',String(ACC.gold-cost));rlGold('rc',-cost);}c.n++;}c.pn=apt==='gi'||apt==='cheon'?0:c.pn+1;}
+function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c),top=apt==='cheon'||apt==='godk',free=!paid&&(S.free>0||rcFree());
+  if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=top?0:c.pp+1;}else{if(free){if(S.free>0)S.free--;}else{{const cost=rcCost();store.set('gh-gold',String(ACC.gold-cost));rlGold('rc',-cost);}c.n++;}c.pn=apt==='gi'||top?0:c.pn+1;}
   const q=rcNew(D,apt),n=q.n,id=q.id;
-  rollDisc(q,paid);D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;msHit('rc');SND.sfx(apt==='cheon'?'sfx_level_up':'sfx_reward');
+  rollDisc(q,paid);D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;msHit('rc');SND.sfx(top?'sfx_level_up':'sfx_reward');
   rcBusy=true;setTimeout(()=>{rcBusy=false;rcRender();},700);rcRender();lobbyInfo();devToast('',n+' 입문! ('+APT[apt]+')');return q;}
 /* 모집 화면 = 초빙관 건물 화면의 본문 */
 function rcOpen(){rcFresh=null;if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
 function rcRender(){if($('#sectM').classList.contains('on')&&sectSel==='inn')sectRender();}
 function rcStatus(id){show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='inn';sectRender();};mwSel={k:'q',id};mwOpen('st');}
-function rcCard(q,main){const b=btn_('rcCard '+(main?'main':'prev')+' g-'+q.apt+(q.id===rcFresh?' fresh':''),null,()=>rcStatus(q.id));b.setAttribute('aria-label',APT[q.apt]+' '+q.n+' 상태 보기');
+function rcCard(q,main){const b=btn_('rcCard '+(main?'main':'prev')+' '+gCls(q.apt)+(q.id===rcFresh?' fresh':''),null,()=>rcStatus(q.id));b.setAttribute('aria-label',APT[q.apt]+' '+q.n+' 상태 보기');
   const w=el_('span','rcFlip');w.append(gradeCard({k:'q',id:q.id},'rc',120,150,q.n));b.append(w,el_('small',null,APT[q.apt]));return b;}
 function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
   if(!(S.lv.inn|0)){host.append(el_('p','sd',BLD.inn.d));return;}
@@ -217,9 +218,9 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
     b.append(el_('b',null,paid?'금자 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':S.free>0?'무료 '+S.free:rcFree()?'첫 모집 무료':'은자 '+fmt(rcCost())+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
     if(why)b.append(el_('em',null,why));btns.append(b);}
   const pity=el_('div','rcBtns rcPity'),ln=Math.max(1,RC_PITY_N+1-c.pn),lp=Math.max(1,RC_PITY_P-c.pp);
-  pity.append(el_('span',null,ln>1?'기재 이상 보장까지 '+ln+'회':'다음 일반 모집은 기재 이상'),el_('span',null,lp>1?'천재 보장까지 '+lp+'회':'다음 금자 모집은 천재'));
-  const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));RC_G.forEach((g,i)=>d.append(el_('span',null,APT[g]+' '+pct(w[i])+'%')));return d;};
-  ctl.append(btns,pity,el_('p','rcBase','기본 확률 · 보장이 걸리면 실제는 더 높습니다'),rate('일반',rcRates(lv)),rate('금자',RC_RATE.p));
+  pity.append(el_('span',null,ln>1?'기재 이상 보장까지 '+ln+'회':'다음 일반 모집은 기재 이상'),el_('span',null,lp>1?'천재 이상 보장까지 '+lp+'회':'다음 금자 모집은 천재 이상'));
+  const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));w.forEach((v,i)=>d.append(el_('span',null,APT[RC_G[i]]+' '+(w.length>4?pct2(v):pct(v))+'%')));return d;};
+  ctl.append(btns,pity,el_('p','rcBase','기본 확률 · 보장이 걸리면 실제는 더 높습니다'),rate('일반',rcRates(lv)),rate('금자',rcPaidRates(lv)));
   main.append(stage,ctl);host.append(info,main);}
 /* ---------- 호법 변경 ---------- */
 let gdSlot='hwasan';
