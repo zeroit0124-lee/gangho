@@ -7,7 +7,8 @@ const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['quest'],5:['cave'],6:['h
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
-const dormCap=L=>Math.min(20,10+Math.floor((L|0)/3));
+/* 문파 정원: 기본 10명 + 제자원 1레벨마다 1명, Lv30 에 40명 (사용자 12/27 18:34) */
+const DORM_BASE=10,dormCap=L=>DORM_BASE+Math.max(0,Math.min(BMAX,L|0));
 const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
