@@ -17,9 +17,8 @@ function ldBuild(F){
     S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
   const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||d.w!==w||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
-    ult:null,ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
+    ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
-  if(hero)L.ult='w';else if(open.ult&&E.ult!=null&&cs[E.ult]&&cs[E.ult].r>=3)L.ult=E.ult;
   P.ld=L;ldRecalc();P.dashCh=P.dashMax;P.dashCd=0;}
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;

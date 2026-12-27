@@ -2,11 +2,10 @@
 const RS=0.7,RS_R=1.9,KB_RS=0.7;              // 근접·범위 반경 / 원거리 사거리 / 밀려남 거리 (기획px → 월드)
 const RNG_D=320*RS_R;                          // 암기 조준 거리
 const GR=['입문','상승','절세'];
-const ULT_MUL=[3.0,4.5,6.0],ULT_AREA=[1,1.2,1.4],ULT_BASE=2.0;
 const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
 const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
 const SLOT_LV={cs:[1,1,10,20,30],ex:5,sim:5,mv:1,ult:25,bj:40};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
-const BJ_RLM=3,BJ_MSG='비전 무공은 조각을 모아 완성합니다';   // 비전 칸: Lv40 또는 절정 돌파(rlm 3). 무공 목록과 얻는 법은 2c
+const BJ_RLM=3,BJ_MSG='비전 칸은 초절정에 열립니다 (준비 중)';   // 비전 칸: 초절정(rlm 3, 경지 개편 때 열림). 무공 목록과 얻는 법은 2c
 const LVM=[1,1.25,1.5],SIM_LVM=[1,1.5,2],MV_CDM=[1,.9,.8];
 const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
 /* 경공 부가 효과(2a). wind=능운보 바람 자국, quake=금강보 땅울림. 피해·범위·시간은 여기 한 곳에서 고친다.

@@ -26,7 +26,7 @@ let mgSect='hwasan';
 function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.gold);$('#mgGeum').textContent=fmt(ACC.geum);$('#mgScroll').textContent=fmt(ACC.scroll);
   document.querySelectorAll('.mgtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));if(s==='disc'){discUI();return;}
   const B=$('#mgBody');B.textContent='';heroScrollUI(B,s,mgRender);}
-/* 호법 비급 강화(기본 무공 강화·비전 개방): 옛 무공 화면과 문원 상태창이 함께 쓴다 */
+/* 호법 비급 강화(기본 무공 강화·비급 개방): 옛 무공 화면과 문원 상태창이 함께 쓴다 */
 function heroScrollUI(B,s,redraw){const D=MG.load();
   const h=t=>{const e=document.createElement('h3');e.textContent=t;B.append(e);};
   const row=(ic,title,tag,desc,btn,dis,done,extra)=>{const r=document.createElement('div');r.className='mgrow'+(done?' done':'');const im=document.createElement('img');im.src=SKI[ic];im.alt='';const b=document.createElement('b');b.textContent=title;if(tag)b.insertAdjacentHTML('beforeend',tag);const sp=document.createElement('span');sp.textContent=desc;const bt=document.createElement('button');bt.textContent=btn;bt.disabled=!!dis;r.append(im,b,sp,bt);B.append(r);return bt;};
@@ -34,7 +34,7 @@ function heroScrollUI(B,s,redraw){const D=MG.load();
   MGBASE[s].forEach(([ic,nm,eff],i)=>{const l=D[s][i]|0,c=MGCOST[l];const pips='<span class="mgpips">'+Array.from({length:MGMAX},(_,k)=>'<i class="'+(k<l?'on':'')+'"></i>').join('')+'</span>';
     const bt=row(ic,nm,pips,'단계마다 '+eff+(l?' · 현재 '+l+'단계':''),l>=MGMAX?'완성':'강화 · 조각 '+c,l>=MGMAX||ACC.scroll<c,l>=MGMAX);
     bt.addEventListener('click',()=>{if(l>=MGMAX||ACC.scroll<c)return;store.set('gh-scroll',String(ACC.scroll-c));D[s][i]=l+1;MG.save();SND.sfx('sfx_upgrade');redraw();lobbyInfo();});});
-  h('비전 무공 개방 · 비급');
+  h('비급 무공 개방');
   for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),why=ok?'':mgBlock(k),pay=mgPayTxt(k);
     const tag='<span class="grade '+(mugGr(MUG[k])===2?'g':'s')+'">'+gradeName(k)+'</span>';
     const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+')'+(pay?' · '+pay:'');

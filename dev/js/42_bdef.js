@@ -39,7 +39,7 @@ const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
   geonchuk:['장문전 당주','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%']};
 /* 선천 특성·재능 설명 창: 어디서 눌러도 같은 창 (그 화면 위에) */
-const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d:LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
+const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d+(TAL_OFF.includes(k)?' · 준비 중(목 속성 심법과 함께 적용)':''):LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
 const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'));
 function traitChip(kind,k){const b=btn_('mwChip'+(kind==='born'?' born':''),kind==='born'?'◆ '+TAL_DEF[k].n:LIFE_DEF[k],()=>traitShow(kind,k,b));b.dataset.trait=k;return b;}
 /* 카드가 통째로 단추인 곳은 카드 밖에 특성 줄을 둔다 */
@@ -47,7 +47,8 @@ function traitRow(q,label){const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born'
   if(!born.length&&!life.length)return null;const r=el_('div','traitRow');if(label)r.append(el_('small',null,label));r.append(...born,...life);return r;}
 const withTraits=(card,q)=>{const r=traitRow(q);if(!r)return card;const w=el_('div','candW');w.append(card,r);return w;};
 /* 효과가 아직 없는(일부만 있는) 특성: 효과가 생기는 단계 전까지 모집에 나오지 않음. 이미 가진 제자에게는 안내 */
-const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r);
+const TAL_OFF=['hyeolma'];   // 혈마지체: 회복하던 절초가 없어져 목 심법이 들어올 때(2c)까지 쉰다
+const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r&&!TAL_OFF.includes(k));
 function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];for(;r<3;r++){x-=w[r];if(x<0)break;}const L=talPool(r);return L[Math.floor(rnd()*L.length)];}
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;
 const mythTal=(rnd=Math.random)=>{const L=talPool(2);return L[Math.floor(rnd()*L.length)];};

@@ -53,7 +53,7 @@ function libJobTxt(e,q){if(e.job==='frag'){if(!e.id)return['조각 연구','연�
 function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=sheetBox(q.n+' · 할 일 고르기'),list=el_('div','asgList');
   const done=ok=>{if(!ok){devToast('','할 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();sectRender();};
   const pick=f=>{if(e.job==='pf'&&e.until){const d=dlgBox($('#sectM'),'진행 중인 숙련 연구를 그만둘까요?');d.c.append(el_('p',null,'지금까지의 시간은 사라집니다'));d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','그만두기',()=>{d.close();done(f());}));}else done(f());};
-  list.append(el_('div','sh','조각 연구'));const ts=libTargets();if(!ts.length)list.append(el_('p','sd','연구할 비급이 없습니다. 모든 비전 무공을 익혔습니다.'));
+  list.append(el_('div','sh','조각 연구'));const ts=libTargets();if(!ts.length)list.append(el_('p','sd','연구할 비급이 없습니다. 모든 비급 무공을 익혔습니다.'));
   for(const t of ts){const h=libHave(t),r=el_('div','srow'),b=el_('b',null,MUG[t].n+' ');b.append(el_('small',null,'조각 '+h.got+'/'+h.need));
     const on=e.job==='frag'&&e.id===t,btn=btn_('svBtn libFrag'+(on?' red':''),on?'연구 중':'연구',()=>pick(()=>libFragJob(i,t)));btn.dataset.m=t;btn.disabled=on;r.append(b,btn);list.append(r);}
   list.append(el_('div','sh','숙련 연구'));
@@ -75,7 +75,7 @@ function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(e
     else tx.append(el_('small',null,'제자를 배치하면 연구를 시작합니다. 연구 중에도 출전·연무장 수련은 할 수 있습니다.'));
     P_.append(row);}
   for(let i=n;i<3;i++)P_.append(lockSlot('연구 '+(i+1),i));
-  const ts=libTargets();P_.append(el_('div','sh','비급 해방'));if(!ts.length)P_.append(el_('p','sd','모든 비전 무공을 익혔습니다.'));
+  const ts=libTargets();P_.append(el_('div','sh','비급 해방'));if(!ts.length)P_.append(el_('p','sd','모든 비급 무공을 익혔습니다.'));
   for(const t of ts){const m=MUG[t],{got,need}=libHave(t),r=el_('div','srow libUnl'),b=el_('b',null,m.n+' ');b.append(el_('small',null,gradeName(t)+' · 조각 '+got+'/'+need+(m.ref?' (무공 탭에서 개방)':'')));r.append(b);
     if(!m.ref&&got>=need){const why=mgBlock(t),ub=btn_('svBtn red libUnlB',mgFragLabel(t,'해방'),()=>{if(!mgPay(t))return;SND.sfx('sfx_level_up');devToast('',m.n+' 해방! 내 제자 무공에서 장착하세요');sectRender();lobbyInfo();});ub.disabled=!!why;r.append(ub);}
     P_.append(r);}}

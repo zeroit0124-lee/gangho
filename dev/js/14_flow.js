@@ -45,29 +45,30 @@ function runReward(rec){
   if(rest.length)row(' rest',rest[0].n+(rest.length>1?' 외 '+(rest.length-1)+'개':''),'+'+(+g.add.toFixed(2))+'판');}
 
 /* 기세: 모든 증가에 P.ultK(내공 자질) 곱. 필살기가 나가는 동안에는 오르지 않는다 */
-const ultBusy=()=>!!(G.ultH||G.ultD||G.jc||G.ultNow);
+const ultBusy=()=>!!(G.ultH||G.ultD);
 function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK||1));}
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
+/* 필살기의 판 밖 합: 제자는 주공격과 같은 값(숙련·장비·특성·장로), 기본 호법은 없음 */
+const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:P.ld.cs[0].out}):S;
 function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv25에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
   ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
-  if(P.ld.ult!=='w'){jeolcho();return;}
   const n=ULTN[P.sect];banner(n[0],n[1]);
   if(P.sect==='hwasan')G.ultH={t:1.75,tick:0};else{G.ultD={n:12,tick:0,ang:Math.atan2(P.dy,P.dx)};sfx({k:'d_spin',follow:1,sc:1.25,dur:0.7});}}
 function updateUlt(dt,rdt){
-  ultGain(0.5*rdt);if(G.jc)jcUpdate(dt);if(G.jcLine&&(G.jcLine.t-=dt)<=0)G.jcLine=null;
+  ultGain(0.5*rdt);
   if(G.ultH){const u=G.ultH;u.t-=dt;u.tick-=dt;P.inv=Math.max(P.inv,0.2);const R=150;
-    if(u.tick<=0){u.tick=0.25;SND.sfx('sfx_sword_slash',{vol:.45,rate:1.15+Math.random()*0.2});query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,42*atkMul(),e.x-P.x,e.y-P.y,160,false,true,true,SRC_UH);}
+    if(u.tick<=0){u.tick=0.25;SND.sfx('sfx_sword_slash',{vol:.45,rate:1.15+Math.random()*0.2});const src=ultSrc(SRC_UH);query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,42*atkMul(),e.x-P.x,e.y-P.y,160,false,true,true,src);}
       for(let i=0;i<3;i++){const a=Math.random()*6.283,rr=rand(40,R*0.8);sfx({k:'h_cres2',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,ang:a+1.57*(Math.random()<.5?1:-1),sc:rand(0.9,1.2),dur:0.3,fl:Math.random()<.5});}
       for(let i=0;i<2;i++){const a=Math.random()*6.283,rr=rand(30,R);sfx({k:'h_burst',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr*0.7+10,sc:rand(0.7,1),dur:0.4,g:1});}
       for(let i=0;i<4;i++){const a=Math.random()*6.283;sfx({k:'h_fsword',x:P.x,y:P.y-6,vx:Math.cos(a)*480,vy:Math.sin(a)*480,ang:a,sc:0.6,dur:0.32,fl:Math.cos(a)<0});}
       for(let i=0;i<26;i++){const a=Math.random()*6.283,rr=Math.random()*R;part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr-30,rand(-30,30),rand(20,70),rand(.6,1.1),Math.random()<.7?'#7fc0ff':'#e6f3ff',3);}}
-    if(u.t<=0){G.ultH=null;query(P.x,P.y,R+40,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+40+e.r)continue;damage(e,130*atkMul(),e.x-P.x,e.y-P.y,900,true,true,false,SRC_UH);}
+    if(u.t<=0){G.ultH=null;query(P.x,P.y,R+40,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+40+e.r)continue;damage(e,130*atkMul(),e.x-P.x,e.y-P.y,900,true,true,false,ultSrc(SRC_UH));}
       SND.sfx('sfx_sword_spin');sfx({k:'h_swirl',follow:1,sc:(R+40)*2.2/96,dur:0.55});for(let i=0;i<14;i++){const a=i/14*6.283;sfx({k:'h_fsword',x:P.x,y:P.y-6,vx:Math.cos(a)*560,vy:Math.sin(a)*560,ang:a,sc:0.7,dur:0.4,fl:Math.cos(a)<0});}ring(P.x,P.y,20,R+60,0.5,'#ffffff');}}
   if(G.ultD){const u=G.ultD;u.tick-=dt;P.inv=Math.max(P.inv,0.2);
-    if(u.tick<=0){u.tick=0.09;u.n--;SND.sfx('sfx_poison_needle',{vol:.3,gap:.08,rate:1+Math.random()*.15});const tgt=Math.atan2(P.dy,P.dx);let df=tgt-u.ang;df=Math.atan2(Math.sin(df),Math.cos(df));u.ang+=df*0.5;const ca=Math.cos(u.ang),sa=Math.sin(u.ang);for(let i=-3;i<=3;i++){const o=i*12+rand(-3,3),a=u.ang+i*0.035+rand(-0.02,0.02);G.proj.push({x:P.x-sa*o,y:P.y+ca*o,vx:Math.cos(a)*540,vy:Math.sin(a)*540,a,life:0.85,pierce:5,bounce:0,hits:[],m:1.4,src:SRC_UD});}
+    if(u.tick<=0){u.tick=0.09;u.n--;SND.sfx('sfx_poison_needle',{vol:.3,gap:.08,rate:1+Math.random()*.15});const tgt=Math.atan2(P.dy,P.dx);let df=tgt-u.ang;df=Math.atan2(Math.sin(df),Math.cos(df));u.ang+=df*0.5;const ca=Math.cos(u.ang),sa=Math.sin(u.ang);const src=ultSrc(SRC_UD);for(let i=-3;i<=3;i++){const o=i*12+rand(-3,3),a=u.ang+i*0.035+rand(-0.02,0.02);G.proj.push({x:P.x-sa*o,y:P.y+ca*o,vx:Math.cos(a)*540,vy:Math.sin(a)*540,a,life:0.85,pierce:5,bounce:0,hits:[],m:1.4,src});}
       sfx({k:'d_fan',follow:1,ox:ca*18,oy:sa*18-6,ang:u.ang,sc:0.75,dur:0.2,fl:ca<0});if(Math.abs(ca)>0.2)P.face=ca<0?-1:1;for(let i=0;i<10;i++)part(P.x+Math.cos(u.ang)*14,P.y+Math.sin(u.ang)*14-4,Math.cos(u.ang)*rand(60,220)+rand(-40,40),Math.sin(u.ang)*rand(60,220)+rand(-40,40),0.3,i%2?'#ffffff':'#c59bff',2);
-      if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,SRC_UD);}}}}
+      if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,ultSrc(SRC_UD));}}}}
 }
 function togglePause(){if(state==='play'){state='pause';document.querySelectorAll('#pause .mwAsk').forEach(e=>e.remove());show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
 async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());

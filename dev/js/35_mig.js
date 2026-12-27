@@ -19,9 +19,8 @@ function migQ(q,L,prev){
   const ex=lx.includes('gj')?'gj':(prev&&prev.ex&&!OLD_IDS.has(prev.ex)?prev.ex:null);
   const mv=lx.includes('hy')?'hy':(prev&&prev.mv&&prev.mv!=='hy'?prev.mv:'csb');
   const si=(prev&&ps&&ls===ps[2])?prev.si:(SIM_DEF[ls]?ls:'tn');
-  const ult=prev&&prev.ult!=null&&cs[prev.ult]===prev.cs[prev.ult]?prev.ult:null;
   if(!q.pf){q.pf={};const n=Math.min(6,Math.floor((q.lv||1)/5));for(const id of [lm,...lx,ls])if(MUG[id])q.pf[id]=n;}
-  q.eq=legacyMirror({v:2,cs,ex,si,mv,ult,bj:(prev&&prev.bj)||null});}
+  q.eq=legacyMirror({v:2,cs,ex,si,mv,ult:null,bj:(prev&&prev.bj)||null});}
 function migSafe(q,L,prev){try{migQ(q,L,prev);}catch(e){console.error(e);window.__migErr=1;q.eq=newEq('sword');q.pf=q.pf||{};}}
 /* 옛 화면(거울만 고침)에서 바뀐 장착을 따라간다 */
 function syncMirror(d){let ch=false;for(const q of d.list)if(q.eq&&q.eq.v===2&&q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}return ch;}
@@ -34,7 +33,8 @@ function discMigrate(d){let ch=false;
   if(!d.pos){d.pos={head:null,elder:[]};ch=true;}
   for(const q of d.list){if(!q.apt){q.apt='beom';ch=true;}
     if(q.eq&&q.eq.v===2&&q.eq.cs.length<5){while(q.eq.cs.length<5)q.eq.cs.push(null);ch=true;}   // 9칸(2a): 옛 초식1=주공격, 옛 초식2~4=초식1~3, 초식4 빈 칸
-    if(q.eq&&q.eq.v===2&&q.eq.bj===undefined){q.eq.bj=null;ch=true;}   // 비전 칸
+    if(q.eq&&q.eq.v===2&&q.eq.bj===undefined){q.eq.bj=null;ch=true;}
+    if(q.eq&&q.eq.v===2&&q.eq.ult!=null){q.eq.ult=null;ch=true;}   // 필살기는 무기로 정해진다. 옛 절초 선택은 지움 (12/27 18:56)
     if(!q.eq||q.eq.v!==2){migSafe(q,q.eq||{main:'sj',ext:[],sim:'tn'},null);ch=true;}
     else if(q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}
     if(!q.pf){q.pf={};ch=true;}}
