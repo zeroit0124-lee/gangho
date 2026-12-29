@@ -81,6 +81,7 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다.'));}
 /* 보낼 제자 고르기: 고를 때마다 실패율·시간이 바로 바뀐다 */
 function qbSheet(c,sel){const d=QB_DEF[c.k],sl=qbSlots(),D=DISC.load(),box=sheetBox(d.n+' · 보낼 제자'),qs=sel.map(id=>D.list.find(q=>q.id===id));
+  missionPreview(box,'quest',c.k,ids=>qbSheet(c,ids));
   box.append(el_('p','sd qbSum',qs.length?'인원 '+qs.length+'/'+sl.team+' · 시간 '+durTxt(qbDur(c.k,qs.length))+' · 실패 '+Math.round(qbFail(c.k,qs)*100)+'%':'인원 0/'+sl.team+' · 필요 Lv '+d.need+' 이상이 1명 있어야 합니다'));
   const list=el_('div','asgList');
   for(const q of D.list.slice().sort((a,b)=>(qbCan(a)?1:0)-(qbCan(b)?1:0)||b.lv-a.lv||jl(b).sb-jl(a).sb)){const why=qbCan(q),on=sel.includes(q.id),b=btn_('asgCand'+(why?' off':'')+(on?' on':''),null,()=>{const nx=on?sel.filter(x=>x!==q.id):[...sel,q.id].slice(-sl.team);qbSheet(c,nx);});
@@ -89,3 +90,19 @@ function qbSheet(c,sel){const d=QB_DEF[c.k],sl=qbSlots(),D=DISC.load(),box=sheet
   if(!D.list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
   const go=btn_('svBtn red qbGo','출발',()=>{if(!qbStart(c.id,sel)){devToast('','보낼 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();devToast('',d.n+' 출발');sectRender();lobbyInfo();});
   go.disabled=!qs.length||Math.max(0,...qs.map(q=>q.lv))<d.need;box.append(list,go);}
+
+// 자동 배치는 후보만 고른다. 실제 파견은 출발 단추에서 기존 검사를 다시 통과해야 한다.
+function missionTeam(kind,k){
+  const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
+  const list=DISC.load().list.filter(q=>!(escort?pyoWhy(q,k):qbCan(q))&&!asgRole(q.id)&&!q.post&&DISC.head()!==q&&!DISC.guardSlot(q));
+  list.sort((a,b)=>(escort?Number(hasLife(b,'pyosa'))-Number(hasLife(a,'pyosa')):0)||b.lv-a.lv||jl(b).sb-jl(a).sb);
+  if(!escort&&(!list.length||list[0].lv<QB_DEF[k].need))return [];
+  return list.slice(0,sl.team).map(q=>q.id);
+}
+function missionPreview(box,kind,k,select){
+  box.append(btn_('svBtn','자동 배치 · 출발 전 확인',()=>{
+    const ids=missionTeam(kind,k);
+    if(!ids.length)return devToast('','조건에 맞는 대기 제자가 없습니다');
+    select(ids);
+  }));
+}

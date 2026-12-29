@@ -11,6 +11,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
   slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
+  missionTeam,pyoData,
   waveKind,waveSeconds,combatProfile,score,runPay,runSafe,
   dyeCanvas,applyLookParts,
   unlockLv,officerEff,

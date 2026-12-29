@@ -33,6 +33,7 @@ function bodyPyo(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.pyo|0;P_.append(e
     const go=btn_('svBtn','보내기',()=>pyoSheet(k,[]));go.disabled=sl.used>=sl.run||!ok;row.append(b,go);P_.append(row);}
   P_.append(el_('p','sd','인원이 많으면 은자가 늘어납니다 (2명 ×1.3 · 3명 ×1.6). 표사 1명당 +10%. 보낸 제자는 출전할 수 없습니다.'));}
 function pyoSheet(k,sel){const d=PYO_DEF[k],sl=pyoSlots(),D=DISC.load(),qs=sel.map(id=>D.list.find(q=>q.id===id)),box=sheetBox(d.n+' · 보낼 제자');
+  missionPreview(box,'pyo',k,ids=>pyoSheet(k,ids));
   box.append(el_('p','sd qbSum',qs.length?'인원 '+qs.length+'/'+sl.team+' · '+durTxt(d.h*3600)+' · 은자 '+fmt(pyoGold(k,qs)):'인원 0/'+sl.team+' · 모두 Lv '+d.need+' 이상'));
   const list=el_('div','asgList');
   for(const q of D.list.slice().sort((a,b)=>(pyoWhy(a,k)?1:0)-(pyoWhy(b,k)?1:0)||hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv)){const why=pyoWhy(q,k),on=sel.includes(q.id),r=asgRole(q.id),b=btn_('asgCand'+(why?' off':'')+(on?' on':''),null,()=>pyoSheet(k,on?sel.filter(x=>x!==q.id):[...sel,q.id].slice(-sl.team)));
