@@ -129,7 +129,7 @@ function discUI(){const D=DISC.load();if(!D.list.length){$('#mgBody').textConten
       else{lb='미개방';dis=true;}}
     else if(eqd){lb=m.t==='ext'?'해제':'장착 중';dis=m.t!=='ext';act=()=>{E.ext=E.ext.filter(x=>x!==k);};}
     else if(m.t==='main'){lb='장착';act=()=>{E.main=k;E.ext=E.ext.filter(x=>!MUG[x].ln||MUG[x].ln===m.ln);};}
-    else if(m.t==='sim'){const need=ng-((MUG[E.sim]&&MUG[E.sim].cost)||0)+(m.cost||0);lb=need>NGM?'내공 부족':'장착';dis=need>NGM;act=()=>{E.sim=k;};}
+    else if(m.t==='sim'){const need=ng-((MUG[E.sim]&&MUG[E.sim].cost)||0)+(m.cost||0);const q=DISC.cur(),why=qiBlock(q,k);lb=why||(need>NGM?'내공 부족':'장착');dis=!!why||need>NGM;act=()=>qiConfirm(q,k,()=>{if(qiEquip(q,k)){E.sim=k;DISC.save();mgRender();}},B.closest('.screen')||B);}
     else{if(m.ln&&m.ln!==line){lb=(m.ln==='sword'?'검':'암기')+' 전용';dis=true;}else if(E.ext.length>=3){lb='칸 부족';dis=true;}else if(ng+(m.cost||0)>NGM){lb='내공 부족';dis=true;}else{lb='장착';act=()=>{E.ext.push(k);};}}
     bt.textContent=lb;bt.disabled=dis;if(!dis&&!own)bt.classList.add('ready');bt.addEventListener('click',()=>{if(dis||!act)return;act();DISC.save();if(own)SND.sfx('sfx_click');mgRender();lobbyInfo();});r.append(im,b,sp,bt);B.append(r);};
   h('주무공');Object.keys(MUG).filter(k=>MUG[k].t==='main').forEach(row);

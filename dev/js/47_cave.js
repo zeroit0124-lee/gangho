@@ -53,7 +53,7 @@ function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q),c=S.kyo.cave[0]
   let r=.5+(J.ch+J.ss)*.02+(q.tal==='docheche'?.2:0)+(dh==null?0:dh?.3:.2);
   if(L)r+=lvv('cave','brk',L)+(m?Math.min(1,jl(m).ch/10)*.15:0);return Math.min(.95,r);}
 function brkBlock(q){if(!canBreak(q))return'아직 돌파할 수 없습니다';const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);
-  if((q.bk||0)>SNOW())return'다시 시도까지 '+durTxt(Math.ceil((q.bk-SNOW())/60000)*60);const c=BRK_COST[q.lv];if(ACC.geum<c.geum)return'금자 부족';if(ACC.gold<c.silver)return'은자 부족';if(ACC.scroll<c.scroll)return'비급 조각 부족';return'';}
+  if((q.bk||0)>SNOW())return'다시 시도까지 '+durTxt(Math.ceil((q.bk-SNOW())/60000)*60);if(qiTick(q).years<qiNeed(q))return'내공 '+qiNeed(q)+'년 필요';const c=BRK_COST[q.lv];if(ACC.geum<c.geum)return'금자 부족';if(ACC.gold<c.silver)return'은자 부족';if(ACC.scroll<c.scroll)return'비급 조각 부족';return'';}
 function brkTry(q,useDh,rnd=Math.random){if(brkBlock(q))return null;const c=BRK_COST[q.lv];let dh=null;
   if(useDh&&bagCount('daehwan')>0)dh=bagTake('daehwan',bagCount('daehwan',0)?0:1);
   const rate=brkRate(q,dh),ok=rnd()<rate,pay=(g,s,z)=>{if(z)store.set('gh-geum',String(ACC.geum+z));store.set('gh-gold',String(ACC.gold+g));if(s)store.set('gh-scroll',String(ACC.scroll+s));rlGold('brk',g);};
@@ -67,7 +67,7 @@ function brkAsk(q,host,after){const d=dlgBox(host,'경지 돌파'),i=rlmOf(q),co
   const rate=el_('b','dlgBig'),dhq=()=>bagCount('daehwan')>0?(bagCount('daehwan',0)?0:1):null;
   const paint=()=>{rate.textContent=Math.round(brkRate(q,use?dhq():null)*100)+'%';if(pill){pill.textContent=use?'대환단 사용 중 · +'+(dhq()?30:20)+'%p':'대환단 1개 사용 (+'+(dhq()?30:20)+'%p)';pill.setAttribute('aria-pressed',String(use));}};
   const pill=bagCount('daehwan')>0?btn_('sbtn sub dlgPill',null,()=>{use=!use;paint();}):null;
-  d.c.append(el_('p',null,q.n+' · '+RLM_N[i]+' → '+RLM_N[i+1]),rate,el_('p',null,'은자 '+fmt(cost.silver)+(cost.geum?' · 금자 '+cost.geum:'')+(cost.scroll?' · 비급 조각 '+cost.scroll:'')),el_('p','dlgSmall','실패: 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤 재시도'),el_('p','dlgSmall','비용은 절반 환급됩니다 (소수점 버림)'));
+  d.c.append(el_('p',null,q.n+' · '+RLM_N[i]+' → '+RLM_N[i+1]),rate,el_('p','dlgSmall','내공 '+qiNeed(q)+'년 필요 · 소모 없음'),el_('p',null,'은자 '+fmt(cost.silver)+(cost.geum?' · 금자 '+cost.geum:'')+(cost.scroll?' · 비급 조각 '+cost.scroll:'')),el_('p','dlgSmall','실패: 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤 재시도'),el_('p','dlgSmall','비용은 절반 환급됩니다 (소수점 버림)'));
   if(pill)d.c.append(pill);const why=brkBlock(q);if(why)d.c.append(el_('p','dlgWarn',why));
   const go=btn_('sbtn gold','돌파',()=>{const r=brkTry(q,use);if(!r){d.close();return;}SND.sfx(r.ok?'sfx_level_up':'sfx_hurt');after();brkResult(r,host);});go.disabled=!!why;
   d.btns(btn_('sbtn sub','취소',d.close),go);paint();}

@@ -75,7 +75,7 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
   const head=el_('div','sh','게시판 · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
   for(const c of B.cards){const d=QB_DEF[c.k],row=el_('div','srow qbCard'),b=el_('b',null,d.n+' '),m=qbMul();
-    b.append(el_('small',null,durTxt(qbDur(c.k,1))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 산삼 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
+    b.append(el_('small',null,durTxt(qbDur(c.k,1))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
     const go=btn_('svBtn','보내기',()=>qbSheet(c,[]));go.disabled=sl.used>=sl.run;row.append(go);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
   P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다.'));}

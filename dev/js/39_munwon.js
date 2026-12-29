@@ -127,6 +127,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
   const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'Lv.30 · ')+realm(q)[1]+' 경지 · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
   if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=capLv(q)?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
+  if(q)tx.append(el_('small','mwQi',qiLabel(q)));
   const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,JLN[k]+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
   const top=el_('div','mwTop');top.append(card,tx);info.append(top,mwTraits(q));
   const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
@@ -211,7 +212,7 @@ function rcNew(D,apt){
 function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c),top=apt==='cheon'||apt==='godk',free=!paid&&(S.free>0||rcFree());
   if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=top?0:c.pp+1;}else{if(free){if(S.free>0)S.free--;}else{{const cost=rcCost();store.set('gh-gold',String(ACC.gold-cost));rlGold('rc',-cost);}c.n++;}c.pn=apt==='gi'||top?0:c.pn+1;}
   const q=rcNew(D,apt),n=q.n,id=q.id;
-  rollDisc(q,paid);D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;msHit('rc');SND.sfx(top?'sfx_level_up':'sfx_reward');
+  qiInit(q);rollDisc(q,paid);D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;msHit('rc');SND.sfx(top?'sfx_level_up':'sfx_reward');
   rcBusy=true;setTimeout(()=>{rcBusy=false;rcRender();},700);rcRender();lobbyInfo();devToast('',n+' 입문! ('+APT[apt]+')');return q;}
 /* 모집 화면 = 초빙관 건물 화면의 본문 */
 function rcOpen(){rcFresh=null;if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}

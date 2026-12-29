@@ -11,7 +11,11 @@
   for(const [lv,g,z,s] of [[20,20000,0,10],[30,40000,1,0],[40,80000,2,0]]){
     check(q.lv===lv&&t.canBreak(q),'cap '+lv);
     for(const [key,value] of Object.entries({gold:g,geum:z,scroll:s}))t.store.set('gh-'+key,String(value));
+    const qi=t.qiInit(q),need=lv===20?10:lv===30?20:40;
+    check(t.brkTry(q,false,()=>0)===null&&+t.store.get('gh-gold')===g,'qi gate');
+    qi.years=need;
     check(t.brkTry(q,false,()=>0)?.ok,'break '+lv+' '+t.brkBlock(q));
+    check(qi.years===need,'qi retained');
     check(['gold','geum','scroll'].every(k=>+t.store.get('gh-'+k)===0),'payment');
     check(!t.canBreak(q)&&t.brkTry(q,false)===null,'repeat');
     t.discGain(q,1e8);
@@ -35,6 +39,7 @@
   const m=t.rcNew(D,'su');
   D.list.unshift(m);
   Object.assign(m,{lv:40,tal2:['iron','sword1'],trainingCount:2});
+  t.qiInit(m).years=40;
   t.store.set('gh-gold','80000');
   t.store.set('gh-geum','1');
   check(t.brkTry(m,false)===null&&+t.store.get('gh-gold')===80000,'insufficient');

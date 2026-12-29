@@ -36,8 +36,8 @@ function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
   else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
   return E;}
 const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
-function eqBlock(q,i,c){const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
-function eqSave(q,E){q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
+function eqBlock(q,i,c){if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
+function eqSave(q,E){if(q.eq.si!==E.si&&!qiEquip(q,E.si))return false;q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
 /* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 그 무공 조각, pay = [재화, 값] 또는 없음 */
 const CUR={gold:['은자','gh-gold'],geum:['금자','gh-geum']};
 function mgCost(k){const m=MUG[k];if(m.ref){const r=MGNEW[m.ref];return{frag:r.need,pay:r.cost||null};}return{frag:m.frag||0,pay:(m.frag?m.unlock:m.buy)||null};}
@@ -92,5 +92,5 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   if(!sel.own)bar.append(mgBuyBtn(sel.id,redraw));
   else{const same=sel.id===cur,why=same?'장착 중':eqBlock(q,i,sel);
     const b=btn_('sbtn eqAct',why||'장착',()=>{const next=eqWith(q,i,sel),wipe=i===0&&sel.id&&CS_DEF[sel.id].w!==eqWeapon(E)&&E.cs.slice(1).some(Boolean);
-      const go=()=>{eqSave(q,next);redraw();};if(wipe)mwAsk('무기가 바뀝니다. 초식1~4가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
+      const go=()=>{eqSave(q,next);redraw();};if(i===6)qiConfirm(q,sel.id,go);else if(wipe)mwAsk('무기가 바뀝니다. 초식1~4가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
   host.append(bar);}

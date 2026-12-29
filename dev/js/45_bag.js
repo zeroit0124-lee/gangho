@@ -7,7 +7,7 @@ const ITIC={hoebok:'assets/2dbddf7eab82.webp',haedok:'assets/593956233bd4.webp',
 /* 소모품. slot = 전투 칸에 넣을 수 있음. 수치는 PLAN §3-9, 극품은 ×1.5 */
 const CSM={hoebok:{n:'회복단',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
   gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'해독단',slot:1,d:x=>'중독 시간 '+(x?75:50)+'% 감소'},
-  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'치료약',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'산삼',slot:0,d:()=>'무작위 자질 +1'}};
+  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'치료약',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'의약당 Lv30 중급 영약 재료'}};
 const EQ_GN=['일반','정련','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 const EQ_BASE={w:[.05,.10,.18,.30],a:[.03,.06,.09,.13],c:[.03,.05,.08,.12]},EQ_STEP={w:.015,a:.005,c:.005};
@@ -129,3 +129,39 @@ const itemActions=(it,q)=>ITEM_ACTS.map(f=>f(it,q)).filter(Boolean);
 /* 로비 행낭 아이콘: 출전 인물(장문인 또는 제자 호법, 없으면 첫 제자) 상태창 › 장비·행낭 */
 function bagOpen(){const F=fighter(),D=DISC.load();mwSel=F.k==='head'?{k:'q',id:F.q.id}:D.list.length?{k:'q',id:D.list[0].id}:{k:'hero',s:F.s};
   mwSub='bag';bagPart=null;bagFilter='all';mwOpen('st');}
+
+// 등급과 속성을 아이템 키에 포함해 기존 행낭 묶음과 우편을 그대로 사용한다.
+const qiItems={};
+function qiItem(tier,el){
+  return 'qi_'+tier+'_'+el;
+}
+for(const [idx,years] of [1,10,30].entries()){
+  const tier=idx+1;
+  for(const [el,name] of Object.entries(qiElements)){
+    const k=qiItem(tier,el);
+    qiItems[k]={tier,el,years};
+    ITIC[k]=[ITIC.sohwan,ITIC.daehwan,ITIC.gongryeok][idx];
+    CSM[k]={n:['하급','중급','상급'][idx]+' 영약 · '+name,slot:0,
+      d:()=>'내공 +'+years+'년 (최대 60년)'+(tier===3?' · 첫 복용 시 자질 +1':'')};
+  }
+}
+function qiUse(q,k,x=0,rnd=Math.random){
+  const d=qiItems[k];
+  if(!d||!q||!DISC.load().list.includes(q)||!bagCount(k,x))return '사용할 수 없습니다';
+  const v=qiTick(q),family=v.lock||qiFamily(q.eq?.si);
+  if(qiClash(family,d.el))return '상극 영약은 사용할 수 없습니다';
+  const room=Object.keys(JLN).filter(key=>gkLeft(q,key)>0);
+  const bonus=d.tier===3&&!v.bonus&&room.length;
+  const gain=Math.min(d.years,QI_MAX-v.years);
+  if(!gain&&!bonus)return '내공이 가득 찼습니다';
+  if(bagTake(k,x)===null)return '영약 부족';
+  v.years+=gain;
+  let msg=q.n+' · 내공 +'+Number(gain.toFixed(2))+'년';
+  if(bonus){
+    const key=room[Math.floor(rnd()*room.length)];
+    gkAdd(q,key);v.bonus=true;msg+=' · '+JLN[key]+' +1';
+  }
+  SECT.save();DISC.save();
+  return msg;
+}
+ITEM_ACTS.push((it,q)=>qiItems[it.k]&&q?{n:q.n+'에게 사용',run:()=>qiUse(q,it.k,it.x|0)}:null);

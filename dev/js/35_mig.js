@@ -37,7 +37,7 @@ function discMigrate(d){let ch=false;
     if(q.eq&&q.eq.v===2&&q.eq.ult!=null){q.eq.ult=null;ch=true;}   // 필살기는 무기로 정해진다. 옛 절초 선택은 지움 (12/27 18:56)
     if(!q.eq||q.eq.v!==2){migSafe(q,q.eq||{main:'sj',ext:[],sim:'tn'},null);ch=true;}
     else if(q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}
-    if(!q.pf){q.pf={};ch=true;}}
+    if(!q.qi){qiInit(q);ch=true;}if(!q.pf){q.pf={};ch=true;}}
   /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
   const gd=d.pos.guard;if(gd)for(const s of ['hwasan','dang']){const id=gd[s];if(id==null)continue;if(!d.list.some(q=>q.id===id)||id===d.pos.head||(s==='dang'&&id===gd.hwasan)){gd[s]=null;ch=true;}}
   if(ch){if(!store.get('gh-mig2'))store.set('gh-mig2',new Date().toISOString());DISC.save();}
@@ -79,3 +79,53 @@ const REALM=[[10,'삼류',1,0],[20,'이류',1.1,.05],[30,'일류',1.2,.1],
   [40,'절정',1.35,.2],[DMAXLV,'초절정',1.5,.3]];
 function realm(q){return REALM[q?rlmOf(q):3];}
 function maxHpOf(q,s){return Math.floor((100+jl(q,s).ch*15)*realm(q)[2]);}
+
+/* U02. 자질 ng와 장착 비용은 기존 값이다. 내공 연수는 전투 수치에 합치지 않는다. */
+const QI_LIMIT=[5,10,20,40,60],QI_MAX=QI_LIMIT.at(-1);
+const qiElements={...EL_N,...YY_N};
+const qiFamily=id=>SIM_DEF[id]?.yy||SIM_DEF[id]?.el||'none';
+const qiNeed=q=>canBreak(q)?QI_LIMIT[rlmOf(q)]:0;
+const qiCap=q=>QI_LIMIT[rlmOf(q)];
+const qiClash=(a,b)=>a==='yin'&&b==='yang'||a==='yang'&&b==='yin'||
+  !!GEN[a]&&(GEN[GEN[a]]===b||GEN[GEN[b]]===a);
+function qiInit(q,now=SNOW()){
+  if(q.qi)return q.qi;
+  return q.qi={years:0,at:now,lock:null,bonus:false};
+}
+// 임시 조정값. 입문 기준 10일, 상승·절세 속도 우대.
+const QI_TUNING={days:10,byGrade:[1,1.1,1.2],lockOnChoice:true};
+function qiRate(q){
+  const sim=SIM_DEF[q.eq?.si];
+  if(!sim||q.lv<SLOT_LV.sim)return 0;
+  return QI_MAX*QI_TUNING.byGrade[sim.gr]/(QI_TUNING.days*24);
+}
+function qiTick(q,now=SNOW()){
+  const v=qiInit(q,now);
+  if(now<=v.at)return v;
+  const hours=(now-v.at)/3600000;
+  v.at=now;
+  if(v.years<qiCap(q))v.years=Math.min(qiCap(q),v.years+hours*qiRate(q));
+  return v;
+}
+function qiLabel(q){
+  const v=qiTick(q),family=v.lock||qiFamily(q.eq?.si);
+  const amount=Math.floor(v.years*100)/100;
+  return '내공 '+amount+'년 · '+qiElements[family]+(v.lock?' (고정)':'')+
+    ' · 자연 상한 '+qiCap(q)+'년 · 하루 '+Number((24*qiRate(q)).toFixed(2))+'년';
+}
+function qiBlock(q,id){
+  const lock=q.qi?.lock;
+  if(id&&!SIM_DEF[id])return '심법 정보 없음';
+  if(id&&lock&&lock!==qiFamily(id))return qiElements[lock]+' 계열만 가능';
+  return '';
+}
+function qiEquip(q,id){
+  if(qiBlock(q,id))return false;
+  const v=qiTick(q);
+  if(QI_TUNING.lockOnChoice&&id&&id!=='tn'&&!v.lock)v.lock=qiFamily(id);
+  return true;
+}
+function qiConfirm(q,id,go,host){
+  if(!QI_TUNING.lockOnChoice||!id||id==='tn'||q.qi?.lock)return go();
+  mwAsk(q.n+'의 내공을 '+qiElements[qiFamily(id)]+' 계열로 고정할까요? 이후 같은 계열 심법만 장착할 수 있습니다.',go,host);
+}
