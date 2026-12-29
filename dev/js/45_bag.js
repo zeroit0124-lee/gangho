@@ -90,6 +90,9 @@ function matRows(){const S=SECT.load(),B=bagOf(S),box=el_('div','matList');
   const row=(ic,n,v)=>{const r=el_('div','matRow');r.append(itImg(ITIC[ic]),el_('span',null,n),el_('b',null,v));box.append(r);};
   row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));row('frag','비급 조각',fmt(ACC.scroll));
   if(B.map.n||B.map.h||B.map.N||B.map.H){row('map','장보도 조각','일반 '+B.map.n+'/5 · 상급 '+B.map.h+'/5');row('map','완성 장보도','일반 '+B.map.N+' · 상급 '+B.map.H);}
+  for(const k of ['N','H'])if(B.map[k]>0)box.append(btn_('svBtn',(k==='H'?'상급':'일반')+' 보물 찾기',()=>{
+    const lines=mapOpen(k);if(lines){mwRender();lobbyInfo();mwAsk(lines.join(' · '));}
+  }));
   return box;}
 function bagPanel(host,q,redraw){const B=bagOf();
   if(q){const row=el_('div','eqpRow'),e=eqpOf(q);
@@ -165,3 +168,37 @@ function qiUse(q,k,x=0,rnd=Math.random){
   return msg;
 }
 ITEM_ACTS.push((it,q)=>qiItems[it.k]&&q?{n:q.n+'에게 사용',run:()=>qiUse(q,it.k,it.x|0)}:null);
+
+// 장보도 전용 상급 영약 확률·등급 구분은 임시값이다.
+const MAP_CFG={pieces:5,high:4,elixir:[.05,.1],rate:[.03,.15,.3],step:.05};
+function mapDrops(rnd=Math.random){
+  const m=bagOf().map,small=G.grade>=MAP_CFG.high?'h':'n',whole=small.toUpperCase();
+  let count=0;
+  [G.elites,Math.max(0,G.bosses-Number(G.clear)),Number(G.clear)].forEach((n,i)=>{
+    for(let j=0;j<n;j++)if(rnd()<MAP_CFG.rate[i]+MAP_CFG.step*(G.grade-1))count++;
+  });
+  m[small]+=count;m[whole]+=Math.floor(m[small]/MAP_CFG.pieces);m[small]%=MAP_CFG.pieces;
+  SECT.save();return count;
+}
+function mapOpen(k,rnd=Math.random){
+  const m=bagOf().map;
+  if(!['N','H'].includes(k)||!(m[k]>0))return null;
+  m[k]--;
+  const high=k==='H',gold=(50000+Math.floor(rnd()*100001))*(high?2:1),lines=['은자 +'+fmt(gold)];
+  store.set('gh-gold',String(ACC.gold+gold));rlGold('map',gold);
+  const ids=libTargets().filter(id=>mugGr(MUG[id])===2);
+  if(ids.length&&rnd()<(high?.5:.3)){
+    const id=ids[Math.floor(rnd()*ids.length)],n=1+Math.floor(rnd()*3),ref=MUG[id].ref;
+    const f=ref?MG.load().frag:DISC.load().frag;
+    f[ref||id]=(f[ref||id]||0)+n;
+    if(ref)MG.save();else DISC.save();
+    lines.push(MUG[id].n+' 조각 +'+n);
+  }
+  if(rnd()<.05){store.set('gh-geum',String(ACC.geum+10));lines.push('금자 +10');}
+  if(rnd()<MAP_CFG.elixir[Number(high)]){
+    const els=Object.keys(qiElements),id=qiItem(3,els[Math.floor(rnd()*els.length)]);
+    const to=bagGive({t:'cs',k:id,n:1,x:0});
+    lines.push(CSM[id].n+(to==='mail'?' (우편)':''));
+  }
+  SECT.save();return lines;
+}

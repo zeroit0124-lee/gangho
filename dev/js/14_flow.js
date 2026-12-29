@@ -32,7 +32,7 @@ function runReward(rec){
   store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+xgain(rec.score)));SND.sfx('sfx_reward');rlGold('run',gg);
   const g=runGrowth(),box=$('#oreward'),END=runEnd();box.textContent='';
   const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';if(label.length>5||String(val).length>14)e.className='wide';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
-  cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+fmt(sc));
+  const maps=mapDrops();if(maps)cell('장보도 조각','+'+maps);cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+fmt(sc));
   for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
   if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
   for(const [a,b] of END)cell(a,b);
