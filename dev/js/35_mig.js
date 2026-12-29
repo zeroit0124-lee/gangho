@@ -20,7 +20,7 @@ function migQ(q,L,prev){
   const mv=lx.includes('hy')?'hy':(prev&&prev.mv&&prev.mv!=='hy'?prev.mv:'csb');
   const si=(prev&&ps&&ls===ps[2])?prev.si:(SIM_DEF[ls]?ls:'tn');
   if(!q.pf){q.pf={};const n=Math.min(6,Math.floor((q.lv||1)/5));for(const id of [lm,...lx,ls])if(MUG[id])q.pf[id]=n;}
-  q.eq=legacyMirror({v:2,cs,ex,si,mv,ult:null,bj:(prev&&prev.bj)||null});}
+  q.eq=legacyMirror({v:2,cs,ex,si,mv,aura:prev?.aura,secrets:prev?.secrets,ult:null,bj:(prev&&prev.bj)||null});}
 function migSafe(q,L,prev){try{migQ(q,L,prev);}catch(e){console.error(e);window.__migErr=1;q.eq=newEq('sword');q.pf=q.pf||{};}}
 /* 옛 화면(거울만 고침)에서 바뀐 장착을 따라간다 */
 function syncMirror(d){let ch=false;for(const q of d.list)if(q.eq&&q.eq.v===2&&q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}return ch;}

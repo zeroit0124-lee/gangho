@@ -4,7 +4,7 @@ const RNG_D=320*RS_R;                          // 암기 조준 거리
 const GR=['입문','상승','절세'];
 const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
 const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
-const SLOT_LV={cs:[1,1,10,20,30],ex:5,sim:5,mv:1,ult:25,bj:41};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
+const SLOT_LV={cs:[1,10,20,30,40],ex:5,sim:5,mv:1,ult:30,bj:41};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
 const BJ_RLM=4,BJ_MSG='비전 칸은 초절정에 열립니다 (준비 중)';   // 비전 칸: 초절정(rlm 4, 경지 개편 때 열림). 무공 목록과 얻는 법은 2c
 const LVM=[1,1.25,1.5],SIM_LVM=[1,1.5,2],MV_CDM=[1,.9,.8];
 const DASHCD=4,DASH_T=0.18,DASH_POST=0.12;
@@ -57,6 +57,12 @@ const EX_DEF={ycg:{gr:0},cps:{gr:0},gj:{gr:1}};
 const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},dsm:{gr:2}};
 
 /* MUG(31_disc) 확장. OLD_IDS = 옛 클라이언트가 아는 id (저장 거울에 넣어도 되는 것) */
+// 미정 초식 이름·수치와 개방 레벨은 임시 조정값이다.
+const SETS={sj:['삼재검법','sj','sx','tsap'],ny:['낙엽검법','ny','leaf'],mh:['매화검법','mh','bud']};
+const setOf=id=>Object.keys(SETS).find(k=>SETS[k].slice(1).includes(id))||id;
+const EXTRA_CS={sx:['선인지로','sj','thrust',38,3],tsap:['태산압정','sj','quake',55,5],
+  leaf:['낙엽비화','ny','qi',42,3],bud:['매화산개','mh','quake',48,4]};
+const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
 const OLD_IDS=new Set(Object.keys(MUG));
 function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
   const gr=g.createRadialGradient(48,40,6,48,48,60);gr.addColorStop(0,'#3a3226');gr.addColorStop(1,'#120f0b');g.fillStyle=gr;g.fillRect(0,0,96,96);
@@ -66,6 +72,15 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
   for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
   for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
+  MUG.sj.n='횡소천군';MUG.ny.n='낙엽검기';MUG.mh.n='매화검기';
+  CS_DEF.iyc.common=true;
+  for(const [id,[n,base,mot,dmg,cd]] of Object.entries(EXTRA_CS)){
+    const d=CS_DEF[base];
+    CS_DEF[id]=csd('sword',d.gr,d.el,d.yy,'atk','new',null,mot,0,dmg,cd,'area');
+    add(id,'cs',d.gr,n,n[0],'#ffe27a',SETS[base][0]+' · '+(mot==='quake'?'주변 공격':'전방 공격'),MUG[base].ic||'mi_SW01','sword');
+  }
+  add('aura','aura',0,'강기','罡','#ffe27a','내공 속성의 심법 효과를 강화한다','mi_IN01');
+  MUG.aura.g=0;
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
   add('syg','cs',2,'소요검','逍','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주공격','mi_SW04','sword');
@@ -91,6 +106,10 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('dsm','mv',2,'답설무흔','雪','#e6f3ff','경공 재사용 -40% · 끝나면 주변 적 경직','mi_dsm');
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
+  for(const [id,[n,source]] of Object.entries(SECRET)){
+    add(id,'secret',2,n,n[0],'#ffe27a',MUG[source].n+' S · 장경각 연구','mi_IN02');
+    MUG[id].cost=0;
+  }
   set('hw',{d:'판 안 공격력 +10%'});
   set('tc',{d:'받는 피해 -10% · 공격 간격 -8%'});
   set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});

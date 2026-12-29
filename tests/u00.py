@@ -9,6 +9,13 @@ from playwright.sync_api import sync_playwright
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self' data: blob:; connect-src 'self'; "
+                         "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
+        self.send_header("Cache-Control", "max-age=1800")
+        super().end_headers()
+
     def log_message(self, *args):
         pass
 
@@ -18,16 +25,11 @@ def check(browser, url, width, height):
     context = browser.new_context(viewport=dict(width=width, height=height),
                                   service_workers="block")
 
-    def isolate(route):
-        if route.request.url.startswith(url + "dev/") and route.request.method == "GET":
-            return route.continue_()
-        # The game imports Google Fonts. Keep the browser offline with fallback fonts.
-        if route.request.url.startswith("https://fonts.googleapis.com/css2?") and route.request.resource_type == "stylesheet":
-            return route.abort()
-        errors.append(route.request.url)
-        route.abort()
+    def inspect(request):
+        if not request.url.startswith((url + "dev/", "data:", "blob:", "https://fonts.googleapis.com/css2?")):
+            errors.append(request.url)
 
-    context.route("**/*", isolate)
+    context.on("request", inspect)
     page = context.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
@@ -36,6 +38,7 @@ def check(browser, url, width, height):
             if (!(key in localStorage)) localStorage.setItem(key,'sentinel');
     """)
     page.goto(url + "dev/?test=1")
+    assert not errors, errors[:6]
     assert page.evaluate("window.__t.GH_DEV()")
     page.evaluate("""() => {
         const {DISC,store}=window.__t;
@@ -48,12 +51,13 @@ def check(browser, url, width, height):
     page.reload()
     page.wait_for_timeout(1500)
     assert page.evaluate("window.__t.DISC.load().frag.iyc") == 17
-    page.evaluate(Path(__file__).with_name("u01.js").read_text())
-    page.evaluate(Path(__file__).with_name("u02.js").read_text())
+    for case in sorted(Path(__file__).parent.glob("u[0-9][0-9].js")):
+        page.evaluate(case.read_text())
     page.reload()
     assert page.evaluate("""() => {const t=window.__t,q=t.DISC.load().list.at(-1);return q.lv===50 && t.jl(q).gn===18 && t.talents(q)[0]==="sword2" && q.pt===1}""")
     assert page.evaluate("window.__t.DISC.load().list[0].inherited === 'iron'")
     assert page.evaluate("window.__t.DISC.load().list[0].qi.years===60")
+    assert page.evaluate("window.__t.DISC.load().list.at(-1).eq.aura==='aura'")
     page.evaluate("window.__t.startGame()")
     assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
     assert page.evaluate("""['gh-mg2','gh-sect2','gh-pin','gh-soff'].every(

@@ -15,7 +15,7 @@ function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
     S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
-  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||d.w!==w||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
+  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
@@ -102,7 +102,7 @@ function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
 
 /* ---------- 판 끝 성장: 장문인·호법으로 세운 제자만 경험치·숙련 (기본 호법은 협객 경험치만) ---------- */
-function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,o.sim?e.si:null,e.mv];
+function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,rlmOf(q)>=3?e.aura:null,o.sim?e.si:null,e.mv];
   return [...new Set(ids.filter(id=>id&&MUG[id]&&DISC.own(id)))];}
 function pfAdd(q,v){q.pf=q.pf||{};for(const id of eqOpenIds(q))q.pf[id]=(q.pf[id]||0)+v*pfMul(q,id);}
 function runGrowth(){if(!P.ld||P.ld.who!=='head')return null;const q=P.ld.q;

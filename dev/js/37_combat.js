@@ -52,3 +52,17 @@ function dashFx(when){
     ring(P.x,P.y,10,R,.35,'#ffd36b');ring(P.x,P.y,6,R*.6,.25,'#c9a15a');G.shake=Math.max(G.shake,5);SND.sfx('sfx_monster_hit',{vol:.6,rate:.55});
     for(let i=0;i<14;i++){const a=i/14*6.283;part(P.x+Math.cos(a)*R*.5,P.y+14+Math.sin(a)*R*.3,Math.cos(a)*90,Math.sin(a)*50-30,.4,'#c9a15a',3);}}
   if(when==='end'&&P.dsm){const R=100*RS;query(P.x,P.y,R,tmp);for(const e of tmp){if(e.dead||e.reaper||ET[e.t].boss||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;e.stun=Math.max(e.stun||0,0.5*P.dsm*(ET[e.t].elite?.5:1));}ring(P.x,P.y,10,R,.35,'#e6f3ff');}}
+
+// 기존 검기 투사체와 땅울림 범위 판정을 사용한다.
+for(const id of Object.keys(EXTRA_CS))CSF[id]=S=>{
+  const d=S.def,hit=d.dmg*atkMul(),r=95*RS*S.m.area;
+  if(d.mot==='quake'){
+    query(P.x,P.y,r,tmp);
+    for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=r+e.r)
+      damage(e,hit,0,0,0,false,false,false,S);
+    ring(P.x,P.y,5,r,.3,id==='bud'?'#ff9ac0':'#ffd36b');
+  }else{
+    const a=aimAng();
+    G.np.push({x:P.x,y:P.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.6,r:12*S.m.area,pierce:999,dmg:hit,hits:[],sh:'qi',src:S});
+  }
+};

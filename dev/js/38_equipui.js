@@ -1,18 +1,18 @@
 /* ---------- 1단계: 무공 10칸 그리기 · 무공 고르기 · 비급 구매 ---------- */
-const SLOT_N=['주공격','초식1','초식2','초식3','초식4','외공','심법','경공','필살기','비전'];
-const SLOT_KEY=[null,null,null,null,null,'ex','si','mv','ult','bj'];
+const SLOT_N=['초식1','초식2','초식3','초식4','초식5','외공','심법','경공','필살기','강기',...Array.from({length:5},(_,i)=>'비전'+(i+1))];
+const SLOT_KEY=[null,null,null,null,null,'ex','si','mv','ult','aura'];
 let eqSel=null,eqSlot=null,eqFilter='all';
 const el_=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const btn_=(cls,text,fn)=>{const b=el_('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
-const slotId=(E,i)=>i===9?E.bj||null:i<5?E.cs[i]||null:i===8?null:E[SLOT_KEY[i]];
+const slotId=(E,i)=>i>=10?E.secrets?.[i-10]||null:i<5?E.cs[i]||null:i===8?null:E[SLOT_KEY[i]];
 /* 필살기: 주공격 무기로 정해진다 (ANSWERS 12/27 18:56). 새 필살기가 생기면 여기서 고른다 */
 const ultOf=w=>w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:ULTN.dang[0],d:ULTN.dang[1],ic:'sk_ultd2'};
-const slotLv=i=>i<5?SLOT_LV.cs[i]:i===5?SLOT_LV.ex:i===6?SLOT_LV.sim:i===8?SLOT_LV.ult:i===9?SLOT_LV.bj:1;
+const slotLv=i=>i<5?SLOT_LV.cs[i]:i===5?SLOT_LV.ex:i===6?SLOT_LV.sim:i===8?SLOT_LV.ult:i===9?31:i>=10?SLOT_LV.bj:1;
 const bjOpen=q=>!!q&&(q.lv>=SLOT_LV.bj||(q.rlm|0)>=BJ_RLM);
 /* 10칸 격자(윗줄 공격 5칸, 아랫줄 5칸). 비전 칸은 누르면 안내만(2a 에는 장착할 것이 없음). o = {q(제자, 호법이면 null), E(장착), sel(고른 칸), pick(칸 누름; 없으면 보기만), src(숙련 배지 누름)} */
 function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL_OPEN;
-  for(let i=0;i<10;i++){const bj=i===9,id=slotId(o.E,i),lock=i<5?!open.cs[i]:i===5?!open.ex:i===6?!open.sim:i===8?!open.ult:bj?!bjOpen(q):false;
-    const b=btn_('eqSlot'+(lock?' lock':'')+(o.sel===i?' sel':''),null,bj?()=>devToast('',BJ_MSG):o.pick?()=>o.pick(i):null);if(!o.pick&&!bj)b.disabled=true;if(o.sel!=null)b.setAttribute('aria-pressed',String(o.sel===i));
+  for(let i=0;i<SLOT_N.length;i++){const bj=i>=10,id=slotId(o.E,i),lock=i<5?!open.cs[i]:i===5?!open.ex:i===6?!open.sim:i===8?!open.ult:bj?!bjOpen(q):i===9&&rlmOf(q||{lv:31})<3;
+    const b=btn_('eqSlot'+(lock?' lock':'')+(o.sel===i?' sel':''),null,lock?()=>devToast('',bj?'초절정 필요':'개방 Lv'+slotLv(i)):o.pick?()=>o.pick(i):null);if(!o.pick)b.disabled=true;if(o.sel!=null)b.setAttribute('aria-pressed',String(o.sel===i));
     b.append(el_('small',null,SLOT_N[i]));
     let name,full;
     if(lock){const im=el_('img','eqLockImg');im.alt='';im.src='assets/ui_slot_locked.webp';b.append(im);name=id?MUG[id].n:'';}
@@ -26,12 +26,17 @@ function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL
 /* 칸에 넣을 수 있는 것: {id, own, r} (id null = 비우기) */
 function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
   if(i===0)ids=[...MAIN_OF.sword,...MAIN_OF.dagger];
-  else if(i<5)ids=Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&CS_DEF[k].role!=='main');
-  else if(i===5)ids=Object.keys(EX_DEF);else if(i===6)ids=Object.keys(SIM_DEF);else if(i===7)ids=Object.keys(MV_DEF);else return[];
+  else if(i<5)ids=Object.keys(CS_DEF).filter(k=>(CS_DEF[k].w===w||CS_DEF[k].common)&&CS_DEF[k].role!=='main');
+  else if(i===5)ids=Object.keys(EX_DEF);else if(i===6)ids=Object.keys(SIM_DEF);else if(i===7)ids=Object.keys(MV_DEF);else if(i===9)ids=['aura'];else if(i>=10)ids=Object.keys(SECRET).filter(k=>DISC.own(k));else return[];
   return ids.filter(k=>MUG[k]).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
 /* 새 장착표(저장 전). 다른 칸에 있으면 맞바꿈 */
 function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
-  if(i>=5)E[SLOT_KEY[i]]=id;
+  if(i>=10){
+    E.secrets=E.secrets||Array(5).fill(null);
+    const j=id?E.secrets.indexOf(id):-1;
+    if(j>=0)E.secrets[j]=E.secrets[i-10];
+    E.secrets[i-10]=id;
+  }else if(i>=5)E[SLOT_KEY[i]]=id;
   else if(i===0){const w=CS_DEF[id].w;if(w!==eqWeapon(E))E.cs=[id,null,null,null,null];else E.cs[0]=id;}
   else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
   return E;}
@@ -72,19 +77,19 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   if(eqFilter==='el')list=list.filter(c=>bonus(c.id)>0);
   if(eqFilter==='pf')list.sort((a,b)=>b.r-a.r);if(eqFilter==='gr')list.sort((a,b)=>(MUG[b.id].gr||0)-(MUG[a.id].gr||0));
   list.sort((a,b)=>b.own-a.own);
-  if(i===5||i===6)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
+  if(i===5||i===6||i>=9)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
   const cur=slotId(E,i);
   if(eqSel===undefined||!list.some(c=>c.id===eqSel))eqSel=list.some(c=>c.id===cur)?cur:(list[0]?list[0].id:null);
   const title=el_('h4','eqTitle',SLOT_N[i]+' 칸에 넣을 무공');title.append(el_('small',null,i===0?' 무기가 정해집니다':i<5?' '+(eqWeapon(E)==='sword'?'검':'암기')+' 보조 초식':''));host.append(title);
   {const chips=el_('div','eqChips');for(const [k,n] of [['all','전체'],['pf','숙련순'],['gr','등급순'],['el','속성 맞춤']]){const b=btn_('eqChip',n,()=>{eqFilter=k;redraw();});b.setAttribute('aria-pressed',String(eqFilter===k));chips.append(b);}host.append(chips);}
   const grid=el_('div','eqCands');
-  for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):E[SLOT_KEY[i]]===c.id);
+  for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):slotId(E,i)===c.id);
     const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own?' no':''),null,()=>{eqSel=c.id;redraw();});b.setAttribute('aria-pressed',String(c.id===eqSel));
     if(c.id){const im=el_('img');im.alt='';im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
       const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':bn>0?EL_N[CS_DEF[c.id].el]+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
     else{b.append(el_('i','eqNone','－'),el_('b',null,'비우기'));}
     grid.append(b);}
-  if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
+  if(i>=10)host.append(el_('p','mwNote','해당 무공 S 달성 후 장경각에서 연구한 비전을 장착합니다.'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
   host.append(grid);
   const sel=list.find(c=>c.id===eqSel);if(!sel)return;
   const bar=el_('div','eqInfo');if(sel.id){const im=el_('img');im.alt='';im.src=SKI[icOf(sel.id)];bar.append(im);}

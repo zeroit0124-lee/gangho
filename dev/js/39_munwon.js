@@ -15,7 +15,7 @@ let mwSub='mg';
 function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
   show('#mwM',true);mwRender();
-  const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 10칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
+  const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 15칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
 function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;mwPick=false;lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
@@ -112,12 +112,13 @@ function mwCodex(body){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role
   const group=(title,rows)=>{body.append(el_('h4','eqTitle',title));const g=el_('div','mwDex');for(const r of rows)g.append(r);body.append(g);};
   const row=(src,name,tag,desc)=>{const r=el_('div','mwDexRow'),im=el_('img');im.src=src;im.alt='';const t=el_('div'),b=el_('b',null,name);b.append(el_('small',null,' '+tag));t.append(b,el_('span',null,desc));r.append(im,t);return r;};
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
-  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&MUG[k]).map(k=>mu(k,CS_DEF[k].role==='main'?'주공격':'보조')));
+  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k]).map(k=>mu(k,SETS[setOf(k)]?.[0]||(CS_DEF[k].role==='main'?'주공격':'보조'))));
+  group('공통 초식',[mu('iyc')]);group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
   group('외공',Object.keys(EX_DEF).map(k=>mu(k)));group('심법',Object.keys(SIM_DEF).filter(k=>MUG[k]).map(k=>mu(k)));group('경공',Object.keys(MV_DEF).map(k=>mu(k)));
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   if(eqSlot!=null&&q){const top=el_('div','mwSubHead');top.append(btn_('mwBtn','‹ 상태창으로',()=>{eqSlot=null;mwRender();}),el_('b',null,'무공 설정 · '+q.n),el_('small',null,'Lv.'+q.lv+' · '+APT[q.apt||'beom']+' · 내공 '+DISC.ng(q)+'/'+DISC.ngMax(q)));body.append(top);
-    const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(el_('p','mwNote','장착 무공 10칸 · 칸을 누르면 바꿉니다'),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));
+    const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(el_('p','mwNote','장착 무공 15칸 · 칸을 누르면 바꿉니다'),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));
     equipPick(b,q,mwRender);d.append(a,b);body.append(d);return;}
   const d=el_('div','dual'),info=el_('div','mwCard mwInfo'),right=el_('div','mwCard');d.append(info,right);body.append(d);
   /* 정보 */
