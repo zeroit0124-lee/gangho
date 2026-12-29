@@ -38,7 +38,7 @@ var DISC={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(stor
       if(L.hwasan[3])d.own.iyc=1;if(L.hwasan[2])d.own.ygs=1;if(L.dang[2])d.own.gt=1;if(L.dang[3])d.own.md=1;if(L.dang[4])d.own.yb=1;this.d=d;this.save();}
     d.own=d.own||{};d.frag=d.frag||{};if(!d.list){d.list=[{id:1,n:'대제자',lv:1,exp:0,eq:d.eq||{main:'sj',ext:[],sim:'tn'},post:null}];d.cur=0;delete d.eq;}for(const q of d.list){if(!q.look&&window.DYEK)q.look={robe:DYEK.robe[(q.id|0)%7],hair:'blk'};q.st=q.st||{hp:0,ng:0,wu:0};q.pt=q.pt||0;if(q.eq)q.eq.ext=q.eq.ext||[];q.lv=q.lv||1;q.exp=q.exp||0;}if(!(d.cur<d.list.length))d.cur=0;this.d=d;if(typeof discMigrate==='function')discMigrate(d);return d;},
   save(){if(this.d&&typeof syncMirror==='function'&&this.d.ver===2)syncMirror(this.d);store.set('gh-mg2',packMg2(this.d));},
-  own(k){const m=MUG[k];if(!m)return false;if(m.g===0)return true;if(m.ref)return MG.unl(m.ref);return !!this.load().own[k];},
+  own(k){const m=MUG[k];if(!m)return false;if(m.g===0||this.load().own[k])return true;if(m.ref)return MG.unl(m.ref);return !!this.load().own[k];},
   use(){return !!this.load().use;},setUse(v){const d=this.load();if(!!d.use===!!v)return;d.use=v?1:0;this.save();},
   eq(){const q=this.cur();return q?q.eq:null;},cur(){const d=this.load();return d.list[d.cur]||null;},
   ngMax(q){q=q||this.cur();return q?7+q.lv+((q.st&&q.st.ng)|0):0;},line(){return eqWeapon(this.eq())==='sword'?'sword':'dagger';},body(){return this.line()==='sword'?'hwasan':'dang';},

@@ -37,7 +37,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   P.cdK/=1+(T.swift||0);
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
     S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
-    const set=setOf(S.id);
+    const set=setOf(S.id);if(who)S.out+=studyLevel(set)*LIB_TUNE.bonus;
     if(SETS[set]&&active.some(other=>other!==S&&setOf(other.id)===set))S.out+=cfg.pair;
     if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
     const count=active.filter(other=>other.mot===S.mot).length;

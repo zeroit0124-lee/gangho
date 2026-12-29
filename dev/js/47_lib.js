@@ -64,7 +64,7 @@ function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=shee
         const bt=btn_('svBtn libPf',null,()=>pick(()=>libPfStart(i,id,h)));bt.append(el_('span',null,durTxt(h*3600*libCut(q))),el_('span',null,'+'+pfTxt(pfGain(q,id,h))+'판'));bt.dataset.m=id;bt.dataset.h=h;r.append(bt);}
       list.append(r);}}
   box.append(list);}
-function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(el_('p','sd',UNLOCK_TXT.lib));if(!lv)return;
+function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(el_('p','sd',UNLOCK_TXT.lib));if(!lv)return;studyPanel(P_);
   const kr=el_('div','asgCells kyoRow');kr.append(cardSlot({t:'kyo',b:'lib',i:0},'교관',S.kyo.lib[0]&&libQ(S.kyo.lib[0].q)?['연구 시간 −'+Math.round(Math.min(1,jl(libQ(S.kyo.lib[0].q)).os/10)*20)+'%']:[]));
   P_.append(el_('div','sh','교관'),kr);
   const n=libN(S),L=libData(S),addr=[];for(let i=0;i<n;i++)addr.push({t:'lib',b:'lib',i});
@@ -79,3 +79,54 @@ function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(e
   for(const t of ts){const m=MUG[t],{got,need}=libHave(t),r=el_('div','srow libUnl'),b=el_('b',null,m.n+' ');b.append(el_('small',null,gradeName(t)+' · 조각 '+got+'/'+need+(m.ref?' (무공 탭에서 개방)':'')));r.append(b);
     if(!m.ref&&got>=need){const why=mgBlock(t),ub=btn_('svBtn red libUnlB',mgFragLabel(t,'해방'),()=>{if(!mgPay(t))return;SND.sfx('sfx_level_up');devToast('',m.n+' 해방! 내 제자 무공에서 장착하세요');sectRender();lobbyInfo();});ub.disabled=!!why;r.append(ub);}
     P_.append(r);}}
+
+// 임시 연구·강화 비용. 기존 비급 조각을 사용한다.
+const LIB_TUNE={research:5,step:5,max:5,bonus:.02};
+const libGroups=()=>[...new Set(Object.keys(CS_DEF).map(setOf))];
+const groupSkills=k=>SETS[k]?.slice(1)||[k];
+function studyOptions(k){
+  if(SECRET[k])return !DISC.own(k)&&DISC.load().list.some(q=>pfRank(q,SECRET[k][1])===4)?[k]:[];
+  if(!libGroups().includes(k))return [];
+  return groupSkills(k).filter(id=>!DISC.own(id));
+}
+const studyLevel=k=>DISC.load().study?.[k]||0;
+function study(k,upgrade=false,rnd=Math.random){
+  const D=DISC.load(),ids=studyOptions(k),level=studyLevel(k);
+  const cost=upgrade?(level+1)*LIB_TUNE.step:LIB_TUNE.research;
+  if(!SECT.load().lv.lib||ACC.scroll<cost)return null;
+  let id=k;
+  if(upgrade){
+    if(!libGroups().includes(k)||level>=LIB_TUNE.max||!groupSkills(k).some(x=>DISC.own(x)))return null;
+    D.study=D.study||{};D.study[k]=level+1;
+  }else{
+    if(!ids.length)return null;
+    id=ids[Math.floor(rnd()*ids.length)];
+    if(MUG[id].ref){const M=MG.load();M.frag[MUG[id].ref]=Math.max(M.frag[MUG[id].ref]||0,MGNEW[MUG[id].ref].need);MG.save();}
+    D.own[id]=1;
+  }
+  store.set('gh-scroll',String(ACC.scroll-cost));DISC.save();return id;
+}
+function studyPanel(host){
+  const sel=el_('select','svBtn'),line=el_('div','asgBtns'),desc=el_('p','sd');
+  for(const k of [...libGroups(),...Object.keys(SECRET)]){
+    const o=el_('option',null,SETS[k]?.[0]||MUG[k].n);o.value=k;sel.append(o);
+  }
+  const act=upgrade=>{
+    const id=study(sel.value,upgrade);
+    if(id){devToast('',upgrade?'강화 +'+studyLevel(id):MUG[id].n+' 습득');lobbyInfo();paint();}
+    else devToast('','연구 조건 또는 보유 조각을 확인하세요');
+  };
+  const get=btn_('svBtn red','',()=>act(false)),up=btn_('svBtn','',()=>act(true));
+  function paint(){
+    const k=sel.value,left=studyOptions(k),lv=studyLevel(k),known=groupSkills(k).some(id=>DISC.own(id));
+    desc.textContent='비급 조각 '+ACC.scroll+' · '+(SECRET[k]?MUG[k].d:'강화 +'+lv+' · 미습득 '+left.length);
+    get.textContent=left.length?'무작위 연구 · '+LIB_TUNE.research:known?'도감 보기':'S 숙련 필요';
+    get.disabled=!left.length&&!known;
+    get.onclick=null;
+    up.hidden=!!SECRET[k];up.disabled=!known||lv>=LIB_TUNE.max;up.textContent='강화 · '+((lv+1)*LIB_TUNE.step);
+  }
+  get.addEventListener('click',e=>{
+    if(!studyOptions(sel.value).length){e.stopImmediatePropagation();mwAsk(groupSkills(sel.value).map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));}
+  },true);
+  sel.onchange=paint;line.append(sel,get,up);host.append(el_('div','sh','무공 연구 · 강화'),line,desc);paint();
+}
