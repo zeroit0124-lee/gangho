@@ -1,21 +1,21 @@
 /* ---------- 2b 부상·치료·연단·소모품 (PLAN §2-6·§3-10, ANSWERS 08:10) ---------- */
 /* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·교관·장로·일꾼·연구는 유지 */
-const QUIT_HURT=.3,INJ_MS=3600000,HEAL_COST=1500,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
+const QUIT_HURT=.3,INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
 const injLeft=q=>q?Math.max(0,(q.inj||0)-SNOW()):0;
 const injWhy=q=>injLeft(q)>0?'부상 중':'';
 const mmss2=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-/* 지금 다치면 걸리는 시간: 1시간 × 의약당 레벨(60/45/30/20분) × (1 − 제자원 당주 체질 최대 30%) × (의약당 일꾼 신의 0.5) */
-function injMs(){const S=SECT.load(),L=S.lv.elix|0,d=dangQ('dorm');
-  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60:1)*(1-(d?Math.min(1,jl(d).ch/10)*.3:0))*(wkList('elix').some(q=>hasLife(q,'sinui'))?.5:1));}
+/* 지금 다치면 걸리는 시간: 1시간 × 의약당 레벨(60/45/30/20분) × (의약당 일꾼 신의 0.5) */
+function injMs(){const S=SECT.load(),L=S.lv.elix|0;
+  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60:1)*(wkList('elix').some(q=>hasLife(q,'sinui'))?.5:1));}
 /* 화면에 적는 부상 시간: 적용 함수 injMs() 그대로 */
 const injTxt=()=>durTxt(Math.round(injMs()/1000));
 function injure(q,why){if(!q)return;const S=SECT.load();q.inj=Math.max(q.inj||0,SNOW()+injMs());q.injWhy=why;
   const i=S.trn.indexOf(q.id);if(i>=0){S.trn[i]=null;if(q.post==='train')q.post=null;}SECT.save();DISC.save();}
 const injList=()=>DISC.load().list.filter(q=>injLeft(q)>0).sort((a,b)=>b.inj-a.inj);
-/* 치료: 치료약이 있으면 치료약, 없으면 의약당에서 은자 1,500 (횟수 제한 없음) */
-const healHow=()=>bagCount('chiryo')>0?'cure':(SECT.load().lv.elix|0)&&ACC.gold>=HEAL_COST?'gold':'';
+/* 치료: 치료약이 있으면 치료약, 없으면 의약당에서 금자 1 (횟수 제한 없음) */
+const healHow=()=>bagCount('chiryo')>0?'cure':(SECT.load().lv.elix|0)&&ACC.geum>=HEAL_COST?'geum':'';
 function healOne(q){if(!injLeft(q))return false;const how=healHow();if(!how)return false;
-  if(how==='cure')bagTake('chiryo');else{store.set('gh-gold',String(ACC.gold-HEAL_COST));rlGold('heal',-HEAL_COST);}
+  if(how==='cure')bagTake('chiryo');else{store.set('gh-geum',String(ACC.geum-HEAL_COST));}
   q.inj=0;SECT.save();DISC.save();return how;}
 function healAll(){let n=0;for(const q of injList())if(healOne(q))n++;return n;}
 /* 로비·결과 화면에서 부상 인물로 시작하려 할 때 */
@@ -69,15 +69,15 @@ function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop
 function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('p','sd',UNLOCK_TXT.elix));return;}
   const inj=injList(),E=elixData(),used=E.pots.filter(Boolean).length,tabs=el_('div','mbTabs');tabs.setAttribute('role','tablist');
   for(const [k,n] of [['heal','치료'],['brew','연단']]){const b=btn_('svBtn'+(medTab===k?' red':''),n,()=>{medTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(medTab===k));tabs.append(b);}
-  P_.append(tabs,el_('p','bdStat','부상 '+inj.length+'명 · 단로 '+used+'/'+potN()));
+  P_.append(tabs,el_('p','sd','부상 자동 회복 · 기본 60분 · 주화입마·절맥 제외'),el_('p','bdStat','부상 '+inj.length+'명 · 단로 '+used+'/'+potN()));
   if(medTab==='heal'){
     for(const q of inj){const r=el_('div','injRow'),t=el_('div','injTx');t.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+(INJ_WHY[q.injWhy]||'부상')),tmEl('small','injTime',q.inj,'부상 · 남은 '));
       const how=healHow(),b=btn_('svBtn red injGo',null,()=>{const h=healOne(q);if(!h)return;SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');sectRender();lobbyInfo();});
-      b.append(el_('span',null,'즉시 치료'),el_('small',null,how==='cure'?'치료약 1개':'은자 '+fmt(HEAL_COST)));b.disabled=!how;b.dataset.q=q.id;
+      b.append(el_('span',null,'즉시 치료'),el_('small',null,how==='cure'?'치료약 1개':'금자 '+fmt(HEAL_COST)));b.disabled=!how;b.dataset.q=q.id;
       r.append(gradeCard({k:'q',id:q.id},'sm',44,60),t,b);P_.append(r);}
     if(!inj.length)P_.append(el_('p','sd','부상 중인 제자가 없습니다'));
-    else{const cure=Math.min(bagCount('chiryo'),inj.length),gold=(inj.length-cure)*HEAL_COST,all=btn_('svBtn red injAll','모두 치료 · '+[cure?'치료약 '+cure:'',gold?'은자 '+fmt(gold):''].filter(Boolean).join(' + '),()=>{const n=healAll();if(!n)return;SND.sfx('sfx_reward');devToast('',n+'명 치료 완료');sectRender();lobbyInfo();});
-      all.disabled=!healHow();P_.append(all);}
+    else{const cure=Math.min(bagCount('chiryo'),inj.length),gold=(inj.length-cure)*HEAL_COST,all=btn_('svBtn red injAll','모두 치료 · '+[cure?'치료약 '+cure:'',gold?'금자 '+fmt(gold):''].filter(Boolean).join(' + '),()=>{const n=healAll();if(!n)return;SND.sfx('sfx_reward');devToast('',n+'명 치료 완료');sectRender();lobbyInfo();});
+      all.disabled=ACC.geum<gold;P_.append(all);}
     P_.append(el_('p','sd','치료약 '+bagCount('chiryo')+'개 · 있으면 치료약부터 씁니다'));}
   else{const g=el_('div','potGrid');
     for(let i=0;i<3;i++){const p=E.pots[i],open=i<potN();
