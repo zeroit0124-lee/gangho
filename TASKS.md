@@ -5,7 +5,7 @@
 | U00 | Codex | 완료 |
 | U01 | Codex | 완료 |
 | U02 | Codex | 완료 |
-| U03 | 미지정 | 대기 |
+| U03 | Codex | 진행 중 |
 | U04 | 미지정 | 대기 |
 | U05 | 미지정 | 대기 |
 | U06 | 미지정 | 대기 |
@@ -26,3 +26,5 @@
 U00 ChatGPT → Codex 인수 2026-12-29T13:34:27Z / dd35ee4 / TASKS, ROADMAP_V2, HANDOVER, CHANGELOG, TEST_REPORT, ARCHITECTURE, tests/u00.py. 열린 PR 없음.
 U01 07e8585 2026-12-29T14:10:02Z Codex / dev/js 내 성장·경지·재능 관련 모듈, tests, 진행 문서. 열린 PR 및 중복 작업 없음.
 U02 Codex f05587e 2026-12-29T14:23:09Z / dev/js 내 심법·내공·돌파·약품·저장 및 UI, tests, 진행 문서. 열린 PR 없음.
+
+U03 Codex 5d8bc18 2026-12-29T14:27:38.882938+00:00 U03 dev/js 무공 도감·슬롯·모집·저장 모듈. tests 및 진행 문서
