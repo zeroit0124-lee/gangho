@@ -37,14 +37,14 @@ function caveStart(id,h){sectTick();const S=SECT.load(),q=DISC.load().list.find(
   asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h)*3600000)});SECT.save();DISC.save();return true;}
 function caveCancel(id){const L=cave2(),i=L.findIndex(c=>c.q===id);if(i<0||SNOW()>=L[i].until)return false;L.splice(i,1);SECT.save();return true;}
 /* 출관과 성공한 수동 돌파를 합산한다. 취소와 실패는 제외한다. */
-function caveClaim(id){
+function caveClaim(id,rnd=Math.random){
   const L=cave2(),i=L.findIndex(c=>c.q===id),c=L[i];
   if(!c||SNOW()<c.until)return null;
   const q=DISC.load().list.find(q=>q.id===id);L.splice(i,1);
   if(!q){SECT.save();return null;}
-  const pts=recordTraining(q),xp=CAVE_XPH*c.h,lv0=q.lv;
+  const evolved=caveEvolve(q,rnd),pts=recordTraining(q),xp=CAVE_XPH*c.h,lv0=q.lv;
   q.pc=(q.pc|0)+1;discGain(q,xp);SECT.save();DISC.save();
-  return{q,pts,xp:xgain(xp),lv0};
+  return{q,evolved,pts,xp:xgain(xp),lv0};
 }
 
 /* ---------- 돌파 ---------- */
@@ -100,7 +100,7 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P
   for(const c of cave2()){const q=D.list.find(q=>q.id===c.q);if(!q)continue;const done=now>=c.until;
     const x=card(q,done?el_('small','done','출관!'):tmEl('small',null,c.until,'남은 '),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
     if(!done)x.append(rushBtn(c,q.n+' · 폐관 '+c.h+'시간 과정','시간만 줄입니다. 깨달음 진행·경험치·폐관 횟수 1회 사용은 그대로입니다'));
-    x.append(done?btn_('svBtn red caveGet','깨달음 받기',()=>{const o=caveClaim(c.q);if(!o)return;SND.sfx('sfx_level_up');devToast('',o.q.n+' 출관! 깨달음 +'+o.pts+' · 경험치 +'+fmt(o.xp));re();if(o.q.pt>0&&gkRoom(o.q))gkAsk(o.q,$('#sectM'),re);})
+    x.append(done?btn_('svBtn red caveGet','깨달음 받기',()=>{const o=caveClaim(c.q);if(!o)return;SND.sfx('sfx_level_up');devToast('',o.q.n+' 출관! 깨달음 +'+o.pts+' · 경험치 +'+fmt(o.xp)+(o.evolved?' · '+LIFE_DEF[o.evolved]+' 진화':''));re();if(o.q.pt>0&&gkRoom(o.q))gkAsk(o.q,$('#sectM'),re);})
       :btn_('svBtn caveStop','취소 · 보상 없음',()=>{const d=dlgBox($('#sectM'),'폐관 취소');d.c.append(el_('p',null,'보상이 없습니다'),el_('p','dlgSmall','깨달음·경험치를 받지 못합니다'),el_('p','dlgSmall','폐관 횟수는 줄지 않습니다'));
         d.btns(btn_('sbtn sub','계속 폐관',d.close),btn_('sbtn gold','취소하기',()=>{caveCancel(c.q);d.close();re();}));}));}
   for(const q of caveOld()){const done=now>=q.mis.until,x=card(q,done?el_('small','done','출관!'):tmEl('small',null,q.mis.until,'남은 '));
@@ -122,3 +122,13 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P
   if(!brk.length)B.append(el_('p','sd','레벨 20·30·40에 닿은 제자가 여기에 나타납니다.'));
   B.append(el_('p','sd','실패하면 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤에 다시 시도할 수 있습니다'));
   const ins=el_('div','trnGrid'),a={t:'kyo',b:'cave',i:0},id=asgGet(a),m=id!=null&&D.list.find(q=>q.id===id);ins.append(cardSlot(a,'교관',m?['돌파 +'+Math.round(Math.min(1,jl(m).ch/10)*15)+'%p']:[]));B.append(el_('div','sh','교관 (체질)'),ins);}
+
+// 폐관 1회에 성장형 무기 재능은 최대 한 단계만 진화한다. 확률은 초안이다.
+const CAVE_EVOLVE=[.1,.05];
+function caveEvolve(q,rnd=Math.random){
+  const keys=talents(q).filter(k=>TAL_LINES[talFamily(k)]?.at(-1)!==k&&TAL_LINES[talFamily(k)]);
+  if(!keys.length)return null;
+  const k=keys.length===1?keys[0]:keys[Math.floor(rnd()*keys.length)];
+  const line=TAL_LINES[talFamily(k)],i=line.indexOf(k);
+  return rnd()<CAVE_EVOLVE[i]&&advanceTalent(q,k)?line[i+1]:null;
+}
