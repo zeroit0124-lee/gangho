@@ -10,3 +10,4 @@
 - sj/sx/tsap은 mi_SW01 (9516e748cd56.webp 128×128 RGB), leaf/bud는 부모 아이콘 또는 mi_SW01 대체. aura/shield/reflect/swiftStep/edge/rain은 mi_IN01/02 임시 (ed5d76575bc8.webp 참조). 심법 12개는 기존 SKI 유지. 신규 전용 아이콘 미제작.
 - qi_1/2/3_{속성}은 64a2c0c9f1f6/322f05c056fb/93c35a5c1a62.webp (160×160 RGBA) 임시 재사용. 42_bdef combatNames의 sword1~3, dagger1~3 및 고정형 12개는 텍스트 칩 유지. 전용 128×128 투명 PNG 필요.
 - 신규 초식은 G.np 검기 및 ring 이펙트를 재사용. 전용 강기·비전·필살기 시트는 미제작. 기존 FXI/FXC 시트의 180×180, 256×256 프레임 참조.
+U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/금선 임시 레이어. 독립 남녀 얼굴·머리 앞뒤·의복 원화 및 사망 동작의 별도 파츠는 미제작.

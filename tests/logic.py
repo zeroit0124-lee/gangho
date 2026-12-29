@@ -12,7 +12,7 @@ with sync_playwright() as p:
   page=b.new_page(viewport=dict(width=w,height=h))
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html') if r.request.resource_type=='document' else r.abort())
+  page.route("**/*",lambda r:r.fulfill(body=html,content_type="text/html") if r.request.resource_type=="document" else r.abort())
   page.add_init_script("window.requestAnimationFrame=()=>0;window.Image=class {set src(v){} };")
   page.goto('http://localhost/dev/?test=1',wait_until='domcontentloaded')
   assert not errors,errors[:4]
@@ -20,6 +20,7 @@ with sync_playwright() as p:
    page.evaluate(case.read_text())
   page.reload(wait_until='domcontentloaded')
   assert page.evaluate('window.__t.DISC.load().list.some(q=>q.lv===50)')
+  assert page.evaluate("window.__t.DISC.load().list[0].look.hairShape==='bun'")
   assert not errors,errors[:4]
   print(w,'logic PASS',flush=True)
   page.close()

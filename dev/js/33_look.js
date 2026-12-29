@@ -11,7 +11,41 @@ function dyeCanvas(src,body,look){const w=src.width,h=src.height,c=document.crea
     let t=-1,A,B;if(v<.33&&y/h<.62){t=Math.min(1,v/.33);A=h0;B=h1;}
     else if(body==='hwasan'?(sa<.3&&v>.45):(hu>=220&&hu<=325&&v>=.17)){t=body==='hwasan'?Math.min(1,(v-.45)/.55):Math.min(1,(v-.17)/.5);A=r0;B=r1;}
     if(t<0)continue;d[i]=A[0]+(B[0]-A[0])*t;d[i+1]=A[1]+(B[1]-A[1])*t;d[i+2]=A[2]+(B[2]-A[2])*t;}
-  g.putImageData(id,0,0);return c;}
+  g.putImageData(id,0,0);
+  applyLookParts(g,src.pose,body,look);
+  return c;}
+/* 원본 얼굴과 동작을 보존한다. 머리 장식과 겉옷은 프레임의 기존 픽셀 위에 합성한다. */
+function applyLookParts(g,pose,body,look){
+  if(!look.hairShape&&!look.robeShape)return;
+  const h=body==='hwasan',w=g.canvas.width;
+  const {nm='idle',c=0,flip=false}=pose||{};
+  if(nm==='death'&&c>0)return;
+  const shift=h?{dash:[0,4,9],atk:[0,4,9,12,12,8],fin:[0,4,9,10,9,11]}:
+    {dash:[0,3,6,6],run:[6,6,6,6,6],atk:[0,3,6,5,3]};
+  const dx=shift[nm]?.[c]||0;
+  g.save();
+  if(flip){g.translate(w,0);g.scale(-1,1);}
+  g.translate((h?39:36)+dx,10+Math.round(dx*.7));
+  const hair=DYE.hair[look.hair]||DYE.hair.blk,robe=DYE.robe[look.robe]||DYE.robe.blue;
+  const pixel=(x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(x,y,a,b);};
+  if(look.hairShape==='bun'){
+    pixel(-7,-9,9,9,'#191224');pixel(-9,-7,13,5,hair[1]);pixel(-6,-8,7,2,hair[2]);
+    pixel(-7,-2,10,2,'#e6b663');pixel(-4,-2,3,1,'#fff3bd');
+  }else if(look.hairShape==='tail'){
+    for(let i=0;i<15;i++){const y=Math.round(i*i/22)-4;
+      pixel(-4-i,y,2,5,hair[1]);pixel(-4-i,y+1,2,1,hair[2]);}
+    pixel(-6,-4,3,6,'#ddb870');
+  }
+  if(look.robeShape){
+    g.globalCompositeOperation='source-atop';
+    const cape=look.robeShape==='cape';
+    for(let i=0;i<17;i++){
+      const x=(cape?-7:-2)-Math.floor(i*(cape?.6:.35));
+      pixel(x,24+i,cape?8:4,1,robe[1]);pixel(x+1,24+i,1,1,robe[2]);
+      pixel(x+(cape?7:3),24+i,1,1,'#e4bc76');
+    }
+  }
+  g.restore();}
 function buildDiscSpr(body,look){const S=PSPR[body];if(!S)return null;const o={w:S.w,h:S.h,ax:S.ax,ax2:S.ax2,oy:S.oy},memo=new Map();
   for(const k in S){const v=S[k];if(!Array.isArray(v))continue;o[k]=v.map(fr=>{if(memo.has(fr))return memo.get(fr);const z={n:dyeCanvas(fr.n,body,look),f:dyeCanvas(fr.f,body,look),wn:fr.wn,wf:fr.wf};memo.set(fr,z);return z;});}return o;}
 function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqWeapon(q.eq)==='sword'?'hwasan':'dang';const box=document.createElement('div');box.className='dlook';
@@ -21,7 +55,16 @@ function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqW
   const row=(lab,key)=>{const r=document.createElement('div');r.className='dlrow';const t=document.createElement('small');t.textContent=lab;r.append(t);
     for(const k of DYEK[key]){const b=document.createElement('button');b.className='ddye'+(q.look[key]===k?' on':'');b.style.background='linear-gradient(135deg,'+DYE[key][k][2]+','+DYE[key][k][1]+')';b.title=DYE[key][k][0];b.setAttribute('aria-label',lab+' '+DYE[key][k][0]);
       b.addEventListener('click',()=>{q.look[key]=k;DISC.save();SND.sfx('sfx_click');done?done():discUI();});r.append(b);}right.append(r);};
-  const tt=document.createElement('b');tt.textContent=q.n+' · '+(body==='hwasan'?'검객':'암기술사')+' 체형';right.append(tt);row('의복','robe');row('머리','hair');box.append(right);B.append(box);}
+  const tt=document.createElement('b');tt.textContent=q.n+' · '+(body==='hwasan'?'검객':'암기술사')+' 체형';right.append(tt);const shapes=(key,label,items)=>{
+    const line=el_('div','dlrow');line.append(el_('small',null,label));
+    for(const [id,name] of items){
+      const b=btn_('mwChip',name,()=>{q.look[key]=id;DISC.save();done?done():discUI();});
+      b.setAttribute('aria-pressed',String((q.look[key]||'')===id));line.append(b);
+    }
+    right.append(line);
+  };
+  shapes('hairShape','머리',[['','기본'],['bun','상투'],['tail','묶음']]);row('머리색','hair');
+  shapes('robeShape','의복',[['','기본'],['cape','망토'],['trim','금선']]);row('의복색','robe');box.append(right);B.append(box);}
 let mgSect='hwasan';
 function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.gold);$('#mgGeum').textContent=fmt(ACC.geum);$('#mgScroll').textContent=fmt(ACC.scroll);
   document.querySelectorAll('.mgtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));if(s==='disc'){discUI();return;}
