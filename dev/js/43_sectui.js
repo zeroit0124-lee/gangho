@@ -191,8 +191,8 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   }
   if(k==='main')bodyMain(body);else if(k==='inn'){body.classList.add('rcWrap');bodyInn(body);}else if(k==='dorm')bodyDorm(body);else if(k==='train')bodyTrain(body);else if(k==='bank')bodyBank(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='cave')bodyCave(body);else if(k==='lib')bodyLib(body);else if(k==='pyo')bodyPyo(body);else if(k==='mine'||k==='herb')bodyProd(body,k);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
 /* ---------- 부품 A: 카드 칸 · 후보 시트 ---------- */
-/* 장문전 당주 효과 글. 없으면 '' */
-const mainDangTxt=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+'%':'',hasLife(q,'gyeongse')?'생산 +'+GYE_UP*100+'%':''].filter(Boolean).join(' · ');
+/* 장문인 재능으로 적용 중인 장문전 효과 */
+const headBonusText=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+'%':'',hasLife(q,'gyeongse')?'생산 +'+GYE_UP*100+'%':''].filter(Boolean).join(' · ');
 const lifeTxt=q=>talents(q).map(k=>LIFE_DEF[k]).join('·');
 function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q);
   if(a.t==='trn'){const left=pfLeft(q),B=trainBonus(q);return[left===null?'숙련 모두 S':'다음 숙련까지 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',[B.f?KYO_F[B.f]+' +'+Math.round(B.fv*100)+'%':'',B.base?'기본 +'+Math.round(B.base*100)+'%':''].filter(Boolean).join(' · '),[tal,life].filter(Boolean).join(' · ')];}
@@ -201,7 +201,7 @@ function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q
   if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='dep'&&a.b==='cave')return ['부관 · 50%','돌파 +'+pct(Math.min(1,jl(q).ch/10)*7.5)+'%p'];
   if(a.t==='dep')return ['부관 · 50%','효율 +'+Math.round(officerEff(q,a.b)*50)+'%'];if(a.t==='dang'){const ab=BDEF[a.b].ab,top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
-    return[(ab?JLN[ab]+' '+abOf(q,a.b)+' · +'+Math.round(Math.min(1,abOf(q,a.b)/10)*DANG_MAX*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':''):mainDangTxt(q)||'건축명장·경세지재가 아니면 효과 없음'),[tal,life].filter(Boolean).join(' · '),top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음'];}
+    return[(ab?JLN[ab]+' '+abOf(q,a.b)+' · +'+Math.round(Math.min(1,abOf(q,a.b)/10)*DANG_MAX*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':''):''),[tal,life].filter(Boolean).join(' · '),top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음'];}
   if(a.b==='cave')return['체질 '+jl(q).ch+' · 돌파 +'+Math.round(Math.min(1,jl(q).ch/10)*15)+'%p',[tal,life].filter(Boolean).join(' · ')];
   if(a.b==='lib')return['오성 '+jl(q).os+' · 연구 시간 −'+Math.round(Math.min(1,jl(q).os/10)*20)+'%',[tal,life].filter(Boolean).join(' · ')];
   const f=fieldBest(q,a.f);return['오성 '+jl(q).os,[tal,life].filter(Boolean).join(' · '),f.id?KYO_F[a.f]+' '+RANKN[f.r]:KYO_F[a.f]+' 숙련 없음'];}

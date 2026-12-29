@@ -66,3 +66,4 @@ U06 문파 정합성 Codex f985fcb 2026-12-29T21:41:08Z dev/js 문파 및 건물
 U10 Codex b60d4ed 2026-12-29T21:49:35Z 초빙 카드 표시·동작 검증 dev/index.html, dev/js/39_munwon.js, tests 및 진행 문서. 열린 PR 없음.
 U10 Codex 후보 초상화 대체·카드 상세 전환 수정 및 별도 클릭 검사 완료. iOS 실기기 미검증.
 U06 Codex f03150c 2026-12-29T21:55:17Z 장문전 직위 정리 dev/js 39·42·43·44, dev/index.html, tests 및 문서. 열린 PR 없음.
+U06 Codex 장문전 직위 중복 제거 및 저장 호환·임명 회귀 검사 완료.

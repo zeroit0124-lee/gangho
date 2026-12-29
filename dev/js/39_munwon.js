@@ -67,12 +67,12 @@ let mwPick=false,mwDexSub='mg';
 function mwRanked(){const sum=q=>eqOpenIds(q).reduce((n,id)=>n+pfRank(q,id),0);return DISC.load().list.slice().sort((a,b)=>b.lv-a.lv||sum(b)-sum(a));}
 /* 장문인으로 세울 수 없는 까닭 ('' = 가능) */
 const headBlock=q=>asgRole(q.id)?roleName(asgRole(q.id))+'입니다. 그 자리를 먼저 비워 주세요':DISC.guardSlot(q)?'호법으로 있습니다. 호법 자리를 먼저 바꿔 주세요':'';
-function mwAppoint(q){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}DISC.setHead(q.id);mwPick=false;SND.sfx('sfx_reward');mwRender();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');}
-function mwRecCard(q){const h=DISC.head()===q,g=DISC.guardSlot(q)||(!h&&asgRole(q.id)),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q));
+function mwAppoint(q,refresh=mwRender){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}DISC.setHead(q.id);mwPick=false;SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');}
+function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=DISC.guardSlot(q)||(!h&&asgRole(q.id)),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q,refresh));
   const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3),J=jl(q),si=q.eq.si;
   b.append(gradeCard({k:'q',id:q.id},'sm',44,60));
-  const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));if(g)nm.append(el_('em',null,'호법 중'));
-  b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 '+J.ng+' · 오성 '+J.os),el_('span',null,'특성 없음 · 심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
+  const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));if(g)nm.append(el_('em',null,DISC.guardSlot(q)?'호법 중':roleName(g)));
+  b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 '+J.ng+' · 오성 '+J.os),el_('span',null,'심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
 function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
   const d=el_('div','dual mwPos'),board=el_('div','mwCard'),seats=el_('div','mwSeats');d.append(board);body.append(d);
   const face=(p)=>gradeCard(p,'seat',72,90);
@@ -302,7 +302,7 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
 /* ---------- 호법 변경 ---------- */
 let gdSlot='hwasan';
 function gdOpen(s){gdSlot=s;show('#gdM',true);gdRender();}
-function gdDone(){show('#gdM',false);lobbyInfo();if($('#mwM').classList.contains('on'))mwRender();}
+function gdDone(){show('#gdM',false);lobbyInfo();if($('#mwM').classList.contains('on'))mwRender();else if($('#sectM').classList.contains('on'))sectRender();}
 function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',p=q?{k:'q',id:q.id}:{k:'hero',s};
   const b=btn_('mwRec gdRec'+(cur?' sel':why?' off':''),null,()=>{if(!DISC.setGuard(s,q))return;SND.sfx('sfx_reward');gdDone();devToast('',(q?q.n:HERO_N[s])+' 호법 임명');});
   if(why)b.disabled=true;b.append(gradeCard(p,'sm',44,60));
@@ -311,7 +311,7 @@ function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',
   if(q){const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3);
     b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 '+top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('small',null,APT[q.apt||'beom']+' · '+mwState(q)));}
   else b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 없음 · 고정 무공'),el_('small',null,'기본 호법'));return b;}
-/* 호법 변경은 문원 › 직위의 [변경]에서만 연다(로비 3칸은 누르면 바로 출전) */
+/* 호법 변경은 문원과 장문전 직위에서 연다(로비 3칸은 누르면 바로 출전) */
 function gdRender(){const host=$('#gdBody'),s=gdSlot,q=DISC.guard(s),slot=(s==='dang'?'당문':'무당')+' 호법';host.textContent='';
   const top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',slot+' 변경'),btn_('mwBtn','닫기',()=>show('#gdM',false)));host.append(top);
   host.append(el_('p','mwNote','자리에서 내려간 사람은 6시간 뒤에 다시 올릴 수 있습니다'));

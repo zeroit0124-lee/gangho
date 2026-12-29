@@ -3,19 +3,38 @@
 /* 아직 기능이 없는 건물 (2b 진행 중) */
 function bodyOld(P_,k){P_.append(el_('p','sd',UNLOCK_TXT[k]||''));}
 let mainTab='sum';
+function hallHeadSheet(){
+  const box=sheetBox('장문인 임명'),list=el_('div','mwRecs'),h=DISC.head();
+  const refresh=()=>{sheetClose();sectRender();};
+  if(h)box.append(btn_('svBtn','해임',()=>mwAsk(h.n+' 장문인을 해임할까요?',()=>{
+    DISC.setHead(null);refresh();lobbyInfo();
+  },$('#sectM'))));
+  for(const q of mwRanked()){
+    const card=mwRecCard(q,refresh);
+    card.disabled=q===h||!!headBlock(q);list.append(withTraits(card,q));
+  }
+  if(!list.childElementCount)list.append(el_('p','sd','초빙관에서 제자를 영입하세요.'));
+  box.append(list);
+}
 function bodyMain(P_){const S=SECT.load();
   const top=el_('div','mbTop'),w=WPNS.find(w=>w[0]===S.wpn)||WPNS[WPNS.length-1];top.append(el_('span',null,(S.name||'문파')+' · 주무기 '+w[1]+' · 명성 '+fmt(S.fame)),btn_('svBtn','주무기 변경',wpnAsk));
   const tabs=el_('div','mbTabs');for(const [k,n] of [['sum','문파 현황'],['roles','직위']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;P_.scrollTop=0;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
   P_.append(top,tabs);if(mainTab==='roles'){
-    const positions=el_('div','mbInfo');
-    positions.append(el_('span',null,'장문인 · '+(DISC.head()?.n||'미임명')));
-    for(const key of ['hwasan','dang'])positions.append(el_('span',null,(key==='hwasan'?'무당':'당문')+' 호법 · '+(DISC.guard(key)?.n||HERO_N[key])));
-    P_.append(positions,btn_('svBtn','직위 관리',()=>{
-      show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='main';mainTab='roles';sectRender();};
-      mwPick=false;mwOpen('pos');
-    }));
+    const h=DISC.head(),seats=el_('div','hallSeats');
+    function seat(role,q,action,hero){
+      const b=btn_('mwSeat',null,action);
+      b.append(el_('small',null,role));
+      if(q||hero)b.append(gradeCard(q?{k:'q',id:q.id}:{k:'hero',s:hero},'seat',72,90));
+      else b.append(el_('i','eqNone','+'));
+      b.append(el_('b',null,q?q.n:hero?HERO_N[hero]:'미임명'),el_('span',null,q||hero?'변경':'임명'));
+      seats.append(b);
+    }
+    seat('무당 호법',DISC.guard('hwasan'),()=>gdOpen('hwasan'),'hwasan');
+    seat('장문인',h,hallHeadSheet);
+    seat('당문 호법',DISC.guard('dang'),()=>gdOpen('dang'),'dang');
+    P_.append(seats);
+    if(h&&headBonusText(h))P_.append(el_('p','bdStat',headBonusText(h)));
     P_.append(el_('div','sh','장로'));elderSeats(P_);
-    P_.append(el_('div','sh','장문전 당주'),cardSlot({t:'dang',b:'main'},'당주'));
     return;
   }
   const info=el_('div','mbInfo'),nx=nextOpen();
