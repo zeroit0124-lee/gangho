@@ -4,9 +4,9 @@ const libData=(S=SECT.load())=>S.lib2||(S.lib2=[null,null,null]);
 const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
 const libOf=id=>libData().find(e=>e&&e.q===id)||null;
 const libQ=id=>DISC.load().list.find(q=>q.id===id)||null;
-/* 연구 시간 배율 (작을수록 빠름): 당주 −20% · 교관 −20%(무학종사 −33% 더) · 연구생 무학종사 −33%. 장문인 +5%는 조각 생산에만(libRate), 시간에는 안 씀 */
-function libCut(q){const c=SECT.load().kyo.lib[0],k=c&&libQ(c.q);let f=1-dangEff('lib');
-  if(k){f*=1-Math.min(1,jl(k).os/10)*DANG_MAX;if(hasLife(k,'muhak'))f*=.67;}
+/* 부관 자질은 dangEff에서 이미 절반 반영한다. */
+function libCut(q){const k=deputyQ('lib');let f=1-dangEff('lib')-mentorBonus('lib');
+  if(k&&hasLife(k,'muhak'))f*=1-.33/2;
   if(q&&hasLife(q,'muhak'))f*=.67;return f;}
 /* 제자 1명당 시간당 조각. 학재: 연구생 본인 +30%, 당주이면 전체 +10% (무학종사 시간 단축과 함께 적용) */
 const HAK_ME=.3,HAK_ALL=.1;
@@ -64,9 +64,9 @@ function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=shee
         const bt=btn_('svBtn libPf',null,()=>pick(()=>libPfStart(i,id,h)));bt.append(el_('span',null,durTxt(h*3600*libCut(q))),el_('span',null,'+'+pfTxt(pfGain(q,id,h))+'판'));bt.dataset.m=id;bt.dataset.h=h;r.append(bt);}
       list.append(r);}}
   box.append(list);}
-function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(el_('p','sd',UNLOCK_TXT.lib));if(!lv)return;studyPanel(P_);
-  const kr=el_('div','asgCells kyoRow');kr.append(cardSlot({t:'kyo',b:'lib',i:0},'교관',S.kyo.lib[0]&&libQ(S.kyo.lib[0].q)?['연구 시간 −'+Math.round(Math.min(1,jl(libQ(S.kyo.lib[0].q)).os/10)*20)+'%']:[]));
-  P_.append(el_('div','sh','교관'),kr);
+function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(el_('p','sd',UNLOCK_TXT.lib));if(!lv)return;
+  const upgrade=buildingView.lib==='upgrade';
+  studyPanel(P_,upgrade);if(upgrade)return;
   const n=libN(S),L=libData(S),addr=[];for(let i=0;i<n;i++)addr.push({t:'lib',b:'lib',i});
   P_.append(el_('div','sh','연구 칸 '+addr.filter(a=>asgGet(a)!=null).length+' / '+n),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(addr);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
   for(const a of addr){const row=el_('div','libRow'),e=L[a.i],q=e&&libQ(e.q),tx=el_('div','libJob');row.append(cardSlot(a,'연구 '+(a.i+1)),tx);
@@ -106,9 +106,9 @@ function study(k,upgrade=false,rnd=Math.random){
   }
   store.set('gh-scroll',String(ACC.scroll-cost));DISC.save();return id;
 }
-function studyPanel(host){
+function studyPanel(host,upgradeOnly=false){
   const sel=el_('select','svBtn'),line=el_('div','asgBtns'),desc=el_('p','sd');
-  for(const k of [...libGroups(),...Object.keys(SECRET)]){
+  for(const k of [...libGroups(),...(upgradeOnly?[]:Object.keys(SECRET))]){
     const o=el_('option',null,SETS[k]?.[0]||MUG[k].n);o.value=k;sel.append(o);
   }
   const act=upgrade=>{
@@ -128,5 +128,5 @@ function studyPanel(host){
   get.addEventListener('click',e=>{
     if(!studyOptions(sel.value).length){e.stopImmediatePropagation();mwAsk(groupSkills(sel.value).map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));}
   },true);
-  sel.onchange=paint;line.append(sel,get,up);host.append(el_('div','sh','무공 연구 · 강화'),line,desc);paint();
+  sel.onchange=paint;line.append(sel,upgradeOnly?up:get);host.append(el_('div','sh',upgradeOnly?'무공 강화':'무공 연구'),line,desc);paint();
 }

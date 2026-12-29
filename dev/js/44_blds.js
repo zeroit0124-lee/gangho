@@ -2,27 +2,26 @@
    효과는 아직 구간(S.b = Lv1~9 → 1, 10~19 → 2, 20~ → 3) 값 */
 /* 아직 기능이 없는 건물 (2b 진행 중) */
 function bodyOld(P_,k){P_.append(el_('p','sd',UNLOCK_TXT[k]||''));}
-/* 장문전: 문파명·주무기·명성 + 탭 [문파][배치] */
-let mainTab='sum',asgGrpSel=0;
+let mainTab='sum';
 function bodyMain(P_){const S=SECT.load();
   const top=el_('div','mbTop'),w=WPNS.find(w=>w[0]===S.wpn)||WPNS[WPNS.length-1];top.append(el_('span',null,(S.name||'문파')+' · 주무기 '+w[1]+' · 명성 '+fmt(S.fame)),btn_('svBtn','주무기 변경',wpnAsk));
-  const tabs=el_('div','mbTabs');for(const [k,n] of [['sum','문파'],['roles','직위'],['asg','배치']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
-  P_.append(top,tabs);if(mainTab==='roles'){elderSeats(P_);return;}if(mainTab==='asg'){asgTab(P_);return;}
+  const tabs=el_('div','mbTabs');for(const [k,n] of [['sum','문파 현황'],['roles','직위']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;P_.scrollTop=0;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
+  P_.append(top,tabs);if(mainTab==='roles'){
+    const positions=el_('div','mbInfo');
+    positions.append(el_('span',null,'장문인 · '+(DISC.head()?.n||'미임명')));
+    for(const key of ['hwasan','dang'])positions.append(el_('span',null,(key==='hwasan'?'무당':'당문')+' 호법 · '+(DISC.guard(key)?.n||HERO_N[key])));
+    P_.append(positions,btn_('svBtn','직위 관리',()=>{
+      show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='main';mainTab='roles';sectRender();};
+      mwPick=false;mwOpen('pos');
+    }));
+    P_.append(el_('div','sh','장로'));elderSeats(P_);
+    P_.append(el_('div','sh','장문전 당주'),cardSlot({t:'dang',b:'main'},'당주'));
+    return;
+  }
   const info=el_('div','mbInfo'),nx=nextOpen();
   info.append(el_('span',null,'동시 공사 '+S.ups.length+'/'+BUILD_PAR(S.lv.main)+'곳'),el_('span',null,nx?'다음 열림: '+BDEF.main.n+' Lv'+unlockLv(nx)+' · '+BDEF[nx].n:'모든 건물이 열렸습니다'));
-  const list=el_('div','mbList');for(const k of BKEYS){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
+  const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
   P_.append(el_('p','sd',BLD.main.d),info,list);}
-/* 배치 탭: 묶음 4개, 건물 한 줄 = 당주 칸 + (육성) 교관 칸 */
-const grpKeys=i=>DANG_GRP[i][1].filter(k=>bShown(k)&&(SECT.load().lv[k]|0)>0);
-function grpSlots(i){const o=[];for(const b of grpKeys(i)){o.push({t:'dang',b});if(!['main','train'].includes(b))o.push({t:'dep',b});if(BDEF[b].kyo)for(let n=0;n<kyoN(b);n++)o.push({t:'kyo',b,i:n});}return o;}
-function asgTab(P_){const g=el_('div','mbGrps');DANG_GRP.forEach(([n],i)=>{const b=btn_('svBtn'+(asgGrpSel===i?' red':''),n,()=>{asgGrpSel=i;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(asgGrpSel===i));g.append(b);});P_.append(g);
-  P_.append(el_('p','sd','당주: 건물 하나를 맡아 그 건물 효율을 올린다(최대 +20%) · 교관: 연무장·폐관동·장경각에서 제자의 성장을 돕는다'));
-  const keys=grpKeys(asgGrpSel);if(!keys.length){P_.append(el_('p','sd','이 묶음에는 아직 지은 건물이 없습니다.'));return;}
-  P_.append(btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const n=asgAuto(grpSlots(asgGrpSel));SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
-  for(const b of keys){const row=el_('div','asgRow'),cells=el_('div','asgCells');row.append(el_('b',null,BDEF[b].n),cells);cells.append(cardSlot({t:'dang',b},'당주'));if(!['main','train'].includes(b))cells.append(cardSlot({t:'dep',b},'부관 50%'));
-    if(BDEF[b].kyo)for(let i=0;i<3;i++){if(b!=='train'&&i>0)break;if(i<kyoN(b))cells.append(cardSlot({t:'kyo',b,i},'교관'));else{const d=el_('div','asgSlot lock');d.append(el_('small',null,'교관'),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));cells.append(d);}}
-    P_.append(row);}}
-
 /* 제자원: 정원 · 문원 목록 · 제자 카드(상태 띠) */
 const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':r?roleName(r):postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'표행':q.post==='train'?'연무장':q.post==='lib'?'장경각':'쉬는 중';};
 function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.cap(),info=el_('div','mbInfo');
@@ -31,14 +30,10 @@ function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.
   const g=el_('div','dmGrid');for(const q of D.list){const b=btn_('dmCard',null,()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='dorm';sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');});
     b.setAttribute('aria-label',q.n+' · '+qStrip(q)+' · 상태 보기');b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),el_('small',null,qStrip(q)));g.append(b);}
   if(!D.list.length)g.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
-  P_.append(el_('p','sd',BLD.dorm.d),info,open,g);}
+  P_.append(el_('p','sd','숙소 · '+BLD.dorm.d),info,open,g);}
 /* 연무장: 교관 줄 + 수련생 칸 (PLAN §3-4) */
 function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd',BLD.train.d));if(!lv)return;
   P_.append(el_('p','bdStat','경험치 '+fmt(xgain(Math.round(lvv('train','xp',lv)*prodMul('train'))))+'/시간 · 숙련 12시간 = '+(+xgain(lvv('train','pf',lv)*prodMul('train')).toFixed(2))+'판'));
-  const kr=el_('div','asgCells kyoRow'),n=kyoN('train');P_.append(el_('div','sh','교관 · 같은 무공 숙련 추가 (누르면 배치)'));
-  for(let i=0;i<3;i++){if(i<n){const c=cardSlot({t:'kyo',b:'train',i},'교관',[],()=>{asgGrpSel=0;mainTab='asg';sectSel='main';sectRender();});kr.append(c);}
-    else{const d=el_('div','asgSlot lock');d.append(el_('small',null,'교관'),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));kr.append(d);}}
-  P_.append(kr);
   const m=slotsOf('train','trn',lv),list=[];for(let i=0;i<m;i++)list.push({t:'trn',b:'train',i});
   P_.append(el_('div','sh','수련생 '+list.filter(a=>asgGet(a)!=null).length+' / '+m),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
   const g=el_('div','trnGrid');
@@ -46,7 +41,7 @@ function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd
     if(q){const left=pfLeft(q),B=trainBonus(q);ex=[left===null?'숙련 모두 S':'다음 숙련 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',
       [B.f?KYO_F[B.f]+' +'+Math.round(B.fv*100)+'%':'',B.base?'기본 +'+Math.round(B.base*100)+'%':''].filter(Boolean).join(' · ')];}
     g.append(cardSlot(a,'수련생 '+(a.i+1),ex));}
-  for(let i=m;i<6;i++)g.append(lockSlot('수련생 '+(i+1),i<4?1:2));
+  for(let i=m;i<3;i++)g.append(lockSlot('수련생 '+(i+1),1));
   P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 수련 중에도 출전할 수 있습니다.'));}
 /* 잠긴 칸 (구간에서 열림) */
 const lockSlot=(label,i)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));return d;};
@@ -56,11 +51,7 @@ function bodyBank(P_){const S=SECT.load(),lv=S.lv.bank|0;P_.append(el_('p','sd',
   fill.style.width=Math.min(100,max?S.cash/max*100:0).toFixed(1)+'%';bar.append(fill,el_('span',null,'은자 '+fmt(v)+' / '+fmt(Math.round(max))));
   const get=btn_('svBtn red','수확',()=>{sectTick();const v=Math.floor(S.cash);if(v<1)return;S.cash-=v;SECT.save();store.set('gh-gold',String(ACC.gold+v));rlGold('bank',v);SND.sfx('sfx_reward');devToast('','은자 +'+fmt(v));sectRender();lobbyInfo();});get.id='bankGet';get.disabled=v<1;
   box.append(bar,el_('p','bdStat','시간당 '+fmt(Math.round(rate))+' · 최대 '+fmt(Math.round(max))+' (12시간분)'),get);P_.append(box);
-  const n=slotsOf('bank','wk',lv),list=[];for(let i=0;i<n;i++)list.push({t:'wk',b:'bank',i});
-  P_.append(el_('div','sh','일꾼 '+list.filter(a=>asgGet(a)!=null).length+' / '+n),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
-  const g=el_('div','trnGrid');for(const a of list){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(a.i+1),q?[hasLife(q,'sangjae')?'+35% (상재)':'+10%']:[]));}
-  for(let i=n;i<3;i++)g.append(lockSlot('일꾼 '+(i+1),i));
-  P_.append(g,el_('p','sd','일꾼 1명 +10% (상재 +35%). 일꾼은 출전·당주·교관을 겸하지 않고, 연무장 수련은 함께 할 수 있습니다.'));}
+}
 /* 협의당: 진행 칸 + 게시판 4장 (PLAN §3-7) */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
 const qbRange=(a,m)=>{const x=Math.round(a[0]*m),y=Math.round(a[1]*m);return x===y?fmt(x):fmt(x)+'~'+fmt(y);};

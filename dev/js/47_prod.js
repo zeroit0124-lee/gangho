@@ -27,8 +27,4 @@ function bodyProd(P_,k){const S=SECT.load(),lv=S.lv[k]|0;P_.append(el_('p','sd',
     box.append(bar,el_('p','bdStat','시간당 '+pfTxt(rate)+' · 최대 '+fmt(Math.floor(max))+' (12시간분) · 보유 '+fmt(bagOf().mat[m])));}
   if(k==='herb'&&(p.sh>=1||wkN(wkList('herb'),'simmani')))box.append(el_('p','bdStat','백년삼왕 판정 '+Math.floor(p.sh)+'번 쌓임 (수확할 때 1번마다 5%)'));
   const get=btn_('svBtn red','수확',()=>{const o=prodHarvest(k),t=prodTxt(o);SND.sfx('sfx_reward');devToast('',t||'백년삼왕은 나오지 않았습니다');sectRender();lobbyInfo();});get.id='prodGet';get.disabled=!prodReady(k);box.append(get);P_.append(box);
-  const n=slotsOf(k,'wk',lv),list=[];for(let i=0;i<n;i++)list.push({t:'wk',b:k,i});
-  P_.append(el_('div','sh','일꾼 '+list.filter(a=>asgGet(a)!=null).length+' / '+n),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
-  const g=el_('div','trnGrid');for(const a of list){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(a.i+1),q?[wkText(k,q)]:[]));}
-  for(let i=n;i<3;i++)g.append(lockSlot('일꾼 '+(i+1),i));
-  P_.append(g,el_('p','sd',(k==='herb'?'일꾼 1명 +10% (약초감별 +30%). 심마니 일꾼은 백년삼왕을 찾습니다. ':'일꾼 1명 +10%. 제련기재 일꾼은 현철 +50%. ')+'일꾼은 출전·당주·교관을 겸하지 않고, 연무장 수련은 함께 할 수 있습니다.'));}
+}

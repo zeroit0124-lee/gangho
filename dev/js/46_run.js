@@ -22,7 +22,7 @@ function healAll(){let n=0;for(const q of injList())if(healOne(q))n++;return n;}
 function injPopup(q){let m=$('#injM');if(!m){m=el_('section','screen modal');m.id='injM';m.setAttribute('aria-label','부상');$('#stage').append(m);}
   const c=el_('div','card infoC'),close=()=>show('#injM',false),r=el_('div','mwAskB');
   c.append(el_('p',null,q.n+' · 부상 중 · 남은 '+durTxt(Math.ceil(injLeft(q)/60000)*60)));
-  if(SECT.load().lv.elix|0)r.append(btn_('sbtn gold','의약당으로',()=>{close();goLobby();sectOpen();sectSel='elix';medTab='heal';sectRender();}));
+  if(SECT.load().lv.elix|0)r.append(btn_('sbtn gold','의약당으로',()=>{close();goLobby();sectOpen();sectSel='elix';buildingView.elix='heal';sectRender();}));
   else{/* 의약당 전: 치료약(보유 시)·다른 사람 내보내기 */
     if(bagCount('chiryo')>0)r.append(btn_('sbtn gold injCure','치료약 사용',()=>{if(!healOne(q))return;close();SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');lobbyInfo();}));
     r.append(btn_('sbtn gold injOther','다른 제자 출전',()=>{close();goLobby();devToast('','로비에서 출전할 사람을 골라 주세요');for(const e of document.querySelectorAll('.lbPick')){e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),3000);}}));}
@@ -62,15 +62,14 @@ function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW
   let x=rnd()*brewSum(d),k=d.odds[0][0];for(const [kk,w] of d.odds){if(x<w){k=kk;break;}x-=w;}
   const q=dangQ('elix'),r=rnd(),n=(r<.5?1:r<.85?2:3)+(q&&hasLife(q,'yakseon')?1:0),best=rnd()<.05+(wkList('elix').some(w=>hasLife(w,'yeondan'))?.1:0)?1:0;
   const item={t:'cs',k,x:best,n};E.pots[i]=null;const to=bagGive(item,itName(item)+' ×'+n);SECT.save();return{item,to};}
-let medTab='heal',brewSz='s';
+let brewSz='s';
 function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(item)+' ×'+item.n),el_('small',null,to==='mail'?'행낭이 가득 차 우편으로 보냈습니다':'행낭에 넣었습니다'));
   row.append(itImg(itIcon(item)),tx);box.append(row,btn_('svBtn red','확인',sheetClose));}
 /* 의약당 본문: [치료][연단] (시안 S2_B4) */
 function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('p','sd',UNLOCK_TXT.elix));return;}
-  const inj=injList(),E=elixData(),used=E.pots.filter(Boolean).length,tabs=el_('div','mbTabs');tabs.setAttribute('role','tablist');
-  for(const [k,n] of [['heal','치료'],['brew','연단']]){const b=btn_('svBtn'+(medTab===k?' red':''),n,()=>{medTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(medTab===k));tabs.append(b);}
-  P_.append(tabs,el_('p','sd','부상 자동 회복 · 기본 60분 · 주화입마·절맥 제외'),el_('p','bdStat','부상 '+inj.length+'명 · 단로 '+used+'/'+potN()));
-  if(medTab==='heal'){
+  const inj=injList(),E=elixData(),used=E.pots.filter(Boolean).length;
+  P_.append(el_('p','sd','부상 자동 회복 · 기본 60분 · 주화입마·절맥 제외'),el_('p','bdStat','부상 '+inj.length+'명 · 단로 '+used+'/'+potN()));
+  if(buildingView.elix!=='brew'){
     for(const q of inj){const r=el_('div','injRow'),t=el_('div','injTx');t.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+(INJ_WHY[q.injWhy]||'부상')),tmEl('small','injTime',q.inj,'부상 · 남은 '));
       const how=healHow(),b=btn_('svBtn red injGo',null,()=>{const h=healOne(q);if(!h)return;SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');sectRender();lobbyInfo();});
       b.append(el_('span',null,'즉시 치료'),el_('small',null,how==='cure'?'치료약 1개':'금자 '+fmt(HEAL_COST)));b.disabled=!how;b.dataset.q=q.id;
@@ -91,7 +90,7 @@ function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('
     const why=free<0?'빈 단로 없음':brewBlock(brewSz,free),go=btn_('svBtn red brewGo',why||'연단 시작',()=>{if(!brewStart(brewSz,free))return;SND.sfx('sfx_upgrade');sectRender();lobbyInfo();});go.disabled=!!why;
     P_.append(sz,el_('p','bdStat',d.n+' 연단 · '+durTxt(brewSec(brewSz))+(d.tier?' · 속성 무작위':' · 무작위 소모품')),el_('p','sd',d.tier?'의약당 Lv'+d.lv+(d.root?' · 백년삼왕 1개 필요':''):odds.join(' · ')),el_('p','sd',d.tier?'영약 1개':'1개 50% · 2개 35% · 3개 15% · 극품 5%'),
       el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)),go,el_('p','sd','행낭이 가득 차면 결과는 우편으로 갑니다'));}
-  workerRow(P_,'elix',1);}
+}
 /* 일꾼 칸 (생산·의약당·병기방 공통) */
 function workerRow(P_,k,max){const lv=SECT.load().lv[k]|0,n=slotsOf(k,'wk',lv),g=el_('div','trnGrid');
   P_.append(el_('div','sh','일꾼'));for(let i=0;i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(i+1),q?[wkText(k,q)]:[]));}

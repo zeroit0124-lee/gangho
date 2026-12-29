@@ -59,8 +59,13 @@ function procedureFinish(j,rush=false){
 }
 function bodyElder(host){
   if(!SECT.load().lv.elder)return;
-  host.append(btn_('svBtn','전수',()=>{show('#sectM',false);mwOpen('tr');}));
+  const view=buildingView.elder||'transfer';
+  if(view==='transfer'){
+    host.append(btn_('svBtn','전수 대상 선택',()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='elder';sectRender();};mwOpen('tr');}));
+    return;
+  }
   for(const j of procedureList()){
+    if(j.kind!==view)continue;
     const cost=procedurePrice(j);
     host.append(btn_('svBtn',PROCEDURES[j.kind].name+' · '+(cost?'즉시 완료 금자 '+cost:'완료'),()=>{
       if(!procedureFinish(j,true))devToast('','금자 부족');sectRender();lobbyInfo();
@@ -73,7 +78,7 @@ function bodyElder(host){
     host.append(el);return el;
   };
   const doc=choose('시술자'),patient=choose('대상');
-  for(const [kind,d] of Object.entries(PROCEDURES))host.append(btn_('svBtn',d.name+' · '+d.hours+'시간',()=>{
+  for(const [kind,d] of Object.entries(PROCEDURES))if(kind===view)host.append(btn_('svBtn',d.name+' · '+d.hours+'시간',()=>{
     const a=tsFind(+doc.value),b=tsFind(+patient.value),why=procedureBlock(kind,a,b);
     if(why)return devToast('',why);
     mwAsk(d.name+' · '+b.n+(kind==='wash'?'의 기존 체질이 바뀝니다.':'.')+' 완료 시 '+a.n+'의 내공 절반과 부상 1시간이 발생합니다.',()=>{

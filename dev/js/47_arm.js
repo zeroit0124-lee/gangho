@@ -32,7 +32,7 @@ function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=
   SECT.save();DISC.save();lobbyInfo();return{ok,it:x.it};}
 
 /* ---------- 화면 ---------- */
-let armTab='make',armP='w',armG=0,armW=null,armSel=null;
+let armP='w',armG=0,armW=null,armSel=null;
 const armLab=(t,lv)=>lv>(SECT.load().lv.arm|0)?t+' Lv'+lv:t;
 function armPick(items,cur,set){const r=el_('div','armPick');for(const [k,t,off] of items){const b=btn_('svBtn'+(cur===k?' red':''),t,()=>{set(k);SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(cur===k));b.disabled=!!off;b.dataset.k=k;r.append(b);}return r;}
 function costRows(c){const B=bagOf(),r=el_('div','armCost'),row=(n,need,have)=>{const e=el_('div','armNeed'+(have<need?' short':''));e.append(el_('b',null,n+' '+fmt(need)),el_('small',null,'보유 '+fmt(have)));r.append(e);};
@@ -62,9 +62,8 @@ function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강�
     const tx=el_('span','tx');tx.append(el_('b',null,eqName(y.it)),el_('small',null,y.q?y.q.n+' 장착':'행낭'));b.append(itImg(itIcon(y.it)),tx);g.append(b);}
   Z.append(g);}
 function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK_TXT.arm));if(!lv)return;
-  const tabs=el_('div','mbTabs');tabs.setAttribute('role','tablist');for(const [k,t] of [['make','제작'],['enh','강화']]){const b=btn_('svBtn'+(armTab===k?' red':''),t,()=>{armTab=k;SND.sfx('sfx_click');sectRender();});if(k==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 · 잠김';}b.setAttribute('role','tab');b.setAttribute('aria-selected',String(armTab===k));tabs.append(b);}
-  P_.append(tabs,el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
-  (armTab==='make'?armMake:armEnh)(P_);
-  workerRow(P_,'arm',1);P_.append(el_('p','sd','제련기재 일꾼은 제작 시간 −25%, 신공귀장 일꾼은 10% 확률로 한 등급 높게 만듭니다. 당주(근력)는 강화 실패를 줄입니다.'));}
+  P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
+  (buildingView.arm==='enh'&&ENH_ENABLED?armEnh:armMake)(P_);
+  P_.append(el_('p','sd','제련기재 일꾼은 제작 시간 −25%, 신공귀장 일꾼은 10% 확률로 한 등급 높게 만듭니다. 당주(근력)는 강화 실패를 줄입니다.'));}
 /* 행낭 설명 창 › [강화(병기방으로)] */
-function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;armTab='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}
+function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

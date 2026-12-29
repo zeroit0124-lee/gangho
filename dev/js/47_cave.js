@@ -49,9 +49,9 @@ function caveClaim(id,rnd=Math.random){
 
 /* ---------- 돌파 ---------- */
 /* dh = 대환단 (null = 안 씀, 0 일반, 1 극품). 최대 95% */
-function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q),c=S.kyo.cave[0],m=c&&c.q!==q.id&&DISC.load().list.find(x=>x.id===c.q);
+function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q),m=deputyQ('cave');
   let r=.5+(J.ch+J.ss)*.02+(q.tal==='docheche'?.2:0)+(dh==null?0:dh?.3:.2);
-  if(L)r+=lvv('cave','brk',L)+(m?Math.min(1,jl(m).ch/10)*.15:0);return Math.min(.95,r);}
+  if(L)r+=lvv('cave','brk',L)+(m&&m!==q?Math.min(1,jl(m).ch/10)*.075:0);return Math.min(.95,r);}
 function brkBlock(q){if(!canBreak(q))return'아직 돌파할 수 없습니다';const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);
   if((q.bk||0)>SNOW())return'다시 시도까지 '+durTxt(Math.ceil((q.bk-SNOW())/60000)*60);if(qiTick(q).years<qiNeed(q))return'내공 '+qiNeed(q)+'년 필요';const c=BRK_COST[q.lv];if(ACC.geum<c.geum)return'금자 부족';if(ACC.gold<c.silver)return'은자 부족';if(ACC.scroll<c.scroll)return'비급 조각 부족';return'';}
 function brkTry(q,useDh,rnd=Math.random){if(brkBlock(q))return null;const c=BRK_COST[q.lv];let dh=null;
@@ -82,7 +82,7 @@ function gkAsk(q,host,after){const d=dlgBox(host,'깨달음 배분'),left=el_('p
   d.btns(btn_('sbtn gold','확인',d.close));paint();}
 
 /* ---------- 폐관동 화면 ---------- */
-let cavePend=null,caveTab='cave';
+let cavePend=null;
 function cavePick(){const box=sheetBox('폐관할 제자'),list=el_('div','asgList');
   for(const q of caveRank()){const why=caveCan(q),b=btn_('asgCand'+(why?' off':''),null,()=>{cavePend=q.id;sheetClose();sectRender();});b.disabled=!!why;b.dataset.q=q.id;
     const tx=el_('span','tx');tx.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+RLM_N[rlmOf(q)]+' · 심성 '+jl(q).ss+(canBreak(q)?' · 돌파 가능':'')),el_('small',null,[q.tal?'◆ '+TAL_DEF[q.tal].n:'',lifeTxt(q)].filter(Boolean).join(' · ')),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
@@ -91,9 +91,8 @@ function cavePick(){const box=sheetBox('폐관할 제자'),list=el_('div','asgLi
 function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P_.append(el_('p','sd',UNLOCK_TXT.cave));return;}
   const now=SNOW(),n=caveSlots(),brk=D.list.filter(canBreak),pts=D.list.filter(q=>q.pt>0),re=()=>sectRender();
   if(cavePend!=null){const q=D.list.find(q=>q.id===cavePend);if(!q||caveCan(q)||caveUsed()>=n)cavePend=null;}
-  const tabs=el_('div','mbTabs caveTabs');tabs.setAttribute('role','tablist');for(const [k,t] of [['cave','폐관'],['brk','돌파 '+brk.length]]){const b=btn_('svBtn'+(caveTab===k?' red':''),t,()=>{caveTab=k;SND.sfx('sfx_click');re();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(caveTab===k));tabs.append(b);}
-  const A=el_('div','caveA'+(caveTab==='cave'?' on':'')),B=el_('div','caveB'+(caveTab==='brk'?' on':''));
-  P_.append(el_('p','bdStat','시간 −'+Math.round((1-caveHours(1))*100)+'% · 돌파 +'+Math.round(lvv('cave','brk',lv)*100)+'%p'),tabs,A,B);
+  const A=el_('div','caveA on'),B=el_('div','caveB on');
+  P_.append(el_('p','bdStat','시간 −'+Math.round((1-caveHours(1))*100)+'% · 돌파 +'+Math.round(lvv('cave','brk',lv)*100)+'%p'),buildingView.cave==='cave'?A:B);
   /* 폐관 칸 */
   A.append(el_('div','sh','폐관 칸 '+caveUsed()+' / '+n));const g=el_('div','caveGrid');A.append(g);
   const card=(q,...rows)=>{const c=el_('div','caveSlot');c.dataset.q=q.id;c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),...rows);g.append(c);return c;};
@@ -121,7 +120,7 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P
     const b=btn_('svBtn red','돌파',()=>brkAsk(q,$('#sectM'),re));b.dataset.q=q.id;r.append(gradeCard({k:'q',id:q.id},'sm',44,60),t,b);B.append(r);}
   if(!brk.length)B.append(el_('p','sd','레벨 20·30·40에 닿은 제자가 여기에 나타납니다.'));
   B.append(el_('p','sd','실패하면 부상 '+injTxt()+' · '+durTxt(BRK_WAIT/1000)+' 뒤에 다시 시도할 수 있습니다'));
-  const ins=el_('div','trnGrid'),a={t:'kyo',b:'cave',i:0},id=asgGet(a),m=id!=null&&D.list.find(q=>q.id===id);ins.append(cardSlot(a,'교관',m?['돌파 +'+Math.round(Math.min(1,jl(m).ch/10)*15)+'%p']:[]));B.append(el_('div','sh','교관 (체질)'),ins);}
+}
 
 // 폐관 1회에 성장형 무기 재능은 최대 한 단계만 진화한다. 확률은 초안이다.
 const CAVE_EVOLVE=[.1,.05];

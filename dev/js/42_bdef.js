@@ -93,7 +93,6 @@ function asgDrop(id,S=SECT.load()){for(const b in S.deputy)if(S.deputy[b]===id)d
   for(const k in S.kyo)for(const c of S.kyo[k])if(c&&c.q===id)S.kyo[k][S.kyo[k].indexOf(c)]=null;clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
 
 /* ---------- 당주·교관 배치 (PLAN §2-5). 주소: {t:'dang',b} | {t:'kyo',b,i,f} ---------- */
-const DANG_GRP=[['육성',['train','cave','lib']],['인원',['main','inn']],['생산',['bank','mine','herb','elix']],['파견·제작',['quest','pyo','arm']]];
 const KYO_F={sword:'검',dagger:'암기',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
 const fieldOf=id=>CS_DEF[id]?CS_DEF[id].w:'sin';
 const kyoN=b=>{const L=SECT.load().lv[b]|0;return L<1?0:b==='train'?slotsOf('train','kyo',L):1;};
@@ -106,7 +105,10 @@ function asgRole(id){const S=SECT.load();for(const b in S.deputy)if(S.deputy[b]=
 const asgBoss=id=>{const r=asgRole(id);return r&&r.t!=='wk'?r:null;};
 const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dep'?' 부관':r.t==='dang'?' 당주':r.t==='kyo'?' 교관':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
 /* 배치할 수 없는 까닭. '' = 가능 */
-function asgCan(q,a){if(['dep','dang'].includes(a.t)&&(['dorm','elder'].includes(a.b)||a.t==='dep'&&['main','train'].includes(a.b)))return'배치 없음';if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
+function asgCan(q,a){
+  if(a.t==='kyo'&&(a.b!=='train'||a.i!==0))return'교관은 연무장 한 자리입니다';
+  if(a.t==='trn'&&!(a.i>=0&&a.i<slotsOf('train','trn',SECT.load().lv.train)))return'수련 칸 잠김';
+  if(['dep','dang'].includes(a.t)&&(['dorm','elder'].includes(a.b)||a.t==='dep'&&['main','train'].includes(a.b)))return'배치 없음';if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
   if(a.t==='lib'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];const r=asgRole(q.id);if(r)return roleName(r);const i=libData().findIndex(e=>e&&e.q===q.id);return i>=0&&i!==a.i?'연구 중':'';}   // 장문인·호법·부상자도 연구할 수 있다
   if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(q.post==='lib')return'장경각 연구 중';
   const r=asgRole(q.id);if(r&&!sameAddr(r,a))return roleName(r);
@@ -133,7 +135,7 @@ const KYO_RANK=[0,0,.2,.35,.5],KYO_MAX=.7;
 function trainKyo(){const S=SECT.load(),D=DISC.load();return S.kyo.train.slice(0,kyoN('train')).filter(Boolean).map(c=>({f:c.f,q:D.list.find(q=>q.id===c.q)})).filter(c=>c.q);}
 function trainBonus(t){
   const list=trainKyo();
-  const base=Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.1:0)));
+  const base=Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.05:0)));
   const of=id=>Math.min(KYO_MAX,base+Math.max(0,...list.filter(c=>c.f===fieldOf(id)).map(c=>KYO_RANK[pfRank(c.q,id)])));
   const ids=t?eqOpenIds(t):[],best=ids.sort((a,b)=>of(b)-of(a))[0];
   return {base,of,f:best&&of(best)>base?fieldOf(best):null,fv:best?of(best)-base:0};
@@ -240,7 +242,7 @@ function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const
 /* ---------- 초빙관: 일반 모집 확률·비용 (PLAN §3-2) ---------- */
 /* [범재,수재,기재,천재] %. 당주 심성(최대 ×1.2)·백락(×1.3)은 기재·천재에 곱하고 늘어난 만큼 범재에서 뺀다 */
 function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L));const up=m=>{const add=(w[2]+w[3])*(m-1);w[2]*=m;w[3]*=m;w[0]-=add;};
-  const q=dangQ('inn');if(q){up(1+dangEff('inn'));if(hasLife(q,'baekrak'))up(1.3);}return w;}
+  up(1+dangEff('inn'));if(hasLife(dangQ('inn'),'baekrak'))up(1.3);return w;}
 /* 금자 모집의 천고기재 %: 초빙관 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
 const GODK_P=[.5,2];
 const rcGodkBase=L=>GODK_P[0]+(GODK_P[1]-GODK_P[0])*(Math.min(BMAX,Math.max(1,L|0))-1)/(BMAX-1);
@@ -256,8 +258,8 @@ const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 /* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
 const BKEYS=['main','inn','dorm','train','cave','lib','quest','bank','elix','pyo','herb','arm','mine','elder'];
 const OLDB=['main','lib','train','inn','dorm','bank','quest','cave'];
-const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os',kyo:3},
-  cave:{n:'폐관동',grp:'yuk',ab:'ss',kyo:1},lib:{n:'장경각',grp:'yuk',ab:'os',kyo:1},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'전장',grp:'saeng',ab:'os'},
+const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os',kyo:1},
+  cave:{n:'폐관동',grp:'yuk',ab:'ss'},lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'전장',grp:'saeng',ab:'os'},
   elix:{n:'의약당',grp:'saeng',ab:'os'},pyo:{n:'표국',grp:'saeng',ab:'gn'},herb:{n:'약전',grp:'saeng',ab:'ch'},arm:{n:'병기방',grp:'saeng',ab:'gn'},mine:{n:'철광',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
 
 /* 구간: Lv1~9 = 1, 10~19 = 2, 20~ = 3. 옛 저장의 1·2·3 은 새 Lv1·10·20 */
@@ -265,12 +267,12 @@ const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
 const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},cave:{cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},quest:{rew:[1,1.09,1.19,1.29]},pyo:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
-const SLOTS={train:{trn:[2,4,6],kyo:[1,2,3]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},pyo:{run:[1,2,3],team:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,1,1]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,1,1]}};
+const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},pyo:{run:[1,2,3],team:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,1,1]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,1,1]}};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
 const slotsOf=(k,name,L)=>L<1?0:SLOTS[k][name][tierOf(L)-1];
 
 /* 비용·시간·해금 */
-function bdCost(k,L){let c=BBASE[BDEF[k].grp]*Math.pow(BCOST_G,L-1)*(BSPIKE[L]||1);return c>=1000?Math.round(c/100)*100:Math.round(c);}
+function bdCost(k,L){let c=BBASE[BDEF[k].grp]*Math.pow(BCOST_G,L-1)*(BSPIKE[L]||1);return Math.round(c);}
 /* 공사 시간(초). 건축명장이 장문전 당주이면 −30% (PLAN §3). 공사를 시작할 때 정해지고, 남은 시간·가속 금자는 그 끝 시각에서 계산한다 */
 const BUILD_CUT=0.3;
 const bdCut=()=>{const q=dangQ('main');return q&&hasLife(q,'geonchuk')?BUILD_CUT:0;};
@@ -304,7 +306,16 @@ function durTxt(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600)
 const sectBak=k=>'gh-bak2-'+k+'-'+(store.get('gh-acct')||'local');
 function bakOnce(name,key){const raw=store.get(key);if(raw!=null&&store.get(sectBak(name))==null)store.set(sectBak(name),raw);}
 function sectDefaults(S){S.lv=S.lv||{};for(const k of BKEYS)S.lv[k]=S.lv[k]|0;S.ups=S.ups||[];S.name=S.name||'';S.wpn=S.wpn||null;S.wpnAt=S.wpnAt||0;S.founded=S.founded||0;S.fame=S.fame|0;S.free=S.free|0;S.capMin=S.capMin|0;
-  S.dang=S.dang||{};S.kyo=S.kyo||{train:[null,null,null],cave:[null],lib:[null]};S.trn=S.trn||[null,null,null,null,null,null];S.wk=S.wk||{};S.seen=S.seen||{};bagInit(S);}
+  S.dang=S.dang||{};S.kyo=S.kyo||{train:[null,null,null],cave:[null],lib:[null]};S.trn=S.trn||[null,null,null,null,null,null];S.wk=S.wk||{};
+  // 기존 담당자가 동시에 두 자리를 갖지 않도록 부관이 비어 있을 때만 이관한다.
+  S.deputy=S.deputy||{};
+  for(const b of ['lib','cave']){
+    const id=S.kyo[b]?.[0]?.q;
+    if(id!=null&&S.deputy[b]==null)S.deputy[b]=id;
+    S.kyo[b]=[];
+  }
+  S.kyo.train=[S.kyo.train?.find(Boolean)||null];
+  S.seen=S.seen||{};bagInit(S);}
 /* 1단계 정원(10 + 옛 숙소 Lv×2). 새 식보다 크면 그 값을 정원 하한(capMin)으로 남겨 정원이 줄지 않게 한다 */
 const oldCap=b=>10+2*Math.min(3,b|0);
 function capKeep(S,b){if(oldCap(b)>Math.max(S.capMin|0,dormCap(TIER_START[Math.min(3,b|0)])))S.capMin=oldCap(b);}
