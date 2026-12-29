@@ -118,7 +118,7 @@ function itemPopup(it,q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfS
   if(it.t==='eq'){
     if(q)r.append(btn_('sbtn gold','장착',()=>{eqpSet(q,it.u);bagPart=null;SND.sfx('sfx_upgrade');done(eqName(it)+' 장착');}));
     const s=eqScrap(it),got=[s.ore?'철광석 '+s.ore:'',s.hy?'현철 '+s.hy:''].filter(Boolean).join(' · ')||'남는 것 없음';
-    if(SECT.load().lv.arm|0)r.append(btn_('sbtn gold','강화(병기방으로)',()=>{close();armGo(it.u);}));
+    if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(병기방으로)',()=>{close();armGo(it.u);}));
     r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);})));
     r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));})));}
   else for(const a of itemActions(it,q))r.append(btn_('sbtn gold',a.n,()=>done(a.run())));
