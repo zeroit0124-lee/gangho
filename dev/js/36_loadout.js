@@ -30,8 +30,20 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
   const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
   let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;
+  const active=L.cs.filter(s=>s&&s.lv),cfg=COMBAT_CFG,T=P.traits;
+  const secrets=who&&rlmOf(who)>=4?who.eq.secrets||[]:[];
+  const aura=who&&rlmOf(who)>=3&&who.eq.aura;
+  P.ignP+=T.instinct||0;P.dmgTake*=1-(T.calm||0);P.giK*=1+(T.spirit||0);
+  P.cdK/=1+(T.swift||0);
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
     S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
+    const set=setOf(S.id);
+    if(SETS[set]&&active.some(other=>other!==S&&setOf(other.id)===set))S.out+=cfg.pair;
+    if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
+    const count=active.filter(other=>other.mot===S.mot).length;
+    if(d.mot==='thrust')m.cd/=1+count*cfg.stack;
+    if(d.mot==='quake'||d.mot==='slash')S.out+=count*cfg.stack;
+    if(d.mot==='qi')m.area*=1+count*cfg.stack;
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
     if(S.id==='sj'){P.range=b.range*m.area;P.swing=b.swing*m.cd;L.baseS=S;}
@@ -54,7 +66,11 @@ function ldRecalc(){const L=P.ld,b=L.base;
     else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}
     P.dashCh=Math.min(P.dashCh,P.dashMax);}
   P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1):0);
-  P.spdM*=1+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;
+  P.spdM*=1+(T.light||0)+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;
+  if(secrets.includes('shield')){P.gj=1;P.gjP=Math.min(P.gjP||20,20);}
+  if(secrets.includes('swiftStep'))P.dashCdM*=.8;
+  if(secrets.includes(L.w==='sword'?'edge':'rain'))P.bonusLd+=cfg.pair;
+  P.reflect=secrets.includes('reflect')?cfg.reflect:0;
   if(P.tnP&&P.tnT==null)P.tnT=P.tnP;if(P.gj&&P.gjT==null)P.gjT=1;}
 
 /* ---------- 레벨업 카드 ---------- */
@@ -96,7 +112,7 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb')fireDang();else if(typeof MAINF!=='undefined')MAINF[B.id](B);
+      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))fireDang();}else if(typeof MAINF!=='undefined')MAINF[B.id](B);
       P.cd=iv*(B.id==='tlm'?2.5:1);}
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}

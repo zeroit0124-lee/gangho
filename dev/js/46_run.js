@@ -173,11 +173,12 @@ function consHud(){for(const i of [0,1]){const b=$('#item'+(i+1)),c=G.cons&&G.co
     if(c){b.append(itImg(ITIC[c.k]),el_('small',null,c.none?'없음':c.used?'씀':CSM[c.k].n));b.setAttribute('aria-label',CSM[c.k].n+(c.used?' 사용함':''));}else{b.textContent='+';b.setAttribute('aria-label','소모품 '+(i+1)+' 비어 있음');}}}
 /* 판에서 부상을 면하는 까닭 ('' = 쓰러지거나 낮은 체력에서 포기하면 부상): 의약당을 아직 안 지었거나, 30파 미만. 협행·돌파 실패 부상에는 안 씀 */
 const HURT_WAVE=30;
-const runSafe=()=>!(SECT.load().lv.elix|0)?'의약당 전':G.wave<HURT_WAVE?HURT_WAVE+'파 미만':'';
+const runSafe=()=>'';
 /* 포기 확인 창 안내: runEnd 와 같은 조건 */
 function quitNote(){const F=G.fighter;if(!F||F.k!=='head')return'기본 호법은 부상을 입지 않습니다';if(G.reaper)return'30분을 버텨 부상이 없습니다';
   const why=runSafe();return why?'부상 없음('+why+')':'체력이 '+QUIT_HURT*100+'% 미만인 제자는 부상을 입습니다';}
 /* 판 끝(보상 때 한 번): 안 쓴 소모품 돌려받기, 쓰러진 제자(또는 체력 30% 미만에서 포기한 제자) 부상 (30분을 버티고 천마에게 쓰러진 것은 완주로 보고, runSafe 면 면제). 돌려주는 결과 줄 */
 function runEnd(){const out=[],n=consReturn();if(n)out.push(['안 쓴 소모품','돌려받음 '+n+'개']);
+  if(G.fighter?.k==='head'){const q=G.fighter.q,msg=conflictEnd(q);if(msg)out.push([q.n,msg]);}
   const F=G.fighter;if(F&&F.k==='head'&&(P.hp<=0||G.quit&&P.hp<P.maxHp*QUIT_HURT)&&!G.reaper){const q=DISC.load().list.find(q=>q.id===F.q.id);const why=runSafe();if(q){if(why)out.push([q.n,'부상 없음('+why+')']);else{injure(q,'run');out.push([q.n,'부상 '+durTxt(Math.round(injLeft(q)/1000))]);}}}
   return out;}

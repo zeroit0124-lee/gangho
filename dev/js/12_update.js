@@ -17,15 +17,15 @@ function updateFx(dt){
 function update(dt,rdt){
   if(rdt===undefined)rdt=dt; // rdt: 실제 시간 (몹 리젠·웨이브·생존시간), dt: 느려진 게임 시간
   G.t+=rdt;G.ct+=dt;for(const k in G.buffs)if(G.buffs[k]>0)G.buffs[k]=Math.max(0,G.buffs[k]-dt);
-  G.waveT-=rdt;if(G.waveT<=0)startWave();
-  if(G.t>=G.nextBoss){G.nextBoss+=180;spawnSpecial('boss');}else if(G.t>=G.nextElite){G.nextElite+=90;spawnSpecial('elite');}
+  if(G.clear){showOver();return;}
+  G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<100)startWave();
   if(G.spawnLeft>0){G.spawnCd-=rdt;while(G.spawnCd<=0&&G.spawnLeft>0){if(G.enemies.length>=MAXE){G.spawnCd=0.25;break;}spawnEnemy(pickType(G.wave));G.spawnLeft--;G.spawnCd+=G.spawnGap;}}
   // 이동
   let mx=0,my=0;
   if(keys.ArrowLeft||keys.KeyA)mx-=1;if(keys.ArrowRight||keys.KeyD)mx+=1;if(keys.ArrowUp||keys.KeyW)my-=1;if(keys.ArrowDown||keys.KeyS)my+=1;
   if(joy){const jx=joy.x-joy.x0,jy=joy.y-joy.y0,jl=Math.hypot(jx,jy);if(jl>6){mx=jx/Math.max(jl,46);my=jy/Math.max(jl,46);}}
   let ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;ml=1;}
-  const sp=100*(G.buffs.spd>0?1.4:1)*P.spdM;P.dashCd=Math.max(0,P.dashCd-dt);if(P.dashCd<=0&&P.dashCh<P.dashMax){P.dashCh++;if(P.dashCh<P.dashMax)P.dashCd=DASHCD*P.dashCdM;}
+  P.slowLeft=Math.max(0,(P.slowLeft||0)-dt);const sp=100*(P.slowLeft?0.8:1)*(G.buffs.spd>0?1.4:1)*P.spdM;P.dashCd=Math.max(0,P.dashCd-dt);if(P.dashCd<=0&&P.dashCh<P.dashMax){P.dashCh++;if(P.dashCh<P.dashMax)P.dashCd=DASHCD*P.dashCdM;}
   if(P.dashT>0){const step=Math.min(dt,P.dashT);P.x+=P.dvx*820*step;P.y+=P.dvy*820*step;G.gt-=dt;if(G.gt<=0){G.gt=0.03;G.ghosts.push({x:P.x,y:P.y,face:P.face,life:0.3});}}
   else{P.x+=mx*sp*dt;P.y+=my*sp*dt;}
   if(P.dashT>-1)P.dashT-=dt;if(P.dashOn&&P.dashT<=0){P.dashOn=0;dashFx('end');}pushObs(P,P.r);clampArena(P);P.moving=ml>0.1;
@@ -47,7 +47,7 @@ function update(dt,rdt){
     e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;if(e.t!=='bat'&&e.t!=='magyo'&&!e.reaper)pushObs(e,e.r*0.7,(e.id&1?1:-1)*e.spd*dt*0.9);const kd=Math.min(1,dt*9);e.kx-=e.kx*kd;e.ky-=e.ky*kd;e.flash-=dt;if(e.sq>0)e.sq-=dt;if(Math.abs(dx)>4)e.face=dx<0?-1:1;}
   // 시체(사망 연출)·보스 패턴 장판
   {let j=0;for(const c of G.corpses){c.t+=dt;if(c.t<1.3)G.corpses[j++]=c;}G.corpses.length=j;}
-  {let j=0;for(const h of G.hazards){h.t+=dt;if(!h.hit&&h.t>=h.warn){h.hit=true;if(state==='play'&&P.inv<=0&&P.dashT<-0.1&&Math.hypot(P.x-h.x,P.y-h.y)<h.r)hurt(enemyHit('pat'));}if(h.t<h.warn+0.6)G.hazards[j++]=h;}G.hazards.length=j;}
+  {let j=0;for(const h of G.hazards){h.t+=dt;if(!h.hit&&h.t>=h.warn){h.hit=true;if(state==='play'&&P.inv<=0&&P.dashT<-0.1&&Math.hypot(P.x-h.x,P.y-h.y)<h.r){hurt(enemyHit('pat'));if(Math.random()>=P.resist)P.slowLeft=1;}}if(h.t<h.warn+0.6)G.hazards[j++]=h;}G.hazards.length=j;}
   buildGrid();
   // 겹침 방지
   for(const a of grid.values()){const n=Math.min(a.length,10);for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){const p=a[i],q=a[k];const dx=q.x-p.x,dy=q.y-p.y,rr=(p.r+q.r)*0.8,d2=dx*dx+dy*dy;if(d2<rr*rr&&d2>0.01){const d=Math.sqrt(d2),push=(rr-d)*0.5;const ux=dx/d,uy=dy/d;const wp=ET[p.t].boss?0.05:1,wq=ET[q.t].boss?0.05:1;p.x-=ux*push*wp;p.y-=uy*push*wp;q.x+=ux*push*wq;q.y+=uy*push*wq;}}}
@@ -70,7 +70,6 @@ function update(dt,rdt){
     if(alive){query(p.x,p.y,10,tmp);for(const e of tmp){if(e.dead||p.hits.indexOf(e.id)>=0)continue;const dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.r+7)*(e.r+7)){damage(e,p.dmg!=null?p.dmg:pd*(p.m||1),p.vx,p.vy,60,false,false,!!p.m,p.src||null);if(!p.fs){const d0=ET[e.t];if(!p.src&&!d0.boss&&!(e.scd>0)){e.stun=Math.max(e.stun||0,d0.elite?0.08:0.2);e.scd=0.6;}if(P.poison&&!(p.src&&p.src.nofx)){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;}}p.hits.push(e.id);part(p.x,p.y,rand(-60,60),rand(-60,60),0.25,'#dfe7f0',2);if(--p.pierce<=0){if(p.bounce>0){let t=null,bd=320*320;for(const o of G.enemies){if(o.dead||p.hits.indexOf(o.id)>=0)continue;const dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;t=o;}}if(t){p.bounce--;p.pierce=1;p.a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(p.a)*470;p.vy=Math.sin(p.a)*470;p.life=Math.max(p.life,0.9);sfx({k:'d_spin',x:p.x,y:p.y,sc:0.32,dur:0.3});for(let q=0;q<4;q++)part(p.x,p.y,rand(-80,80),rand(-80,80),0.25,'#ffd36b',2);break;}}alive=false;break;}}}}
     if(alive)G.proj[j++]=p;}G.proj.length=j;
   // 30분 천마 강림
-  if(!G.reaper&&G.t>=1800&&state==='play'){const e=spawnSpecial('boss');e.nm='천마';e.sk='general';e.hp=e.mhp=1e15;e.spd=150;e.reaper=true;e.patT=1e9;G.reaper=e;$('#bossbar b').textContent='천마';banner('천마 강림','天魔降臨 · 30분이 흘렀다. 누구도 피할 수 없다');SND.sfx('sfx_boss_spawn');SND.sfx('sfx_warning');}
   if(G.reaper&&!G.reaper.dead&&state==='play'){const e=G.reaper;e.spd+=dt*30;e.stun=0;e.brk=e.root=e.frz=0;e.kx=0;e.ky=0;if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r+4){P.inv=0;hurt(1e9);}}
   // 접촉 피해
   if(P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){hurt(enemyHit(hitKind(e),e));break;}}}

@@ -64,7 +64,7 @@ DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;const d=this.load(),
   p.gcd[gKey(s,this.guard(s))]=SNOW();delete p.gcd[gKey(s,q)];p.guard[s]=q?q.id:null;this.save();return true;};
 /* 장문인도 호법 제자도 k:'head'(제자 본인의 무공·성장)로 싸운다. 호법 자리면 g 에 자리 이름 */
 function fighter(){const d=DISC.load(),h=DISC.head();if(d.use&&h)return{k:'head',q:h};const s=sect==='dang'?'dang':'hwasan',q=DISC.guard(s);return q?{k:'head',q,g:s}:{k:'hero',s};}
-function fightBlock(q){return!q?'':NOFIGHT[postOf(q)]?q.n+'은(는) '+NOFIGHT[postOf(q)]+'이라 출전할 수 없습니다':eldWait(q)?q.n+' · 장로 해임 뒤 대기 · 남은 '+durTxt(Math.ceil(eldWait(q)/60000)*60):injLeft(q)?q.n+' · 부상 중 · 남은 '+durTxt(Math.ceil(injLeft(q)/60000)*60):'';}
+function fightBlock(q){if(q?.deviation)return'주화입마 치료 필요';return!q?'':NOFIGHT[postOf(q)]?q.n+'은(는) '+NOFIGHT[postOf(q)]+'이라 출전할 수 없습니다':eldWait(q)?q.n+' · 장로 해임 뒤 대기 · 남은 '+durTxt(Math.ceil(eldWait(q)/60000)*60):injLeft(q)?q.n+' · 부상 중 · 남은 '+durTxt(Math.ceil(injLeft(q)/60000)*60):'';}
 function fighterLabel(){const F=fighter();if(F.k==='head'){const q=F.q;return (F.g?'호법 ':'장문인 ')+q.n+' Lv'+q.lv+' · '+MUG[q.eq.cs[0]].n;}return F.s==='dang'?'당문 호법 · 비도술':'무당 호법 · 삼재검법';}
 /* 자질 6종(1단계 계산값). 호법은 고정값, 제자는 5 + 깨달음 */
 const HERO_JL={hwasan:{gn:4,ch:3,sb:3,ng:4,os:3,ss:3},dang:{gn:3,ch:3,sb:5,ng:3,os:3,ss:3}};

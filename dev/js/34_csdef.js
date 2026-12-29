@@ -151,3 +151,32 @@ const RANKN=['D','C','B','A','S'],PF_ADD=[0,.05,.10,.15,.20];
 const RANKT=['초보','숙련','고수','달인','명인'],rankFull=r=>RANKN[r]+' · '+RANKT[r];   // 배지는 RANKN, 글자 자리가 있는 곳은 rankFull
 const pfRank=(q,id)=>{const t=PF_TIER[(q&&q.apt)||'beom'],v=(q&&q.pf&&q.pf[id])||0;let r=0;while(r<4&&v>=t[r]-1e-9)r++;return r;};
 const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.pf[id])||0;return{r,txt:rankFull(r)+(r<4?' ('+(+v.toFixed(2))+'/'+t[r]+'판)':'')};};
+
+// U04 임시 계수. 초식 중첩과 재능의 조정값을 전투 상태와 분리한다.
+const GRADE_REWARD=[0,1,1.3,1.7,2.2,3];
+const COMBAT_CFG={weapon:[.05,.1,.15],instinct:.05,sharp:.05,vital:.15,swift:.08,light:.05,
+  stout:.1,iron:.1,resolve:.1,spirit:.15,veteran:.1,fury:.1,calm:.05,
+  crit:.05,critMul:1.5,pair:.1,stack:.03,aura:.2,reflect:.2};
+function combatProfile(q,w){
+  const c=COMBAT_CFG,out={},keys=talents(q);
+  for(const k of keys)if(combatNames[k])out[k]=c[k]||0;
+  out.weapon=c.weapon[TAL_LINES[w]?.findIndex(k=>keys.includes(k))]||0;
+  return out;
+}
+function waveKind(n){return n===100?'final':n%10===0?'boss':n%10===5?'elite':'';}
+function waveSeconds(n){return n<=5?10:n<30?13:11;}
+
+// 별도 지정 전에는 기존 오행·음양 태그만 사용한다. 상극 조합의 신규 장착은 막는다.
+function conflictOf(q,id){
+  const cs=CS_DEF[id],family=q.qi?.lock||qiFamily(q.eq.si);
+  if(!cs||cs.common)return '';
+  if(qiClash(family,cs.yy))return 'opposite';
+  return qiClash(family,cs.el)?'clash':'';
+}
+function conflictEnd(q){
+  const types=eqOpenIds(q).map(id=>conflictOf(q,id));
+  if(!types.some(Boolean))return '';
+  injure(q,'run');q.deviation=true;
+  if(types.includes('opposite'))q.permanentDamage=true;
+  DISC.save();return '부상 · 주화입마'+(q.permanentDamage?' · 영구 손상':'');
+}

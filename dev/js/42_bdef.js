@@ -59,7 +59,7 @@ const combatNames={
 Object.assign(LIFE_DEF,combatNames);
 for(const k of Object.keys(combatNames)){
   const line=TAL_LINES[talFamily(k)];
-  LIFE_INFO[k]=[line?'성장형':'고정형',(line?line.map(id=>LIFE_DEF[id]).join(' → ')+' · ':'')+'전투 효과 준비 중'];
+  LIFE_INFO[k]=[line?'성장형':'고정형',(line?line.map(id=>LIFE_DEF[id]).join(' → ')+' · ':'')+'전투 효과 (임시)'];
 }
 const recruitTalents=Object.keys(LIFE_DEF).filter(k=>{
   const line=TAL_LINES[talFamily(k)];

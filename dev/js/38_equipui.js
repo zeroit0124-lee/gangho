@@ -41,7 +41,7 @@ function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
   else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
   return E;}
 const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
-function eqBlock(q,i,c){if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
+function eqBlock(q,i,c){if(i<5&&conflictOf(q,c.id))return'상극 속성';if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
 function eqSave(q,E){if(q.eq.si!==E.si&&!qiEquip(q,E.si))return false;q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
 /* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 그 무공 조각, pay = [재화, 값] 또는 없음 */
 const CUR={gold:['은자','gh-gold'],geum:['금자','gh-geum']};

@@ -96,7 +96,7 @@ function render(){
 const heartSVG=col=>{const px=[".xx.xx.","xxxxxxx","xxxxxxx",".xxxxx.","..xxx..","...x..."];let s='';px.forEach((r,y)=>{for(let x=0;x<7;x++)if(r[x]==='x')s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;});return `<svg viewBox="0 0 7 6" fill="${col}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`;};
 const HF='<i class="hrt"></i>',HE='<i class="hrt e"></i>';
 let heartKey='',hudT=0,buffKey='';
-function score(){return G.kills*10+Math.floor(G.t)*2+P.lv*50+G.elites*300+G.bosses*2000;}
+function score(){return (G.wave*1000+G.kills)*G.grade;}
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;
   const hk=Math.ceil(P.hp)+' / '+P.maxHp;if(hk!==heartKey){heartKey=hk;const r=Math.max(0,P.hp/P.maxHp),b=$('#hpbar');$('#hpFill').style.width=(r*100).toFixed(1)+'%';$('#hpTx').textContent=hk;b.classList.toggle('low',r<=.25);b.setAttribute('aria-label','생명력 '+hk);}
   $('#xpbar').style.width=(100*P.exp/P.next).toFixed(1)+'%';$('#lv').textContent=P.lv;$('#wave').textContent='제 '+G.wave+' 파';{const h=(WM.m?WM.m.name+' · ':'')+'강호 '+(G.grade||1)+'등급',el=$('#hunt');if(el.textContent!==h)el.textContent=h;}$('#time').textContent=mmss(G.t);$('#kills').textContent=fmt(G.kills);$('#score').textContent=fmt(score());

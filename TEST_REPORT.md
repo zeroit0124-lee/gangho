@@ -17,3 +17,5 @@ Chromium에서 python3 tests/u00.py로 tests/u01.js를 함께 실행했다. 1280
 U02 Chromium 가로·세로 및 저장 회귀 통과. 실기기·운영 서버 미실행.
 
 U03 Chromium 가로·세로 및 저장 회귀 통과. 실기기·운영 서버 미실행.
+
+U04 기본 전투 시작·저장 양방향 PASS. 상극 추가 후 tests/logic.py 양방향 통과. 100파 실시간 완주 미실행.
