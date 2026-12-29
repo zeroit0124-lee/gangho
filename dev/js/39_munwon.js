@@ -168,7 +168,7 @@ function talentBook(host){
   }
   d.c.append(list);d.btns(btn_('sbtn gold','닫기',d.close));}
 /* 파문: 장문인·호법은 먼저 해제. 천재·선천 특성은 두 번 확인. 전별금 은자 Lv×100 */
-function expelBlock(q){return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
+function expelBlock(q){if(procedureOf(q))return'시술 중';return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
 function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}
   const pay=q.lv*100,t=q.tal&&TAL_DEF[q.tal],away=!!NOFIGHT[postOf(q)];
   const msg=q.n+' ('+APT[q.apt||'beom']+' · Lv'+q.lv+(t?' · ◆ '+t.n:'')+')을(를) 파문할까요? 되돌릴 수 없습니다. 전별금 은자 '+fmt(pay)+'을 받습니다.'+(away?' 지금 '+NOFIGHT[postOf(q)]+'이라 그 보상은 받지 못합니다.':'');

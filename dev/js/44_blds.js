@@ -6,8 +6,8 @@ function bodyOld(P_,k){P_.append(el_('p','sd',UNLOCK_TXT[k]||''));}
 let mainTab='sum',asgGrpSel=0;
 function bodyMain(P_){const S=SECT.load();
   const top=el_('div','mbTop'),w=WPNS.find(w=>w[0]===S.wpn)||WPNS[WPNS.length-1];top.append(el_('span',null,(S.name||'문파')+' · 주무기 '+w[1]+' · 명성 '+fmt(S.fame)),btn_('svBtn','주무기 변경',wpnAsk));
-  const tabs=el_('div','mbTabs');for(const [k,n] of [['sum','문파'],['asg','배치']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
-  P_.append(top,tabs);if(mainTab==='asg'){asgTab(P_);return;}
+  const tabs=el_('div','mbTabs');for(const [k,n] of [['sum','문파'],['roles','직위'],['asg','배치']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
+  P_.append(top,tabs);if(mainTab==='roles'){elderSeats(P_);return;}if(mainTab==='asg'){asgTab(P_);return;}
   const info=el_('div','mbInfo'),nx=nextOpen();
   info.append(el_('span',null,'동시 공사 '+S.ups.length+'/'+BUILD_PAR(S.lv.main)+'곳'),el_('span',null,nx?'다음 열림: '+BDEF.main.n+' Lv'+unlockLv(nx)+' · '+BDEF[nx].n:'모든 건물이 열렸습니다'));
   const list=el_('div','mbList');for(const k of BKEYS){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}

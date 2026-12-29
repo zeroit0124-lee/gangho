@@ -6,7 +6,7 @@ const tsOpen_=()=>(SECT.load().lv.main|0)>=TS_MAIN;
 /* 스승이 될 수 없는 까닭. 당주·교관·일꾼·연구·연무장은 전수할 때 자동으로 풀린다 */
 function tsMasterWhy(q){if(rlmOf(q)<3)return'절정 미만';if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(eldData().includes(q.id))return'장로';
   const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.post==='quest'&&q.mis)return'협행 중';if(q.post==='cave'&&q.mis)return'폐관수련 중';return'';}
-const tsPupilWhy=(m,q)=>!m?'스승 먼저':q===m?'스승':q.lv>=m.lv?'스승보다 Lv 낮아야 함':'';
+const tsPupilWhy=(m,q)=>procedureOf(q)?'시술 중':!m?'스승 먼저':q===m?'스승':q.lv>=m.lv?'스승보다 Lv 낮아야 함':'';
 /* 전해지는 것 */
 const tsSkills=m=>eqOpenIds(m);
 function tsTalents(m,p){
@@ -21,6 +21,9 @@ function tsBlock(m,p,mu,tal){if(!tsOpen_())return'장문전 Lv'+TS_MAIN+' 필요
   const T=tsTalents(m,p),nt=Math.min(TS_TAL,T.length);if(tal.length!==nt||tal.some(k=>!T.includes(k))||new Set(tal).size!==tal.length)return'재능 '+nt+'개를 고르세요';return'';}
 function tsDo(mid,pid,mu,tal){sectTick();const D=DISC.load(),m=tsFind(mid),p=tsFind(pid);if(tsBlock(m,p,mu,tal))return null;
   const S=SECT.load(),gk=tsGk(m,p),out={name:m.n,gk:{}};p.pf=p.pf||{};for(const id of mu)p.pf[id]=tsPf(m,p,id);
+  if(m.eq.si&&p.eq.si&&innerFamily(m)===innerFamily(p)&&SIM_DEF[m.eq.si].gr>=SIM_DEF[p.eq.si].gr){
+    const v=qiTick(p);v.years=Math.min(QI_MAX,v.years+qiTick(m).years);
+  }
   p.tal2=normalTalents(p);p.life=p.tal2[0]||null;p.inherited=tal[0]||null;
   for(const k in gk){let n=0;while(n<gk[k].n&&gkAdd(p,k))n++;if(n)out.gk[k]=n;}
   D.list.splice(D.list.indexOf(m),1);D.cur=0;asgDrop(m.id);eqpReturn(m);SECT.save();DISC.save();return out;}
