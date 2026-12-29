@@ -7,8 +7,8 @@
 | U02 | Codex | 완료 |
 | U03 | Codex | 완료 |
 | U04 | Codex | 완료 |
-| U05 | Codex | 완료 |
-| U06 | Codex | 완료 |
+| U05 | Codex | 임시 외형 적용·독립 파츠 대기 |
+| U06 | Codex | 배치 적용·대련 및 신수레이드 미연동 |
 | U07 | Codex | 완료 |
 | U08 | Codex | 완료 |
 | U09 | Codex | 완료 |
@@ -18,9 +18,9 @@
 | U13 | Codex | 완료 |
 | U14 | Codex | 완료 |
 | U15 | Codex | 완료 |
-| U16 | Codex | 완료 |
+| U16 | Codex | 경제 회귀 검사·기존 상점 준비 중 유지 |
 | U17 | Codex | 완료 |
-| U18 | Codex | 진행 중 |
+| U18 | Codex | 통합 검사 1차·실전 밸런스 검증 남음 |
 
 선점 시 최신 HEAD, 담당, 수정 경로, 시작 시각 기록. 동일 작업/경로 충돌 시 중단. 완료는 테스트 기록과 커밋 필수.
 U00 ChatGPT → Codex 인수 2026-12-29T13:34:27Z / dd35ee4 / TASKS, ROADMAP_V2, HANDOVER, CHANGELOG, TEST_REPORT, ARCHITECTURE, tests/u00.py. 열린 PR 없음.
@@ -59,3 +59,5 @@ U17 Codex 6705fbf 2026-12-29T14:42:42.717341+00:00 U17 dev/index.html·dev/js �
 
 U18 Codex 74d04c4 2026-12-29T14:44:02.548723+00:00 U18 dev/js·tests 통합 검증, 자산 점검·회귀 수정. tests 및 진행 문서
 A01 Codex cb89780 2026-12-29T14:45:20Z 병행 / ASSETS.md, asset-map, tests 자산 조사·매핑 및 검증. ChatGPT 신규 이미지 제작 담당.
+
+A01 원본·도감 대조 기록. 동적 참조 확인 및 전용 자산 제작·등록·출력 검증 남음.

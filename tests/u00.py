@@ -16,6 +16,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "max-age=1800")
         super().end_headers()
 
+    def send_error(self, code, *args):
+        print("HTTP", code, self.path, flush=True)
+        super().send_error(code, *args)
+
     def log_message(self, *args):
         pass
 
@@ -31,6 +35,8 @@ def check(browser, url, width, height):
 
     context.on("request", inspect)
     page = context.new_page()
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
+            "fonts.googleapis.com" not in msg.text and "favicon.ico" not in msg.text else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script("""
@@ -40,6 +46,14 @@ def check(browser, url, width, height):
     page.goto(url + "dev/?test=1")
     assert not errors, errors[:6]
     assert page.evaluate("window.__t.GH_DEV()")
+    assets = page.evaluate("window.__t.assetAudit()")
+    import json
+    Path("/tmp/gangho-audit.json").write_text(json.dumps(assets,ensure_ascii=False))
+    assert page.evaluate("""async () => {
+      const paths=new Set(window.__t.assetAudit().map(r=>r[4]).filter(p=>p&&p!=='Canvas'));
+      for(const path of paths){const im=new Image();im.src=path;await im.decode();if(!im.naturalWidth)return false}
+      return true;
+    }""")
     page.evaluate("""() => {
         const {DISC,store}=window.__t;
         DISC.load().frag.iyc=17;
@@ -66,6 +80,8 @@ def check(browser, url, width, height):
     page.evaluate("window.__t.uiTest('close')")
     page.evaluate("window.__t.startGame()")
     assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
+    print("accelerated",page.evaluate(Path(__file__).with_name("integration.js").read_text()),flush=True)
+    page.wait_for_timeout(250)
     assert page.evaluate("""['gh-mg2','gh-sect2','gh-pin','gh-soff'].every(
         k=>localStorage[k]==='sentinel') && !('ghdev-probe' in localStorage)
         && Object.keys(localStorage).every(k=>k.startsWith('ghdev-')||localStorage[k]==='sentinel')""")

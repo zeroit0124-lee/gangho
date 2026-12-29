@@ -154,7 +154,7 @@ const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.p
 
 // U04 임시 계수. 초식 중첩과 재능의 조정값을 전투 상태와 분리한다.
 const GRADE_REWARD=[0,1,1.3,1.7,2.2,3];
-const COMBAT_CFG={weapon:[.05,.1,.15],instinct:.05,sharp:.05,vital:.15,swift:.08,light:.05,
+const COMBAT_CFG={permanentHpLoss:.05,weapon:[.05,.1,.15],instinct:.05,sharp:.05,vital:.15,swift:.08,light:.05,
   stout:.1,iron:.1,resolve:.1,spirit:.15,veteran:.1,fury:.1,calm:.05,
   crit:.05,critMul:1.5,pair:.1,stack:.03,aura:.2,reflect:.2};
 function combatProfile(q,w){

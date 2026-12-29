@@ -11,3 +11,10 @@
 - qi_1/2/3_{속성}은 64a2c0c9f1f6/322f05c056fb/93c35a5c1a62.webp (160×160 RGBA) 임시 재사용. 42_bdef combatNames의 sword1~3, dagger1~3 및 고정형 12개는 텍스트 칩 유지. 전용 128×128 투명 PNG 필요.
 - 신규 초식은 G.np 검기 및 ring 이펙트를 재사용. 전용 강기·비전·필살기 시트는 미제작. 기존 FXI/FXC 시트의 180×180, 256×256 프레임 참조.
 U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/금선 임시 레이어. 독립 남녀 얼굴·머리 앞뒤·의복 원화 및 사망 동작의 별도 파츠는 미제작.
+
+## A01 실측 자료
+- [원본 경로·크기·참조 위치](asset-map/inventory.md) 운영 253개와 개발 314개를 경로별로 기록했다. 직접 참조가 확인되지 않은 26개도 보존하며 동적 호출 여부는 별도로 확인한다.
+- [도감 ID 비교](asset-map/catalog.md) 기존 82개 유지, 그중 sj·ny·mh·sansam 명칭 변경. V2 추가 52개 포함 134개. cs는 초식, sim은 심법, mv는 경공, ex는 외공, aura는 강기, secret은 비전이다.
+- [ChatGPT 제작 대기 아이콘](asset-map/production.md) 초식·강기·비전 10개, 영약 24개, 전투 재능 18개. 별도로 A01-06은 aura, shield, reflect, swiftStep, edge, rain 및 필살기 시트, A01-07은 위 두 시트의 기준점과 동작 순서에 맞춘 남녀 머리 앞뒤·의복·얼굴 파츠가 필요하다.
+- A01-08~09는 원본 수령 후 Codex가 투명도·프레임·기준점을 대조하고 별도 WebP로 등록한 뒤 화면별로 검증한다. 해시 원본 덮어쓰기 금지. 현재 전용 파일 없음.
+- 재생성은 저장소 루트에서 Chromium·Playwright·Pillow 환경으로 `python3 tests/u00.py` 후 `python3 tests/assets.py` 순서로 수행한다. 비교용 main은 3b0cf17로 고정한다.

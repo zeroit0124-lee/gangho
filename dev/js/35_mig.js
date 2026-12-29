@@ -78,7 +78,7 @@ const JLN={gn:'근력',ch:'체질',sb:'신법',ng:'내공',os:'오성',ss:'심�
 const REALM=[[10,'삼류',1,0],[20,'이류',1.1,.05],[30,'일류',1.2,.1],
   [40,'절정',1.35,.2],[DMAXLV,'초절정',1.5,.3]];
 function realm(q){return REALM[q?rlmOf(q):3];}
-function maxHpOf(q,s){return Math.floor((100+jl(q,s).ch*15)*realm(q)[2]);}
+function maxHpOf(q,s){const base=Math.floor((100+jl(q,s).ch*15)*realm(q)[2]);return q?.permanentDamage?Math.floor(base*(1-COMBAT_CFG.permanentHpLoss)):base;}
 
 /* U02. 자질 ng와 장착 비용은 기존 값이다. 내공 연수는 전투 수치에 합치지 않는다. */
 const QI_LIMIT=[5,10,20,40,60],QI_MAX=QI_LIMIT.at(-1);

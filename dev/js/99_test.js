@@ -21,6 +21,18 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
   bankRate,productionSummary,
   mapDrops,mapOpen,mailList,mailSweep,
+  startWave,kill,update,showOver,ldRecalc,CSF,huntOpen,bodyElix,eqOpenIds,
+  assetAudit(){
+    const rows=[];
+    for(const [id,m] of Object.entries(MUG)){
+      const path=SKI[icOf(id)]||'';
+      rows.push([id,m.n,m.k||m.t,icOf(id),path.startsWith('data:')?'Canvas':path]);
+    }
+    for(const [id,m] of Object.entries(CSM))rows.push([id,m.n,'item',id,ITIC[id]]);
+    for(const [id,name] of Object.entries({...LIFE_DEF,...Object.fromEntries(Object.entries(TAL_DEF).map(([k,m])=>[k,m.n]))}))
+      rows.push([id,name,'trait',id,'']);
+    return rows;
+  },
   uiTest(k){
     const S=SECT.load(),D=DISC.load();
     S.founded=true;S.lv.main=30;
