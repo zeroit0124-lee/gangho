@@ -52,7 +52,7 @@ function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd
 const lockSlot=(label,i)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));return d;};
 /* 전장: 쌓임 막대 + 수확 + 일꾼 칸 (PLAN §3-8) */
 function bodyBank(P_){const S=SECT.load(),lv=S.lv.bank|0;P_.append(el_('p','sd','시간이 지나면 은자가 쌓입니다. 12시간분까지.'));if(!lv)return;
-  const rate=bankRate(),max=rate*12,v=Math.floor(S.cash),box=el_('div','prodBox'),bar=el_('div','prodBar'),fill=el_('i');
+  productionSummary(P_,'bank');const rate=bankRate(),max=rate*PROD_H,v=Math.floor(S.cash),box=el_('div','prodBox'),bar=el_('div','prodBar'),fill=el_('i');
   fill.style.width=Math.min(100,max?S.cash/max*100:0).toFixed(1)+'%';bar.append(fill,el_('span',null,'은자 '+fmt(v)+' / '+fmt(Math.round(max))));
   const get=btn_('svBtn red','수확',()=>{sectTick();const v=Math.floor(S.cash);if(v<1)return;S.cash-=v;SECT.save();store.set('gh-gold',String(ACC.gold+v));rlGold('bank',v);SND.sfx('sfx_reward');devToast('','은자 +'+fmt(v));sectRender();lobbyInfo();});get.id='bankGet';get.disabled=v<1;
   box.append(bar,el_('p','bdStat','시간당 '+fmt(Math.round(rate))+' · 최대 '+fmt(Math.round(max))+' (12시간분)'),get);P_.append(box);

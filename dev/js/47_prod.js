@@ -16,8 +16,12 @@ function prodHarvest(k,rnd=Math.random){sectTick();const S=SECT.load(),p=prodDat
   if(k==='herb'){const n=Math.floor(p.sh);p.sh-=n;for(let i=0;i<n;i++)if(rnd()<SAN_P){out.san++;if(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail')out.mail++;}}
   SECT.save();return out;}
 const prodTxt=o=>['ore','hy','herb'].filter(m=>o[m]).map(m=>MAT_N[m]+' +'+fmt(o[m])).concat(o.san?['백년삼왕 +'+o.san+(o.mail?' (행낭 가득 · 우편)':'')]:[]).join(' · ');
+function productionSummary(host,b){
+  const officer=dangQ(b),dep=deputyQ(b);
+  host.append(el_('p','bdStat','당주 '+(officer?.n||'없음')+' · 부관 '+(dep?.n||'없음')+' · 운영 +'+pct((prodMul(b)-1)*100)+'%'));
+}
 function bodyProd(P_,k){const S=SECT.load(),lv=S.lv[k]|0;P_.append(el_('p','sd',PROD_DEF[k].desc));if(!lv)return;
-  const p=prodData(S),box=el_('div','prodBox');
+  productionSummary(P_,k);const p=prodData(S),box=el_('div','prodBox');
   for(const m of PROD_DEF[k].mats){const rate=prodRate(m),max=rate*PROD_H;if(m==='hy'&&!rate&&p.hy<1){box.append(el_('p','bdStat','현철은 철광 Lv11부터 나옵니다'));continue;}
     const bar=el_('div','prodBar'),fill=el_('i');fill.style.width=Math.min(100,max?p[m]/max*100:0).toFixed(1)+'%';bar.append(fill,el_('span',null,MAT_N[m]+' '+fmt(Math.floor(p[m]))+' / '+fmt(Math.floor(max))));
     box.append(bar,el_('p','bdStat','시간당 '+pfTxt(rate)+' · 최대 '+fmt(Math.floor(max))+' (12시간분) · 보유 '+fmt(bagOf().mat[m])));}

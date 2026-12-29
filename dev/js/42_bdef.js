@@ -192,7 +192,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */
 function sectTick2(S,D,hr){
   trnSync();libDone(S,D);qbRefresh(S,SNOW());if(!(hr>0))return;
-  if(S.lv.bank){const r=bankRate(),cap=r*12;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
+  if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q);
       q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*(1+B.base)*hr);}}
