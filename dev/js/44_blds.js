@@ -34,8 +34,8 @@ function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.
   P_.append(el_('p','sd',BLD.dorm.d),info,open,g);}
 /* 연무장: 교관 줄 + 수련생 칸 (PLAN §3-4) */
 function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd',BLD.train.d));if(!lv)return;
-  P_.append(el_('p','bdStat','경험치 '+fmt(xgain(Math.round(lvv('train','xp',lv)*prodMul('train'))))+'/시간 · 숙련 12시간 = '+(+xgain(lvv('train','pf',lv)*(DISC.head()?1.05:1)).toFixed(2))+'판'));
-  const kr=el_('div','asgCells kyoRow'),n=kyoN('train');P_.append(el_('div','sh','교관 (누르면 장문전 배치)'));
+  P_.append(el_('p','bdStat','경험치 '+fmt(xgain(Math.round(lvv('train','xp',lv)*prodMul('train'))))+'/시간 · 숙련 12시간 = '+(+xgain(lvv('train','pf',lv)*prodMul('train')).toFixed(2))+'판'));
+  const kr=el_('div','asgCells kyoRow'),n=kyoN('train');P_.append(el_('div','sh','교관 · 같은 무공 숙련 추가 (누르면 배치)'));
   for(let i=0;i<3;i++){if(i<n){const c=cardSlot({t:'kyo',b:'train',i},'교관',[],()=>{asgGrpSel=0;mainTab='asg';sectSel='main';sectRender();});kr.append(c);}
     else{const d=el_('div','asgSlot lock');d.append(el_('small',null,'교관'),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));kr.append(d);}}
   P_.append(kr);

@@ -46,7 +46,7 @@ function advanceTalent(q,k){
 const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
-const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['연무장 교관','교관 효과 1.3배'],muhak:['장경각 교관·연구생','연구 시간 33% 줄임'],
+const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 교관·연구생','연구 시간 33% 줄임'],
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
@@ -131,11 +131,13 @@ function trnSync(){libSync();const S=SECT.load(),D=DISC.load(),n=slotsOf('train'
 /* 연무장 교관 (PLAN §3-4): 기본 = 오성/10 × 20% (가장 높은 1명) + 분야 = 그 분야 숙련 B +20 · A +35 · S +50%. 명사 ×1.3, 합 최대 +70% */
 const KYO_RANK=[0,0,.2,.35,.5],KYO_MAX=.7;
 function trainKyo(){const S=SECT.load(),D=DISC.load();return S.kyo.train.slice(0,kyoN('train')).filter(Boolean).map(c=>({f:c.f,q:D.list.find(q=>q.id===c.q)})).filter(c=>c.q);}
-function trainBonus(t){const list=trainKyo(),my=c=>hasLife(c.q,'myeongsa')?1.3:1,base=Math.max(0,...list.map(c=>Math.min(1,jl(c.q).os/10)*DANG_MAX*my(c))),f={};
-  for(const c of list)f[c.f]=KYO_RANK[fieldBest(c.q,c.f).r]*my(c);
-  const of=id=>Math.min(KYO_MAX,base+(f[fieldOf(id)]||0));
-  let best=null;for(const id of (t?eqOpenIds(t):[])){const k=fieldOf(id);if(f[k]&&(!best||f[k]>f[best]))best=k;}
-  return{base:Math.min(KYO_MAX,base),of,f:best,fv:best?Math.min(KYO_MAX-base,f[best]):0};}
+function trainBonus(t){
+  const list=trainKyo();
+  const base=Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.1:0)));
+  const of=id=>Math.min(KYO_MAX,base+Math.max(0,...list.filter(c=>c.f===fieldOf(id)).map(c=>KYO_RANK[pfRank(c.q,id)])));
+  const ids=t?eqOpenIds(t):[],best=ids.sort((a,b)=>of(b)-of(a))[0];
+  return {base,of,f:best&&of(best)>base?fieldOf(best):null,fv:best?of(best)-base:0};
+}
 /* 다음 숙련까지 가장 적게 남은 판 수 (장착 무공 중). 모두 S 면 null */
 function pfLeft(q){const t=PF_TIER[q.apt||'beom'];let m=null;for(const id of eqOpenIds(q)){const r=pfRank(q,id);if(r>=4)continue;const v=t[r]-((q.pf&&q.pf[id])||0);if(m===null||v<m)m=v;}return m;}
 /* 전장 시간당 은자: 일꾼 1명 +10%, 상재 일꾼 +25%, 당주·거상·장문인은 prodMul */
@@ -191,7 +193,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
 function sectTick2(S,D,hr){
   trnSync();libDone(S,D);qbRefresh(S,SNOW());if(!(hr>0))return;
   if(S.lv.bank){const r=bankRate(),cap=r*12;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
-  const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*(DISC.head()?1.05:1);
+  const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q);
       q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*(1+B.base)*hr);}}
   libTick(S,D,hr);prodTick(S,hr);}
