@@ -58,3 +58,4 @@ U16 Codex a6fa071 2026-12-29T14:41:53.934917+00:00 U16 dev/js 경제·임무·�
 U17 Codex 6705fbf 2026-12-29T14:42:42.717341+00:00 U17 dev/index.html·dev/js 화면 대응 및 성능. tests 및 진행 문서
 
 U18 Codex 74d04c4 2026-12-29T14:44:02.548723+00:00 U18 dev/js·tests 통합 검증, 자산 점검·회귀 수정. tests 및 진행 문서
+A01 Codex cb89780 2026-12-29T14:45:20Z 병행 / ASSETS.md, asset-map, tests 자산 조사·매핑 및 검증. ChatGPT 신규 이미지 제작 담당.
