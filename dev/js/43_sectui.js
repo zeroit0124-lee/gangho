@@ -183,7 +183,7 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   const back=btn_('svBtn ico bdBack','‹',()=>{sectSel=null;SND.sfx('sfx_click');sectRender();});back.setAttribute('aria-label','문파로');
   const im=el_('img','bdImg');im.alt='';im.src=lv?bImg(k,tierOf(lv)):SIMG.b_empty;const nm=el_('div','svName',BDEF[k].n);nm.append(el_('small',null,lv?' Lv'+lv:' 건설 전'));
   l1.append(back,im,nm,el_('span','svSmall svRight','은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)));head.append(l1,bdUp(k));host.append(head);
-  if(lv>0&&!(k==='main'&&mainTab==='asg'))head.append(dangLine(k));   // 장문전 배치 탭에는 칸이 보이므로 당주 줄을 뺀다
+  if(lv>0&&!['dorm','elder'].includes(k)&&!(k==='main'&&mainTab==='asg'))head.append(dangLine(k));   // 장문전 배치 탭에는 칸이 보이므로 당주 줄을 뺀다
   const body=el_('div','bdBody spanel');host.append(body);const eff=bdEffect(k);if(eff)body.append(el_('p','bdEff',eff));
   if(k==='main')bodyMain(body);else if(k==='inn'){body.classList.add('rcWrap');bodyInn(body);}else if(k==='dorm')bodyDorm(body);else if(k==='train')bodyTrain(body);else if(k==='bank')bodyBank(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='cave')bodyCave(body);else if(k==='lib')bodyLib(body);else if(k==='pyo')bodyPyo(body);else if(k==='mine'||k==='herb')bodyProd(body,k);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
 /* ---------- 부품 A: 카드 칸 · 후보 시트 ---------- */
@@ -195,7 +195,7 @@ function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q
   if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],'심성 '+jl(q).ss,[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='lib')return['Lv'+q.lv+(hasLife(q,'muhak')?' · 연구 시간 −33%':'')+(hasLife(q,'hakjae')?' · 조각 +'+HAK_ME*100+'%':''),[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
-  if(a.t==='dang'){const ab=BDEF[a.b].ab,top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
+  if(a.t==='dep')return ['부관 · 50%','효율 +'+Math.round(officerEff(q,a.b)*50)+'%'];if(a.t==='dang'){const ab=BDEF[a.b].ab,top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
     return[(ab?JLN[ab]+' '+abOf(q,a.b)+' · +'+Math.round(Math.min(1,abOf(q,a.b)/10)*DANG_MAX*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':''):mainDangTxt(q)||'건축명장·경세지재가 아니면 효과 없음'),[tal,life].filter(Boolean).join(' · '),top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음'];}
   if(a.b==='cave')return['체질 '+jl(q).ch+' · 돌파 +'+Math.round(Math.min(1,jl(q).ch/10)*15)+'%p',[tal,life].filter(Boolean).join(' · ')];
   if(a.b==='lib')return['오성 '+jl(q).os+' · 연구 시간 −'+Math.round(Math.min(1,jl(q).os/10)*20)+'%',[tal,life].filter(Boolean).join(' · ')];
@@ -206,7 +206,7 @@ function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().
   if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));
   for(const t of extra||[])if(t)b.append(el_('em',null,t));
   b.setAttribute('aria-label',BDEF[a.b].n+' '+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
-const slotTitle=a=>BDEF[a.b].n+' '+(a.t==='dang'?'당주':a.t==='kyo'?'교관':a.t==='wk'?'일꾼':a.t==='lib'?'연구':a.t==='elder'?'장로':'수련생');
+const slotTitle=a=>BDEF[a.b].n+' '+(a.t==='dep'?'부관':a.t==='dang'?'당주':a.t==='kyo'?'교관':a.t==='wk'?'일꾼':a.t==='lib'?'연구':a.t==='elder'?'장로':'수련생');
 const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
   box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);$('#sectM').append(o);return box;}

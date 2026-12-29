@@ -3,7 +3,7 @@
 /* 상수 (DESIGN §R4 · ECONOMY §9) */
 const BCOST_G=1.15,BSPIKE={10:3,20:3},BMAX=30;
 const BBASE={main:5000,yuk:1000,saeng:2000,elder:6000};
-const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['quest'],5:['cave'],6:['herb'],7:['elix'],8:['lib'],10:['pyo'],12:['mine'],14:['arm'],20:['elder']};
+const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],5:['cave'],6:['herb'],7:['elix'],8:['quest'],10:['pyo'],12:['mine'],14:['arm'],20:['elder']};
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
@@ -88,25 +88,25 @@ function talOut(q,d){return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+(CS_DEF[id]&&CS_DEF[id].w==='sword'?talFx(q,'pfSword'):0)));
 /* 모든 칸에서 빼기 (파문·삭제) */
-function asgDrop(id,S=SECT.load()){if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.lib2)S.lib2=S.lib2.map(e=>e&&e.q===id?null:e);if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
+function asgDrop(id,S=SECT.load()){for(const b in S.deputy)if(S.deputy[b]===id)delete S.deputy[b];if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.lib2)S.lib2=S.lib2.map(e=>e&&e.q===id?null:e);if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
   if(S.qb){for(const r of S.qb.run)r.qs=r.qs.filter(x=>x!==id);S.qb.run=S.qb.run.filter(r=>r.qs.length);}
   for(const k in S.kyo)for(const c of S.kyo[k])if(c&&c.q===id)S.kyo[k][S.kyo[k].indexOf(c)]=null;clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
 
 /* ---------- 당주·교관 배치 (PLAN §2-5). 주소: {t:'dang',b} | {t:'kyo',b,i,f} ---------- */
-const DANG_GRP=[['육성',['train','cave','lib']],['인원',['main','inn','dorm','elder']],['생산',['bank','mine','herb','elix']],['파견·제작',['quest','pyo','arm']]];
+const DANG_GRP=[['육성',['train','cave','lib']],['인원',['main','inn']],['생산',['bank','mine','herb','elix']],['파견·제작',['quest','pyo','arm']]];
 const KYO_F={sword:'검',dagger:'암기',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
 const fieldOf=id=>CS_DEF[id]?CS_DEF[id].w:'sin';
 const kyoN=b=>{const L=SECT.load().lv[b]|0;return L<1?0:b==='train'?slotsOf('train','kyo',L):1;};
 const sameAddr=(a,b)=>a.t===b.t&&a.b===b.b&&(a.t==='dang'||a.i===b.i);
 /* 칸 주소: 당주 dang · 교관 kyo · 일꾼 {t:'wk',b,i} · 연무장 수련생 {t:'trn',b:'train',i} */
-function asgGet(a){const S=SECT.load();if(a.t==='lib'){const e=libData(S)[a.i];return e?e.q:null;}if(a.t==='elder')return eldData(S)[a.i]??null;if(a.t==='dang')return S.dang[a.b]??null;if(a.t==='trn')return S.trn[a.i]??null;if(a.t==='wk')return(S.wk[a.b]||[])[a.i]??null;const c=S.kyo[a.b]&&S.kyo[a.b][a.i];return c?c.q:null;}
+function asgGet(a){const S=SECT.load();if(a.t==='dep')return S.deputy?.[a.b]??null;if(a.t==='lib'){const e=libData(S)[a.i];return e?e.q:null;}if(a.t==='elder')return eldData(S)[a.i]??null;if(a.t==='dang')return S.dang[a.b]??null;if(a.t==='trn')return S.trn[a.i]??null;if(a.t==='wk')return(S.wk[a.b]||[])[a.i]??null;const c=S.kyo[a.b]&&S.kyo[a.b][a.i];return c?c.q:null;}
 /* 이 제자가 맡은 당주·교관 자리 (없으면 null) */
-function asgRole(id){const S=SECT.load();{const i=(S.elder||[]).indexOf(id);if(i>=0)return{t:'elder',b:'elder',i};}for(const b in S.dang)if(S.dang[b]===id)return{t:'dang',b};for(const b in S.kyo){const i=S.kyo[b].findIndex(c=>c&&c.q===id);if(i>=0)return{t:'kyo',b,i,f:S.kyo[b][i].f};}for(const b in S.wk){const i=S.wk[b].indexOf(id);if(i>=0)return{t:'wk',b,i};}return null;}
+function asgRole(id){const S=SECT.load();for(const b in S.deputy)if(S.deputy[b]===id)return{t:'dep',b};{const i=(S.elder||[]).indexOf(id);if(i>=0)return{t:'elder',b:'elder',i};}for(const b in S.dang)if(S.dang[b]===id)return{t:'dang',b};for(const b in S.kyo){const i=S.kyo[b].findIndex(c=>c&&c.q===id);if(i>=0)return{t:'kyo',b,i,f:S.kyo[b][i].f};}for(const b in S.wk){const i=S.wk[b].indexOf(id);if(i>=0)return{t:'wk',b,i};}return null;}
 /* 당주·교관만: 파견(협행·폐관)은 일꾼이면 자리에서 빠지고 갈 수 있다 */
 const asgBoss=id=>{const r=asgRole(id);return r&&r.t!=='wk'?r:null;};
-const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dang'?' 당주':r.t==='kyo'?' 교관':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
+const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dep'?' 부관':r.t==='dang'?' 당주':r.t==='kyo'?' 교관':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
 /* 배치할 수 없는 까닭. '' = 가능 */
-function asgCan(q,a){if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
+function asgCan(q,a){if(['dep','dang'].includes(a.t)&&(['dorm','elder'].includes(a.b)||a.t==='dep'&&['main','train'].includes(a.b)))return'배치 없음';if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
   if(a.t==='lib'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];const r=asgRole(q.id);if(r)return roleName(r);const i=libData().findIndex(e=>e&&e.q===q.id);return i>=0&&i!==a.i?'연구 중':'';}   // 장문인·호법·부상자도 연구할 수 있다
   if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(q.post==='lib')return'장경각 연구 중';
   const r=asgRole(q.id);if(r&&!sameAddr(r,a))return roleName(r);
@@ -114,7 +114,8 @@ function asgCan(q,a){if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf
   if(a.t==='kyo'&&SECT.load().kyo[a.b].some((c,i)=>c&&i!==a.i&&c.f===a.f&&c.q!==q.id))return'같은 분야 교관 있음';return'';}
 function asgSet(a,id){sectTick();const S=SECT.load(),D=DISC.load();   // 배치를 바꾸기 전 시간은 옛 배치로 계산한다
   const q=id==null?null:D.list.find(q=>q.id===id);if(id!=null&&(!q||asgCan(q,a)))return false;
-  if(a.t==='dang'){if(q)S.dang[a.b]=id;else delete S.dang[a.b];}
+  if(a.t==='dep'){S.deputy=S.deputy||{};if(q)S.deputy[a.b]=id;else delete S.deputy[a.b];}
+  else if(a.t==='dang'){if(q)S.dang[a.b]=id;else delete S.dang[a.b];}
   else if(a.t==='kyo')S.kyo[a.b][a.i]=q?{q:id,f:a.f}:null;
   else if(a.t==='wk'){const w=S.wk[a.b]||(S.wk[a.b]=[]);while(w.length<=a.i)w.push(null);w[a.i]=q?id:null;}
   else if(a.t==='lib')libSet(a.i,q?id:null);
@@ -214,18 +215,22 @@ function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
     if(best&&asgSet({...a,f:best.f},best.q.id))n++;}return n;}
 /* 당주 효과: 관련 자질/10 × 20% */
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
-const dangEff=b=>{const q=dangQ(b);return q?Math.min(1,abOf(q,b)/10)*DANG_MAX:0;};
+const deputyQ=b=>DISC.load().list.find(q=>q.id===SECT.load().deputy?.[b]);
+const officerEff=(q,b)=>q?Math.min(1,abOf(q,b)/10)*DANG_MAX:0;
+const dangEff=b=>officerEff(dangQ(b),b)+.5*officerEff(deputyQ(b),b)+officerEff(DISC.head(),b);
 /* 건물 주 수치에 곱할 값: 1 + 당주 + 장문인 5% (+ 거상 당주 전장 50%) */
 /* 경세지재: 장문전 당주이면 생산 건물 네 곳 +10% (사용자 12/27 19:55) */
 const GYE_UP=.1,GYE_B=['bank','pyo','mine','herb'],gyeOn=()=>{const q=dangQ('main');return!!q&&hasLife(q,'gyeongse');};
-const prodMul=b=>1+dangEff(b)+(DISC.head()?0.05:0)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'&&dangQ(b)&&hasLife(dangQ(b),'geosang')?0.5:0);
+const mentorBonus=b=>[dangQ(b),deputyQ(b),DISC.head()].reduce((v,q,i)=>v+(hasLife(q,'myeongsa')?(i===1?.05:.1):0),0);
+const prodMul=b=>1+dangEff(b)+mentorBonus(b)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'&&dangQ(b)&&hasLife(dangQ(b),'geosang')?0.5:0);
 /* 장문인 속성: 익힌 무공 중 숙련이 가장 높은 것(같으면 장착 주초식)의 속성. 속성이 없으면 null */
 function headEl(){const q=DISC.head();if(!q||!q.eq)return null;const score=id=>pfRank(q,id)*1000+((q.pf&&q.pf[id])||0);
   let top=q.eq.cs[0],k=score(top);for(const id in (q.pf||{})){if(MUG[id]&&score(id)>k){k=score(id);top=id;}}
   const d=CS_DEF[top]||SIM_DEF[top],el=d&&d.el;return el&&el!=='none'?el:null;}
 /* 떠난 사람·없는 사람의 자리 비우기 (옛 화면에서 내보낸 경우 포함) */
 function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const q=D.list.find(q=>q.id===id);return!q||!!NOFIGHT[postOf(q)];};let ch=false;
-  for(const b in S.dang)if(gone(S.dang[b])){delete S.dang[b];ch=true;}
+  for(const b in S.deputy)if(gone(S.deputy[b])){delete S.deputy[b];ch=true;}
+  for(const b in S.dang)if(['dorm','elder'].includes(b)||gone(S.dang[b])){delete S.dang[b];ch=true;}
   for(const b in S.kyo)S.kyo[b].forEach((c,i)=>{if(c&&gone(c.q)){S.kyo[b][i]=null;ch=true;}});
   libData(S).forEach((e,i)=>{if(e&&gone(e.q)){S.lib2[i]=null;ch=true;}});
   for(const b in S.wk)S.wk[b].forEach((id,i)=>{if(id!=null&&gone(id)){S.wk[b][i]=null;ch=true;}});if(ch)SECT.save();}

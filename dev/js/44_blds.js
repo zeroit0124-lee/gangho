@@ -14,12 +14,12 @@ function bodyMain(P_){const S=SECT.load();
   P_.append(el_('p','sd',BLD.main.d),info,list);}
 /* 배치 탭: 묶음 4개, 건물 한 줄 = 당주 칸 + (육성) 교관 칸 */
 const grpKeys=i=>DANG_GRP[i][1].filter(k=>bShown(k)&&(SECT.load().lv[k]|0)>0);
-function grpSlots(i){const o=[];for(const b of grpKeys(i)){o.push({t:'dang',b});if(BDEF[b].kyo)for(let n=0;n<kyoN(b);n++)o.push({t:'kyo',b,i:n});}return o;}
+function grpSlots(i){const o=[];for(const b of grpKeys(i)){o.push({t:'dang',b});if(!['main','train'].includes(b))o.push({t:'dep',b});if(BDEF[b].kyo)for(let n=0;n<kyoN(b);n++)o.push({t:'kyo',b,i:n});}return o;}
 function asgTab(P_){const g=el_('div','mbGrps');DANG_GRP.forEach(([n],i)=>{const b=btn_('svBtn'+(asgGrpSel===i?' red':''),n,()=>{asgGrpSel=i;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(asgGrpSel===i));g.append(b);});P_.append(g);
   P_.append(el_('p','sd','당주: 건물 하나를 맡아 그 건물 효율을 올린다(최대 +20%) · 교관: 연무장·폐관동·장경각에서 제자의 성장을 돕는다'));
   const keys=grpKeys(asgGrpSel);if(!keys.length){P_.append(el_('p','sd','이 묶음에는 아직 지은 건물이 없습니다.'));return;}
   P_.append(btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const n=asgAuto(grpSlots(asgGrpSel));SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
-  for(const b of keys){const row=el_('div','asgRow'),cells=el_('div','asgCells');row.append(el_('b',null,BDEF[b].n),cells);cells.append(cardSlot({t:'dang',b},'당주'));
+  for(const b of keys){const row=el_('div','asgRow'),cells=el_('div','asgCells');row.append(el_('b',null,BDEF[b].n),cells);cells.append(cardSlot({t:'dang',b},'당주'));if(!['main','train'].includes(b))cells.append(cardSlot({t:'dep',b},'부관 50%'));
     if(BDEF[b].kyo)for(let i=0;i<3;i++){if(b!=='train'&&i>0)break;if(i<kyoN(b))cells.append(cardSlot({t:'kyo',b,i},'교관'));else{const d=el_('div','asgSlot lock');d.append(el_('small',null,'교관'),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));cells.append(d);}}
     P_.append(row);}}
 
