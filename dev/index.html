@@ -857,6 +857,21 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 /* 넓은 가로 화면 명인록 갈래 단추도 44px */
 @container stage (orientation:landscape) and (min-height:561px){.lzrank .lbtab{min-height:44px}}
 .svBad{color:#ff9a8f}
+
+/* V2: 기존 색과 프레임을 유지하고 좁은 화면에서 버튼과 긴 항목을 분리한다. */
+#sectM .offerDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+.offerDeck .rcCard{max-width:100%;margin:auto}
+.offerDeck .mwCard{overflow-wrap:anywhere}
+.mwQi{display:block;color:#e6c681;line-height:1.5;white-space:normal}
+.dlrow .mwChip[aria-pressed=true]{outline:1px solid #e6c681}
+#sectM .asgBtns{display:flex;flex-wrap:wrap;gap:5px}
+#sectM select.svBtn{max-width:100%;white-space:normal}
+#sectM .qbCard,#sectM .pyoRun,#sectM .qbRun{flex-wrap:nowrap;min-width:0}
+#sectM :is(.qbCard,.qbRun,.pyoRun)>b{min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+#sectM :is(.qbCard,.qbRun,.pyoRun)>button{flex-shrink:0}
+#mwM .eqGrid>*{min-width:0}
+@media(max-width:480px){#mwM .eqGrid{gap:3px}#mwM .eqSlot{padding:3px 1px;font-size:11px}
+#mwM .mwAsk .dlook{flex-wrap:wrap;justify-content:center}#mwM .dlookr{max-width:100%}}
 </style>
 </head>
 <body>

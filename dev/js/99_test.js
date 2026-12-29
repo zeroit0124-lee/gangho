@@ -21,6 +21,15 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
   bankRate,productionSummary,
   mapDrops,mapOpen,mailList,mailSweep,
+  uiTest(k){
+    const S=SECT.load(),D=DISC.load();
+    S.founded=true;S.lv.main=30;
+    if(k==='member'){
+      show('#sectM',false);mwSel={k:'q',id:D.list.find(q=>q.lv===50).id};mwOpen('st');return;
+    }
+    if(k==='close'){show('#sectM',false);show('#mwM',false);return;}
+    show('#mwM',false);show('#sectM',true);S.lv[k]=30;sectSel=k;sectRender();
+  },
   GH_DEV:()=>GH_DEV,
   get CS_DEF(){return CS_DEF},get SIM_DEF(){return SIM_DEF},get EX_DEF(){return EX_DEF},get MV_DEF(){return MV_DEF},get MAIN_OF(){return MAIN_OF},
   svCollect,svResend,svCanResend,tsDo,tsBlock,tsMasterWhy,tsPupilWhy,tsGk,tsSkills,eldData,eldN,elderFx,eldWait,eldCan,armData,armStart,armClaim,armBlock,armSec,armCap,armSlots,enhDo,enhBlock,enhRate,enhList,prodData,prodRate,prodHarvest,prodTick,prodReady,qiInit,qiTick,qiCap,qiRate,qiNeed,qiClash,qiItem,qiUse,eqSave,eqBlock,brewBlock,elixData,gkLeft,qbClaim,libSync,libOf,libData,libSet,libFragJob,libPfStart,libRate,libCut,libPfList,pfGain,pyoStart,pyoClaim,pyoGold,pyoCan,pyoData,pyoSlots,asgSet,asgCan,rlmOf,capLv,canBreak,brkRate,brkTry,caveStart,caveClaim,caveCancel,discMig2c,discGain,injure,healOne,healAll,injMs,brewStart,brewClaim,brewSec,useCons,consReturn,ldSet,bagAdd,bagGive,bagOf,bagTake,bagCount,bagExpand,eqpSet,eqpOff,eqDismantle,eqSell,eqpFx,bagOpen,mailSend,mailTake,simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollLife,workRush,rushCost,qbStart,qbData,cave2,conflictOf,caveEvolve,recordTraining,brkBlock,gkAdd,guardBlock,advanceTalent,talentBook,combatNames,tsTalents,normalTalents,brkAsk,mwTraits,hakMul,slotOpen,lifeSlots,talents,rcGodk,rcPaidRates,rcNew,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,

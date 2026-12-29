@@ -58,6 +58,12 @@ def check(browser, url, width, height):
     assert page.evaluate("window.__t.DISC.load().list[0].inherited === 'iron'")
     assert page.evaluate("window.__t.DISC.load().list[0].qi.years===60")
     assert page.evaluate("window.__t.DISC.load().list.find(q=>q.lv===50).eq.aura==='aura'")
+    for panel in "main train cave lib inn elix elder bank mine herb quest pyo arm member".split():
+        page.evaluate("(k)=>window.__t.uiTest(k)", panel)
+        root = "#mwBody" if panel == "member" else "#svBody"
+        assert page.locator(root).inner_text().strip(), panel
+        assert page.locator(root).evaluate("e=>e.scrollWidth<=e.clientWidth+2"), panel
+    page.evaluate("window.__t.uiTest('close')")
     page.evaluate("window.__t.startGame()")
     assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
     assert page.evaluate("""['gh-mg2','gh-sect2','gh-pin','gh-soff'].every(

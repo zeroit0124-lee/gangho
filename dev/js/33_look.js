@@ -3,7 +3,17 @@ var DYE={robe:{blue:['청','#102040','#7fb4ff'],red:['적','#3a0d10','#ff6b5e'],
   hair:{blk:['흑','#0b0a10','#4a4656'],wht:['백','#6d6a70','#f4f2f7'],brn:['갈','#24140a','#a8743c'],red:['적','#2a0808','#d8443c']}};
 var DYEK={robe:Object.keys(DYE.robe),hair:Object.keys(DYE.hair)};
 const hexc=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-function dyeCanvas(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;
+// 같은 원본 프레임과 설정의 재렌더링만 재사용한다. 장면마다 무한 누적하지 않는다.
+const dyeCache=new WeakMap();
+function dyeCanvas(src,body,look){
+  const key=[body,look.hair,look.robe,look.hairShape,look.robeShape].join('/');
+  const cache=dyeCache.get(src)||new Map();
+  if(cache.has(key))return cache.get(key);
+  const frame=makeDyeFrame(src,body,look);
+  if(cache.size>=8)cache.delete(cache.keys().next().value);
+  cache.set(key,frame);dyeCache.set(src,cache);return frame;
+}
+function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;
   const R=DYE.robe[look.robe]||DYE.robe.blue,H=DYE.hair[look.hair]||DYE.hair.blk,r0=hexc(R[1]),r1=hexc(R[2]),h0=hexc(H[1]),h1=hexc(H[2]);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<20)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),v=mx,sa=mx?(mx-mn)/mx:0;let hu=0;
     if(mx!==mn){if(mx===r)hu=((gg-b)/(mx-mn)+6)%6;else if(mx===gg)hu=(b-r)/(mx-mn)+2;else hu=(r-gg)/(mx-mn)+4;hu*=60;}

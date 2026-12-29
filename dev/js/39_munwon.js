@@ -10,7 +10,7 @@ function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.ma
 const mwQ=p=>p?.candidate|| (p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null);
 const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
-function mwState(q){if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
+function mwState(q){if(q.deviation)return '주화입마 · 출전 불가';if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
 let mwSub='mg';
 function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
@@ -108,7 +108,7 @@ function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eld
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
 function mwGuideHome(){if(IG_EL&&$('#mwBody').contains(IG_EL))IG_NEXT.before(IG_EL);}
 function mwCodex(body){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role','tablist');for(const [k,n] of [['mg','무공'],['it','아이템']]){const b=btn_('mwSubTab',n,()=>{mwDexSub=k;mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwDexSub===k));tabs.append(b);}body.append(tabs);
-  if(mwDexSub==='it'){const c=el_('div','mwCard');c.append(el_('p','mwNote','전투 중 15~22초마다 주변에 나타나고 30초 뒤 사라집니다.'),IG_EL,el_('p','mwNote','점수 = 처치×10 + 생존 초×2 + 레벨×50 + 정예×300 + 보스×2000 · 전투가 끝나면 점수의 10%를 은자로 받습니다.'));body.append(c);return;}
+  if(mwDexSub==='it'){const c=el_('div','mwCard');c.append(el_('p','mwNote','전투 중 15~22초마다 주변에 나타나고 30초 뒤 사라집니다.'),IG_EL,el_('p','mwNote','점수 = (파×1000 + 처치) × 등급 · 은자 보상은 통과한 파와 정예·보스 처치에 따라 정해집니다.'));body.append(c);return;}
   const group=(title,rows)=>{body.append(el_('h4','eqTitle',title));const g=el_('div','mwDex');for(const r of rows)g.append(r);body.append(g);};
   const row=(src,name,tag,desc)=>{const r=el_('div','mwDexRow'),im=el_('img');im.src=src;im.alt='';const t=el_('div'),b=el_('b',null,name);b.append(el_('small',null,' '+tag));t.append(b,el_('span',null,desc));r.append(im,t);return r;};
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
@@ -238,13 +238,14 @@ function rcDecide(id,accept){
   DISC.save();SECT.save();rcRender();lobbyInfo();return true;
 }
 function offerCards(host){
+  const deck=el_('div','offerDeck');host.append(deck);
   for(const q of rcPending()){
     const row=el_('div','mwCard'),card=btn_('rcCard main',null,()=>{info.hidden=!info.hidden;card.setAttribute('aria-expanded',String(!info.hidden));});
     card.append(gradeCard({candidate:q},'rc',120,150,q.n),el_('small',null,APT[q.apt]+' · 뒤집기'));
     const info=el_('div','mwNote',Object.entries(jl(q)).map(([k,v])=>JLN[k]+' '+v).join(' · '));
     info.hidden=true;const traits=traitRow(q);if(traits)info.append(traits);
     const join=btn_('svBtn red','영입',()=>rcDecide(q.id,true));join.disabled=DISC.load().list.length>=SECT.cap();
-    row.append(card,info,join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));host.append(row);
+    row.append(card,info,join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));deck.append(row);
   }
 }
 /* 모집 화면 = 초빙관 건물 화면의 본문 */
