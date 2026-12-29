@@ -64,3 +64,4 @@ A01 원본·도감 대조 기록. 동적 참조 확인 및 전용 자산 제작�
 U05/A01-07 Codex 9a54516 2026-12-29T21:33:57Z 승인 시안 적용. dev/assets, dev/js 외형·시트·표시, tests 및 문서. 열린 PR 없음.
 U06 문파 정합성 Codex f985fcb 2026-12-29T21:41:08Z dev/js 문파 및 건물, dev/index.html, tests, 진행 문서. 열린 PR 없음.
 U10 Codex b60d4ed 2026-12-29T21:49:35Z 초빙 카드 표시·동작 검증 dev/index.html, dev/js/39_munwon.js, tests 및 진행 문서. 열린 PR 없음.
+U10 Codex 후보 초상화 대체·카드 상세 전환 수정 및 별도 클릭 검사 완료. iOS 실기기 미검증.

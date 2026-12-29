@@ -32,8 +32,15 @@ function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gC
   {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */
-function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
-    const fr=q?dyeCanvas(S.idle[0].n,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const k=Math.min(cv.width/fr.width,cv.height/fr.height);g.drawImage(fr,(cv.width-fr.width*k)/2,cv.height-fr.height*k,fr.width*k,fr.height*k);};draw();}
+function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){
+      const ctx=cv.getContext('2d');ctx.fillStyle='#eddbb5';ctx.textAlign='center';ctx.fillText('불러오는 중',cv.width/2,cv.height/2);
+      passetsP.then(()=>{if(PSPR[body])draw();});return;}
+    const g=cv.getContext('2d');
+    if(S.failed&&lookAtlas?.naturalWidth!==1402){
+      g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#eddbb5';g.textAlign='center';
+      g.fillText(body==='hwasan'?'검객':'암기술사',cv.width/2,cv.height/2);return;
+    }
+    const fr=q||S.failed?dyeCanvas(S.idle[0].n,body,q?.look||{robe:'blue',hair:'blk'}):S.idle[0].n;g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const k=Math.min(cv.width/fr.width,cv.height/fr.height);g.drawImage(fr,(cv.width-fr.width*k)/2,cv.height-fr.height*k,fr.width*k,fr.height*k);};draw();}
 function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on'))return;const keep=host.querySelector('.mwBody'),y=keep?keep.scrollTop:0,cand=host.querySelector('.eqCands'),cy=cand?cand.scrollTop:0;mwGuideHome();host.textContent='';
   const L=mwPeople();if(!L.some(p=>mwSame(p,mwSel)))mwSel=L[0];
   const head=el_('div','mwHead');head.append(btn_('mwBack','‹',mwClose),el_('h2',null,'문원'));head.firstChild.setAttribute('aria-label','로비로');
@@ -238,14 +245,32 @@ function rcDecide(id,accept){
   DISC.save();SECT.save();rcRender();lobbyInfo();return true;
 }
 function offerCards(host){
-  const deck=el_('div','offerDeck');host.append(deck);
-  for(const q of rcPending()){
-    const row=el_('div','mwCard'),card=btn_('rcCard main',null,()=>{info.hidden=!info.hidden;card.setAttribute('aria-expanded',String(!info.hidden));});
-    card.append(gradeCard({candidate:q},'rc',120,150,q.n),el_('small',null,APT[q.apt]+' · 뒤집기'));
-    const info=el_('div','mwNote',Object.entries(jl(q)).map(([k,v])=>JLN[k]+' '+v).join(' · '));
-    info.hidden=true;const traits=traitRow(q);if(traits)info.append(traits);
-    const join=btn_('svBtn red','영입',()=>rcDecide(q.id,true));join.disabled=DISC.load().list.length>=SECT.cap();
-    row.append(card,info,join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));deck.append(row);
+  const pending=rcPending(),full=DISC.load().list.length>=SECT.cap();
+  const note=el_('p',full?'rcWarn':'mwNote','후보 '+pending.length+'명 · 정원 '+DISC.load().list.length+'/'+SECT.cap()+
+    (full?' · 정원이 가득 찼습니다. 제자원 승급 후 영입하세요.':' · 카드를 누르면 자질과 재능을 볼 수 있습니다.'));
+  const deck=el_('div','offerDeck');host.append(note,deck);
+  for(const q of pending){
+    const row=el_('div','offerRow'),front=gradeCard({candidate:q},'rc',120,150,q.n);
+    const back=el_('span','offerBack'),stats=el_('span','offerStats');
+    for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,JLN[k]+' '+v));
+    back.append(el_('b',null,q.n+' · '+APT[q.apt]),el_('span',null,eqWeapon(q.eq)==='sword'?'검객':'암기술사'),stats,
+      el_('span',null,TAL_DEF[q.tal]?.n||'선천 체질 없음'),
+      el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));
+    const caption=el_('small'),traits=traitRow(q);
+    const card=btn_('rcCard main offerCard',null,()=>flip(back.hidden));
+    const face=el_('span','offerFace');face.append(front,back);card.append(face,caption);
+    function flip(detail){
+      front.hidden=detail;back.hidden=!detail;
+      if(traits)traits.hidden=!detail;
+      caption.textContent=detail?'↶ 초상화 보기':APT[q.apt]+' · ↷ 상세 보기';
+      card.setAttribute('aria-label',q.n+' '+(detail?back.innerText+' · 초상화 보기':caption.textContent));
+      card.setAttribute('aria-pressed',String(detail));
+    }
+    flip(false);
+    const join=btn_('svBtn red','영입',()=>rcDecide(q.id,true));join.disabled=full;
+    const actions=el_('div','offerActions');
+    actions.append(join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));
+    row.append(card,actions);if(traits)row.append(traits);deck.append(row);
   }
 }
 /* 모집 화면 = 초빙관 건물 화면의 본문 */

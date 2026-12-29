@@ -860,9 +860,22 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .svBad{color:#ff9a8f}
 
 /* V2: 기존 색과 프레임을 유지하고 좁은 화면에서 버튼과 긴 항목을 분리한다. */
-#sectM .offerDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
-.offerDeck .rcCard{max-width:100%;margin:auto}
-.offerDeck .mwCard{overflow-wrap:anywhere}
+#sectM .offerDeck{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:8px;align-items:start}
+.offerRow{min-width:0;padding:6px;border:1px solid #6e5a35;border-radius:12px;background:#1d150f}
+.offerRow [hidden]{display:none!important}
+.offerRow .offerCard{width:100%;margin:auto}
+.offerFace{display:block;width:min(100%,158px);aspect-ratio:158/232;perspective:700px}
+.offerFace .gcard.rc,.offerBack{width:100%!important;height:100%!important;animation:offerTurn .24s ease-out}
+.offerBack{display:flex;flex-direction:column;justify-content:space-evenly;background:linear-gradient(#402818,#21160f);border:2px solid #bc9455;border-radius:10px;color:#eddbb5;padding:5px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.offerBack b,.offerCard small{color:#ffdc91}
+.offerStats,.offerActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.offerStats{border-block:1px solid #76552e;padding:6px 0}
+.offerActions{margin-top:6px}
+.offerActions .svBtn{min-width:0;padding:4px;min-height:44px}
+.offerRow .traitRow{justify-content:center;margin-top:6px;flex-wrap:wrap}
+@keyframes offerTurn{from{transform:rotateY(-80deg)}to{transform:rotateY(0)}}
+@media(prefers-reduced-motion:reduce){.offerFace>*{animation:none!important}}
+
 .mwQi{display:block;color:#e6c681;line-height:1.5;white-space:normal}
 .dlrow .mwChip[aria-pressed=true]{outline:1px solid #e6c681}
 #sectM .asgBtns{display:flex;flex-wrap:wrap;gap:5px}
@@ -1114,7 +1127,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 </div>
 
 <script src="js/00_core.js?v=136"></script>
-<script src="js/01_assets.js?v=137"></script>
+<script src="js/01_assets.js?v=139"></script>
 <script src="js/02_defs.js?v=136"></script>
 <script src="js/03_env.js?v=136"></script>
 <script src="js/10_battle.js?v=136"></script>
@@ -1127,7 +1140,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/30_martial.js?v=136"></script>
 <script src="js/31_disc.js?v=136"></script>
 <script src="js/32_sect.js?v=136"></script>
-<script src="js/33_look.js?v=137"></script>
+<script src="js/33_look.js?v=139"></script>
 <script src="js/34_csdef.js?v=136"></script>
 <script src="js/35_mig.js?v=136"></script>
 <script src="js/42_bdef.js?v=138"></script>
@@ -1143,7 +1156,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/36_loadout.js?v=136"></script>
 <script src="js/37_combat.js?v=136"></script>
 <script src="js/38_equipui.js?v=136"></script>
-<script src="js/39_munwon.js?v=137"></script>
+<script src="js/39_munwon.js?v=139"></script>
 <script src="js/40_ui.js?v=136"></script>
 <script src="js/41_lobby.js?v=136"></script>
 <script src="js/43_sectui.js?v=138"></script>

@@ -13,7 +13,7 @@ function dyeCanvas(src,body,look){
   if(cache.size>=8)cache.delete(cache.keys().next().value);
   cache.set(key,frame);dyeCache.set(src,cache);return frame;
 }
-function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const custom=look.hairShape||look.robeShape||(look.hair&&look.hair!=='blk')||(look.robe&&look.robe!=='blue');
+function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const custom=src.pose?.failed||look.hairShape||look.robeShape||(look.hair&&look.hair!=='blk')||(look.robe&&look.robe!=='blue');
   if(custom&&lookAtlas?.naturalWidth===1402&&!(src.pose?.nm==='death'&&src.pose.c>0)){
     dressPose(g,src,body,look);return c;
   }
