@@ -20,7 +20,7 @@
 | U15 | Codex | 완료 |
 | U16 | Codex | 완료 |
 | U17 | Codex | 완료 |
-| U18 | 미지정 | 대기 |
+| U18 | Codex | 진행 중 |
 
 선점 시 최신 HEAD, 담당, 수정 경로, 시작 시각 기록. 동일 작업/경로 충돌 시 중단. 완료는 테스트 기록과 커밋 필수.
 U00 ChatGPT → Codex 인수 2026-12-29T13:34:27Z / dd35ee4 / TASKS, ROADMAP_V2, HANDOVER, CHANGELOG, TEST_REPORT, ARCHITECTURE, tests/u00.py. 열린 PR 없음.
@@ -56,3 +56,5 @@ U15 Codex 34d7a27 2026-12-29T14:41:15.915368+00:00 U15 dev/js 병기방·강화�
 U16 Codex a6fa071 2026-12-29T14:41:53.934917+00:00 U16 dev/js 경제·임무·우편·장보도. tests 및 진행 문서
 
 U17 Codex 6705fbf 2026-12-29T14:42:42.717341+00:00 U17 dev/index.html·dev/js 화면 대응 및 성능. tests 및 진행 문서
+
+U18 Codex 74d04c4 2026-12-29T14:44:02.548723+00:00 U18 dev/js·tests 통합 검증, 자산 점검·회귀 수정. tests 및 진행 문서
