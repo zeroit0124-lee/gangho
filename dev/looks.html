@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>강호생존기 · 외형실</title>
+<style>body{background:#131720;color:#ecd6a1;text-align:center;margin:12px auto;max-width:960px}iframe{display:none}button,select,a{background:#282b35;color:inherit;padding:9px;border:1px solid #776046;border-radius:6px;margin:3px;font-size:15px}canvas{image-rendering:pixelated;width:19%;object-fit:contain;background:#262c39;margin:.3%;border-radius:6px}#main canvas{width:min(46%,280px)}h2{font-size:18px;margin:12px}</style>
+<h2>강호생존기 · 외형실</h2><div id="main">캐릭터 불러오는 중…</div><div id="ctrl"></div><div id="samples"></div>
+<p><a href="./?test=1">게임 열기</a></p>
+<iframe src="./?test=1"></iframe>
+<script>
+const app=document.querySelector('iframe').contentWindow
+const timer=setInterval(()=>{
+ if(!app.__t)return;
+ clearInterval(timer)
+ app.__t.passetsP.then(()=>ready(app.__t))
+},150)
+function ready({HAIR_STYLES,ROBE_STYLES,DYE,PSPR,buildDiscSpr,dyeCanvas}){
+ const bodies=['hwasan','dang'],look={hairShape:'long',hair:'wht',robeShape:'cape',robe:'red'}
+ function cv(box){let c=document.createElement('canvas');c.width=81;c.height=65;box.append(c);return c}
+ function paint(c,f){let g=c.getContext('2d');g.clearRect(0,0,81,65);g.drawImage(f,(81-f.width)/2,65-f.height)}
+ main.textContent='';const views=bodies.map(()=>cv(main))
+ let sprites,pose='idle'
+ function draw(){sprites=bodies.map(b=>buildDiscSpr(b,look))}
+ for(const [k,opts] of Object.entries({hairShape:HAIR_STYLES,hair:Object.entries(DYE.hair).map(([k,v])=>[k,v[0]+'발']),robeShape:ROBE_STYLES,robe:Object.entries(DYE.robe).map(([k,v])=>[k,v[0]+'색']),pose:[['idle','대기'],['run','달리기'],['atk','공격'],['fin','필살기'],['death','쓰러짐']]})){
+ let s=document.createElement('select');s.setAttribute('aria-label',k);for(let [id,n] of opts)s.add(new Option(n,id));s.value=k==='pose'?pose:look[k];s.onchange=()=>{if(k==='pose')pose=s.value;else look[k]=s.value;draw()};ctrl.append(s)}
+ draw();setInterval(()=>sprites.forEach((sp,i)=>paint(views[i],sp[pose][Math.floor(performance.now()/190)%sp[pose].length].n)),90)
+ for(let h of [true,false]){
+ let label=document.createElement('h2');label.textContent=(h?HAIR_STYLES:ROBE_STYLES).map(o=>o[1]).join(' · ');samples.append(label)
+ for(let b of bodies)for(let i=0;i<5;i++)paint(cv(samples),dyeCanvas(PSPR[b].idle[0].n,b,{hairShape:h?HAIR_STYLES[i][0]:'',robeShape:h?'':ROBE_STYLES[i][0],hair:h?['blk','blk','wht','brn','red'][i]:'blk',robe:h?'blue':['blue','grn','red','pur','red'][i]}))
+ }
+}
+</script></html>

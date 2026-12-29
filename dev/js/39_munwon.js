@@ -122,7 +122,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
     equipPick(b,q,mwRender);d.append(a,b);body.append(d);return;}
   const d=el_('div','dual'),info=el_('div','mwCard mwInfo'),right=el_('div','mwCard');d.append(info,right);body.append(d);
   /* 정보 */
-  const card=q?btn_('mwFace',null,()=>mwDye(q)):el_('div','mwFace');if(q)card.setAttribute('aria-label',q.n+' 외형 바꾸기');card.append(gradeCard(p,'big',120,150,mwName(p)));if(q)card.append(el_('small',null,'누르면 외형 염색'));
+  const card=q?btn_('mwFace',null,()=>mwDye(q)):el_('div','mwFace');if(q)card.setAttribute('aria-label',q.n+' 외형 바꾸기');card.append(gradeCard(p,'big',120,150,mwName(p)));if(q)card.append(el_('small',null,'누르면 외형 변경'));
   const tx=el_('div','mwTx'),head=q&&DISC.head()===q;
   const apt=el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법');
   if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);

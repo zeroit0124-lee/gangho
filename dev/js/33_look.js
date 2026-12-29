@@ -13,7 +13,11 @@ function dyeCanvas(src,body,look){
   if(cache.size>=8)cache.delete(cache.keys().next().value);
   cache.set(key,frame);dyeCache.set(src,cache);return frame;
 }
-function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;
+function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const custom=look.hairShape||look.robeShape||(look.hair&&look.hair!=='blk')||(look.robe&&look.robe!=='blue');
+  if(custom&&lookAtlas?.naturalWidth===1402&&!(src.pose?.nm==='death'&&src.pose.c>0)){
+    dressPose(g,src,body,look);return c;
+  }
+  g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;
   const R=DYE.robe[look.robe]||DYE.robe.blue,H=DYE.hair[look.hair]||DYE.hair.blk,r0=hexc(R[1]),r1=hexc(R[2]),h0=hexc(H[1]),h1=hexc(H[2]);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<20)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),v=mx,sa=mx?(mx-mn)/mx:0;let hu=0;
     if(mx!==mn){if(mx===r)hu=((gg-b)/(mx-mn)+6)%6;else if(mx===gg)hu=(b-r)/(mx-mn)+2;else hu=(r-gg)/(mx-mn)+4;hu*=60;}
@@ -22,42 +26,89 @@ function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.c
     else if(body==='hwasan'?(sa<.3&&v>.45):(hu>=220&&hu<=325&&v>=.17)){t=body==='hwasan'?Math.min(1,(v-.45)/.55):Math.min(1,(v-.17)/.5);A=r0;B=r1;}
     if(t<0)continue;d[i]=A[0]+(B[0]-A[0])*t;d[i+1]=A[1]+(B[1]-A[1])*t;d[i+2]=A[2]+(B[2]-A[2])*t;}
   g.putImageData(id,0,0);
-  applyLookParts(g,src.pose,body,look);
+
   return c;}
-/* 원본 얼굴과 동작을 보존한다. 머리 장식과 겉옷은 프레임의 기존 픽셀 위에 합성한다. */
-function applyLookParts(g,pose,body,look){
-  if(!look.hairShape&&!look.robeShape)return;
-  const h=body==='hwasan',w=g.canvas.width;
-  const {nm='idle',c=0,flip=false}=pose||{};
-  if(nm==='death'&&c>0)return;
-  const shift=h?{dash:[0,4,9],atk:[0,4,9,12,12,8],fin:[0,4,9,10,9,11]}:
-    {dash:[0,3,6,6],run:[6,6,6,6,6],atk:[0,3,6,5,3]};
-  const dx=shift[nm]?.[c]||0;
-  g.save();
+// 승인 시트의 목 중심을 원점으로 삼는다. 머리 뒤로 내려오는 부분은 어깨 뒤에 배치한다.
+const HAIR_STYLES=[['','기본'],['bun','상투'],['long','장발'],['tail','땋은 머리'],['bob','단발']];
+const ROBE_STYLES=[['','무복'],['dao','도복'],['wander','협객복'],['trim','금장 장포'],['cape','망토']];
+const LOOK_CELLS={
+ hwasan:{hair:[[217,157],[471,157],[737,157],[1001,157],[1240,157]],robe:[[217,680],[471,680],[737,680],[1001,680],[1240,680]]},
+ dang:{hair:[[218,416],[471,416],[737,416],[1001,416],[1240,416]],robe:[[218,940],[471,940],[737,940],[1001,940],[1240,940]]}
+};
+const lookLayers=new Map();
+function lookLayer(body,kind,style,color){
+  const key=[body,kind,style,color].join('/');
+  if(lookLayers.has(key))return lookLayers.get(key);
+  const hair=kind==='hair',styles=hair?HAIR_STYLES:ROBE_STYLES;
+  const index=Math.max(0,styles.findIndex(([id])=>id===style));
+  const [cx,cy]=LOOK_CELLS[body][kind][index];
+  const palette=DYE[kind][color]||DYE[kind][hair?'blk':'blue'];
+  const dark=hexc(palette[1]),light=hexc(palette[2]);
+  const cv=document.createElement('canvas');cv.width=56;cv.height=62;
+  const g=cv.getContext('2d',{willReadFrequently:true});
+  g.drawImage(lookAtlas,cx-152,cy-124,224,248,0,0,56,62);
+  const id=g.getImageData(0,0,56,62),d=id.data;
+  for(let i=0;i<d.length;i+=4){
+    const x=i/4%56-38,y=Math.floor(i/224)-31;
+    const r=d[i],v=d[i+1],b=d[i+2];
+    const bg=Math.abs(r-37)+Math.abs(v-43)+Math.abs(b-55)<19;
+    const behind=x< -16&&y<16;
+    const part=hair?(y<0||behind&&index===2||index===3&&x< -17&&y<19||index===0&&behind):
+      y>=0&&(!behind||(index===4||index===2)&&y>4&&(r>v*1.15||r<30));
+    if(bg||!part||x>13){d[i+3]=0;continue;}
+    const gold=r>v+10&&v>b+14&&r>100;
+    const skin=r>155&&r>=v&&v>=b-8;
+    const face=hair&&x>=-4&&y>=-10&&x<=10;
+    if((!hair&&(gold||skin))||face||Math.max(r,v,b)<32)continue;
+    // 협객복과 망토는 검은 속옷을 유지한다.
+    if(!hair&&(index===2||index===4)&&r<v*1.4)continue;
+    const original=hair?['blk','blk','wht','brn','red'][index]:['blue','grn','red','pur','red'][index];
+    if(color===original)continue;
+    const t=Math.min(1,Math.max(0,(Math.max(r,v,b)-32)/(hair?[78,78,213,135,112][index]:175)));
+    for(let j=0;j<3;j++)d[i+j]=dark[j]+(light[j]-dark[j])*t;
+  }
+  g.putImageData(id,0,0);lookLayers.set(key,cv);return cv;
+}
+// 원본의 동작별 목 좌표. 이동 중 하체 및 공격 시 무기와 잔상은 원래 프레임에서 가져온다.
+const LOOK_ANCHORS={
+ hwasan:{dash:[[45,41],[49,43],[48,45]],atk:[[43,34],[49,37],[49,41],[45,40],[43,40],[42,41]],fin:[[43,34],[48,39],[49,39],[45,39],[44,39],[40,39]],hurt:[[43,40]]},
+ dang:{walk:[[39,35],[39,36],[39,35],[39,34],[39,35]],run:[[46,41],[46,39],[46,41],[46,42],[46,40]],dash:[[46,42],[47,43],[47,44],[47,44]],atk:[[39,35],[40,37],[43,38],[43,37],[40,36]],hurt:[[44,41]]}
+};
+function dressPose(g,src,body,look){
+  const {nm='idle',c=0,flip=false}=src.pose||{};
+  const sword=body==='hwasan',idle=nm==='idle'||nm==='death';
+  const [x,y]=LOOK_ANCHORS[body][nm]?.[c]||[sword?43:39,35];
+  const hair=lookLayer(body,'hair',look.hairShape,look.hair||'blk');
+  const robe=lookLayer(body,'robe',look.robeShape,look.robe||'blue');
+  const w=src.width,h=src.height;
+  const stride=nm==='walk'||nm==='run'||nm==='dash';
+  g.save();g.imageSmoothingEnabled=false;
   if(flip){g.translate(w,0);g.scale(-1,1);}
-  g.translate((h?39:36)+dx,10+Math.round(dx*.7));
-  const hair=DYE.hair[look.hair]||DYE.hair.blk,robe=DYE.robe[look.robe]||DYE.robe.blue;
-  const pixel=(x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(x,y,a,b);};
-  if(look.hairShape==='bun'){
-    pixel(-7,-9,9,9,'#191224');pixel(-9,-7,13,5,hair[1]);pixel(-6,-8,7,2,hair[2]);
-    pixel(-7,-2,10,2,'#e6b663');pixel(-4,-2,3,1,'#fff3bd');
-  }else if(look.hairShape==='tail'){
-    for(let i=0;i<15;i++){const y=Math.round(i*i/22)-4;
-      pixel(-4-i,y,2,5,hair[1]);pixel(-4-i,y+1,2,1,hair[2]);}
-    pixel(-6,-4,3,6,'#ddb870');
-  }
-  if(look.robeShape){
-    g.globalCompositeOperation='source-atop';
-    const cape=look.robeShape==='cape';
-    for(let i=0;i<17;i++){
-      const x=(cape?-7:-2)-Math.floor(i*(cape?.6:.35));
-      pixel(x,24+i,cape?8:4,1,robe[1]);pixel(x+1,24+i,1,1,robe[2]);
-      pixel(x+(cape?7:3),24+i,1,1,'#e4bc76');
+  const bob=idle?[0,-1,-1,0,1,0][c]||0:0;
+  g.drawImage(hair,x-38,y-31+bob);
+  const hem=idle?28:Math.min(stride?13:15,h-y-2);
+  g.drawImage(robe,0,31,56,idle?28:hem,x-38,y+bob,56,hem-bob);
+  g.restore();
+  if(!idle){
+    const base=PSPR[body][nm][c].n;
+    g.save();
+    if(flip){g.translate(w,0);g.scale(-1,1);}
+    const legs=y+hem-1;
+    g.drawImage(base,0,legs,w,h-legs,0,legs,w,h-legs);
+    if(nm==='atk'||nm==='fin'){
+      const edge=x+4;
+      g.drawImage(base,edge,y-4,w-edge,legs-y+4,edge,y-4,w-edge,legs-y+4);
     }
+    g.restore();
   }
-  g.restore();}
+}
+function flashFrame(frame){
+  const cv=document.createElement('canvas');cv.width=frame.width;cv.height=frame.height;
+  const g=cv.getContext('2d');g.drawImage(frame,0,0);g.globalCompositeOperation='source-in';
+  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);return cv;
+}
 function buildDiscSpr(body,look){const S=PSPR[body];if(!S)return null;const o={w:S.w,h:S.h,ax:S.ax,ax2:S.ax2,oy:S.oy},memo=new Map();
-  for(const k in S){const v=S[k];if(!Array.isArray(v))continue;o[k]=v.map(fr=>{if(memo.has(fr))return memo.get(fr);const z={n:dyeCanvas(fr.n,body,look),f:dyeCanvas(fr.f,body,look),wn:fr.wn,wf:fr.wf};memo.set(fr,z);return z;});}return o;}
+  for(const k in S){const v=S[k];if(!Array.isArray(v))continue;o[k]=v.map(fr=>{if(memo.has(fr))return memo.get(fr);const z={n:dyeCanvas(fr.n,body,look),f:dyeCanvas(fr.f,body,look),};z.wn=flashFrame(z.n);z.wf=flashFrame(z.f);memo.set(fr,z);return z;});}return o;}
 function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqWeapon(q.eq)==='sword'?'hwasan':'dang';const box=document.createElement('div');box.className='dlook';
   const cv=document.createElement('canvas');cv.width=120;cv.height=120;box.append(cv);
   const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,120,120);const S=PSPR[body];if(!S){passetsP.then(draw);return;}const fr=dyeCanvas(S.idle[0].n,body,q.look);g.imageSmoothingEnabled=false;const k=Math.min(120/fr.width,120/fr.height);g.drawImage(fr,(120-fr.width*k)/2,120-fr.height*k,fr.width*k,fr.height*k);};draw();
@@ -73,8 +124,8 @@ function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqW
     }
     right.append(line);
   };
-  shapes('hairShape','머리',[['','기본'],['bun','상투'],['tail','묶음']]);row('머리색','hair');
-  shapes('robeShape','의복',[['','기본'],['cape','망토'],['trim','금선']]);row('의복색','robe');box.append(right);B.append(box);}
+  shapes('hairShape','머리',HAIR_STYLES);row('머리색','hair');
+  shapes('robeShape','의복',ROBE_STYLES);row('의복색','robe');box.append(right);B.append(box);}
 let mgSect='hwasan';
 function mgRender(){const D=MG.load(),s=mgSect;$('#mgGold').textContent=fmt(ACC.gold);$('#mgGeum').textContent=fmt(ACC.geum);$('#mgScroll').textContent=fmt(ACC.scroll);
   document.querySelectorAll('.mgtab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));if(s==='disc'){discUI();return;}

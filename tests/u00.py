@@ -46,6 +46,7 @@ def check(browser, url, width, height):
     page.goto(url + "dev/?test=1")
     assert not errors, errors[:6]
     assert page.evaluate("window.__t.GH_DEV()")
+    print("U05",page.evaluate(Path(__file__).with_name("looks.js").read_text()),flush=True)
     assets = page.evaluate("window.__t.assetAudit()")
     import json
     Path("/tmp/gangho-audit.json").write_text(json.dumps(assets,ensure_ascii=False))
@@ -77,6 +78,14 @@ def check(browser, url, width, height):
         root = "#mwBody" if panel == "member" else "#svBody"
         assert page.locator(root).inner_text().strip(), panel
         assert page.locator(root).evaluate("e=>e.scrollWidth<=e.clientWidth+2"), panel
+    page.locator("#mwBody button.mwFace").click(timeout=5000)
+    popup = page.locator("#mwM .mwAsk")
+    for name in ("장발", "금장 장포"):
+        popup.get_by_role("button", name=name, exact=True).click(timeout=5000)
+    assert popup.locator(".dlook").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    popup.get_by_role("button", name="닫기", exact=True).click(timeout=5000)
+    page.reload()
+    assert page.evaluate("""() => {const q=window.__t.DISC.load().list.find(q=>q.lv===50);return q.look.hairShape==='long' && q.look.robeShape==='trim'}""")
     page.evaluate("window.__t.uiTest('close')")
     page.evaluate("window.__t.startGame()")
     assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
