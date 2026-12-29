@@ -18,12 +18,12 @@ const PLOTB=['main','lib','inn','train','bank','dorm','elix','arm','quest','cave
 const QUESTS=[{id:'bandit',n:'산적 소탕',dur:1800,need:1,gold:700,bl:1},{id:'escort',n:'표국 호위',dur:7200,need:5,gold:3000,bl:2},{id:'cult',n:'마교 잠입',dur:28800,need:12,gold:11000,bl:3,rare:1}];
 const CAVE=[{h:4,pt:1},{h:8,pt:2},{h:12,pt:3}],CAVEM=[1,1,.85,.7],STMAX={hp:3,ng:5,wu:10},BUSY=['quest','cave'];
 const qRate=(q,Q)=>Math.max(.25,Math.min(.98,.6+.06*(q.lv-Q.need)));
-const CAVE_XPH=200,QUEST_XPH=400,DMAXLV=30;
+const CAVE_XPH=200,QUEST_XPH=400,DMAXLV=50;
 const DNAMES=['청풍','운학','백리','소연','진무','한설','월영','태호','서린','무진','청아','혜운','도경','하린','석현','유월'];
 const dneed=l=>Math.floor((l<10?DNEED_LO:1)*120*Math.pow(l,1.5));   // Lv1~9 는 절반(16:10)
 var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0,quest:0,cave:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||SNOW();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;if(typeof sectMig3==='function')sectMig3(d);return d;},
   save(){if(typeof eqwNote==='function')eqwNote();store.set('gh-sect2',JSON.stringify(this.d));},cap(){const S=this.load();return Math.max(dormCap(S.lv.dorm),S.capMin|0);}};   // 정원은 저장하지 않고 늘 계산
-function discGain(q,ex){const cap=capLv(q);q.exp+=xgain(ex);let up=0;while(q.lv<cap&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;lvGrow(q);}if(q.lv>=cap)q.exp=0;return up;}
+function discGain(q,ex){const cap=capLv(q);q.exp+=xgain(ex);let up=0;while(q.lv<cap&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;}if(q.lv>=cap)q.exp=0;return up;}
 const libTargets=()=>Object.keys(MUG).filter(k=>(MUG[k].frag||MUG[k].ref)&&!DISC.own(k));   // 조각으로 여는 무공 전부(비전 + 절세)
 function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
   asgClean();sectSync(S);{const f=bFinish(S,now);if(f.length)done=f;}

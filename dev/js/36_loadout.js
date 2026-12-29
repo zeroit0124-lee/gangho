@@ -54,7 +54,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
     else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}
     P.dashCh=Math.min(P.dashCh,P.dashMax);}
   P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1):0);
-  P.spdM*=1+EQF.spd;P.dashCdM*=1-EQF.cdr;
+  P.spdM*=1+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;
   if(P.tnP&&P.tnT==null)P.tnT=P.tnP;if(P.gj&&P.gjT==null)P.gjT=1;}
 
 /* ---------- 레벨업 카드 ---------- */
@@ -106,7 +106,7 @@ function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o
   return [...new Set(ids.filter(id=>id&&MUG[id]&&DISC.own(id)))];}
 function pfAdd(q,v){q.pf=q.pf||{};for(const id of eqOpenIds(q))q.pf[id]=(q.pf[id]||0)+v*pfMul(q,id);}
 function runGrowth(){if(!P.ld||P.ld.who!=='head')return null;const q=P.ld.q;
-  const ex=runPay().xp,lv0=q.lv,lg0=Object.assign({},q.lg);discGain(q,ex);const lg=Object.keys(JLN).map(k=>({k,n:((q.lg&&q.lg[k])|0)-(lg0[k]|0)})).filter(x=>x.n>0);
-  const add=Math.min(1,G.wave/RUN.pfWave),ids=eqOpenIds(q),before=ids.map(id=>pfRank(q,id));pfAdd(q,add);
+  const ex=runPay().xp,lv0=q.lv,os=jl(q).os;discGain(q,ex);
+  const add=Math.min(1,G.wave/RUN.pfWave)*(1+.03*os),ids=eqOpenIds(q),before=ids.map(id=>pfRank(q,id));pfAdd(q,add);
   const lines=ids.map((id,i)=>({n:MUG[id].n,r0:before[i],r:pfRank(q,id),txt:pfInfo(q,id).txt}));
-  DISC.save();return{q,ex,lv0,lv:q.lv,lg,add,lines};}
+  DISC.save();return{q,ex,lv0,lv:q.lv,add,lines};}

@@ -125,11 +125,11 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   const tx=el_('div','mwTx'),head=q&&DISC.head()===q;
   const apt=el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법');
   if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
-  const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'')+realm(q)[1]+' 경지');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
-  if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=DMAXLV?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
+  const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'Lv.30 · ')+realm(q)[1]+' 경지 · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
+  if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=capLv(q)?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
   const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,JLN[k]+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
   const top=el_('div','mwTop');top.append(card,tx);info.append(top,mwTraits(q));
-  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 레벨 성장 '+lgSum(q)+'/'+lgOf(q)[1]+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
+  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
   if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
   const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
   if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
@@ -150,7 +150,21 @@ function mwRename(q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfSrc')
 /* 특성 두 묶음: [선천] 1칸 · [재능] 2칸(전수로 3개면 3칸) */
 function mwTraits(q){const row=el_('div','mwTraits'),box=(cls,t,chips)=>{const b=el_('div','mwTbox '+cls),c=el_('div','mwChips');b.append(el_('small',null,t),c);c.append(...(chips.length?chips:[el_('span','mwChip none','없음')]));row.append(b);};
   const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born',q.tal)]:[];
-  box('born','[선천] 1칸',born);box('life','[재능] '+lifeSlots(q)+'칸',talents(q).filter(k=>LIFE_DEF[k]).map(k=>traitChip('life',k)));return row;}
+  box('born','[선천] 1칸',born);const chips=talents(q).filter(k=>LIFE_DEF[k]).map(k=>{
+    const chip=traitChip('life',k);
+    if(k===inheritedTalent(q))chip.prepend('후천 · ');
+    return chip;
+  });
+  chips.push(btn_('mwChip','도감',()=>talentBook($('#mwM'))));
+  box('life','[재능] 2칸 + 후천 1칸',chips);return row;}
+function talentBook(host){
+  const d=dlgBox(host,'재능 도감'),list=el_('div');
+  list.style.cssText='overflow:auto;max-height:48vh;text-align:left';
+  for(const k of Object.keys(LIFE_DEF)){
+    const [where,desc]=LIFE_INFO[k];
+    list.append(el_('p','dlgSmall',LIFE_DEF[k]+' · '+where+' — '+desc));
+  }
+  d.c.append(list);d.btns(btn_('sbtn gold','닫기',d.close));}
 /* 파문: 장문인·호법은 먼저 해제. 천재·선천 특성은 두 번 확인. 전별금 은자 Lv×100 */
 function expelBlock(q){return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
 function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}

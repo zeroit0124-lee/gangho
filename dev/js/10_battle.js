@@ -56,7 +56,7 @@ function kill(e){if(e.dead)return;e.dead=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].de
 function dropGem(x,y,v){{const o={x,y};clampArena(o);pushObs(o,10);x=o.x;y=o.y;}if(G.gems.length>=MAXG){const g=G.gems[(Math.random()*G.gems.length)|0];g.v+=v;return;}G.gems.push({x,y,v,mag:false});}
 function spawnItemNear(){if(G.items.length>=4)return;const a=Math.random()*6.283,d=rand(260,520)/ZOOM;dropItem(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d);const it=G.items[G.items.length-1];clampArena(it);pushObs(it,16);const dd=IT[it.k];text(P.x,P.y-44,dd.name+'('+dd.lab+') 출현!',dd.col,1.4);}
 function dropItem(x,y){let s=0;for(const k in IT)s+=IT[k].w;let r=Math.random()*s,key='heal';for(const k in IT){r-=IT[k].w;if(r<=0){key=k;break;}}if(G.items.length>=8)G.items.shift();G.items.push({x,y,k:key,ph:Math.random()*6,life:30});}
-function gainExp(v){P.exp+=v;while(P.exp>=P.next){P.exp-=P.next;P.lv++;P.next=need(P.lv);G.pendingLv++;}if(G.pendingLv>0&&state==='play')openLevelUp();}
+function gainExp(v){P.exp+=v*(1+.03*P.jl.os);while(P.exp>=P.next){P.exp-=P.next;P.lv++;P.next=need(P.lv);G.pendingLv++;}if(G.pendingLv>0&&state==='play')openLevelUp();}
 function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.lab+'!',d.col,1.3,22);text(P.x,P.y-20,d.name,'#ffffff',1.1);ring(P.x,P.y,10,70,0.4,d.col);
   switch(it.k){
    case 'heal':heal(P.maxHp*.3);break;
@@ -70,7 +70,7 @@ const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*GRADE_ATK[G.grade||1]*((e&&e.dmg)||
 const hitKind=e=>ET[e.t].boss?'boss':ET[e.t].elite?'elite':'mob';
 function heal(v,quiet){if(v<=0||P.hp<=0)return;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */
-function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;const q=F.k==='head'?F.q:null;P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
+function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;const q=F.k==='head'?F.q:null;P.resist=realm(q)[3];P.dmgK=(P.dmgK||1)*realm(q)[2]*(1+.02*P.jl.gn);P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
 function hurt(d){const doom=d>=1e8;if(!doom&&P.ignP&&Math.random()<P.ignP){P.inv=HURT_INV;text(P.x,P.y-34,'회피','#cfe0ff');return;}
   if(P.shield&&!doom){P.shield=0;bfx('gjb',P.x,P.y-12,90,.35);P.gjT=P.gjP;P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,'금종조','#ffd36b');ultGain(2);return;}if(!doom){d*=P.dmgTake;if(P.drT>0)d*=0.7;}P.hp-=d;ultGain(2);SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=HURT_INV;G.hurt=0.35;query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;e.kx+=dx/l*220*res;e.ky+=dy/l*220*res;}}
   if(P.hp<=0){P.hp=0;state='dying';G.overT=1.1;for(let i=0;i<40;i++){const a=Math.random()*6.283;part(P.x,P.y,Math.cos(a)*rand(40,160),Math.sin(a)*rand(40,160),rand(.5,1),i%2?'#c8323c':'#ece3d0',4);}}}

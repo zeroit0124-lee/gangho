@@ -21,14 +21,27 @@ const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),
   geumgang:tl('금강지체',1,'받는 피해 −15%',{take:.85}),mandok:tl('만독불침',1,'중독 면역 · 중독 피해 +20%',{psn:.2}),noeryeong:tl('뇌령지체',1,'금(金) 속성 초식 피해 +25%',{metal:.25}),
   guyang:tl('구양지체',2,'양 무공 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 무공 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
   ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 회복 2배',{wood:2}),
-  cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p · 폐관 깨달음 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
+  cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
 /* 천고기재의 선천 특성 확률·희귀도는 천재와 같다(사용자 확정 12/27 16:20) */
 const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
 /* 모집 때 생활 재능 [확정 개수, 하나 더 나올 확률] (ANSWERS 12/27 14:39). LIFE_MAX = 전수까지 합친 최대 */
 const LIFE_ROLL={beom:[0,.4],su:[1,.4],gi:[1,.4],cheon:[2,0],godk:[2,0]},LIFE_MAX=3;
 const LIFE_DEF={baekrak:'백락',myeongsa:'명사',muhak:'무학종사',cheonri:'천리안',sangjae:'상재',geosang:'거상',pyosa:'표사',yakcho:'약초감별',simmani:'심마니',yeondan:'연단기재',yakseon:'약선',sinui:'신의',jeryeon:'제련기재',singong:'신공귀장',geonchuk:'건축명장',hakjae:'학재',gyeongse:'경세지재'};
 const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
-const talents=q=>(q&&(q.tal2||(q.life?[q.life]:[])))||[];
+// 기존 tal2의 세 번째 항목은 구버전 전수 슬롯이다. 새 저장은 inherited로 구분한다.
+const normalTalents=q=>q?(q.tal2||(q.life?[q.life]:[])).slice(0,2):[];
+const inheritedTalent=q=>q&&(q.inherited||q.tal2?.[2]);
+const talents=q=>[...normalTalents(q),inheritedTalent(q)].filter(Boolean);
+const TAL_LINES={sword:['sword1','sword2','sword3'],dagger:['dagger1','dagger2','dagger3']};
+const talFamily=k=>Object.keys(TAL_LINES).find(f=>TAL_LINES[f].includes(k))||k;
+function advanceTalent(q,k){
+  const line=TAL_LINES[talFamily(k)],next=line?.[line.indexOf(k)+1];
+  if(!next||!talents(q).includes(k))return false;
+  if(inheritedTalent(q)===k)q.inherited=next;
+  else {q.inherited=inheritedTalent(q)||null;q.tal2=normalTalents(q).map(t=>t===k?next:t);}
+  q.life=normalTalents(q)[0]||null;
+  return true;
+}
 /* 상태창에 보이는 재능 칸: 2칸, 전수로 3개가 되면 3칸 */
 const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
@@ -38,6 +51,20 @@ const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 산삼 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
   geonchuk:['장문전 당주','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문전 당주','전장·표국·철광·약전 생산 +10%']};
+const combatNames={
+  sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',
+  instinct:'육감',sharp:'예리함',vital:'급소간파',swift:'신속',light:'경쾌',stout:'강인',
+  iron:'철혈',resolve:'불굴',spirit:'기세충천',veteran:'백전노장',fury:'전투본능',calm:'침착'
+};
+Object.assign(LIFE_DEF,combatNames);
+for(const k of Object.keys(combatNames)){
+  const line=TAL_LINES[talFamily(k)];
+  LIFE_INFO[k]=[line?'성장형':'고정형',(line?line.map(id=>LIFE_DEF[id]).join(' → ')+' · ':'')+'전투 효과 준비 중'];
+}
+const recruitTalents=Object.keys(LIFE_DEF).filter(k=>{
+  const line=TAL_LINES[talFamily(k)];
+  return !line||line[0]===k;
+});
 /* 선천 특성·재능 설명 창: 어디서 눌러도 같은 창 (그 화면 위에) */
 const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d+(TAL_OFF.includes(k)?' · 준비 중(목 속성 심법과 함께 적용)':''):LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
 const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'));
@@ -53,7 +80,7 @@ function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];fo
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;
 const mythTal=(rnd=Math.random)=>{const L=talPool(2);return L[Math.floor(rnd()*L.length)];};
 /* 서로 다른 생활 재능 목록 */
-function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=Object.keys(LIFE_DEF),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
+function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=recruitTalents.slice(),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
 function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return q;}
 /* 판 밖 합에 더할 특성 값 (초식 정의 d) */

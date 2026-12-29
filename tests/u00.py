@@ -48,6 +48,12 @@ def check(browser, url, width, height):
     page.reload()
     page.wait_for_timeout(1500)
     assert page.evaluate("window.__t.DISC.load().frag.iyc") == 17
+    page.evaluate(Path(__file__).with_name("u01.js").read_text())
+    page.reload()
+    assert page.evaluate("""() => {const t=window.__t,q=t.DISC.load().list.at(-1);return q.lv===50 && t.jl(q).gn===18 && t.talents(q)[0]==="sword2" && q.pt===1}""")
+    assert page.evaluate("window.__t.DISC.load().list[0].inherited === 'iron'")
+    page.evaluate("window.__t.startGame()")
+    assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
     assert page.evaluate("""['gh-mg2','gh-sect2','gh-pin','gh-soff'].every(
         k=>localStorage[k]==='sentinel') && !('ghdev-probe' in localStorage)
         && Object.keys(localStorage).every(k=>k.startsWith('ghdev-')||localStorage[k]==='sentinel')""")
@@ -57,6 +63,7 @@ def check(browser, url, width, height):
 
 
 if __name__ == "__main__":
+    ThreadingHTTPServer.request_queue_size = 128
     handler = partial(Handler, directory=str(Path(__file__).resolve().parents[1]))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as p:
         threading.Thread(target=server.serve_forever, daemon=True).start()
