@@ -10,3 +10,4 @@ GAME_DESIGN_V2.md 포함 11개 문서 등록 완료. main 대비 게임 코드 �
 ## Codex 인수 후 최신 상태
 U00 저장·통신 조사와 격리 브라우저 회귀 검증 완료. ARCHITECTURE 및 TEST_REPORT 참조. 로컬 전용으로 유지. 원본 강호생존기_문파운영_최종수정안.pdf 미확보. 원문 대조 또는 사용자 세부 결정 후 U00 종료 및 U01 선점. 게임 코드 변경 없음.
 U01 대조 결과: 32_sect의 DMAXLV=30, discGain→lvGrow, 35_mig의 3단계 REALM 및 jl의 기존 q.lg 합산, 39_munwon의 성장 표시, 47_cave의 RLM_CAP, rlmOf, BRK_COST와 brkRate를 함께 확인한다. 기존 비용은 Lv10/20 두 단계만 있고 확률은 공통 계산이다. Lv30/40 비용과 공통 확률 적용 여부, 기존 q.lg 보존 정책을 확인하기 전에 수치나 저장값을 바꾸지 않는다.
+U00 종료. 첨부 PDF 대조 완료. 47c8b56 기준 U01은 전투 재능도 포함한다. 앞선 원문 대기 기록을 대체한다.
