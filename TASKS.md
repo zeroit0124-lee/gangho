@@ -2,7 +2,7 @@
 
 | ID | 담당 | 상태 |
 |---|---|---|
-| U00 | ChatGPT | 진행 중 |
+| U00 | Codex | 진행 중 |
 | U01 | 미지정 | 대기 |
 | U02 | 미지정 | 대기 |
 | U03 | 미지정 | 대기 |
@@ -23,3 +23,4 @@
 | U18 | 미지정 | 대기 |
 
 선점 시 최신 HEAD, 담당, 수정 경로, 시작 시각 기록. 동일 작업/경로 충돌 시 중단. 완료는 테스트 기록과 커밋 필수.
+U00 ChatGPT → Codex 인수 2026-12-29T13:34:27Z / dd35ee4 / TASKS, ROADMAP_V2, HANDOVER, CHANGELOG, TEST_REPORT, ARCHITECTURE, tests/u00.py. 열린 PR 없음.
