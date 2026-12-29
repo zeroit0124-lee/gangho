@@ -54,10 +54,10 @@ def check(browser, url, width, height):
     for case in sorted(Path(__file__).parent.glob("u[0-9][0-9].js")):
         page.evaluate(case.read_text())
     page.reload()
-    assert page.evaluate("""() => {const t=window.__t,q=t.DISC.load().list.at(-1);return q.lv===50 && t.jl(q).gn===18 && t.talents(q)[0]==="sword2" && q.pt===1}""")
+    assert page.evaluate("""() => {const t=window.__t,q=t.DISC.load().list.find(q=>q.lv===50);return q.lv===50 && t.jl(q).gn===18 && t.talents(q)[0]==="sword2" && q.pt===1}""")
     assert page.evaluate("window.__t.DISC.load().list[0].inherited === 'iron'")
     assert page.evaluate("window.__t.DISC.load().list[0].qi.years===60")
-    assert page.evaluate("window.__t.DISC.load().list.at(-1).eq.aura==='aura'")
+    assert page.evaluate("window.__t.DISC.load().list.find(q=>q.lv===50).eq.aura==='aura'")
     page.evaluate("window.__t.startGame()")
     assert page.evaluate("window.__t.P.resist === .2 && window.__t.P.maxHp > 0")
     assert page.evaluate("""['gh-mg2','gh-sect2','gh-pin','gh-soff'].every(

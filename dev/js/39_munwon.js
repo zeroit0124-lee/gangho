@@ -7,7 +7,7 @@ let mwTab='st',mwSel=null,mwList=false;
 function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.map(s=>DISC.guard(s));
   return[...S.map((s,i)=>G[i]?{k:'q',id:G[i].id}:{k:'hero',s}),...(h?[{k:'q',id:h.id}]:[]),...D.list.filter(q=>q!==h&&!G.includes(q)).map(q=>({k:'q',id:q.id})),
     ...S.filter((s,i)=>G[i]).map(s=>({k:'hero',s}))];} // 자리에서 내려온 기본 호법도 목록에 남는다
-const mwQ=p=>p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null;
+const mwQ=p=>p?.candidate|| (p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null);
 const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
 function mwState(q){if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
@@ -210,11 +210,43 @@ function rcNew(D,apt){
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
   const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
   return q;}
-function rcDo(paid){if(rcBusy||rcBlock(paid))return null;const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),apt=rcRoll(paid,lv,c),top=apt==='cheon'||apt==='godk',free=!paid&&(S.free>0||rcFree());
+const rcPending=()=>DISC.load().offers||[];
+function rcDo(paid,count=1){
+  if(rcBusy||rcPending().length||![1,10].includes(count)||rcBlock(paid))return null;
+  const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv();
+  const bills=Math.max(0,count-(S.free||0)-(rcFree()&&!S.free?1:0));
+  if(paid?ACC.geum<count*RC_PAID:bills>0&&(c.n+bills>RC_DAY||ACC.gold<bills*rcCost()))return null;
+  D.offers=[];
+  for(let j=0;j<count;j++){
+    const apt=rcRoll(paid,lv,c),top=apt==='cheon'||apt==='godk',free=!paid&&(S.free>0||rcFree());
   if(paid){store.set('gh-geum',String(ACC.geum-RC_PAID));c.pp=top?0:c.pp+1;}else{if(free){if(S.free>0)S.free--;}else{{const cost=rcCost();store.set('gh-gold',String(ACC.gold-cost));rlGold('rc',-cost);}c.n++;}c.pn=apt==='gi'||top?0:c.pn+1;}
-  const q=rcNew(D,apt),n=q.n,id=q.id;
-  qiInit(q);rollDisc(q,paid);D.list.push(q);c.f=1;c.last=[id,...c.last].slice(0,2);DISC.save();SECT.save();rcFresh=id;msHit('rc');SND.sfx(top?'sfx_level_up':'sfx_reward');
-  rcBusy=true;setTimeout(()=>{rcBusy=false;rcRender();},700);rcRender();lobbyInfo();devToast('',n+' 입문! ('+APT[apt]+')');return q;}
+
+    const q=rcNew({list:[...D.list,...D.offers]},apt);
+    rollDisc(q,paid);D.offers.push(q);c.f=1;
+  }
+  DISC.save();SECT.save();rcRender();lobbyInfo();return D.offers[0];
+}
+function rcDecide(id,accept){
+  const D=DISC.load(),S=SECT.load(),c=rcState(),i=rcPending().findIndex(q=>q.id===id);
+  if(i<0||accept&&D.list.length>=SECT.cap())return false;
+  const [q]=D.offers.splice(i,1);
+  if(accept){
+    qiInit(q);D.list.push(q);c.last=[id,...c.last].slice(0,2);
+    for(const k of q.eq.cs)if(CS_DEF[k]?.gr===0)D.own[k]=1;
+    rcFresh=id;msHit('rc');SND.sfx('sfx_reward');
+  }
+  DISC.save();SECT.save();rcRender();lobbyInfo();return true;
+}
+function offerCards(host){
+  for(const q of rcPending()){
+    const row=el_('div','mwCard'),card=btn_('rcCard main',null,()=>{info.hidden=!info.hidden;card.setAttribute('aria-expanded',String(!info.hidden));});
+    card.append(gradeCard({candidate:q},'rc',120,150,q.n),el_('small',null,APT[q.apt]+' · 뒤집기'));
+    const info=el_('div','mwNote',Object.entries(jl(q)).map(([k,v])=>JLN[k]+' '+v).join(' · '));
+    info.hidden=true;const traits=traitRow(q);if(traits)info.append(traits);
+    const join=btn_('svBtn red','영입',()=>rcDecide(q.id,true));join.disabled=DISC.load().list.length>=SECT.cap();
+    row.append(card,info,join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));host.append(row);
+  }
+}
 /* 모집 화면 = 초빙관 건물 화면의 본문 */
 function rcOpen(){rcFresh=null;if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
 function rcRender(){if($('#sectM').classList.contains('on')&&sectSel==='inn')sectRender();}
@@ -223,6 +255,7 @@ function rcCard(q,main){const b=btn_('rcCard '+(main?'main':'prev')+' '+gCls(q.a
   const w=el_('span','rcFlip');w.append(gradeCard({k:'q',id:q.id},'rc',120,150,q.n));b.append(w,el_('small',null,APT[q.apt]));return b;}
 function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
   if(!(S.lv.inn|0)){host.append(el_('p','sd',BLD.inn.d));return;}
+  if(rcPending().length){offerCards(host);return;}
   const info=el_('div','rcInfo');info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,'남은 무료 모집 '+S.free));
   const main=el_('div','rcMain'),stage=el_('div','rcStage'),row=el_('div','rcCards');
   const last=c.last.map(id=>D.list.find(q=>q.id===id)).filter(Boolean);
@@ -233,6 +266,8 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
   for(const paid of [false,true]){const why=rcBlock(paid),b=btn_('rcBtn'+(paid?' paid':''),null,()=>rcDo(paid));b.disabled=!!why||rcBusy;
     b.append(el_('b',null,paid?'금자 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':S.free>0?'무료 '+S.free:rcFree()?'첫 모집 무료':'은자 '+fmt(rcCost())+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
     if(why)b.append(el_('em',null,why));btns.append(b);}
+  const ten=btn_('svBtn','금자 10명 · '+RC_PAID*10,()=>rcDo(true,10));
+  ten.disabled=full||ACC.geum<RC_PAID*10;ctl.append(ten);
   const pity=el_('div','rcBtns rcPity'),ln=Math.max(1,RC_PITY_N+1-c.pn),lp=Math.max(1,RC_PITY_P-c.pp);
   pity.append(el_('span',null,ln>1?'기재 이상 보장까지 '+ln+'회':'다음 일반 모집은 기재 이상'),el_('span',null,lp>1?'천재 이상 보장까지 '+lp+'회':'다음 금자 모집은 천재 이상'));
   const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));w.forEach((v,i)=>d.append(el_('span',null,APT[RC_G[i]]+' '+(w.length>4?pct2(v):pct(v))+'%')));return d;};
