@@ -2,7 +2,7 @@
  const t=window.__t;
  if(t.MUG.ygs.gr!==2||t.studyCost('ygs')!==15)throw Error('어검술 절세');
  const entries=Object.values(t.CS_DEF);
- if(entries.length!==26||entries.some(d=>!['쾌','중','환'].includes(d.nature)))throw Error('nature coverage');
+ if(entries.length!==66||entries.some(d=>!['쾌','중','환'].includes(d.nature)))throw Error('nature coverage');
  const mix=t.natureBonus(['sx','iyc','sj','leaf'].map(id=>({def:t.CS_DEF[id]})));
  if(mix.쾌!==.06||mix.중!==.03||mix.환!==.03)throw Error('nature stacks');
  const dex=document.createElement('div');t.mwCodex(dex,'mg');

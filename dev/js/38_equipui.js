@@ -16,11 +16,11 @@ function mainArtSlot(q,E){
   const row=el_('div','mainArt'+(art?.active?' active':''));
   const icon=el_('span','artIcon'),info=el_('div');
   if(art?.active){
-    const img=el_('img');img.alt='';img.src=SKI[icOf(E.cs[0])];icon.append(img);
+    const img=el_('img');img.alt='';img.src=SKI[icOf(art.key)];icon.append(img);
   }
   const title=art?.active?art.name:'빈칸';
   const hint=art?.active?'1초식 3회 적중마다 '+art.effect+' 추가':
-    art?art.ids.map(id=>MUG[id].n).join(' · '):'삼재검법 또는 비도술 초식 3개 장착';
+    art?art.ids.map(id=>MUG[id].n).join(' · '):'같은 무공 초식 3개 장착';
   info.append(el_('b',null,'주무공 · '+title),el_('small',null,hint));
   row.append(icon,info,el_('strong',null,(art?.count||0)+'/3'));
   return row;

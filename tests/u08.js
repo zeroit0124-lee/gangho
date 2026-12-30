@@ -27,11 +27,15 @@
  const old=S.lv.lib;S.lv.lib=20;
  const before=+t.store.get('gh-scroll');
  for(const k of ['nj','dwg','moon']){
-   if(!t.study(k))throw Error('shared scroll '+k);
+   if(!t.study(k,false,()=>0))throw Error('shared scroll '+k);
  }
  if(before-t.store.get('gh-scroll')!==40)throw Error('grade cost');
  S.studies.forEach(j=>j.until=1);t.finishStudies();
  if(!t.MG.unl('moon')||!t.DISC.own('dwg'))throw Error('shared unlock');
+ const next=t.study('dwg',false,()=>.99);
+ if(next!=='dwg3')throw Error('new form research');
+ S.studies[0].until=1;t.finishStudies();
+ if(!t.DISC.own(next))throw Error('new form unlock');
  const pre=+t.store.get('gh-scroll');
  const overlap=t.study('ny');
  if(!overlap)throw Error('overlap setup');

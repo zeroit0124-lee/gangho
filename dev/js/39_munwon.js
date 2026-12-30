@@ -131,7 +131,7 @@ function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAt
   const ordered=ids=>ids.sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b]));
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
   for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)]?.[0]||(CS_DEF[k].role==='main'?'주공격':'보조'))));
-  group('공통 초식',[mu('iyc')]);group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
+  group('공통 초식',SETS.iyc.slice(1).map(id=>mu(id,SETS.iyc[0])));group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
   group('외공',ordered(Object.keys(EX_DEF)).map(k=>mu(k)));group('심법',ordered(Object.keys(SIM_DEF).filter(k=>MUG[k])).map(k=>mu(k)));group('경공',ordered(Object.keys(MV_DEF)).map(k=>mu(k)));
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].filter(entry=>entry[2]!=='필살기').map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
@@ -327,7 +327,7 @@ function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',
   const b=btn_('mwRec gdRec'+(cur?' sel':why?' off':''),null,()=>{if(!DISC.setGuard(s,q))return;SND.sfx('sfx_reward');gdDone();devToast('',(q?q.n:HERO_N[s])+' 호법 임명');});
   if(why)b.disabled=true;b.append(gradeCard(p,'sm',44,60));
   const nm=el_('b',null,q?q.n+' (Lv '+q.lv+')':HERO_N[s]);if(why)nm.append(el_('em',null,why));b.append(nm);
-  const E=q?q.eq:heroLoadout(s),main=MUG[E.cs[0]].n;
+  const E=q?q.eq:heroLoadout(s),art=mainArtState(E.cs.map((id,i)=>q&&slotOpen(q.lv).cs[i]&&DISC.own(id)?id:null)),main=q?(art?.active?art.name:'없음'):MUG[E.cs[0]].n;
   if(q){const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3);
     b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 '+top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('small',null,APT[q.apt||'beom']+' · '+mwState(q)));}
   else b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 없음 · 고정 무공'),el_('small',null,'기본 호법'));return b;}

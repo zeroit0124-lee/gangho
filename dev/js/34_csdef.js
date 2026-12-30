@@ -73,10 +73,47 @@ const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},d
 
 /* MUG(31_disc) 확장. OLD_IDS = 옛 클라이언트가 아는 id (저장 거울에 넣어도 되는 것) */
 // 미정 초식 이름·수치와 개방 레벨은 임시 조정값이다.
-const SETS={sj:['삼재검법','sj','sx','tsap'],ny:['낙엽검법','ny','leaf'],mh:['매화검법','mh','bud']};
-const setOf=id=>Object.keys(SETS).find(k=>SETS[k].slice(1).includes(id))||id;
-const EXTRA_CS={sx:['선인지로','sj','thrust',38,3],tsap:['태산압정','sj','quake',55,5],
-  leaf:['낙엽비화','ny','qi',42,3],bud:['매화산개','mh','quake',48,4]};
+// 무공별 후속 초식, 공격 방식, 특수공격, 이펙트 색상
+const ART_BOOK={
+ sj:['삼재검법','선인지로','태산압정','line','quake','회풍검','#ffcf59'],
+ ny:['낙엽검법','낙엽비화','만엽귀근','line','fan','낙엽회풍','#b4ed48'],
+ mh:['매화검법','매화산개','매향추혼','quake','hunt','매화폭진','#ff84ad'],
+ iyc:['이연참','교차참','쌍월참','fan','wave','쌍월회풍','#ffda69'],
+ ygs:['어검술','비검추혼','만검귀종','hunt','fan','어검추혼','#87eeff'],
+ yus:['유성검법','성광관일','유성낙하','line','quake','유성회풍','#aadaff'],
+ nj:['뇌전일섬','섬전연격','뇌운진','fan','quake','뇌전폭진','#b7aaff'],
+ moon:['월하난무','초승월','만월영','wave','quake','월하회풍','#c5dcff'],
+ tjh:['태극혜검','양의분광','태극회류','fan','quake','태극반진','#ff9279'],
+ dwg:['단월검강','반월파','잔월관천','wave','line','단월회풍','#dfb5ff'],
+ syg:['소요검','유운검기','무극유영','wave','hunt','소요반진','#7bffdc'],
+ bd:['비도술','쌍비연','비도관일','fan','line','팔방 비도','#ffca68'],
+ cj:['철질려','철릉산개','철진폭쇄','fan','quake','팔방 철릉','#b3caff'],
+ gt:['관일표','추성표','파갑표','hunt','line','팔방 관일표','#ffdb92'],
+ md:['단장독침','독사추혼','독침산화','venom','fan','팔방 독침','#9bff76'],
+ yb:['연환비도','회풍비도','유영추적','wave','hunt','팔방 연환도','#ffb05c'],
+ shb:['산화비영','화영분광','낙화진','fan','quake','팔방 화영','#ffd3da'],
+ chh:['추혼침','쇄혼독침','추혼관맥','venom','line','팔방 추혼침','#83efcd'],
+ py:['폭우이화','이화산침','폭우관심','fan','line','폭우십이침','#afeaff'],
+ mist:['만천독무','독무추혼','독운폭산','venom','quake','팔방 독무','#ce95ff'],
+ tlm:['천라지망','천라추혼','지망산개','hunt','fan','천라십이도','#ddaaff'],
+ byt:['벽력탄','화뢰쇄','벽력폭진','wave','quake','팔방 화뢰','#ff8453']
+};
+const FORMS={
+ line:['thrust',38,3,'관통','쾌'],quake:['quake',55,5,'주변 충격파','중'],
+ fan:['qi',18,4,'세 갈래 발사','환'],hunt:['qi',36,3,'적 추적','쾌'],
+ venom:['throw',27,4,'추적 · 중독','쾌'],wave:['qi',46,4,'넓은 관통파','중']
+};
+const SETS={},EXTRA_CS={},ART_OF={};
+for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
+  const [two,three]=({sj:['sx','tsap'],ny:['leaf','ny3'],mh:['bud','mh3']})[base]||[base+'2',base+'3'];
+  SETS[base]=[name,base,two,three];
+  for(const id of [base,two,three])ART_OF[id]=base;
+  for(const [id,n,form] of [[two,n2,f2],[three,n3,f3]]){
+    const [mot,dmg,cd]=FORMS[form];
+    EXTRA_CS[id]=[n,base,id==='leaf'?'qi':mot,id==='leaf'?42:id==='bud'?48:dmg,id==='bud'?4:cd,form];
+  }
+}
+const setOf=id=>ART_OF[id]||id;
 const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
 const OLD_IDS=new Set(Object.keys(MUG));
 function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
@@ -87,14 +124,6 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
   MUG.sj.n='횡소천군';MUG.ny.n='낙엽검기';MUG.mh.n='매화검기';
   CS_DEF.iyc.common=true;
-  for(const [id,[n,base,mot,dmg,cd]] of Object.entries(EXTRA_CS)){
-    const d=CS_DEF[base];
-    CS_DEF[id]=csd('sword',d.gr,d.el,d.yy,'atk','new',null,mot,0,dmg,cd,'area');
-    add(id,'cs',base==='mh'?1:d.gr,n,n[0],'#ffe27a',SETS[base][0]+' · '+(mot==='quake'?'주변 공격':'전방 공격'),MUG[base].ic||'mi_SW01','sword');
-  }
-  for(const [nature,{ids}] of Object.entries(NATURES)){
-    for(const id of ids)CS_DEF[id].nature=nature;
-  }
   add('aura','aura',0,'강기','罡','#ffe27a','내공 속성의 심법 효과를 강화한다','mi_IN01');
   MUG.aura.g=0;
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
@@ -120,6 +149,16 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('ysb','mv',1,'유수신법','流','#8fd0ff','경공 무적 0.6초 · 맞을 때 8% 회피','mi_ysb');
   add('ayb','mv',1,'암영보','影','#b0a0e0','경공할 때 뒤쪽으로 비도 3개','mi_ayb');
   add('dsm','mv',2,'답설무흔','雪','#e6f3ff','경공 재사용 -40% · 끝나면 주변 적 경직','mi_dsm');
+  for(const [id,[n,base,mot,dmg,cd,form]] of Object.entries(EXTRA_CS)){
+    const d=CS_DEF[base];
+    CS_DEF[id]=csd(d.w,d.gr,d.el,d.yy,'atk','new',null,mot,0,dmg,cd,'area');
+    if(d.common)CS_DEF[id].common=true;
+    CS_DEF[id].nature=FORMS[form][4];
+    add(id,'cs',d.gr,n,n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
+  }
+  for(const [nature,{ids}] of Object.entries(NATURES)){
+    for(const id of ids)CS_DEF[id].nature=nature;
+  }
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
   for(const [id,[n,source]] of Object.entries(SECRET)){

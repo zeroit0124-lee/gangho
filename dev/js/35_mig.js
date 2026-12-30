@@ -13,9 +13,9 @@ function migQ(q,L,prev){
   const lm=L.main,lx=(L.ext||[]).slice(),ls=L.sim,ps=prev&&prev.sig?prev.sig.split('|'):null;
   const main=(prev&&ps&&lm===ps[0])?prev.cs[0]:(CS_DEF[lm]&&CS_DEF[lm].role==='main'?lm:(CS_DEF[lm]&&CS_DEF[lm].w==='dagger'?'bd':'sj'));
   const w=CS_DEF[main].w,cs=[main],keep=prev?prev.cs.slice(1,4).filter(k=>k&&!OLD_IDS.has(k)):[];
-  for(const k of [...lx,...keep]){const D=CS_DEF[k];if(D&&D.w===w&&D.role!=='main'&&!cs.includes(k)&&cs.length<4)cs.push(k);}
+  for(const k of [...lx,...keep]){const D=CS_DEF[k];if(D&&(D.common||D.w===w)&&D.role!=='main'&&!cs.includes(k)&&cs.length<4)cs.push(k);}
   while(cs.length<4)cs.push(null);
-  {const k=prev&&prev.cs[4],D=k&&CS_DEF[k];cs.push(D&&D.w===w&&D.role!=='main'&&!cs.includes(k)?k:null);}   // 초식4 는 거울에 없으므로 직전 값을 지킨다
+  {const k=prev&&prev.cs[4],D=k&&CS_DEF[k];cs.push(D&&(D.common||D.w===w)&&D.role!=='main'&&!cs.includes(k)?k:null);}   // 초식4 는 거울에 없으므로 직전 값을 지킨다
   const ex=lx.includes('gj')?'gj':(prev&&prev.ex&&!OLD_IDS.has(prev.ex)?prev.ex:null);
   const mv=lx.includes('hy')?'hy':(prev&&prev.mv&&prev.mv!=='hy'?prev.mv:'csb');
   const si=(prev&&ps&&ls===ps[2])?prev.si:(SIM_DEF[ls]?ls:'tn');

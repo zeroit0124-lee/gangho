@@ -101,6 +101,33 @@ window.audit=async()=>{
    if(P.ld.art||mainArtSlot(q,q.eq).classList.contains('active'))throw Error('deactivate');
    results[ids[0]+'Combo']='PASS';
  }
+ for(const [label,[name,...ids]] of [...Object.entries(SETS),["commonDart",SETS.iyc]]){
+   const key=ids[0];
+   P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
+   const d=CS_DEF[key],sword=label!=='commonDart'&&d.w==='sword';
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;q.eq=newEq(sword?'sword':'dagger');
+   const slots=d.role==='main'?ids:[q.eq.cs[0],...ids];
+   q.eq.cs=slots.concat(Array(5-slots.length).fill(null));
+   for(const id of slots)DISC.load().own[id]=1;
+   ldBuild({k:'head',q});
+   const L=P.ld,B=L.baseS;
+   if(L.art!==key||!mainArtSlot(q,q.eq).textContent.includes(name))throw Error('activate '+key);
+   Object.assign(P,{dx:1,dy:0,inv:99,cd:99});
+   G.enemies=[];G.spawnLeft=0;G.waveT=30;G.proj=[];G.np=[];G.rings=[];
+   const enemy=spawnEnemy('wolf');
+   for(let n=1;n<=3;n++){
+     Object.assign(enemy,{hp:1e7,x:P.x+42,y:P.y,r:15});buildGrid();
+     if(B.id==='sj')swingHwasan();
+     else if(B.id==='syg')sygHit(B);
+     else if(B.id==='bd'||B.id==='yb')fireDang();
+     else MAINF[B.id](B);
+     if(!sword)for(let j=0;j<5;j++)update(1/60,1/60);
+     if(L.artHits!==n%3)throw Error('count '+key+' '+n);
+     const fx=G.rings.some(f=>f.fx===key)||G.np.some(p=>p.artKey===key);
+     if(fx!==(n===3))throw Error('effect '+key+' '+n);
+   }
+   render();results[label+'Triple']='PASS';
+ }
  return results;
 };
 """

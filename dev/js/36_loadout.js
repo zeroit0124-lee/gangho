@@ -11,26 +11,32 @@ function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.b
 
 function mkSlot(k,i,id,r){const def=k==='cs'?CS_DEF[id]:null,m=def?def.mot:'mvhit';
   return{k,i,id,key:id,def,lv:0,max:k==='cs'?5:3,r,pw:1+PF_ADD[r],sx:r===4,out:0,inLv:0,w:def?def.w:null,mot:m,rh:def?def.rh:0,po:MOT[m].po,t:0,m:null};}
-// 장착 조합만 판정한다. 연구·강화 묶음과 저장된 무공 ID는 그대로 둔다.
-const MAIN_ARTS={
-  sj:{name:SETS.sj[0],ids:SETS.sj.slice(1),effect:'원형 베기'},
-  bd:{name:'비도술',ids:['bd','cj','gt'],effect:'팔방 비도'}
-};
+// 기존 비도술 조합도 유지한다. 같은 초식은 한 번만 센다.
 function mainArtState(ids){
-  const art=MAIN_ARTS[ids[0]];
-  if(!art)return null;
-  const count=art.ids.filter(id=>ids.includes(id)).length;
-  return {...art,count,active:count>=3};
+  if(!CS_DEF[ids[0]])return null;
+  const equipped=new Set(ids.filter(Boolean));
+  let best=null;
+  for(const key of new Set([...equipped].map(setOf))){
+    if(!SETS[key])continue;
+    const [name,...skills]=SETS[key];
+    const count=skills.filter(id=>equipped.has(id)).length;
+    if(!best||count>best.count)best={key,name,ids:skills,count,active:count===3,effect:ART_BOOK[key][5]};
+  }
+  if(!best?.active&&['bd','cj','gt'].every(id=>equipped.has(id)))
+    return {key:'bd',name:SETS.bd[0],ids:['bd','cj','gt'],count:3,active:true,effect:ART_BOOK.bd[5]};
+  if(best?.key==='iyc'&&CS_DEF[ids[0]].w==='dagger')best.effect='쌍월 팔방 비도';
+  return best;
 }
 function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
     if(!hero&&k!=='cs')S.pw+=studyLevel(id)*LIB_TUNE.bonus;S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
-  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
+  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;const slot=mk('cs',i,id,open.cs[i]);if(slot&&d.common)slot.w=w;return slot;});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
-  L.art=!hero&&mainArtState(cs.map(s=>s?.id))?.active?cs[0].id:null;
+  const art=!hero&&mainArtState(cs.map(s=>s?.id));
+  L.art=art?.active?art.key:null;
   L.artHits=0;
   P.ld=L;ldRecalc();P.dashCh=P.dashMax;P.dashCd=0;}
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
@@ -52,7 +58,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   P.natureArea=1+traits.환;
   P.plife*=P.natureArea;
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
-    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
+    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(S.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
     const set=setOf(S.id);if(who)S.out+=studyLevel(set)*LIB_TUNE.bonus;
     if(SETS[set]&&active.some(other=>other!==S&&setOf(other.id)===set))S.out+=cfg.pair;
     if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
