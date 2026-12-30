@@ -10,6 +10,21 @@ const ultOf=w=>w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:
 const slotLv=i=>i<5?SLOT_LV.cs[i]:i===5?SLOT_LV.ex:i===6?SLOT_LV.sim:i===8?SLOT_LV.ult:i===9?31:i>=10?SLOT_LV.bj:1;
 const bjOpen=q=>!!q&&(q.lv>=SLOT_LV.bj||(q.rlm|0)>=BJ_RLM);
 /* 10칸 격자(윗줄 공격 5칸, 아랫줄 5칸). 비전 칸은 누르면 안내만(2a 에는 장착할 것이 없음). o = {q(제자, 호법이면 null), E(장착), sel(고른 칸), pick(칸 누름; 없으면 보기만), src(숙련 배지 누름)} */
+function mainArtSlot(q,E){
+  const open=slotOpen(q.lv).cs;
+  const art=mainArtState(E.cs.map((id,i)=>open[i]&&DISC.own(id)?id:null));
+  const row=el_('div','mainArt'+(art?.active?' active':''));
+  const icon=el_('span','artIcon'),info=el_('div');
+  if(art?.active){
+    const img=el_('img');img.alt='';img.src=SKI[icOf(E.cs[0])];icon.append(img);
+  }
+  const title=art?.active?art.name:'빈칸';
+  const hint=art?.active?'1초식 3회 적중마다 '+art.effect+' 추가':
+    art?art.ids.map(id=>MUG[id].n).join(' · '):'삼재검법 또는 비도술 초식 3개 장착';
+  info.append(el_('b',null,'주무공 · '+title),el_('small',null,hint));
+  row.append(icon,info,el_('strong',null,(art?.count||0)+'/3'));
+  return row;
+}
 function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL_OPEN;
   for(let i=0;i<SLOT_N.length;i++){const bj=i>=10,id=slotId(o.E,i),lock=i<5?!open.cs[i]:i===5?!open.ex:i===6?!open.sim:i===8?!open.ult:bj?!bjOpen(q):i===9&&rlmOf(q||{lv:31})<3;
     const b=btn_('eqSlot'+(lock?' lock':'')+(o.sel===i?' sel':''),null,lock?()=>devToast('',bj?'초절정 필요':'개방 Lv'+slotLv(i)):o.pick?()=>o.pick(i):null);if(!o.pick)b.disabled=true;if(o.sel!=null)b.setAttribute('aria-pressed',String(o.sel===i));

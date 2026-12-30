@@ -135,7 +135,7 @@ function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAt
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].filter(entry=>entry[2]!=='필살기').map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   if(eqSlot!=null&&q){const top=el_('div','mwSubHead');top.append(btn_('mwBtn','‹ 상태창으로',()=>{eqSlot=null;mwRender();}),el_('b',null,'무공 설정 · '+q.n),el_('small',null,'Lv.'+q.lv+' · '+APT[q.apt||'beom']+' · 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)));body.append(top);
-    const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(el_('p','mwNote','장착 무공 15칸 · 칸을 누르면 바꿉니다'),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));
+    const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(mainArtSlot(q,E),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));
     equipPick(b,q,mwRender);d.append(a,b);body.append(d);return;}
   const d=el_('div','dual'),info=el_('div','mwCard mwInfo'),right=el_('div','mwCard');d.append(info,right);body.append(d);
   /* 정보 */
@@ -160,6 +160,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
   if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
   const hl=el_('h4','eqTitle','무공 설정');hl.append(el_('small',null,q?' 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)+' · 배지를 누르면 숙련 출처':' 호법 무공은 고정입니다'));right.append(hl);
+  if(q)right.append(mainArtSlot(q,E));
   right.append(slotGrid({q,E,sect:p.s,pick:q?i=>{eqSlot=i;eqSel=undefined;eqFilter='all';SND.sfx('sfx_click');mwRender();}:null,src:q?id=>pfSrcOpen(q,id):null}));
   if(!q){const det=el_('details','mwScroll');det.open=!!mwRender.scrollOpen;det.addEventListener('toggle',()=>{mwRender.scrollOpen=det.open;});det.append(el_('summary',null,'호법 비급 강화'));
     det.append(el_('p','mwNote','은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)+' · 비급 조각 '+fmt(ACC.scroll)));const box=el_('div');heroScrollUI(box,p.s,mwRender);det.append(box);right.append(det);}}

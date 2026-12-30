@@ -1,5 +1,11 @@
 () => {
   const t=window.__t,q=t.DISC.load().list.at(-1);
+  for(const ids of [['sj','sx','tsap'],['bd','cj','gt']]){
+    if(!t.mainArtState([ids[0],null,ids[2],ids[1]]).active||
+       t.mainArtState([ids[0],ids[1],ids[1]]).active||
+       t.mainArtState([ids[0],ids[1],'iyc']).active)throw Error('main art combo');
+    if(t.mainArtSlot({lv:19},{cs:ids}).classList.contains('active'))throw Error('locked main art');
+  }
   const normal=document.createElement('div'),ult=document.createElement('div');
   t.mwCodex(normal,'mg');t.mwCodex(ult,'ult');
   if(ult.querySelectorAll('.mwDexRow').length!==2||!ult.textContent.includes('Lv.30'))throw Error('ultimate tab');

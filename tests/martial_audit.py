@@ -66,6 +66,41 @@ window.audit=async()=>{
    if(!ok||independent&&motion||d.role==='main'&&(id!=='syg')!==motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
    results[id]=[...new Set(hits)].join(',')+' '+(motion?'atk':'-')+(poison?' poison':'');
  }
+ for(const ids of [['sj','sx','tsap'],['bd','cj','gt']]){
+   P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
+   const sword=ids[0]==='sj';
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=30;
+   q.eq=newEq(sword?'sword':'dagger');q.eq.cs=[...ids,null,null];
+   for(const id of ids)DISC.load().own[id]=1;
+   ldBuild({k:'head',q});
+   if(P.ld.art!==ids[0]||!mainArtSlot(q,q.eq).classList.contains('active'))throw Error('main art');
+   Object.assign(P,{dx:1,dy:0,cd:99,inv:99,cnt:3});
+   G.enemies=[];G.spawnLeft=0;G.waveT=30;buildGrid();
+   if(sword)swingHwasan();else fireDang();
+   if(P.ld.artHits)throw Error('miss');
+   G.proj=[];
+   const front=spawnEnemy('wolf'),rear=spawnEnemy('wolf');
+   const place=()=>{for(const e of [front,rear])Object.assign(e,{x:P.x+(e===front?45:-45),y:P.y,hp:1e6,r:15});buildGrid();};
+   for(let n=1;n<=3;n++){
+     place();
+     if(sword)swingHwasan();else fireDang();
+     if(!sword)for(let j=0;j<5;j++)update(1/60,1/60);
+     if(P.ld.artHits!==n%3)throw Error('count '+n);
+     if(n===3){
+       if(sword&&rear.hp>=1e6)throw Error('rear slash');
+       if(!sword&&G.proj.filter(p=>!p.volley).length!==8)throw Error('eight darts');
+       render();
+     }
+     ldRecalc();
+   }
+   if(!sword){
+     for(let j=0;j<10;j++)update(1/60,1/60);
+     if(rear.hp>=1e6||P.ld.artHits)throw Error('rear dart or recursion');
+   }
+   q.eq.cs[2]=null;ldBuild({k:'head',q});
+   if(P.ld.art||mainArtSlot(q,q.eq).classList.contains('active'))throw Error('deactivate');
+   results[ids[0]+'Combo']='PASS';
+ }
  return results;
 };
 """

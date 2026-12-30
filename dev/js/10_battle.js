@@ -28,8 +28,10 @@ function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'
 /* ---------- 전투 ---------- */
 function atkMul(){return 1+inK();}
 function cdMul(){return (G.buffs.aspd>0?1/1.4:1)*(P.cdK||1);}
-function fireDang(){P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(RNG_D);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;
-  for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,pierce:P.pierce,bounce:P.bounce,hits:[],src:P.ld.baseS});}
+function fireDang(extra=false){
+  const volley=!extra&&P.ld.art==='bd'?{hit:false}:null;
+  P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(RNG_D);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;
+  for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,volley,pierce:P.pierce,bounce:P.bounce,hits:[],src:P.ld.baseS});}
   if(Math.abs(Math.cos(base))>0.2)P.face=Math.cos(base)<0?-1:1;sfx({k:'d_fan',follow:1,ox:Math.cos(base)*16,oy:Math.sin(base)*16-6,ang:base,sc:0.32+0.03*Math.min(n,6),dur:0.22,fl:Math.cos(base)<0});}
 function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;const fin=!ex&&P.combo%5===0;if(!ex&&!fin&&P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))P.pend=0.15;P.atkT=P.atkMax=fin?0.46:0.36;P.atkFin=fin;SND.sfx(fin?'sfx_sword_spin':'sfx_sword_slash',{vol:fin?0.9:0.7,rate:0.94+Math.random()*0.12});const ang=Math.atan2(P.dy,P.dx);const Rr=fin?P.range*1.3:P.range;
   query(P.x,P.y,Rr,tmp);const cand=[];
@@ -37,6 +39,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;const fin=!ex&
     if(!fin){let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI/4+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
   cand.sort((a,b)=>a[0]-b[0]);const lim=fin?P.targets*2:P.targets;const dmg=45*atkMul()*(fin?2.5:1)*P.mdmg;
   for(let i=0;i<Math.min(lim,cand.length);i++){const e=cand[i][1];damage(e,dmg,e.x-P.x,e.y-P.y,fin?1100:540,fin,true,false,(ex&&P.ld.iycS)||P.ld.baseS);}
+  if(!ex&&lim>0&&cand.length&&P.ld.art==='sj')mainArtHit();
   const life=fin?0.42:0.26;G.slashes.push({ang,r:Rr,fin,life,max:life,dir:P.combo%2?1:-1,spr:1});if(Math.abs(Math.cos(ang))>0.2)P.face=Math.cos(ang)<0?-1:1;
   if(fin){sfx({k:'h_swirl',follow:1,oy:2,sc:Rr*2.05/96,dur:0.46});sfx({k:'h_burst',x:P.x,y:P.y+18,sc:0.6,dur:0.4,g:1,alpha:0.8});}else{if(P.fly)for(let i=0;i<P.fly;i++){const a=ang+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}sfx({k:'h_cres',follow:1,ox:Math.cos(ang)*Rr*0.22,oy:Math.sin(ang)*Rr*0.22-4,ang,sc:Rr*1.22/74,dur:0.28,fl:(Math.cos(ang)<0)!==((P.combo+(ex?1:0))%2===0)});}
   const np=fin?26:7;for(let i=0;i<np;i++){const a=fin?Math.random()*Math.PI*2:ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}

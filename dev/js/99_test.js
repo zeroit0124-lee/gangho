@@ -10,7 +10,7 @@ function rlRun(rec,pay,pf){if(!GH_DEV)return;const d=rlLoad(),F=fighter();
 if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))window.__t={
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
-  mwCodex,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
+  mwCodex,mainArtState,mainArtSlot,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
   missionTeam,pyoData,
   waveKind,waveSeconds,combatProfile,score,runPay,runSafe,
   drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
@@ -60,8 +60,8 @@ if(GH_DEV){
   /* [처음부터]: 이 기기의 테스트 저장(ghdev-)을 모두 지우고 새로 연다. 운영 저장(gh-)은 건드리지 않는다. 다시 들어오면 새 계정 + 테스트 지급 */
   window.devWipe=function(){store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
     try{Object.keys(localStorage).filter(k=>k.startsWith('ghdev-')).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
-  /* 테스트 계정의 설정 창. 다른 계정이면 false(원래 「준비 중」 안내) */
-  window.devSettings=function(){if(!DEV_ACC.includes(ACC.id))return false;
+  // 승급은 테스트 서버 공통. 초기화와 기록 기능은 기존 계정 제한을 유지한다.
+  window.devSettings=function(){
     let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','테스트 설정');$('#stage').append(m);}
     const card=el_('div','card infoC'),close=()=>show('#setM',false);
     card.style.cssText='max-height:calc(100% - 16px);overflow-y:auto';   // 낮은 가로 화면(568×320)에서도 [닫기]까지 닿게
@@ -70,11 +70,28 @@ if(GH_DEV){
     const wipe=(msg,label,next)=>()=>{card.textContent='';card.append(el_('p',null,msg),btn_('sbtn gold',label,next),btn_('sbtn sub','취소',close));};
     const wipe2=wipe('정말 지울까요? 되돌릴 수 없습니다.','모두 지우기',devWipe),
       wipe1=wipe('이 기기의 테스트 저장(계정·문파·제자·무공·재화·플레이 기록)을 모두 지우고 새 계정으로 시작합니다.','계속',wipe2);
-    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),
+    const maxBuilt=()=>{
+      sectTick();
+      const S=SECT.load(),keys=BKEYS.filter(k=>S.lv[k]>0&&S.lv[k]<BMAX);
+      if(!keys.length){devToast('','승급할 건물이 없습니다');return;}
+      card.textContent='';
+      card.append(el_('p',null,'건설된 건물 '+keys.length+'곳을 무료로 Lv.'+BMAX+'까지 올릴까요?'),
+        el_('p','dlgSmall','진행 중인 승급은 완료됩니다. 미건설 건물과 신규 공사는 유지됩니다.'),
+        btn_('sbtn gold','최대 레벨 적용',()=>{
+          const targets=keys.filter(k=>S.lv[k]>0&&S.lv[k]<BMAX);
+          S.ups=S.ups.filter(u=>!targets.includes(u.k));
+          for(const k of targets)S.lv[k]=BMAX;
+          sectMirror(S);SECT.save();close();lobbyInfo();
+          devToast('',targets.length+'곳 Lv.'+BMAX+' 승급 완료');
+        }),btn_('sbtn sub','취소',()=>devSettings()));
+    };
+    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt));
+    if(DEV_ACC.includes(ACC.id))card.append(btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),
       btn_('sbtn gold','재화 채우기',()=>{close();devGrant();}),
       btn_('sbtn','플레이 기록 복사',()=>{const t=JSON.stringify(rlLoad()),ok=()=>devToast('','플레이 기록을 복사했습니다 · 판 '+rlLoad().runs.length+'개'),manual=()=>{card.textContent='';const a=el_('textarea');a.readOnly=true;a.value=t;a.style.cssText='width:100%;height:200px';card.append(el_('p',null,'아래 글을 모두 골라 복사하세요'),a,btn_('sbtn sub','닫기',close));a.focus();a.select();};
         try{navigator.clipboard.writeText(t).then(ok,manual);}catch(_){manual();}}),
-      btn_('sbtn sub','기록 지우기',()=>{store.del(RL_KEY);devToast('','플레이 기록을 지웠습니다');}),btn_('sbtn sub','닫기',close));
+      btn_('sbtn sub','기록 지우기',()=>{store.del(RL_KEY);devToast('','플레이 기록을 지웠습니다');}));
+    card.append(btn_('sbtn sub','닫기',close));
     m.textContent='';m.append(card);show('#setM',true);return true;};
   const fe=finishEnter;
   window.finishEnter=finishEnter=function(id,nick){fe(id,nick);devGrant();};

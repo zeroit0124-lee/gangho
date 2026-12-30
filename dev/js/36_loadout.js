@@ -11,6 +11,17 @@ function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.b
 
 function mkSlot(k,i,id,r){const def=k==='cs'?CS_DEF[id]:null,m=def?def.mot:'mvhit';
   return{k,i,id,key:id,def,lv:0,max:k==='cs'?5:3,r,pw:1+PF_ADD[r],sx:r===4,out:0,inLv:0,w:def?def.w:null,mot:m,rh:def?def.rh:0,po:MOT[m].po,t:0,m:null};}
+// 장착 조합만 판정한다. 연구·강화 묶음과 저장된 무공 ID는 그대로 둔다.
+const MAIN_ARTS={
+  sj:{name:SETS.sj[0],ids:SETS.sj.slice(1),effect:'원형 베기'},
+  bd:{name:'비도술',ids:['bd','cj','gt'],effect:'팔방 비도'}
+};
+function mainArtState(ids){
+  const art=MAIN_ARTS[ids[0]];
+  if(!art)return null;
+  const count=art.ids.filter(id=>ids.includes(id)).length;
+  return {...art,count,active:count>=3};
+}
 function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
@@ -19,6 +30,8 @@ function ldBuild(F){
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
+  L.art=!hero&&mainArtState(cs.map(s=>s?.id))?.active?cs[0].id:null;
+  L.artHits=0;
   P.ld=L;ldRecalc();P.dashCh=P.dashMax;P.dashCd=0;}
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;
@@ -113,7 +126,7 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))fireDang();}else if(typeof MAINF!=='undefined')MAINF[B.id](B);
+      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))fireDang(true);}else if(typeof MAINF!=='undefined')MAINF[B.id](B);
       P.cd=iv*(B.id==='tlm'?2.5:1);}
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}

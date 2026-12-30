@@ -44,6 +44,31 @@ const CSF={
     for(let i=0;i<n;i++){const a=b+(i-(n-1)/2)*0.7;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:1.6,r:6,pierce:1,dmg:CS_DEF.chh.dmg*atkMul(),hits:[],sh:'needle',home:1,psn:1,src:S});}},
   byt(S){const t=nearest(RNG_D);if(!t)return;G.dz.push({x:t.x,y:t.y,r:90*RS*S.m.area,t:0.5,k:1e9,kind:'byt',dmg:CS_DEF.byt.dmg*atkMul(),src:S});SND.sfx('sfx_dart',{vol:.4,rate:.6});}};
 
+// 추가 공격은 일반 타격과 별개이며 추가타·관통으로 다시 충전되지 않는다.
+function mainArtHit(){
+  const L=P.ld;
+  if(!L.art||++L.artHits<3)return;
+  L.artHits=0;
+  if(L.art==='bd'){L.artPending=(L.artPending||0)+1;return;}
+  const radius=P.range*1.3,hit=mainHit();
+  sfx({k:'h_swirl',x:P.x,y:P.y+2,sc:radius*2.05/96,dur:.38});
+  ring(P.x,P.y,radius*.65,radius,.28,'#ffe292');
+  SND.sfx('sfx_sword_spin',{vol:.7});
+  query(P.x,P.y,radius,tmp);
+  for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=radius+e.r)
+    damage(e,hit,e.x-P.x,e.y-P.y,380,true,true,false,L.baseS);
+}
+function artDarts(){
+  const hit=mainHit();
+  sfx({k:'d_spin',x:P.x,y:P.y,sc:.8,dur:.32});
+  SND.sfx('sfx_dart',{vol:.7});
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    G.proj.push({x:P.x,y:P.y,a,vx:Math.cos(a)*470,vy:Math.sin(a)*470,
+      life:1.1*P.plife,pierce:1,bounce:0,hits:[],dmg:hit,src:P.ld.baseS});
+  }
+}
+
 /* ---------- 경공 효과 ---------- */
 const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1},SRC_GGB={id:'ggb',mot:'quake',po:.5,nofx:1};
 const mainHit=()=>{const B=P.ld.baseS;return (!B||B.id==='sj'?45*P.mdmg:B.id==='bd'?20*P.ddm:B.def.dmg)*atkMul();};

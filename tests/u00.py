@@ -105,6 +105,9 @@ def check(browser, url, width, height):
         && Object.keys(localStorage).every(k=>k.startsWith('ghdev-')||localStorage[k]==='sentinel')""")
     assert not errors, errors[:5]
     page.evaluate(Path(__file__).with_name("sect-level5.js").read_text())
+    page.evaluate(Path(__file__).with_name("max_buildings.js").read_text())
+    page.reload()
+    assert page.evaluate("()=>{const s=__t.SECT.load();return s.lv.main===30&&s.lv.inn===30&&!s.lv.lib&&s.ups.length===1}")
     context.close()
     print(width, height, "PASS", flush=True)
 
