@@ -79,3 +79,4 @@ U12 Codex 0d0c18d 절맥 시술자 초절정 기준 dev/js/47_elder.js, dev/inde
 U12 절맥 시술자 초절정 조건 및 기존 진행 기록 호환 검사 완료.
 U18 Codex 9c352b1 성능 검증·최적화 dev/index.html, dev/js, tests 및 문서. PR 참조 없음.
 U18 개발판 초기 로딩 최적화 및 회귀 측정 완료. 60FPS 미달.
+U08/U13~15 Codex 11c713c 장경각 연구·강화, 생산·제작 배치 및 임무 카드 dev/js,dev/index.html,tests,문서. PR 참조 없음.
