@@ -58,6 +58,7 @@ window.audit=async()=>{
      enemy.x=P.x+50;enemy.y=P.y;
      if(second){second.x=P.x+105;second.y=P.y+(id==='yb'?60:0);}
      update(1/60,1/60);
+     if([0,5,12,30,100,240,420].includes(j))render();
      motion ||= P.atkT>0;
      poison ||= enemy.pT>0;
    }

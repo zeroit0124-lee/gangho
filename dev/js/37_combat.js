@@ -4,6 +4,8 @@ const SRC_HY={id:'hy',mot:'mvhit',po:.5,rh:0,bl:1};
 const SRC_UH={id:'ultw',w:'sword',mot:'slash',po:1,ult:1,rh:.24},SRC_UD={id:'ultw',w:'dagger',mot:'throw',po:.5,ult:1};
 function hitFx(e,d,kx,ky,src){
   if(e.reaper)return;
+  if(src.id==='sx'||src.id==='leaf'||src.id==='iyc'||src.id==='ygs')
+    skillBurst(src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
   const D=ET[e.t],boss=!!D.boss,el=!!D.elite,M=MOT[src.mot||'mvhit'];
   if(e.pom&&!(e.brk>0)&&src.po){e.po-=src.po*(src.ult?3:1);if(e.po<=0){e.po=0;e.brk=BRK_T;e.stun=Math.max(e.stun||0,BRK_T);}}
   if(!(e.brk>0)){if(M.st&&!boss)e.stun=Math.max(e.stun||0,M.st*(el?.5:1));
@@ -60,7 +62,7 @@ for(const id of Object.keys(EXTRA_CS))CSF[id]=S=>{
     query(P.x,P.y,r,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=r+e.r)
       damage(e,hit,0,0,0,false,false,false,S);
-    ring(P.x,P.y,5,r,.3,id==='bud'?'#ff9ac0':'#ffd36b');
+    skillBurst(id,P.x,P.y,r,id==='bud'?.64:.48);
   }else{
     const a=aimAng();
     G.np.push({x:P.x,y:P.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.6,r:12*S.m.area,pierce:999,dmg:hit,hits:[],sh:'qi',src:S});
