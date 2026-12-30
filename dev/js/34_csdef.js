@@ -33,7 +33,7 @@ const CS_DEF={
  ny:csd('sword',1,'wood','yin','mod','legacy','ny','qi',0,18,0,null),
  iyc:csd('sword',1,'metal','yang','mod','legacy','dbl','slash',0,45,0,null),
  mh:csd('sword',2,'wood','yin','atk','legacy','mh','qi',.25,30,0,'area'),
- ygs:csd('sword',1,'metal','yang','mod','legacy','fly','qi',0,44,0,null),
+ ygs:csd('sword',2,'metal','yang','mod','legacy','fly','qi',0,44,0,null),
  yus:csd('sword',1,'metal','yang','main','new',null,'thrust',0,38,0,'area'),
  nj:csd('sword',2,'wood','yang','atk','legacy','nj','qi',.25,28,0,'cnt'),
  moon:csd('sword',2,'water','yin','atk','legacy','moon','qi',.25,40,0,'cnt'),
@@ -51,6 +51,21 @@ const CS_DEF={
  mist:csd('dagger',2,'water','yin','atk','legacy','mist','throw',.25,9,0,'area'),
  tlm:csd('dagger',2,'none',null,'main','new',null,'throw',0,18,0,'cnt'),
  byt:csd('dagger',2,'fire','yang','atk','new',null,'throw',0,90,7,'area')};
+// 무기의 동작과 내공 속성은 성질과 독립이다.
+const NATURES={
+  쾌:{effect:'속도',ids:['sx','iyc','ygs','yus','nj','bd','yb','chh','py']},
+  중:{effect:'위력',ids:['sj','tsap','dwg','tjh','gt','md','byt']},
+  환:{effect:'범위',ids:['ny','leaf','mh','bud','moon','syg','cj','shb','mist','tlm']}
+};
+function natureLabel(id){
+  const n=CS_DEF[id]?.nature;
+  return n?n+' · '+NATURES[n].effect+' +'+Math.round(COMBAT_CFG.stack*100)+'%':'';
+}
+function natureBonus(active){
+  const bonus={쾌:0,중:0,환:0};
+  for(const slot of active)bonus[slot.def.nature]+=COMBAT_CFG.stack;
+  return bonus;
+}
 const SIM_DEF={tn:{gr:0,el:'none'},gg:{gr:0,el:'metal'},cm:{gr:0,el:'wood'},hb:{gr:0,el:'water'},jy:{gr:0,el:'fire'},ht:{gr:0,el:'earth'},
  sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'}};
 const EX_DEF={ycg:{gr:1},cps:{gr:0},gj:{gr:2}};
@@ -76,6 +91,9 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     const d=CS_DEF[base];
     CS_DEF[id]=csd('sword',d.gr,d.el,d.yy,'atk','new',null,mot,0,dmg,cd,'area');
     add(id,'cs',base==='mh'?1:d.gr,n,n[0],'#ffe27a',SETS[base][0]+' · '+(mot==='quake'?'주변 공격':'전방 공격'),MUG[base].ic||'mi_SW01','sword');
+  }
+  for(const [nature,{ids}] of Object.entries(NATURES)){
+    for(const id of ids)CS_DEF[id].nature=nature;
   }
   add('aura','aura',0,'강기','罡','#ffe27a','내공 속성의 심법 효과를 강화한다','mi_IN01');
   MUG.aura.g=0;
@@ -165,7 +183,7 @@ function combatProfile(q,w){
 function waveKind(n){return n===100?'final':n%10===0?'boss':n%10===5?'elite':'';}
 function waveSeconds(n){return n<=5?10:n<30?13:11;}
 
-// 별도 지정 전에는 기존 오행·음양 태그만 사용한다. 상극 조합의 신규 장착은 막는다.
+// 성질은 상극 판정에서 제외한다. 상극 조합의 신규 장착은 막는다.
 function conflictOf(q,id){
   const cs=CS_DEF[id],family=q.qi?.lock||qiFamily(q.eq.si);
   if(!cs||cs.common)return '';

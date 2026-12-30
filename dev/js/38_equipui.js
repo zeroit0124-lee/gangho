@@ -65,7 +65,7 @@ function mgBuyBtn(k,done){const m=MUG[k];
 function eqDesc(q,i,id){if(!id)return'이 칸을 비운다';
   const m=MUG[id],r=pfRank(q,id),pf=pfInfo(q,id);
   return '숙련 '+pf.txt+(r?' · 위력 +'+Math.round(PF_ADD[r]*100)+'%':'')+(i<5?(r>=3?' · 판 안 Lv2로 시작':r>=2&&i>0?' · 판 안 Lv1로 켜짐':''):r>=3?' · 판 안 Lv2로 시작':'')+(r===4?' · 고유 효과':'')+' — '+m.d;}
-function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const a=[gradeName(id)];
+function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const a=[gradeName(id)];if(d?.nature)a.push(natureLabel(id));
   if(d&&d.el)a.push(EL_N[d.el]);if(d&&d.yy)a.push(YY_N[d.yy]);if(m.cost)a.push('내공 '+m.cost);return a.join(' · ');}
 /* 고른 칸의 후보 목록 화면. host 에 그리고, redraw 로 다시 그린다 */
 function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;

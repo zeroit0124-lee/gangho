@@ -183,7 +183,7 @@ function studyPanel(host,upgrade=false){
     title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));
     for(const id of ids){
       const known=DISC.own(id);
-      const cell=btn_('studyCell'+(known?'':' locked'),null,()=>mwAsk(MUG[id].n+' · '+MUG[id].d+' · '+(known?'습득 완료':upgrade?'연구 탭에서 습득':condition),null,$('#sectM')));
+      const cell=btn_('studyCell'+(known?'':' locked'),null,()=>mwAsk(MUG[id].n+' · '+(CS_DEF[id]?natureLabel(id)+' · ':'')+MUG[id].d+' · '+(known?'습득 완료':upgrade?'연구 탭에서 습득':condition),null,$('#sectM')));
       cell.setAttribute('aria-label',MUG[id].n+(known?' 습득':' 잠김'));
       cell.append(studyIcon(id));if(!known)cell.append(el_('span',null,'🔒'));cells.append(cell);
     }
@@ -194,7 +194,7 @@ function studyPanel(host,upgrade=false){
           sectRender();lobbyInfo();
         },$('#sectM'));return;
       }
-      if(!upgrade&&full){mwAsk(ids.map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));return;}
+      if(!upgrade&&full){mwAsk(ids.map(id=>MUG[id].n+' · '+(CS_DEF[id]?natureLabel(id)+' · ':'')+MUG[id].d).join(' / '),null,$('#sectM'));return;}
       const out=study(k,upgrade);
       devToast('',out===null?'연구 조건과 조각을 확인하세요':out===false?'강화 실패 · 단계 유지':upgrade?'강화 성공 +'+studyLevel(k):studyName(k)+' 연구 시작');
       sectRender();lobbyInfo();

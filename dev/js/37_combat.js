@@ -14,11 +14,11 @@ function hitFx(e,d,kx,ky,src){
 let hookLock=0;
 function mainHitHook(B){if(B.w!=='sword')return;
   if(P.ny)discLeaf();
-  if(P.fly){const a0=Math.atan2(P.dy,P.dx);for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}}
+  if(P.fly){const a0=Math.atan2(P.dy,P.dx);for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}}
   if(P.dbl&&!hookLock&&B.id==='yus'&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB)){hookLock=1;MAINF.yus(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:B.inLv}));hookLock=0;}
   else if(P.dbl&&!hookLock&&B.id==='syg'&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))sygHit(B);}
 function sygHit(B){const R=110*RS*B.m.area;query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,CS_DEF.syg.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,B);}}
-function sygTick(S,dt){S.tk=(S.tk||0)-dt;if(S.tk>0)return;S.tk+=0.25;if(S.tk<0)S.tk=0.25;const R=110*RS*S.m.area;
+function sygTick(S,dt){S.tk=(S.tk||0)-dt;if(S.tk>0)return;S.tk+=0.25*cdMul();if(S.tk<0)S.tk=0.25;const R=110*RS*S.m.area;
   sfx({k:'h_swirl',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.55});sygHit(S);
   S.hk=(S.hk||0)+1;if(S.hk>=4){S.hk=0;SND.sfx('sfx_sword_slash',{vol:.4,rate:1.3});mainHitHook(S);}}
 const MAINF={
