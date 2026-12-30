@@ -93,7 +93,7 @@ function qiInit(q,now=SNOW()){
   return q.qi={years:0,at:now,lock:null,bonus:false};
 }
 // 임시 조정값. 입문 기준 10일, 상승·절세 속도 우대.
-const QI_TUNING={days:10,byGrade:[1,1.1,1.2],lockOnChoice:true};
+const QI_TUNING={days:10,byGrade:[1,1.1,1.2]};
 function qiRate(q){
   const sim=SIM_DEF[q.eq?.si];
   if(!sim||q.lv<SLOT_LV.sim)return 0;
@@ -110,24 +110,33 @@ function qiTick(q,now=SNOW()){
 function qiDisplay(q){
   const v=qiTick(q),family=v.lock||qiFamily(q.eq?.si);
   const amount=Math.floor(v.years*100)/100;
-  return {family,amount,locked:!!v.lock,detail:
+  return {family,amount,detail:
     (q.lv<SLOT_LV.sim?'Lv.'+SLOT_LV.sim+'부터 심법으로 축적':
       !qiRate(q)?'심법 미장착':v.years>=qiCap(q)?'자연 축적 완료':
       '하루 '+Number((24*qiRate(q)).toFixed(2))+'년')};
 }
 function qiBlock(q,id){
-  const lock=q.qi?.lock;
-  if(id&&!SIM_DEF[id])return '심법 정보 없음';
-  if(id&&lock&&lock!==qiFamily(id))return qiElements[lock]+' 계열만 가능';
-  return '';
+  return id&&!SIM_DEF[id]?'심법 정보 없음':'';
+}
+function qiTransition(q,id){
+  const from=innerFamily(q),to=id?qiFamily(id):from;
+  return {from,to,reset:from!=='none'&&from!==to};
 }
 function qiEquip(q,id){
   if(qiBlock(q,id))return false;
-  const v=qiTick(q);
-  if(QI_TUNING.lockOnChoice&&id&&id!=='tn'&&!v.lock)v.lock=qiFamily(id);
+  const {to,reset}=qiTransition(q,id),v=qiTick(q);
+  if(reset)v.years=0;
+  // 심법을 비워도 속성은 남아 우회 변경을 막는다.
+  v.lock=to==='none'?null:to;
   return true;
 }
 function qiConfirm(q,id,go,host){
-  if(!QI_TUNING.lockOnChoice||!id||id==='tn'||q.qi?.lock)return go();
-  mwAsk(q.n+'의 내공을 '+qiElements[qiFamily(id)]+' 계열로 고정할까요? 이후 같은 계열 심법만 장착할 수 있습니다.',go,host);
+  if(qiBlock(q,id))return;
+  const {from,to,reset}=qiTransition(q,id);
+  if(from===to)return go();
+  const amount=qiDisplay(q).amount;
+  const msg=reset
+    ?'심법을 바꾸면 내공 속성도 변경됩니다. ('+qiElements[from]+' → '+qiElements[to]+') 내공 '+amount+'년이 0년으로 초기화됩니다. 변경할까요?'
+    :qiElements[to]+' 속성으로 변경해도 내공 '+amount+'년은 유지됩니다. 심법을 변경할까요?';
+  mwAsk(msg,go,host);
 }

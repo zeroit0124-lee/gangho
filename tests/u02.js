@@ -25,8 +25,25 @@
   const k=use(1,'metal');
   check(t.bagCount(k)===1,'full cap no loss');
   const sim=si=>t.eqSave(q,{...q.eq,si});
-  sim('hb');sim('tc');sim('jy');
-  check(v.lock==='water'&&q.eq.si==='tc','lock and same family');
+  const host=document.createElement('div');
+  const choose=(id,ok,msg)=>{
+    t.qiConfirm(q,id,()=>sim(id),host);
+    check(host.textContent.includes(msg),'prompt '+msg);
+    host.querySelector(ok?'.gold':'.sub').click();
+  };
+  choose('hb',true,'유지');
+  check(v.years===60&&v.lock==='water','neutral keeps years');
+  sim('tc');
+  choose('jy',false,'초기화');
+  check(v.years===60&&v.lock==='water'&&q.eq.si==='tc','same family and cancel');
+  sim(null);
+  check(v.lock==='water'&&v.years===60,'empty keeps family');
+  choose('jy',true,'수 → 화');
+  check(v.years===0&&v.lock==='fire'&&v.bonus,'reset only years');
+  v.years=3;
+  choose('tn',true,'초기화');
+  check(!v.lock&&v.years===0,'return neutral');
+  sim('tc');
   v.years=12;
   const fire=use(1,'fire');
   check(v.years===12&&t.bagCount(fire)===1,'blocked pill');
