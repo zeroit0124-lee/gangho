@@ -62,7 +62,7 @@ function bodyElder(host){
   if(!SECT.load().lv.elder)return;
   const view=buildingView.elder||'transfer';
   if(view==='transfer'){
-    host.append(btn_('svBtn','전수 대상 선택',()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='elder';sectRender();};mwOpen('tr');}));
+    tsView(host);
     return;
   }
   const list=DISC.load().list;

@@ -1,8 +1,8 @@
-/* ---------- 1단계: 문원(상태·직위·전수·열람) ---------- */
-const MWIC={st:'assets/54b774540831.webp',pos:'assets/2e520b2eb614.webp',tr:'assets/b990b1d1ce9d.webp',dex:'assets/68df76ac2bb7.webp'};
-const MWTABS=[['st','상태'],['pos','직위'],['tr','전수'],['dex','열람']];
+/* ---------- 1단계: 문원(상태·직위·제자목록·열람) ---------- */
+const MWIC={st:'assets/54b774540831.webp',pos:'assets/2e520b2eb614.webp',list:'assets/b990b1d1ce9d.webp',dex:'assets/68df76ac2bb7.webp'};
+const MWTABS=[['st','상태'],['pos','직위'],['list','제자목록'],['dex','열람']];
 const HERO_N={hwasan:'무당 호법',dang:'당문 호법'};
-let mwTab='st',mwSel=null,mwList=false;
+let mwTab='st',mwSel=null;
 /* 사람 순서: 호법 2 → 장문인 → 나머지 제자 */
 function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.map(s=>DISC.guard(s));
   return[...S.map((s,i)=>G[i]?{k:'q',id:G[i].id}:{k:'hero',s}),...(h?[{k:'q',id:h.id}]:[]),...D.list.filter(q=>q!==h&&!G.includes(q)).map(q=>({k:'q',id:q.id})),
@@ -12,7 +12,7 @@ const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
 function mwState(q){if(q.deviation)return '주화입마 · 출전 불가';if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
 let mwSub='mg';
-function mwOpen(tab){mwTab=tab||mwTab;mwList=false;eqSlot=null;
+function mwOpen(tab){mwTab=tab||mwTab;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
   show('#mwM',true);mwRender();
   const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 15칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
@@ -45,22 +45,23 @@ function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on
   const L=mwPeople();if(!L.some(p=>mwSame(p,mwSel)))mwSel=L[0];
   const head=el_('div','mwHead');head.append(btn_('mwBack','‹',mwClose),el_('h2',null,'문원'));head.firstChild.setAttribute('aria-label','로비로');
   const tabs=el_('div','mwTabs');tabs.setAttribute('role','tablist');
-  for(const [k,n] of MWTABS){const b=btn_('mwTab',null,()=>{mwTab=k;eqSlot=null;mwList=false;mwPick=false;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwTab===k));const im=el_('img');im.src=MWIC[k];im.alt='';b.append(im,el_('span',null,n));tabs.append(b);}
+  for(const [k,n] of MWTABS){const b=btn_('mwTab',null,()=>{mwTab=k;$('#mwBody .mwBody').scrollTop=0;eqSlot=null;mwPick=false;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwTab===k));const im=el_('img');im.src=MWIC[k];im.alt='';b.append(im,el_('span',null,n));tabs.append(b);}
   const nav=()=>{const d=el_('div','mwNav');d.append(btn_('mwBtn','‹ 이전',()=>mwStep(-1)),btn_('mwBtn','다음 ›',()=>mwStep(1)));return d;};
-  head.append(tabs,btn_('mwBtn mwListB','목록 '+DISC.load().list.length+'/'+SECT.cap(),()=>{mwList=!mwList;mwRender();}));
+  head.append(tabs,el_('small','mwNote','제자 '+DISC.load().list.length+'/'+SECT.cap()));
   if(mwTab==='st'){const n=nav();n.classList.add('top');head.append(n);}
   host.append(head);
   const body=el_('div','mwBody');host.append(body);
-  if(mwList)mwListView(body);else if(mwTab==='st')mwStatus(body);else mwOther(body);
-  if(mwTab==='st'&&!mwList&&eqSlot==null){const n=nav();n.classList.add('bottom');host.append(n);}
+  if(mwTab==='list')mwListView(body);else if(mwTab==='st')mwStatus(body);else mwOther(body);
+  if(mwTab==='st'&&eqSlot==null){const n=nav();n.classList.add('bottom');host.append(n);}
   fitCards();body.scrollTop=y;const g=body.querySelector('.eqCands');if(g)g.scrollTop=cy;}
 const heroState=s=>DISC.guard(s)?'자리에서 내려옴':'출전 가능';
 function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().list.length+' / '+SECT.cap()+'명 · 기본 호법 2명은 정원 밖'));
   const h=DISC.head();
-  for(const p of mwPeople()){const q=mwQ(p),r=btn_('mwRow'+(mwSame(p,mwSel)?' sel':''),null,()=>{mwSel=p;mwList=false;mwTab='st';eqSlot=null;mwRender();});
+  if(!DISC.load().list.length)body.append(el_('p','mwNote','초빙관에서 제자를 영입하세요.'));
+  for(const p of mwPeople().filter(p=>p.k==='q')){const q=mwQ(p),r=btn_('mwRow'+(mwSame(p,mwSel)?' sel':''),null,()=>{mwSel=p;$('#mwBody .mwBody').scrollTop=0;mwTab='st';eqSlot=null;mwRender();});
     const cv=gradeCard(p,'sm',44,60);const t=el_('span');t.append(el_('b',null,mwName(p)),el_('small',null,q?'Lv '+q.lv+' · '+(q===h?'장문인':DISC.guardSlot(q)?'호법':'직위 없음')+' · '+mwState(q):'호법 · '+heroState(p.s)));r.append(cv,t);
     const w=el_('div','mwRowW');w.append(r);if(q){const x=btn_('mwBtn mwExpelB','파문',()=>mwExpel(q));x.setAttribute('aria-label',q.n+' 파문');w.append(x);}body.append(w);}}
-function mwOther(body){if(mwTab==='pos')mwPosition(body);else if(mwTab==='dex')mwCodex(body);else tsView(body);}
+function mwOther(body){if(mwTab==='pos')mwPosition(body);else if(mwTab==='dex')mwCodex(body);}
 /* ---------- 직위 ---------- */
 let mwPick=false,mwDexSub='mg';
 /* 추천 순서: Lv → 장착 숙련 합 */
@@ -76,7 +77,7 @@ function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=DISC.guardSlot(
 function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
   const d=el_('div','dual mwPos'),board=el_('div','mwCard'),seats=el_('div','mwSeats');d.append(board);body.append(d);
   const face=(p)=>gradeCard(p,'seat',72,90);
-  const hero=(s,area)=>{const q=DISC.guard(s),p=q?{k:'q',id:q.id}:{k:'hero',s},w=el_('div','mwGuard '+area),b=btn_('mwSeat',null,()=>{mwSel=p;mwTab='st';mwPick=false;mwRender();});
+  const hero=(s,area)=>{const q=DISC.guard(s),p=q?{k:'q',id:q.id}:{k:'hero',s},w=el_('div','mwGuard '+area),b=btn_('mwSeat',null,()=>{mwSel=p;$('#mwBody .mwBody').scrollTop=0;mwTab='st';mwPick=false;mwRender();});
     b.append(el_('small',null,(s==='dang'?'당문':'무당')+' 호법'),face(p),el_('b',null,q?q.n:HERO_N[s]));if(q)b.append(el_('span',null,'Lv '+q.lv));
     const c=btn_('mwBtn mwChg','변경',()=>{mwPick=false;gdOpen(s);});c.setAttribute('aria-label',HERO_N[s]+' 자리 변경');w.append(b,c);return w;};
   const head=btn_('mwSeat head'+(open?'':' lock')+(mwPick===true?' sel':''),null,()=>{if(!open){devToast('','전투를 한 판 마치면 장문인을 임명할 수 있습니다');return;}mwPick=mwPick!==true;SND.sfx('sfx_click');mwRender();});
@@ -199,7 +200,7 @@ function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}
   const pay=q.lv*100,t=q.tal&&TAL_DEF[q.tal],away=!!NOFIGHT[postOf(q)];
   const msg=q.n+' ('+APT[q.apt||'beom']+' · Lv'+q.lv+(t?' · ◆ '+t.n:'')+')을(를) 파문할까요? 되돌릴 수 없습니다. 전별금 은자 '+fmt(pay)+'을 받습니다.'+(away?' 지금 '+NOFIGHT[postOf(q)]+'이라 그 보상은 받지 못합니다.':'');
   const run=()=>{const D=DISC.load(),i=D.list.indexOf(q);if(i<0||expelBlock(q))return;D.list.splice(i,1);D.cur=0;asgDrop(q.id);eqpReturn(q);SECT.save();DISC.save();store.set('gh-gold',String(ACC.gold+pay));rlGold('etc',pay);
-    mwSel=null;mwList=false;eqSlot=null;SND.sfx('sfx_click');mwRender();lobbyInfo();devToast('',q.n+' 파문 · 은자 +'+fmt(pay));};
+    mwSel=null;eqSlot=null;SND.sfx('sfx_click');mwRender();lobbyInfo();devToast('',q.n+' 파문 · 은자 +'+fmt(pay));};
   mwAsk(msg,q.apt==='cheon'||q.apt==='godk'||t?()=>mwAsk('정말 파문할까요? '+(t?'선천 특성 '+t.n:APT[q.apt]+' 제자')+'은(는) 다시 얻기 어렵습니다.',run):run);}
 /* 숙련 얻는 곳 (배지를 누르면): 세로는 아래, 가로는 오른쪽 */
 function pfSrcOpen(q,id){const host=$('#mwM'),o=el_('div','pfSrc'),c=el_('div');c.setAttribute('role','dialog');c.setAttribute('aria-label','숙련 얻는 곳');
