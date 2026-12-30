@@ -85,7 +85,7 @@ def check(browser, url, width, height):
         assert page.locator(root).inner_text().strip(), panel
         assert page.locator(root).evaluate("e=>e.scrollWidth<=e.clientWidth+2"), panel
     qi = page.locator("#mwBody .mwTop .mwTx > .mwQi")
-    assert qi.is_visible() and "자연 상한" in qi.inner_text()
+    assert qi.is_visible() and "자연 상한" not in qi.inner_text() and "경지" in qi.locator(".qiRealm").inner_text()
     assert qi.locator(".qiOrb").inner_text() and "내공 " in qi.locator("b").inner_text()
     page.locator("#mwBody button.mwFace").click(timeout=5000)
     popup = page.locator("#mwM .mwAsk")

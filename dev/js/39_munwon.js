@@ -133,7 +133,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   const tx=el_('div','mwTx'),head=q&&DISC.head()===q;
   const apt=el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법');
   if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
-  const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'Lv.30 · ')+realm(q)[1]+' 경지 · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
+  const rl=el_('div',null,(q?'Lv.'+q.lv:'Lv.30 · '+realm(q)[1]+' 경지')+' · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
   if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=capLv(q)?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
   const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
   const top=el_('div','mwTop');top.append(card,tx);info.append(top);
@@ -141,7 +141,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
     const {family,amount,locked,detail}=qiDisplay(q),line=el_('div','mwQi');
     const icon=el_('span','qiOrb '+family,qiElements[family]),label=el_('div');
     icon.setAttribute('aria-label',qiElements[family]+'속성');
-    label.append(el_('b',null,'내공 '+amount+'년'),el_('span','qiLimit','자연 상한 '+qiCap(q)+'년'),el_('small',null,detail+(locked?' · 속성 고정':'')));
+    label.append(el_('b',null,'내공 '+amount+'년'),el_('span','qiRealm',realm(q)[1]+' 경지'),el_('small',null,detail+(locked?' · 속성 고정':'')));
     line.append(icon,label);tx.append(line);
   }
   info.append(mwTraits(q));
