@@ -60,6 +60,18 @@ def check(browser, url, size, failed=False):
     portraits(8)
     assert ids[2:]==page.evaluate('window.__t.rcPending().map(q=>q.id)')
     assert page.evaluate('id=>window.__t.DISC.load().list.filter(q=>q.id===id).length===1',ids[0])
+    # Finish the batch, then reload an older save with two recent recruits.
+    for _ in range(7):
+        reject(rows.first,True)
+    rows.first.get_by_text('영입',exact=True).click()
+    recent=page.locator('.rcStage .rcCard')
+    assert recent.count()==1
+    assert page.evaluate('window.__t.rcState().last')==[ids[-1]]
+    page.evaluate("""ids=>{const t=window.__t;t.rcState().last=ids;t.SECT.save()}""",[ids[-1],ids[0]])
+    page.reload(timeout=90000)
+    page.evaluate("window.__t.uiTest('inn')")
+    assert recent.count()==1
+    assert page.evaluate('window.__t.DISC.load().list.length')==3
     assert not errors, errors[:3]
     print(size,'fallback' if failed else 'normal','PASS',flush=True)
     page.close()

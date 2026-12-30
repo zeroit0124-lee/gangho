@@ -32,8 +32,8 @@ function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.c
 const HAIR_STYLES=[['','기본'],['bun','상투'],['long','장발'],['tail','땋은 머리'],['bob','단발']];
 const ROBE_STYLES=[['','무복'],['dao','도복'],['wander','협객복'],['trim','금장 장포'],['cape','망토']];
 const LOOK_CELLS={
- hwasan:{hair:[[217,157],[471,157],[737,157],[1001,157],[1240,157]],robe:[[217,680],[471,680],[737,680],[1001,680],[1240,680]]},
- dang:{hair:[[218,416],[471,416],[737,416],[1001,416],[1240,416]],robe:[[218,940],[471,940],[737,940],[1001,940],[1240,940]]}
+ hwasan:{hair:[[213,157],[463,157],[727,157],[977,157],[1231,157]],robe:[[213,680],[465,680],[727,680],[981,680],[1247,680]]},
+ dang:{hair:[[214,422],[465,422],[728,422],[978,422],[1232,422]],robe:[[214,944],[466,944],[726,944],[981,944],[1246,944]]}
 };
 const lookLayers=new Map();
 function lookLayer(body,kind,style,color){
@@ -51,14 +51,16 @@ function lookLayer(body,kind,style,color){
   for(let i=0;i<d.length;i+=4){
     const x=i/4%56-38,y=Math.floor(i/224)-31;
     const r=d[i],v=d[i+1],b=d[i+2];
-    const bg=Math.abs(r-37)+Math.abs(v-43)+Math.abs(b-55)<19;
+    // 목 안쪽의 짙은 옷깃은 시트 배경색과 겹친다.
+    const collar=Math.abs(x)<=3&&y>=-2&&y<4;
+    const bg=!collar&&Math.abs(r-37)+Math.abs(v-43)+Math.abs(b-55)<19;
     const behind=x< -16&&y<16;
     const part=hair?(y<0||behind&&index===2||index===3&&x< -17&&y<19||index===0&&behind):
       y>=0&&(!behind||(index===4||index===2)&&y>4&&(r>v*1.15||r<30));
     if(bg||!part||x>13){d[i+3]=0;continue;}
     const gold=r>v+10&&v>b+14&&r>100;
     const skin=r>155&&r>=v&&v>=b-8;
-    const face=hair&&x>=-4&&y>=-10&&x<=10;
+    const face=hair&&x>=-6&&y>=-14&&x<=9&&(skin||y>=-6&&x>=-2||x>=3&&x<=6&&y>=-10);
     if((!hair&&(gold||skin))||face||Math.max(r,v,b)<32)continue;
     // 협객복과 망토는 검은 속옷을 유지한다.
     if(!hair&&(index===2||index===4)&&r<v*1.4)continue;

@@ -14,6 +14,15 @@ async () => {
       seen.add(cv.toDataURL());
     }
     result[body]=seen.size;
+    // Inspect the shoulder seam for every approved pair, using the layered sprite.
+    for(const [hairShape] of t.HAIR_STYLES)for(const [robeShape] of t.ROBE_STYLES){
+      const cv=t.dyeCanvas(base.idle[0].n,body,{hairShape,robeShape,hair:'brn',robe:'grn'});
+      const d=pixels(cv),x=body==='hwasan'?43:39;
+      for(const y of [34,35]){
+        const solid=[-2,-1,0,1,2].filter(dx=>d[4*(cv.width*y+x+dx)+3]>128);
+        check(solid.length>=3,[body,hairShape,robeShape,y,'neck'].join('/'));
+      }
+    }
     check(seen.size===700,body+' combinations '+seen.size);
     for(const [id] of t.HAIR_STYLES.slice(1)){
       const sp=t.buildDiscSpr(body,{hairShape:id,robeShape:'wander',hair:'wht',robe:'red'});

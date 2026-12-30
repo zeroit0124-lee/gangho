@@ -238,7 +238,7 @@ function rcDecide(id,accept){
   if(i<0||accept&&D.list.length>=SECT.cap())return false;
   const [q]=D.offers.splice(i,1);
   if(accept){
-    qiInit(q);D.list.push(q);c.last=[id,...c.last].slice(0,2);
+    qiInit(q);D.list.push(q);c.last=[id];
     for(const k of q.eq.cs)if(CS_DEF[k]?.gr===0)D.own[k]=1;
     rcFresh=id;msHit('rc');SND.sfx('sfx_reward');
   }
@@ -277,15 +277,15 @@ function offerCards(host){
 function rcOpen(){rcFresh=null;if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
 function rcRender(){if($('#sectM').classList.contains('on')&&sectSel==='inn')sectRender();}
 function rcStatus(id){show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='inn';sectRender();};mwSel={k:'q',id};mwOpen('st');}
-function rcCard(q,main){const b=btn_('rcCard '+(main?'main':'prev')+' '+gCls(q.apt)+(q.id===rcFresh?' fresh':''),null,()=>rcStatus(q.id));b.setAttribute('aria-label',APT[q.apt]+' '+q.n+' 상태 보기');
+function rcCard(q){const b=btn_('rcCard main '+gCls(q.apt)+(q.id===rcFresh?' fresh':''),null,()=>rcStatus(q.id));b.setAttribute('aria-label',APT[q.apt]+' '+q.n+' 상태 보기');
   const w=el_('span','rcFlip');w.append(gradeCard({k:'q',id:q.id},'rc',120,150,q.n));b.append(w,el_('small',null,APT[q.apt]));return b;}
 function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
   if(!(S.lv.inn|0)){host.append(el_('p','sd',BLD.inn.d));return;}
   if(rcPending().length){offerCards(host);return;}
   const info=el_('div','rcInfo');info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,'남은 무료 모집 '+S.free));
   const main=el_('div','rcMain'),stage=el_('div','rcStage'),row=el_('div','rcCards');
-  const last=c.last.map(id=>D.list.find(q=>q.id===id)).filter(Boolean);
-  if(last.length){last.forEach((q,i)=>row.append(rcCard(q,!i)));stage.append(row,...last.map(q=>traitRow(q,q.n)).filter(Boolean),el_('p','mwNote','카드를 누르면 상태창이 열립니다'));}
+  const last=c.last.map(id=>D.list.find(q=>q.id===id)).find(Boolean);
+  if(last){row.append(rcCard(last));stage.append(row);const traits=traitRow(last,last.n);if(traits)stage.append(traits);stage.append(el_('p','mwNote','카드를 누르면 상태창이 열립니다'));}
   else stage.append(el_('p','mwNote','모집하면 제자 카드가 여기에 나타납니다'));
   const ctl=el_('div','rcCtl'),btns=el_('div','rcBtns');
   if(full)ctl.append(el_('p','rcWarn','정원 부족 · 제자원을 승급하면 더 모집할 수 있습니다'));

@@ -7,7 +7,7 @@ function fdOpen(){fdName='';fdWpn=null;fdGot=null;show('#fdM',true);fdRender();}
    확정 천재는 정원이 차 있어도 입문(이 한 번만) */
 function fdFirstRecruit(S){const D=DISC.load(),c=rcState(),n=Math.max(1,Math.min(FIRST_RC,SECT.cap()-D.list.length)),got=[];
   for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i)q.tal=mythTal();D.list.push(q);got.push(q.id);}
-  S.free=(S.free|0)+FIRST_RC-n;c.f=1;c.last=got.slice(0,2);return got;}
+  S.free=(S.free|0)+FIRST_RC-n;c.f=1;c.last=got.slice(0,1);return got;}
 /* 창설을 한 번에 저장. 이미 창설했거나 이름이 틀리면 null */
 function fdFound(name,wpn){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
   S.lv.main=Math.max(1,S.lv.main|0);S.lv.inn=Math.max(1,S.lv.inn|0);S.name=name;S.wpn=wpn||null;S.founded=SNOW();unlockSeen(S);sectMirror(S);
