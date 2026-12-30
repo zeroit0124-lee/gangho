@@ -26,13 +26,13 @@ const MAIN_OF={sword:['sj','yus','syg'],dagger:['bd','yb','tlm']};
 /* 타격 종류: 경직(초) / 밀려남(기획px) / 강인도 깎기 */
 const MOT={slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},quake:{st:.15,kb:18,po:.5},dot:{st:0,kb:0,po:0}};
 
-/* 초식 22종. role: main(주공격 칸 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
+/* 기본 초식 22종. role: main(주공격 칸 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
 const csd=(w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3)=>({w,gr,el,yy,role,impl,pf,mot,rh,dmg,cd,lv3});
 const CS_DEF={
  sj:csd('sword',0,'none',null,'main','base',null,'slash',0,45,0,'area'),
  ny:csd('sword',1,'wood','yin','mod','legacy','ny','qi',0,18,0,null),
  iyc:csd('sword',1,'metal','yang','mod','legacy','dbl','slash',0,45,0,null),
- mh:csd('sword',1,'wood','yin','atk','legacy','mh','qi',.25,30,0,'area'),
+ mh:csd('sword',2,'wood','yin','atk','legacy','mh','qi',.25,30,0,'area'),
  ygs:csd('sword',1,'metal','yang','mod','legacy','fly','qi',0,44,0,null),
  yus:csd('sword',1,'metal','yang','main','new',null,'thrust',0,38,0,'area'),
  nj:csd('sword',2,'wood','yang','atk','legacy','nj','qi',.25,28,0,'cnt'),
@@ -41,8 +41,8 @@ const CS_DEF={
  dwg:csd('sword',2,'metal','yang','atk','new',null,'qi',0,80,5,'area'),
  syg:csd('sword',2,'none',null,'main','new',null,'qi',0,10,0,'area'),   // 틱(sygTick 0.25초)이 주기라 rh 없음
  bd:csd('dagger',0,'none',null,'main','base',null,'throw',0,20,0,'cnt'),
- cj:csd('dagger',1,'earth','yang','atk','legacy','cj','throw',.25,10,0,'area'),
- gt:csd('dagger',1,'metal',null,'mod','legacy','pierce','throw',0,20,0,null),
+ cj:csd('dagger',0,'earth','yang','atk','legacy','cj','throw',.25,10,0,'area'),
+ gt:csd('dagger',0,'metal',null,'mod','legacy','pierce','throw',0,20,0,null),
  md:csd('dagger',1,'water','yin','mod','legacy','poison','throw',0,20,0,null),
  yb:csd('dagger',1,'metal',null,'main','new',null,'throw',0,20,0,'cnt'),
  shb:csd('dagger',1,'none',null,'atk','new',null,'throw',0,24,3,'cnt'),
@@ -53,7 +53,7 @@ const CS_DEF={
  byt:csd('dagger',2,'fire','yang','atk','new',null,'throw',0,90,7,'area')};
 const SIM_DEF={tn:{gr:0,el:'none'},gg:{gr:0,el:'metal'},cm:{gr:0,el:'wood'},hb:{gr:0,el:'water'},jy:{gr:0,el:'fire'},ht:{gr:0,el:'earth'},
  sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'}};
-const EX_DEF={ycg:{gr:0},cps:{gr:0},gj:{gr:1}};
+const EX_DEF={ycg:{gr:1},cps:{gr:0},gj:{gr:2}};
 const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},dsm:{gr:2}};
 
 /* MUG(31_disc) 확장. OLD_IDS = 옛 클라이언트가 아는 id (저장 거울에 넣어도 되는 것) */
@@ -70,14 +70,12 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   g.font='bold 58px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.hz,48,52);SKI['mg_'+k]=c.toDataURL();}
 (()=>{
   const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
-  for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
-  for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
   MUG.sj.n='횡소천군';MUG.ny.n='낙엽검기';MUG.mh.n='매화검기';
   CS_DEF.iyc.common=true;
   for(const [id,[n,base,mot,dmg,cd]] of Object.entries(EXTRA_CS)){
     const d=CS_DEF[base];
     CS_DEF[id]=csd('sword',d.gr,d.el,d.yy,'atk','new',null,mot,0,dmg,cd,'area');
-    add(id,'cs',d.gr,n,n[0],'#ffe27a',SETS[base][0]+' · '+(mot==='quake'?'주변 공격':'전방 공격'),MUG[base].ic||'mi_SW01','sword');
+    add(id,'cs',base==='mh'?1:d.gr,n,n[0],'#ffe27a',SETS[base][0]+' · '+(mot==='quake'?'주변 공격':'전방 공격'),MUG[base].ic||'mi_SW01','sword');
   }
   add('aura','aura',0,'강기','罡','#ffe27a','내공 속성의 심법 효과를 강화한다','mi_IN01');
   MUG.aura.g=0;
@@ -113,6 +111,9 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   set('hw',{d:'판 안 공격력 +10%'});
   set('tc',{d:'받는 피해 -10% · 공격 간격 -8%'});
   set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});
+  // 기존 장착 비용을 유지하고 모든 등록이 끝난 뒤 도감 등급을 통일한다.
+  for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
+  for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
   set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주공격'});
 })();
 /* 무공 등급은 3단계(입문·상승·절세) = 무공 설정의 gr. gr 이 없으면 MUG g 0~2 입문 · 3 상승 · 4 절세.

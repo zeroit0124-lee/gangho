@@ -10,7 +10,7 @@ function rlRun(rec,pay,pf){if(!GH_DEV)return;const d=rlLoad(),F=fighter();
 if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))window.__t={
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
-  slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
+  mwCodex,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
   missionTeam,pyoData,
   waveKind,waveSeconds,combatProfile,score,runPay,runSafe,
   dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,

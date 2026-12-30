@@ -1,5 +1,15 @@
 () => {
   const t=window.__t,q=t.DISC.load().list.at(-1);
+  const normal=document.createElement('div'),ult=document.createElement('div');
+  t.mwCodex(normal,'mg');t.mwCodex(ult,'ult');
+  if(ult.querySelectorAll('.mwDexRow').length!==2||!ult.textContent.includes('Lv.30'))throw Error('ultimate tab');
+  for(const n of ['태극검진','만천화우']){
+    if(normal.textContent.includes(n)||!ult.textContent.includes(n))throw Error(n);
+  }
+  for(const [grade,ids] of [[0,["cj","gt","cps"]],[1,["ycg","ny","leaf"]],[2,["gj","mh","bud"]]]){
+    for(const id of ids)if(t.MUG[id].gr!==grade)throw Error("grade "+id);
+  }
+  if(t.studyCost("mh")!==15||t.studyCost("gj")!==15||t.studyCost("cj")!==5)throw Error("research costs");
   if(t.slotGrid({q,E:q.eq}).children.length!==15||t.slotOpen(1).cs.join()!=='1,0,0,0,0'||t.slotOpen(29).ult||!t.slotOpen(30).ult)throw Error('slot gates');
   if(!t.slotCands({...q,eq:t.newEq('dagger')},1).some(c=>c.id==='iyc'))throw Error('common');
   if(t.setOf('sx')!=='sj'||t.setOf('iyc')!=='iyc')throw Error('sets');

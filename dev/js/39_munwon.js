@@ -114,15 +114,24 @@ function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eld
 /* ---------- 열람 (도감) ---------- */
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
 function mwGuideHome(){if(IG_EL&&$('#mwBody').contains(IG_EL))IG_NEXT.before(IG_EL);}
-function mwCodex(body){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role','tablist');for(const [k,n] of [['mg','무공'],['it','아이템']]){const b=btn_('mwSubTab',n,()=>{mwDexSub=k;mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwDexSub===k));tabs.append(b);}body.append(tabs);
-  if(mwDexSub==='it'){const c=el_('div','mwCard');c.append(el_('p','mwNote','전투 중 15~22초마다 주변에 나타나고 30초 뒤 사라집니다.'),IG_EL,el_('p','mwNote','점수 = (파×1000 + 처치) × 등급 · 은자 보상은 통과한 파와 정예·보스 처치에 따라 정해집니다.'));body.append(c);return;}
+function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role','tablist');for(const [k,n] of [['mg','무공'],['ult','필살기'],['it','아이템']]){const b=btn_('mwSubTab',n,()=>{mwDexSub=k;mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(sub===k));tabs.append(b);}body.append(tabs);
+  if(sub==='it'){const c=el_('div','mwCard');c.append(el_('p','mwNote','전투 중 15~22초마다 주변에 나타나고 30초 뒤 사라집니다.'),IG_EL,el_('p','mwNote','점수 = (파×1000 + 처치) × 등급 · 은자 보상은 통과한 파와 정예·보스 처치에 따라 정해집니다.'));body.append(c);return;}
   const group=(title,rows)=>{body.append(el_('h4','eqTitle',title));const g=el_('div','mwDex');for(const r of rows)g.append(r);body.append(g);};
   const row=(src,name,tag,desc)=>{const r=el_('div','mwDexRow'),im=el_('img');im.src=src;im.alt='';const t=el_('div'),b=el_('b',null,name);b.append(el_('small',null,' '+tag));t.append(b,el_('span',null,desc));r.append(im,t);return r;};
+  if(sub==='ult'){
+    group('필살기 · 제자 Lv.'+SLOT_LV.ult+' 개방',['sword','dagger'].map(w=>{
+      const u=ultOf(w);
+      return row(SKI[u.ic],u.n,w==='sword'?'검':'암기',u.d);
+    }));
+    body.append(el_('p','mwNote','주무기에 따라 자동 장착됩니다. 기세가 100%일 때 사용할 수 있습니다.'));
+    return;
+  }
+  const ordered=ids=>ids.sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b]));
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
-  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k]).map(k=>mu(k,SETS[setOf(k)]?.[0]||(CS_DEF[k].role==='main'?'주공격':'보조'))));
+  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)]?.[0]||(CS_DEF[k].role==='main'?'주공격':'보조'))));
   group('공통 초식',[mu('iyc')]);group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
-  group('외공',Object.keys(EX_DEF).map(k=>mu(k)));group('심법',Object.keys(SIM_DEF).filter(k=>MUG[k]).map(k=>mu(k)));group('경공',Object.keys(MV_DEF).map(k=>mu(k)));
-  for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
+  group('외공',ordered(Object.keys(EX_DEF)).map(k=>mu(k)));group('심법',ordered(Object.keys(SIM_DEF).filter(k=>MUG[k])).map(k=>mu(k)));group('경공',ordered(Object.keys(MV_DEF)).map(k=>mu(k)));
+  for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].filter(entry=>entry[2]!=='필살기').map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   if(eqSlot!=null&&q){const top=el_('div','mwSubHead');top.append(btn_('mwBtn','‹ 상태창으로',()=>{eqSlot=null;mwRender();}),el_('b',null,'무공 설정 · '+q.n),el_('small',null,'Lv.'+q.lv+' · '+APT[q.apt||'beom']+' · 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)));body.append(top);
     const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(el_('p','mwNote','장착 무공 15칸 · 칸을 누르면 바꿉니다'),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));

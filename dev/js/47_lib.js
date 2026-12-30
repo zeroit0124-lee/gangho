@@ -169,6 +169,7 @@ function studyPanel(host,upgrade=false){
   }
   host.append(filters,el_('p','bdStat','보유 비급 조각 '+fmt(ACC.scroll)+' · '+(upgrade?'실패 시 조각 소모 · 단계 유지':'연구 중 '+jobs.length+'/'+libN())));
   const keys=libGroups();if(!upgrade)keys.push(...Object.keys(SECRET));
+  keys.sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b]));
   for(const k of keys){
     if(studyFilter!=='all'&&studyType(k)!==studyFilter)continue;
     const row=el_('div','studyRow'),title=el_('div','studyTitle'),cells=el_('div','studyCells');

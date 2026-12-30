@@ -50,7 +50,7 @@ function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK|
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
 /* 필살기의 판 밖 합: 제자는 주공격과 같은 값(숙련·장비·특성·장로), 기본 호법은 없음 */
 const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:P.ld.cs[0].out}):S;
-function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv25에 열립니다','#ffd36b',1.6);return;}
+function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv.'+SLOT_LV.ult+'에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
   ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
   const n=ULTN[P.sect];banner(n[0],n[1]);

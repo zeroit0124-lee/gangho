@@ -39,5 +39,7 @@
  S.studies[0].until=1;t.finishStudies();t.finishStudies();
  if(+t.store.get('gh-scroll')!==pre)throw Error('duplicate refund');
  S.lv.lib=old;
- t.studyPanel(document.createElement('div'));
+ const panel=document.createElement("div");t.studyPanel(panel);
+ const grades=Array.from(panel.querySelectorAll(".studyRow"),r=>t.MUG[r.dataset.skill].gr);
+ if(grades.length!==49||grades.some((g,i)=>i&&g<grades[i-1]))throw Error("catalog order");
 }
