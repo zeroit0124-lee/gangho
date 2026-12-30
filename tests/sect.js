@@ -18,6 +18,7 @@
      const content=root.querySelector('.bdBody');
      check(content.scrollWidth<=content.clientWidth+2,key+' overflow');
      if(key==='main'&&i===1)for(const role of ['장문인','무당 호법','당문 호법','장로'])check(content.textContent.includes(role),role);
+     if(key==='lib')check(b.dataset.view==='staff'?root.querySelectorAll('[data-slot^="lib-lib-"]').length===3:!root.querySelector('.asgSlot,.asgAutoB'),'library assignment tab');
      if(b.dataset.view==='staff'){
        check(root.querySelectorAll('[data-slot^="dang-"]').length===1,key+' chief');
        check(root.querySelectorAll('[data-slot^="dep-"],[data-slot^="kyo-"]').length===1,key+' deputy');

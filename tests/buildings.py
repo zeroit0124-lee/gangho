@@ -46,10 +46,24 @@ def check(browser,url,size):
     click('dorm','.dmCard')
     page.locator('#mwM .mwBack').click()
     run("t.store.set('gh-scroll','100');t.uiTest('lib')")
-    for tab in ['study','study','upgrade']:
-        page.locator('#svBody [data-view="'+tab+'"]').click()
-        page.locator('#svBody .asgBtns select').first.select_option('sj')
-        page.locator('#svBody .asgBtns button').first.click()
+    click('lib','[data-slot="lib-lib-0"]','staff')
+    page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
+    assert run("return !!t.libData()[0]")
+    page.locator('#svBody [data-view="study"]').click()
+    assert not page.locator('#svBody .asgSlot,#svBody .asgAutoB').count()
+    action=page.locator('#svBody .asgBtns .red').first
+    assert action.is_disabled()
+    page.locator('#svBody .studySlot').click()
+    page.locator('.asgSheet [data-skill="sj"]').click()
+    assert run("return +t.store.get('gh-scroll')===100")
+    action.click()
+    action.click()
+    assert action.inner_text()=='도감 보기'
+    action.click()
+    page.locator('#sectM .mwAsk .gold').click()
+    page.locator('#svBody [data-view="upgrade"]').click()
+    page.locator('#svBody .asgBtns select').first.select_option('sj')
+    page.locator('#svBody .asgBtns button').first.click()
     assert run("return t.studyLevel('sj')===1&&+t.store.get('gh-scroll')===85")
     ids=run("""
       const [a,b]=D.list.slice(-2);

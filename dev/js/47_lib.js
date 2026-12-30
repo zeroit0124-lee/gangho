@@ -66,17 +66,20 @@ function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=shee
         const bt=btn_('svBtn libPf',null,()=>pick(()=>libPfStart(i,id,h)));bt.append(el_('span',null,durTxt(h*3600*libCut(q))),el_('span',null,'+'+pfTxt(pfGain(q,id,h))+'판'));bt.dataset.m=id;bt.dataset.h=h;r.append(bt);}
       list.append(r);}}
   box.append(list);}
-function bodyLib(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.lib|0;P_.append(el_('p','sd',UNLOCK_TXT.lib));if(!lv)return;
-  const upgrade=buildingView.lib==='upgrade';
+function bodyLib(P_){
+  const S=SECT.load(),upgrade=buildingView.lib==='upgrade';
   studyPanel(P_,upgrade);if(upgrade)return;
-  const n=libN(S),L=libData(S),addr=[];for(let i=0;i<n;i++)addr.push({t:'lib',b:'lib',i});
-  P_.append(el_('div','sh','연구 칸 '+addr.filter(a=>asgGet(a)!=null).length+' / '+n),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(addr);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
-  for(const a of addr){const row=el_('div','libRow'),e=L[a.i],q=e&&libQ(e.q),tx=el_('div','libJob');row.append(cardSlot(a,'연구 '+(a.i+1)),tx);
-    if(q){const [t,s]=libJobTxt(e,q);tx.append(el_('b',null,t),el_('small',null,s));if(e.job==='pf'&&e.until)tx.append(tmEl('small','libTm',e.until,'남은 '));
-      const bt=btn_('svBtn libJobB','할 일 고르기',()=>libJobSheet(a.i));bt.dataset.i=a.i;tx.append(bt);}
-    else tx.append(el_('small',null,'제자를 배치하면 연구를 시작합니다. 연구 중에도 출전·연무장 수련은 할 수 있습니다.'));
-    P_.append(row);}
-  for(let i=n;i<3;i++)P_.append(lockSlot('연구 '+(i+1),i));
+  const jobs=libData(S).slice(0,libN(S));
+  P_.append(el_('div','sh','제자별 조각·숙련 연구'));
+  if(!jobs.some(Boolean))P_.append(el_('p','sd','배치 탭에서 연구 제자를 지정하세요.'));
+  jobs.forEach((e,i)=>{
+    const q=e&&libQ(e.q);if(!q)return;
+    const tx=el_('div','libJob'),[title,desc]=libJobTxt(e,q);
+    tx.append(el_('b',null,q.n+' · '+title),el_('small',null,desc));
+    if(e.job==='pf'&&e.until)tx.append(tmEl('small','libTm',e.until,'남은 '));
+    const btn=btn_('svBtn libJobB','연구 대상 변경',()=>libJobSheet(i));
+    btn.dataset.i=i;tx.append(btn);P_.append(tx);
+  });
   const ts=libTargets();P_.append(el_('div','sh','비급 해방'));if(!ts.length)P_.append(el_('p','sd','모든 비급 무공을 익혔습니다.'));
   for(const t of ts){const m=MUG[t],{got,need}=libHave(t),r=el_('div','srow libUnl'),b=el_('b',null,m.n+' ');b.append(el_('small',null,gradeName(t)+' · 조각 '+got+'/'+need+(m.ref?' (무공 탭에서 개방)':'')));r.append(b);
     if(!m.ref&&got>=need){const why=mgBlock(t),ub=btn_('svBtn red libUnlB',mgFragLabel(t,'해방'),()=>{if(!mgPay(t))return;SND.sfx('sfx_level_up');devToast('',m.n+' 해방! 내 제자 무공에서 장착하세요');sectRender();lobbyInfo();});ub.disabled=!!why;r.append(ub);}
@@ -109,26 +112,45 @@ function study(k,upgrade=false,rnd=Math.random){
   store.set('gh-scroll',String(ACC.scroll-cost));DISC.save();return id;
 }
 function studyPanel(host,upgradeOnly=false){
-  const sel=el_('select','svBtn'),line=el_('div','asgBtns'),desc=el_('p','sd');
-  for(const k of [...libGroups(),...(upgradeOnly?[]:Object.keys(SECRET))]){
-    const o=el_('option',null,SETS[k]?.[0]||MUG[k].n);o.value=k;sel.append(o);
+  const groups=libGroups(),label=k=>SETS[k]?.[0]||MUG[k].n;
+  const line=el_('div','asgBtns'),desc=el_('p','sd');
+  const action=btn_('svBtn red',null,()=>{
+    if(!upgradeOnly&&known()&&!studyOptions(key).length){
+      mwAsk(groupSkills(key).map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));
+      return;
+    }
+    const id=study(key,upgradeOnly);
+    if(!id){devToast('','연구 조건 또는 보유 조각을 확인하세요');return;}
+    devToast('',upgradeOnly?'강화 +'+studyLevel(id):MUG[id].n+' 습득');
+    lobbyInfo();paint();
+  });
+  let key=upgradeOnly?groups[0]:null;
+  const known=()=>groupSkills(key).some(id=>DISC.own(id));
+  function pick(){
+    const box=sheetBox('연구할 무공 선택'),list=el_('div','asgList');
+    for(const k of [...groups,...Object.keys(SECRET)]){
+      const left=studyOptions(k).length;
+      const state=left?'미습득 '+left:groupSkills(k).every(id=>DISC.own(id))?'도감 보기':'S 숙련 필요';
+      const option=btn_('svBtn',label(k)+' · '+state,()=>{
+        key=k;sheetClose();slot.classList.add('chosen');slot.textContent=label(k)+' · 변경';paint();
+      });
+      option.dataset.skill=k;list.append(option);
+    }
+    box.append(list);
   }
-  const act=upgrade=>{
-    const id=study(sel.value,upgrade);
-    if(id){devToast('',upgrade?'강화 +'+studyLevel(id):MUG[id].n+' 습득');lobbyInfo();paint();}
-    else devToast('','연구 조건 또는 보유 조각을 확인하세요');
-  };
-  const get=btn_('svBtn red','',()=>act(false)),up=btn_('svBtn','',()=>act(true));
+  const slot=upgradeOnly?el_('select','svBtn'):btn_('svBtn studySlot','＋ 무공 선택',pick);
+  if(upgradeOnly){
+    for(const k of groups)slot.append(new Option(label(k),k));
+    slot.onchange=()=>{key=slot.value;paint();};
+  }
   function paint(){
-    const k=sel.value,left=studyOptions(k),lv=studyLevel(k),known=groupSkills(k).some(id=>DISC.own(id));
-    desc.textContent='비급 조각 '+ACC.scroll+' · '+(SECRET[k]?MUG[k].d:'강화 +'+lv+' · 미습득 '+left.length);
-    get.textContent=left.length?'무작위 연구 · '+LIB_TUNE.research:known?'도감 보기':'S 숙련 필요';
-    get.disabled=!left.length&&!known;
-    get.onclick=null;
-    up.hidden=!!SECRET[k];up.disabled=!known||lv>=LIB_TUNE.max;up.textContent='강화 · '+((lv+1)*LIB_TUNE.step);
+    const left=key?studyOptions(key).length:0,lv=key?studyLevel(key):0;
+    const cost=upgradeOnly?(lv+1)*LIB_TUNE.step:LIB_TUNE.research;
+    const book=key&&!upgradeOnly&&!left&&known();
+    desc.textContent='비급 조각 '+ACC.scroll+' · '+(upgradeOnly?'강화 +'+lv:
+      !key?'빈 칸을 눌러 무공 묶음을 고르세요':left?'미습득 초식 '+left+'개 중 무작위로 하나 습득':book?'습득 완료':'S 숙련 필요');
+    action.textContent=book?'도감 보기':(upgradeOnly?'강화':'연구')+' · '+cost;
+    action.disabled=!key||(!book&&(ACC.scroll<cost||(upgradeOnly?!known()||lv>=LIB_TUNE.max:!left)));
   }
-  get.addEventListener('click',e=>{
-    if(!studyOptions(sel.value).length){e.stopImmediatePropagation();mwAsk(groupSkills(sel.value).map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));}
-  },true);
-  sel.onchange=paint;line.append(sel,upgradeOnly?up:get);host.append(el_('div','sh',upgradeOnly?'무공 강화':'무공 연구'),line,desc);paint();
+  line.append(slot,action);host.append(el_('div','sh',upgradeOnly?'무공 강화':'무공 연구'),line,desc);paint();
 }

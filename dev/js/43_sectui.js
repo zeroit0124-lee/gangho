@@ -258,6 +258,15 @@ function buildingStaff(body,k,lv){
   grid.append(cardSlot(slots[0],'당주 100%'),cardSlot(slots[1],k==='train'?'교관 50%':'부관 50%'));
   body.append(grid);
   if(k==='train')body.append(el_('p','sd','교관은 같은 무공의 숙련을 추가로 높입니다. 교관이 없어도 기본 수련은 계속됩니다.'));
+  if(k==='lib'){
+    const n=libN(),researchers=el_('div','asgCells');
+    body.append(el_('div','sh','연구 제자'),researchers);
+    for(let i=0;i<3;i++){
+      if(i>=n){researchers.append(lockSlot('연구 제자 '+(i+1),i));continue;}
+      const a={t:'lib',b:k,i};slots.push(a);
+      researchers.append(cardSlot(a,'연구 제자 '+(i+1)));
+    }
+  }
   if(SLOTS[k]?.wk){
     const count=slotsOf(k,'wk',lv);
     for(let i=0;i<count;i++)slots.push({t:'wk',b:k,i});
