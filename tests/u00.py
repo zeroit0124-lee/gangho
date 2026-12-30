@@ -57,6 +57,8 @@ def check(browser, url, width, height):
     }""")
     page.evaluate("""() => {
         const {DISC,store}=window.__t;
+        store.set('gh-scroll','12000');
+        window.__t.MG.load().frag.moon=3;window.__t.MG.save();
         DISC.load().frag.iyc=17;
         DISC.save();
         store.set('gh-probe','1');
@@ -65,7 +67,10 @@ def check(browser, url, width, height):
     assert page.evaluate("JSON.parse(localStorage['ghdev-mg2']).frag.iyc") == 17
     page.reload()
     page.wait_for_timeout(1500)
-    assert page.evaluate("window.__t.DISC.load().frag.iyc") == 17
+    assert page.evaluate("!window.__t.DISC.load().frag.iyc && !window.__t.MG.load().frag.moon")
+    assert page.evaluate("Number(window.__t.store.get('gh-scroll'))") == 12020
+    page.reload()
+    assert page.evaluate("window.__t.DISC.load() && Number(window.__t.store.get('gh-scroll'))") == 12020
     for case in sorted(Path(__file__).parent.glob("u[0-9][0-9].js")):
         page.evaluate(case.read_text())
     page.reload()

@@ -79,28 +79,17 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   P_.append(el_('div','sh','진행 중 '+sl.used+' / '+sl.run));
   for(const r of B.run){const names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),end=now>=r.until;
     const sub=end?el_('small',null,'귀환! '+names):el_('small',null,names+' · 실패 '+Math.round(r.fail*100)+'% · ');if(!end)sub.append(tmEl('span',null,r.until,'남은 '));
-    done(QB_DEF[r.k].n,sub,end?btn_('svBtn red qbGet','받기',()=>{const o=qbClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);sectRender();lobbyInfo();}):rushBtn(r,QB_DEF[r.k].n+' · '+names,QB_NOTE(r.fail)));}
+    const reward=end?btn_('svBtn red qbGet','받기',()=>{const o=qbClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);sectRender();lobbyInfo();}):rushBtn(r,QB_DEF[r.k].n+' · '+names,QB_NOTE(r.fail));
+    done(QB_DEF[r.k].n,sub,end?missionReturn(reward,r,false):reward);}
   for(const q of qbOld()){const Q=QUESTS.find(x=>x.id===q.mis.id),end=now>=q.mis.until,sub=el_('small',null,end?'귀환! '+q.n:q.n+' · ');if(!end)sub.append(tmEl('span',null,q.mis.until,'남은 '));
     done(Q.n,sub,end?btn_('svBtn red qbGet','받기',()=>{const o=qClaim(q);devToast('',q.n+' '+o.msg);sectRender();lobbyInfo();}):rushBtn(q.mis,Q.n+' · '+q.n,QB_NOTE(1)));}
   if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
   const head=el_('div','sh','게시판 · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
   for(const c of B.cards){const d=QB_DEF[c.k],row=el_('div','srow qbCard'),b=el_('b',null,d.n+' '),m=qbMul();
     b.append(el_('small',null,durTxt(qbDur(c.k,1))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
-    const go=btn_('svBtn','보내기',()=>qbSheet(c,[]));go.disabled=sl.used>=sl.run;row.append(go);P_.append(row);}
+    missionControls(row,'quest',c.k,c.id);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
   P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다.'));}
-/* 보낼 제자 고르기: 고를 때마다 실패율·시간이 바로 바뀐다 */
-function qbSheet(c,sel){const d=QB_DEF[c.k],sl=qbSlots(),D=DISC.load(),box=sheetBox(d.n+' · 보낼 제자'),qs=sel.map(id=>D.list.find(q=>q.id===id));
-  missionPreview(box,'quest',c.k,ids=>qbSheet(c,ids));
-  box.append(el_('p','sd qbSum',qs.length?'인원 '+qs.length+'/'+sl.team+' · 시간 '+durTxt(qbDur(c.k,qs.length))+' · 실패 '+Math.round(qbFail(c.k,qs)*100)+'%':'인원 0/'+sl.team+' · 필요 Lv '+d.need+' 이상이 1명 있어야 합니다'));
-  const list=el_('div','asgList');
-  for(const q of D.list.slice().sort((a,b)=>(qbCan(a)?1:0)-(qbCan(b)?1:0)||b.lv-a.lv||jl(b).sb-jl(a).sb)){const why=qbCan(q),on=sel.includes(q.id),b=btn_('asgCand'+(why?' off':'')+(on?' on':''),null,()=>{const nx=on?sel.filter(x=>x!==q.id):[...sel,q.id].slice(-sl.team);qbSheet(c,nx);});
-    b.disabled=!!why;b.setAttribute('aria-pressed',String(on));const tx=el_('span','tx');tx.append(el_('b',null,(on?'✔ ':'')+q.n+' · Lv'+q.lv),el_('small',null,'신법 '+jl(q).sb+(DISC.head()===q?' · 장문인(떠나면 출전 불가)':DISC.guardSlot(q)?' · 호법(떠나면 출전 불가)':asgRole(q.id)?' · '+roleName(asgRole(q.id))+'(자리에서 빠짐)':q.post==='train'?' · 연무장(자리에서 빠짐)':q.post==='lib'?' · 장경각(자리에서 빠짐)':'')));if(why)tx.append(el_('em',null,why));
-    b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
-  if(!D.list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
-  const go=btn_('svBtn red qbGo','출발',()=>{if(!qbStart(c.id,sel)){devToast('','보낼 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();devToast('',d.n+' 출발');sectRender();lobbyInfo();});
-  go.disabled=!qs.length||Math.max(0,...qs.map(q=>q.lv))<d.need;box.append(list,go);}
-
 // 자동 배치는 후보만 고른다. 실제 파견은 출발 단추에서 기존 검사를 다시 통과해야 한다.
 function missionTeam(kind,k){
   const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
@@ -109,10 +98,59 @@ function missionTeam(kind,k){
   if(!escort&&(!list.length||list[0].lv<QB_DEF[k].need))return [];
   return list.slice(0,sl.team).map(q=>q.id);
 }
-function missionPreview(box,kind,k,select){
-  box.append(btn_('svBtn','자동 배치 · 출발 전 확인',()=>{
-    const ids=missionTeam(kind,k);
-    if(!ids.length)return devToast('','조건에 맞는 대기 제자가 없습니다');
-    select(ids);
-  }));
+// 카드 안에서 편성을 미리 보고 출발할 때만 기존 파견 함수에 넘긴다.
+function missionControls(row,kind,k,cid){
+  const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots(),def=(escort?PYO_DEF:QB_DEF)[k];
+  const team=el_('div','missionTeam'),summary=el_('small','qbSum'),actions=el_('div','asgBtns');
+  const why=q=>escort?pyoWhy(q,k):qbCan(q);
+  let ids=[];
+  const auto=btn_('svBtn missionAuto','자동 배치',()=>{
+    const next=missionTeam(kind,k);
+    if(!next.length)return devToast('','조건에 맞는 대기 제자가 없습니다');
+    ids=next;paint();
+  });
+  const go=btn_('svBtn red qbGo'+(escort?' pyoGo':''),'출발',()=>{
+    const party=ids.filter(id=>id!=null);if(!(escort?pyoStart(k,party):qbStart(cid,party)))return devToast('','배치와 임무 조건을 확인하세요');
+    SND.sfx('sfx_click');devToast('',def.n+' 출발');sectRender();lobbyInfo();
+  });
+  function choose(i){
+    const box=sheetBox(def.n+' · 제자 선택'),list=el_('div','asgList');
+    const pick=id=>{ids[i]=id;sheetClose();paint();};
+    if(ids[i]!=null)box.append(btn_('svBtn','배치 해제',()=>pick(null)));
+    for(const q of DISC.load().list){
+      if(why(q)||ids.includes(q.id))continue;
+      const button=btn_('asgCand',null,()=>pick(q.id));
+      const note=DISC.head()===q||DISC.guardSlot(q)?' · 파견 중 출전 불가':asgRole(q.id)||q.post?' · 기존 배치 해제':'';
+      button.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+(escort&&hasLife(q,'pyosa')?' · 표사 +10%':'')+note));
+      list.append(button);
+    }
+    if(!list.children.length)list.append(el_('p','sd','배치 가능한 제자가 없습니다.'));
+    box.append(list);
+  }
+  function paint(){
+    team.replaceChildren();
+    for(let i=0;i<sl.team;i++){
+      const q=tsFind(ids[i]),slot=btn_('svBtn',q?q.n+' Lv'+q.lv:'＋ 제자',()=>choose(i));
+      slot.disabled=sl.used>=sl.run;team.append(slot);
+    }
+    const qs=ids.map(tsFind).filter(Boolean);
+    auto.disabled=sl.used>=sl.run;
+    go.disabled=auto.disabled||!qs.length||qs.some(why)||!qs.some(q=>q.lv>=def.need);
+    summary.textContent=auto.disabled?'진행 칸이 가득 찼습니다':!qs.length?'제자를 선택하세요':escort?
+      '은자 '+fmt(pyoGold(k,qs))+' · 성공 100%':durTxt(qbDur(k,qs.length))+' · 성공 '+Math.round(100*(1-qbFail(k,qs)))+'%';
+  }
+  actions.append(auto,go);row.append(team,summary,actions);paint();
+}
+
+// 협행은 게시판에 같은 임무가 남아 있을 때만 동일 제자로 다시 보낸다.
+function missionReturn(reward,run,escort){
+  const box=el_('div','asgBtns');box.append(reward);
+  const card=escort?null:qbData().cards.find(c=>c.k===run.k);
+  const again=btn_('svBtn','받고 재출발',()=>{
+    const result=escort?pyoClaim(run):qbClaim(run);
+    if(!result)return;
+    const sent=escort?pyoStart(run.k,run.qs):qbStart(card.id,run.qs);
+    devToast('',result.msg+(sent?' · 재출발':' · 재출발 불가'));sectRender();lobbyInfo();
+  });
+  again.disabled=!escort&&!card;box.append(again);return box;
 }

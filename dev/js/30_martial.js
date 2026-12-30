@@ -16,10 +16,10 @@ const MGNEW={moon:{sect:'hwasan',grade:'s',ic:'sk_moon',name:'월하난무',desc
   mist:{sect:'dang',grade:'s',ic:'sk_mist',name:'만천독무',desc:'지나간 자리에 독안개를 남겨 지속 피해를 준다.',need:5,cost:['gold',1000],drop:'정예 15% · 보스 50%'},
   tdg:{sect:'dang',grade:'g',ic:'sk_ult_d',name:'천독마공',desc:'독기를 폭발시켜 넓은 범위의 적을 중독시킨다.',need:3,cost:['geum',5],drop:'보스만, 매우 낮은 확률'}};
 const MG={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-mg')||'null');}catch(_){}d=d||{};d.hwasan=d.hwasan||[0,0,0,0,0];d.dang=d.dang||[0,0,0,0,0];d.unl=d.unl||{};d.frag=d.frag||{};this.d=d;return d;},
-  save(){store.set('gh-mg',JSON.stringify(this.d));},lv(s,i){return this.load()[s][i]|0;},unl(k){return !!this.load().unl[k];},frag(k){return this.load().frag[k]|0;}};
+  save(){store.set('gh-mg',JSON.stringify(this.d));},lv(s,i){return this.load()[s][i]|0;},unl(k){return !!this.load().unl[k];},frag(){return ACC.scroll;}};
 function mgApply(){const L=MG.load()[P.sect],l=i=>L[i]|0;
   if(P.sect==='hwasan'){P.range*=1+.05*l(0);P.swing*=1-.04*l(1);P.flyM=1+.1*l(2);P.dblB=.04*l(3);P.mdmg=1+.05*l(4);}
   else{P.ddm=1+.06*l(0)+.06*l(4);P.rate*=1-.04*l(1);P.plife=1+.1*l(2);P.psnM=1+.15*l(3);}}
 function mgDrop(e,d){if(P.disc)discDrop(e,d);const cand=Object.entries(MGNEW).filter(([k,m])=>m.sect===P.sect&&!MG.unl(k));
-  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);const n=p?dropN(p):0;if(n){const D=MG.load();D.frag[k]=(D.frag[k]|0)+n;MG.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-40,m.name+' 비급 조각 +'+n,m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
+  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);const n=p?dropN(p):0;if(n){addScroll(n);G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-40,'비급 조각 +'+n,m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
 

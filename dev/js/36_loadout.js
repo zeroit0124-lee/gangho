@@ -14,7 +14,7 @@ function mkSlot(k,i,id,r){const def=k==='cs'?CS_DEF[id]:null,m=def?def.mot:'mvhi
 function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
-    S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
+    if(!hero&&k!=='cs')S.pw+=studyLevel(id)*LIB_TUNE.bonus;S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
   const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,

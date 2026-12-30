@@ -16,7 +16,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
   unlockLv,officerEff,
   trainBonus,sectTick2,
-  study,studyLevel,studyOptions,studyPanel,
+  study,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
   rcDecide,rcPending,offerCards,
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
   bankRate,productionSummary,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,

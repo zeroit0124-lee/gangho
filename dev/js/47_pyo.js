@@ -25,21 +25,10 @@ function bodyPyo(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.pyo|0;P_.append(e
   const sl=pyoSlots(),now=SNOW();P_.append(el_('div','sh','진행 중 '+sl.used+' / '+sl.run));
   for(const r of pyoData(S)){const end=now>=r.until,names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),row=el_('div','srow pyoRun'),b=el_('b',null,PYO_DEF[r.k].n+' '),sm=el_('small',null,(end?'귀환! ':'')+names+' · 은자 '+fmt(r.rew));
     if(!end){sm.append(' · ');sm.append(tmEl('span',null,r.until,'남은 '));}b.append(sm);row.append(b);
-    if(end)row.append(btn_('svBtn red pyoGet','받기',()=>{const o=pyoClaim(r);if(!o)return;SND.sfx('sfx_reward');devToast('',o.msg);sectRender();lobbyInfo();}));P_.append(row);}
+    if(end)row.append(missionReturn(btn_('svBtn red pyoGet','받기',()=>{const o=pyoClaim(r);if(!o)return;SND.sfx('sfx_reward');devToast('',o.msg);sectRender();lobbyInfo();}),r,true));P_.append(row);}
   if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
   P_.append(el_('div','sh','호위 계약'));
   for(const k in PYO_DEF){const d=PYO_DEF[k],row=el_('div','srow qbCard pyoCard'),b=el_('b',null,d.n+' '),ok=D.list.some(q=>q.lv>=d.need);if(!ok)b.append(el_('small',null,'Lv'+d.need+' 필요'));row.dataset.k=k;if(!ok)row.classList.add('dim');
     b.append(el_('small',null,durTxt(d.h*3600)+' · 필요 Lv '+d.need+' · 은자 '+fmt(pyoGold(k,[]))+' (1명) · 실패 없음'));
-    const go=btn_('svBtn','보내기',()=>pyoSheet(k,[]));go.disabled=sl.used>=sl.run||!ok;row.append(b,go);P_.append(row);}
+    row.append(b);missionControls(row,'pyo',k);P_.append(row);}
   P_.append(el_('p','sd','인원이 많으면 은자가 늘어납니다 (2명 ×1.3 · 3명 ×1.6). 표사 1명당 +10%. 보낸 제자는 출전할 수 없습니다.'));}
-function pyoSheet(k,sel){const d=PYO_DEF[k],sl=pyoSlots(),D=DISC.load(),qs=sel.map(id=>D.list.find(q=>q.id===id)),box=sheetBox(d.n+' · 보낼 제자');
-  missionPreview(box,'pyo',k,ids=>pyoSheet(k,ids));
-  box.append(el_('p','sd qbSum',qs.length?'인원 '+qs.length+'/'+sl.team+' · '+durTxt(d.h*3600)+' · 은자 '+fmt(pyoGold(k,qs)):'인원 0/'+sl.team+' · 모두 Lv '+d.need+' 이상'));
-  const list=el_('div','asgList');
-  for(const q of D.list.slice().sort((a,b)=>(pyoWhy(a,k)?1:0)-(pyoWhy(b,k)?1:0)||hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv)){const why=pyoWhy(q,k),on=sel.includes(q.id),r=asgRole(q.id),b=btn_('asgCand'+(why?' off':'')+(on?' on':''),null,()=>pyoSheet(k,on?sel.filter(x=>x!==q.id):[...sel,q.id].slice(-sl.team)));
-    b.disabled=!!why;b.setAttribute('aria-pressed',String(on));const tx=el_('span','tx');
-    tx.append(el_('b',null,(on?'✔ ':'')+q.n+' · Lv'+q.lv),el_('small',null,(hasLife(q,'pyosa')?'표사 +10% · ':'')+(why||(DISC.head()===q?'장문인(떠나면 출전 불가)':DISC.guardSlot(q)?'호법(떠나면 출전 불가)':r?roleName(r)+'(자리에서 빠짐)':q.post==='train'?'연무장(자리에서 빠짐)':q.post==='lib'?'장경각(자리에서 빠짐)':'출전 가능'))));
-    b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
-  if(!D.list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
-  const go=btn_('svBtn red qbGo pyoGo','출발',()=>{if(!pyoStart(k,sel)){devToast('','보낼 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();devToast('',d.n+' 출발');sectRender();lobbyInfo();});
-  go.disabled=!qs.length||qs.some(q=>pyoWhy(q,k));box.append(list,go);}

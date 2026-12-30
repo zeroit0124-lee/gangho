@@ -36,7 +36,7 @@ var DISC={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(stor
     if(d)unpackMg2(d);
     if(!d){d={own:{},frag:{},use:0,list:[],cur:0,ver:2,pos:{head:null,elder:[]}};const L=MG.load();
       if(L.hwasan[3])d.own.iyc=1;if(L.hwasan[2])d.own.ygs=1;if(L.dang[2])d.own.gt=1;if(L.dang[3])d.own.md=1;if(L.dang[4])d.own.yb=1;this.d=d;this.save();}
-    d.own=d.own||{};d.frag=d.frag||{};if(!d.list){d.list=[{id:1,n:'대제자',lv:1,exp:0,eq:d.eq||{main:'sj',ext:[],sim:'tn'},post:null}];d.cur=0;delete d.eq;}for(const q of d.list){if(!q.look&&window.DYEK)q.look={robe:DYEK.robe[(q.id|0)%7],hair:'blk'};q.st=q.st||{hp:0,ng:0,wu:0};q.pt=q.pt||0;if(q.eq)q.eq.ext=q.eq.ext||[];q.lv=q.lv||1;q.exp=q.exp||0;}if(!(d.cur<d.list.length))d.cur=0;this.d=d;if(typeof discMigrate==='function')discMigrate(d);return d;},
+    d.own=d.own||{};d.frag=d.frag||{};if(!d.list){d.list=[{id:1,n:'대제자',lv:1,exp:0,eq:d.eq||{main:'sj',ext:[],sim:'tn'},post:null}];d.cur=0;delete d.eq;}for(const q of d.list){if(!q.look&&window.DYEK)q.look={robe:DYEK.robe[(q.id|0)%7],hair:'blk'};q.st=q.st||{hp:0,ng:0,wu:0};q.pt=q.pt||0;if(q.eq)q.eq.ext=q.eq.ext||[];q.lv=q.lv||1;q.exp=q.exp||0;}if(!(d.cur<d.list.length))d.cur=0;this.d=d;if(typeof discMigrate==='function')discMigrate(d);mergeScroll(d);return d;},
   save(){if(this.d&&typeof syncMirror==='function'&&this.d.ver===2)syncMirror(this.d);store.set('gh-mg2',packMg2(this.d));},
   own(k){const m=MUG[k];if(!m)return false;if(m.g===0||this.load().own[k])return true;if(m.ref)return MG.unl(m.ref);return !!this.load().own[k];},
   use(){return !!this.load().use;},setUse(v){const d=this.load();if(!!d.use===!!v)return;d.use=v?1:0;this.save();},
@@ -56,7 +56,7 @@ const NUPS={
 function discApply(C0){P.disc=1;PSPR.disc=buildDiscSpr(P.sect,C0.look||{});P.dname=C0.n+' Lv'+C0.lv;const st=C0.st||{};P.dmgK=newbieK(C0.lv);P.bonus+=.02*(C0.lv-1)+.03*(st.wu|0);
   if(P.sect==='hwasan'){P.range=58;P.swing=0.8;P.targets=2;P.mdmg=0.85;}else{P.rate=1.0;P.ddm=0.85;}}
 function discDrop(e,d){const D=DISC.load();for(const k of ['nj','hy']){if(DISC.own(k))continue;const m=MUG[k];if(m.ln&&m.ln!==P.ld.w)continue;const p=d.boss?0.4:d.elite?0.12:0;
-  const n=p?dropN(p):0;if(n){D.frag[k]=(D.frag[k]|0)+n;DISC.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-54,m.n+' 비급 조각 +'+n,'#ff9ab0');SND.sfx('sfx_pickup');}}}
+  const n=p?dropN(p):0;if(n){addScroll(n);G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-54,'비급 조각 +'+n,'#ff9ab0');SND.sfx('sfx_pickup');}}}
 function discLeaf(){const a0=Math.atan2(P.dy,P.dx),n=2+P.ny;for(let i=0;i<n;i++){const a=a0+(i/(n-1)-.5)*.8;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*380,vy:Math.sin(a)*380,life:.55,r:9,dmg:18*atkMul()*(1+.12*(P.ny-1)),pierce:2,hits:[],sh:'leaf',src:P.ld.byId.ny});}}
 function nearFrom(x,y,R,skip){let best=null,bd=R*R;query(x,y,R,tmp);for(const e of tmp){if(e.dead||skip.includes(e.id))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;best=e;}}return best;}
 function discUpdate(dt){const am=atkMul();
@@ -136,3 +136,15 @@ function discUI(){const D=DISC.load();if(!D.list.length){$('#mgBody').textConten
   h('외공');Object.keys(MUG).filter(k=>MUG[k].t==='ext').sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b])).forEach(row);
   h('심법');Object.keys(MUG).filter(k=>MUG[k].t==='sim').sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b])).forEach(row);}
 
+
+function addScroll(n){
+  if(Number.isSafeInteger(n)&&n>0)store.set('gh-scroll',String((Number(store.get('gh-scroll'))||0)+n));
+}
+// 각 계정의 구 저장에서 실제 남아 있는 전용 조각만 옮기고 원본 잔액을 비운다.
+function mergeScroll(d){
+  const old=MG.load();let total=0;
+  for(const src of [d,old])for(const [k,n] of Object.entries(src.frag)){
+    if((MUG[k]||MGNEW[k])&&Number.isSafeInteger(n)&&n>0){total+=n;delete src.frag[k];}
+  }
+  if(total){addScroll(total);MG.save();DISC.save();}
+}

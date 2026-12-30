@@ -106,6 +106,7 @@ const asgBoss=id=>{const r=asgRole(id);return r&&r.t!=='wk'?r:null;};
 const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dep'?' 부관':r.t==='dang'?' 당주':r.t==='kyo'?' 교관':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
 /* 배치할 수 없는 까닭. '' = 가능 */
 function asgCan(q,a){
+  if(a.t==="wk"&&(!SLOTS[a.b]?.wk||!Number.isInteger(a.i)||a.i<0||a.i>=slotsOf(a.b,"wk",SECT.load().lv[a.b])))return "일꾼 칸 잠김";
   if(a.t==='kyo'&&(a.b!=='train'||a.i!==0))return'교관은 연무장 한 자리입니다';
   if(a.t==='trn'&&!(a.i>=0&&a.i<slotsOf('train','trn',SECT.load().lv.train)))return'수련 칸 잠김';
   if(['dep','dang'].includes(a.t)&&(['main','dorm','elder'].includes(a.b)||a.t==='dep'&&a.b==='train'))return'배치 없음';if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
@@ -171,8 +172,6 @@ function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load
   const run={cid,k,qs:ids.slice(),until:SNOW()+qbDur(k,qs.length)*1000,fail:qbFail(k,qs),rew:qbMul()};
   for(const q of qs){asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;}
   B.cards.splice(i,1);B.run.push(run);B.lastN=qs.length;B.back=B.back.filter(id=>!ids.includes(id));SECT.save();DISC.save();msHit('send');return true;}
-function giveFrag(){const ts=libTargets();if(!ts.length)return'';const t=ts[(Math.random()*ts.length)|0],m=MUG[t];
-  if(m.ref){const L=MG.load();L.frag[m.ref]=(L.frag[m.ref]|0)+1;MG.save();}else{const D=DISC.load();D.frag[t]=(D.frag[t]|0)+1;}return m.n;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
 function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.indexOf(run);if(i<0||SNOW()<run.until)return null;
   const D=DISC.load(),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};
@@ -180,7 +179,7 @@ function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.in
   if(ok&&run.k==='cult'&&rnd()<SAN_P){out.san=1;out.msg+=' · 백년삼왕 +1'+(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail'?' (행낭 가득 · 우편)':'');}
   if(!ok){for(const id of run.qs)injure(D.list.find(q=>q.id===id),'quest');out.msg+=' · 부상';}
   store.set('gh-gold',String(ACC.gold+gold));rlGold('quest',gold);
-  if(ok&&d.frag&&rnd()<d.frag){const n=giveFrag();if(n){out.frag=1;out.msg+=' · '+n+' 비급 조각 +1';}}
+  if(ok&&d.frag&&rnd()<d.frag){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}out.msg+=' · 경험치 +'+fmt(xgain(xp));
   if(ok)S.fame=(S.fame|0)+3;B.run.splice(i,1);B.back=[...run.qs,...B.back.filter(id=>!run.qs.includes(id))].slice(0,12);SECT.save();DISC.save();return out;}
 /* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·당주·교관·일꾼은 빼지 않는다 */
@@ -193,7 +192,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
     if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */
 function sectTick2(S,D,hr){
-  trnSync();libDone(S,D);qbRefresh(S,SNOW());if(!(hr>0))return;
+  trnSync();libDone(S,D);finishStudies(S);qbRefresh(S,SNOW());if(!(hr>0))return;
   if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q);
@@ -277,7 +276,7 @@ const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
 const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},cave:{cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},quest:{rew:[1,1.09,1.19,1.29]},pyo:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
-const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},pyo:{run:[1,2,3],team:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,1,1]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,1,1]}};
+const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},pyo:{run:[1,2,3],team:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,2,3]}};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
 const slotsOf=(k,name,L)=>L<1?0:SLOTS[k][name][tierOf(L)-1];
 

@@ -186,13 +186,9 @@ function mapOpen(k,rnd=Math.random){
   m[k]--;
   const high=k==='H',gold=(50000+Math.floor(rnd()*100001))*(high?2:1),lines=['은자 +'+fmt(gold)];
   store.set('gh-gold',String(ACC.gold+gold));rlGold('map',gold);
-  const ids=libTargets().filter(id=>mugGr(MUG[id])===2);
-  if(ids.length&&rnd()<(high?.5:.3)){
-    const id=ids[Math.floor(rnd()*ids.length)],n=1+Math.floor(rnd()*3),ref=MUG[id].ref;
-    const f=ref?MG.load().frag:DISC.load().frag;
-    f[ref||id]=(f[ref||id]||0)+n;
-    if(ref)MG.save();else DISC.save();
-    lines.push(MUG[id].n+' 조각 +'+n);
+  if(rnd()<(high?.5:.3)){
+    const n=1+Math.floor(rnd()*3);addScroll(n);
+    lines.push('비급 조각 +'+n);
   }
   if(rnd()<.05){store.set('gh-geum',String(ACC.geum+10));lines.push('금자 +10');}
   if(rnd()<MAP_CFG.elixir[Number(high)]){

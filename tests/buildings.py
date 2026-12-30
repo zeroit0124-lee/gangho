@@ -40,8 +40,24 @@ def check(browser,url,size):
       for(const q of [a,b,c])q.tal2=[];
       bag.mat.ore=bag.mat.hy=bag.mat.herb=10000;t.store.set('gh-gold','1000000');
       t.sectTick2(S,D,12);t.qbData().cards[0].k='bandit';
-      if(!t.caveStart(a.id,8)||!t.qbStart(t.qbData().cards[0].id,[b.id])||!t.pyoStart('near',[c.id]))throw Error('dispatch');
+      if(!t.caveStart(a.id,8))throw Error('dispatch');
+      // Keep the final four disciples free for treatment tests.
+      for(const q of D.list.slice(-4))q.lv=31;
     """)
+    for k in ['quest','pyo']:
+        run("t.uiTest('"+k+"')")
+        card=page.locator('.qbCard').first
+        assert card.locator('.qbGo').is_disabled()
+        card.locator('.missionTeam button').first.click()
+        page.locator('.asgSheet .asgCand').first.click()
+        card.locator('.missionAuto').click()
+        assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
+        card.locator('.qbGo').click()
+    for k in ['bank','mine','herb','arm','elix']:
+        run("t.uiTest('"+k+"')")
+        page.locator('#svBody [data-view="staff"]').click()
+        assert page.locator('#svBody [data-slot^="wk-"]').count()==3
+        page.locator('#svBody .buildingTabs button').nth(1).click()
     # Additional building controls
     click('dorm','.dmCard')
     page.locator('#mwM .mwBack').click()
@@ -51,19 +67,26 @@ def check(browser,url,size):
     assert run("return !!t.libData()[0]")
     page.locator('#svBody [data-view="study"]').click()
     assert not page.locator('#svBody .asgSlot,#svBody .asgAutoB').count()
-    action=page.locator('#svBody .asgBtns .red').first
-    assert action.is_disabled()
-    page.locator('#svBody .studySlot').click()
-    page.locator('.asgSheet [data-skill="sj"]').click()
-    assert run("return +t.store.get('gh-scroll')===100")
+    page.locator('.studyFilters [data-type="sword"]').click()
+    row=page.locator('.studyRow[data-skill="sj"]')
+    assert row.locator('.locked').count()==2
+    action=row.locator('button.svBtn')
+    run("t.store.set('gh-geum','10')")
     action.click()
+    assert run("return +t.store.get('gh-scroll')===95&&S.studies.length===1")
+    page.reload(wait_until='domcontentloaded',timeout=90000)
+    run("t.uiTest('lib')")
+    assert row.locator('progress').count()==1
     action.click()
-    assert action.inner_text()=='도감 보기'
+    page.locator('#sectM .mwAsk .gold').click()
+    assert row.locator('.locked').count()==1
+    action.click()
+    run("S.studies[0].until=1;t.uiTest('lib')")
+    assert action.inner_text()=='도감'
     action.click()
     page.locator('#sectM .mwAsk .gold').click()
     page.locator('#svBody [data-view="upgrade"]').click()
-    page.locator('#svBody .asgBtns select').first.select_option('sj')
-    page.locator('#svBody .asgBtns button').first.click()
+    action.click()
     assert run("return t.studyLevel('sj')===1&&+t.store.get('gh-scroll')===85")
     ids=run("""
       const [a,b]=D.list.slice(-2);
@@ -149,6 +172,23 @@ def check(browser,url,size):
     page.locator('#sectM .mwAsk .gold').click()
     assert run("""const b=D.list.at(-3);return !b.blockedMeridian&&!b.deviation&&
       +t.store.get('gh-geum')===1&&!t.procedureList().length""")
+    # Repeat completed missions.
+    # A repeat must claim only its own run and dispatch exactly the same party.
+    run("""
+      const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
+      const cards=t.qbData().cards;cards[0].k=cards[1].k='bandit';
+      if(!t.qbStart(cards[0].id,[q.id]))throw Error('repeat setup');
+      t.qbData().run[0].until=1;t.uiTest('quest');
+    """)
+    for k in ['quest','pyo']:
+        if k=='pyo':
+            run("""
+              const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
+              if(!t.pyoStart('near',[q.id]))throw Error('escort setup');
+              t.pyoData()[0].until=1;t.uiTest('pyo');
+            """)
+        page.locator('#svBody').get_by_text('받고 재출발',exact=True).click()
+        assert run("const jobsNow="+("t.pyoData()" if k=='pyo' else "t.qbData().run")+";return jobsNow.length===1&&jobsNow[0].until>1&&jobsNow[0].qs[0]===D.list.at(-1).id")
     assert not errors,errors
     print(size,'PASS',flush=True)
     page.close()

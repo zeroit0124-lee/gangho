@@ -50,6 +50,7 @@ function sectOpen(){svRes=null;{const S=SECT.load();if(S.ver===3&&!S.founded){fd
 function sectClose(){show('#sectM',false);document.querySelectorAll('#sectM .bdAsk,#sectM .asgSheet').forEach(e=>e.remove());clearInterval(svIv);lobbyInfo();}
 /* 1초 타이머 하나: 남은 시간 글자만 바꾸고, 끝난 것이 있으면 다시 그린다 */
 function svClock(){if(!$('#sectM').classList.contains('on')){clearInterval(svIv);return;}let over=false;const now=SNOW();
+  for(const bar of document.querySelectorAll("#svBody progress[data-start]"))bar.value=now-Number(bar.dataset.start);
   document.querySelectorAll('#svBody [data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}
     if(e.dataset.procedure!=null){const cost=procedurePrice({until:+e.dataset.until});e.textContent='가속 · 금자 '+cost;e.disabled=ACC.geum<cost;return;}
     if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
@@ -274,6 +275,8 @@ function buildingStaff(body,k,lv){
   if(k==='lib'){
     const n=libN(),researchers=el_('div','asgCells');
     body.append(el_('div','sh','연구 제자'),researchers);
+    const rate=libData().reduce((sum,e)=>sum+(e?.job==='frag'&&libQ(e.q)?libRate(libQ(e.q)):0),0);
+    body.append(el_('p','sd','비급 조각 시간당 '+rate.toFixed(2)+'개 · 연구 시간 단축 '+Math.round((1-studyHours('sj')/LIB_TUNE.hours[0])*100)+'%'));
     for(let i=0;i<3;i++){
       if(i>=n){researchers.append(lockSlot('연구 제자 '+(i+1),i));continue;}
       const a={t:'lib',b:k,i};slots.push(a);

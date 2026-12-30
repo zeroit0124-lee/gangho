@@ -143,10 +143,10 @@ function heroScrollUI(B,s,redraw){const D=MG.load();
     const bt=row(ic,nm,pips,'단계마다 '+eff+(l?' · 현재 '+l+'단계':''),l>=MGMAX?'완성':'강화 · 조각 '+c,l>=MGMAX||ACC.scroll<c,l>=MGMAX);
     bt.addEventListener('click',()=>{if(l>=MGMAX||ACC.scroll<c)return;store.set('gh-scroll',String(ACC.scroll-c));D[s][i]=l+1;MG.save();SND.sfx('sfx_upgrade');redraw();lobbyInfo();});});
   h('비급 무공 개방');
-  for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),why=ok?'':mgBlock(k),pay=mgPayTxt(k);
+  for(const [k,m] of Object.entries(MGNEW)){if(m.sect!==s)continue;const got=MG.frag(k),ok=MG.unl(k),why=ok?'':mgBlock(k);
     const tag='<span class="grade '+(mugGr(MUG[k])===2?'g':'s')+'">'+gradeName(k)+'</span>';
-    const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 비급 조각 '+got+'/'+m.need+' ('+m.drop+')'+(pay?' · '+pay:'');
-    const bt=row(m.ic,m.name,tag,desc,ok?'개방됨':mgFragLabel(k,'개방'),ok||!!why,ok);if(!ok&&!why)bt.classList.add('ready');
+    const desc=ok?m.desc+' — 개방됨: 레벨업 때 선택지로 등장합니다.':m.desc+' · 장경각 연구 · 비급 조각 '+got+'/'+m.need;
+    const bt=row(m.ic,m.name,tag,desc,ok?'개방됨':'장경각 연구',ok||!!why,ok);if(!ok&&!why)bt.classList.add('ready');
     bt.addEventListener('click',()=>{if(!mgPay(k))return;SND.sfx('sfx_level_up');devToast('',m.name+' 개방! 이제 레벨업 때 등장합니다');redraw();lobbyInfo();});}
 }
 function openMg(){mgSect=DISC.use()?'disc':sect;mgRender();show('#mgM',true);}

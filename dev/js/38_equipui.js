@@ -43,22 +43,23 @@ function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
 const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
 function eqBlock(q,i,c){if(i<5&&conflictOf(q,c.id))return'상극 속성';if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
 function eqSave(q,E){if(q.eq.si!==E.si&&!qiEquip(q,E.si))return false;q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
-/* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 그 무공 조각, pay = [재화, 값] 또는 없음 */
+/* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 공용 비급 조각, pay = [재화, 값] 또는 없음 */
 const CUR={gold:['은자','gh-gold'],geum:['금자','gh-geum']};
 function mgCost(k){const m=MUG[k];if(m.ref){const r=MGNEW[m.ref];return{frag:r.need,pay:r.cost||null};}return{frag:m.frag||0,pay:(m.frag?m.unlock:m.buy)||null};}
-const mgFrag=k=>MUG[k].ref?MG.frag(MUG[k].ref):(DISC.load().frag[k]|0);
+const mgFrag=()=>ACC.scroll;
 const mgPayTxt=k=>{const p=mgCost(k).pay;return p?CUR[p[0]][0]+' '+fmt(p[1]):'';};
 /* 해금할 수 없는 까닭 ('' = 가능) */
-function mgBlock(k){if(DISC.own(k))return'보유';const c=mgCost(k),f=mgFrag(k);if(f<c.frag)return'조각 '+f+'/'+c.frag;if(c.pay&&ACC[c.pay[0]]<c.pay[1])return CUR[c.pay[0]][0]+' 부족';return'';}
+function mgBlock(k){if(SECT.load().studies?.some(j=>j.id===k))return '연구 중';if(DISC.own(k))return'보유';if(MUG[k].k==='secret'||libGroups().includes(setOf(k)))return '장경각 연구 필요';const c=mgCost(k),f=mgFrag(k);if(f<c.frag)return'조각 '+f+'/'+c.frag;if(c.pay&&ACC[c.pay[0]]<c.pay[1])return CUR[c.pay[0]][0]+' 부족';return'';}
 function mgPay(k){if(mgBlock(k))return false;const m=MUG[k],c=mgCost(k);
   if(c.pay){store.set(CUR[c.pay[0]][1],String(ACC[c.pay[0]]-c.pay[1]));if(c.pay[0]==='gold')rlGold('unl',-c.pay[1]);}
-  if(m.ref){const L=MG.load();L.frag[m.ref]-=c.frag;L.unl[m.ref]=1;MG.save();}else{const D=DISC.load();if(c.frag)D.frag[k]-=c.frag;D.own[k]=1;DISC.save();}
+  if(c.frag)store.set('gh-scroll',String(ACC.scroll-c.frag));
+  if(m.ref){const L=MG.load();L.unl[m.ref]=1;MG.save();}else{const D=DISC.load();D.own[k]=1;DISC.save();}
   return true;}
 /* 조각이 드는 것의 단추 글: 모자라면 조각 수, 되면 드는 것 */
 const mgFragLabel=(k,verb)=>{const c=mgCost(k),w=mgBlock(k);if(mgFrag(k)<c.frag)return verb+' · 조각 '+mgFrag(k)+'/'+c.frag;return w?w+' · '+mgPayTxt(k):verb+' · '+(mgPayTxt(k)||'조각 '+c.frag);};
 /* 미보유 무공: 구매 / 조각 해방 / 비급 개방 안내 */
 function mgBuyBtn(k,done){const m=MUG[k];
-  if(m.ref){const b=btn_('sbtn eqAct','비급 개방 필요');b.disabled=true;return b;}
+  if(m.ref||libGroups().includes(setOf(k))||SECRET[k]){const b=btn_('sbtn eqAct','장경각 연구 필요');b.disabled=true;return b;}
   const why=mgBlock(k),label=m.frag?mgFragLabel(k,'해방'):(why?why+' · ':'구매 · ')+mgPayTxt(k);
   const b=btn_('sbtn eqAct',label,()=>{if(!mgPay(k))return;SND.sfx(m.frag?'sfx_level_up':'sfx_reward');lobbyInfo();done();});b.disabled=!!why;return b;}
 function eqDesc(q,i,id){if(!id)return'이 칸을 비운다';

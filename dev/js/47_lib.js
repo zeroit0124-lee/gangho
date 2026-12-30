@@ -14,7 +14,7 @@ function libCut(q){let f=workFactor('lib');
 const HAK_ME=.3,HAK_ALL=.1;
 const hakMul=q=>{return(hasLife(q,'hakjae')?1+HAK_ME:1)*(1+HAK_ALL*roleSum('lib',m=>m!==q&&hasLife(m,'hakjae')?1:0));};
 function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q):0;}
-const libPick=S=>{const ts=libTargets();return ts.includes(S.rt)?S.rt:ts[0]||'';};
+const libPick=()=>'scroll';
 /* 숙련 연구를 할 수 있는 무공: 장착 + 익힌 것 중 S 가 아닌 것 */
 const libPfList=q=>[...new Set([...eqOpenIds(q),...Object.keys(q.pf||{})])].filter(id=>MUG[id]&&pfRank(q,id)<4);
 const pfGain=(q,id,h)=>PF_JOB[h].n*pfMul(q,id);
@@ -30,8 +30,8 @@ function libSet(i,id){const S=SECT.load(),L=libData(S),old=L[i],q=id==null?null:
   if(q){const j=L.findIndex(e=>e&&e.q===id);if(j!==i){L[i]=j>=0?L[j]:{q:id,job:'frag',id:libPick(S)};if(j>=0)L[j]=null;}q.post='lib';}
   DISC.save();SECT.save();}
 /* 할 일 바꾸기. 진행 중인 숙련 연구는 버려진다(보상 없음) */
-function libFragJob(i,target){sectTick();const S=SECT.load(),e=libData(S)[i];if(!e||!libTargets().includes(target))return false;
-  libData(S)[i]={q:e.q,job:'frag',id:target};SECT.save();return true;}
+function libFragJob(i){sectTick();const e=libData()[i];if(!e)return false;
+  libData()[i]={q:e.q,job:'frag',id:libPick()};SECT.save();return true;}
 function libPfStart(i,mid,h){sectTick();const S=SECT.load(),e=libData(S)[i],q=e&&libQ(e.q),J=PF_JOB[h];
   if(!q||!J||tierOf(S.lv.lib)<J.tier||!libPfList(q).includes(mid))return false;
   libData(S)[i]={q:e.q,job:'pf',id:mid,h,until:SNOW()+Math.round(h*3600000*libCut(q))};SECT.save();return true;}
@@ -39,25 +39,27 @@ function libPfStart(i,mid,h){sectTick();const S=SECT.load(),e=libData(S)[i],q=e&
 function libDone(S,D){let n=0;for(const e of libData(S)){if(!e||e.job!=='pf'||!e.until||SNOW()<e.until)continue;const q=D.list.find(q=>q.id===e.q);if(!q)continue;
     const v=pfGain(q,e.id,e.h);q.pf=q.pf||{};q.pf[e.id]=(q.pf[e.id]||0)+v;e.until=0;e.got=v;n++;}
   if(n){SECT.save();DISC.save();}return n;}
-/* 조각 연구: 비급마다 진행도 rp2. rt·rp 는 옛 화면용 거울(첫 조각 연구 칸) */
-function libTick(S,D,hr){const ts=libTargets(),P=S.rp2||(S.rp2=S.rt?{[S.rt]:S.rp||0}:{});let first='';
-  for(const e of libData(S)){if(!e||e.job!=='frag')continue;const q=D.list.find(q=>q.id===e.q);if(!q)continue;
-    if(!ts.includes(e.id))e.id=ts[0]||'';if(!e.id)continue;first=first||e.id;const m=MUG[e.id];P[e.id]=(P[e.id]||0)+libRate(q)*hr;
-    while(P[e.id]>=1){P[e.id]-=1;if(m.ref){const M=MG.load();M.frag[m.ref]=(M.frag[m.ref]|0)+1;MG.save();}else D.frag[e.id]=(D.frag[e.id]|0)+1;}}
-  if(first){S.rt=first;S.rp=P[first]||0;}}
-
-/* ---------- 화면 ---------- */
-const libHave=t=>({got:mgFrag(t),need:mgCost(t).frag});
-function libJobTxt(e,q){if(e.job==='frag'){if(!e.id)return['조각 연구','연구할 비급이 없습니다'];const h=libHave(e.id),P=SECT.load().rp2||{};
-    return['조각 연구 · '+MUG[e.id].n,'조각 '+h.got+'/'+h.need+' · 시간당 '+libRate(q).toFixed(2)+'개 · 다음 조각 '+Math.round((P[e.id]||0)*100)+'%'];}
+// 기존 대상별 소수 진행도도 일반 조각 진행도에 한 번 합산한다.
+function libTick(S,D,hr){
+  let progress=Object.values(S.rp2||{old:S.rp||0}).reduce((v,x)=>v+(Number(x)||0),0);
+  for(const e of libData(S)){
+    if(e?.job!=='frag')continue;
+    const q=libQ(e.q);if(!q)continue;
+    e.id=libPick();progress+=libRate(q)*hr;
+  }
+  const count=Math.floor(progress);
+  if(count)addScroll(count);
+  S.rp2={scroll:progress-count};S.rt='';S.rp=0;
+}
+function libJobTxt(e,q){
+  if(e.job==='frag')return ['비급 조각 생산','시간당 '+libRate(q).toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'];
   if(e.until)return['숙련 연구 · '+MUG[e.id].n,e.h+'시간 과정 · +'+pfTxt(pfGain(q,e.id,e.h))+'판'];
   return['숙련 연구 끝 · '+MUG[e.id].n,'+'+pfTxt(e.got||0)+'판 올랐습니다. 다음 할 일을 고르세요'];}
 function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=sheetBox(q.n+' · 할 일 고르기'),list=el_('div','asgList');
   const done=ok=>{if(!ok){devToast('','할 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();sectRender();};
   const pick=f=>{if(e.job==='pf'&&e.until){const d=dlgBox($('#sectM'),'진행 중인 숙련 연구를 그만둘까요?');d.c.append(el_('p',null,'지금까지의 시간은 사라집니다'));d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','그만두기',()=>{d.close();done(f());}));}else done(f());};
-  list.append(el_('div','sh','조각 연구'));const ts=libTargets();if(!ts.length)list.append(el_('p','sd','연구할 비급이 없습니다. 모든 비급 무공을 익혔습니다.'));
-  for(const t of ts){const h=libHave(t),r=el_('div','srow'),b=el_('b',null,MUG[t].n+' ');b.append(el_('small',null,'조각 '+h.got+'/'+h.need));
-    const on=e.job==='frag'&&e.id===t,btn=btn_('svBtn libFrag'+(on?' red':''),on?'연구 중':'연구',()=>pick(()=>libFragJob(i,t)));btn.dataset.m=t;btn.disabled=on;r.append(b,btn);list.append(r);}
+  const frag=btn_('svBtn libFrag',e.job==='frag'?'비급 조각 생산 중':'비급 조각 생산',()=>pick(()=>libFragJob(i)));
+  frag.disabled=e.job==='frag';list.append(frag);
   list.append(el_('div','sh','숙련 연구'));
   if(tierOf(S.lv.lib)<2)list.append(el_('p','sd','장경각 Lv10부터 할 수 있습니다.'));
   else{const ids=libPfList(q);if(!ids.length)list.append(el_('p','sd','연구할 무공이 없습니다. 익힌 무공이 모두 S 입니다.'));
@@ -80,77 +82,136 @@ function bodyLib(P_){
     const btn=btn_('svBtn libJobB','연구 대상 변경',()=>libJobSheet(i));
     btn.dataset.i=i;tx.append(btn);P_.append(tx);
   });
-  const ts=libTargets();P_.append(el_('div','sh','비급 해방'));if(!ts.length)P_.append(el_('p','sd','모든 비급 무공을 익혔습니다.'));
-  for(const t of ts){const m=MUG[t],{got,need}=libHave(t),r=el_('div','srow libUnl'),b=el_('b',null,m.n+' ');b.append(el_('small',null,gradeName(t)+' · 조각 '+got+'/'+need+(m.ref?' (무공 탭에서 개방)':'')));r.append(b);
-    if(!m.ref&&got>=need){const why=mgBlock(t),ub=btn_('svBtn red libUnlB',mgFragLabel(t,'해방'),()=>{if(!mgPay(t))return;SND.sfx('sfx_level_up');devToast('',m.n+' 해방! 내 제자 무공에서 장착하세요');sectRender();lobbyInfo();});ub.disabled=!!why;r.append(ub);}
-    P_.append(r);}}
+}
 
-// 임시 연구·강화 비용. 기존 비급 조각을 사용한다.
-const LIB_TUNE={research:5,step:5,max:5,bonus:.02};
-const libGroups=()=>[...new Set(Object.keys(CS_DEF).map(setOf))];
+// 행낭과 장경각은 같은 비급 조각 잔액을 쓴다.
+const LIB_TUNE={cost:[5,10,15,20,25,30,40,50,70,100],hours:[1,3,6],bonus:.02};
+const libGroups=()=>[...new Set([...Object.keys(CS_DEF).map(setOf),...Object.keys(SIM_DEF),...Object.keys(MV_DEF),...Object.keys(EX_DEF)])];
 const groupSkills=k=>SETS[k]?.slice(1)||[k];
+const studyName=k=>SETS[k]?.[0]||MUG[k].n;
+const studyLevel=k=>DISC.load().study?.[k]||0;
+const studyJobs=(S=SECT.load())=>S.studies||=[];
 function studyOptions(k){
   if(SECRET[k])return !DISC.own(k)&&DISC.load().list.some(q=>pfRank(q,SECRET[k][1])===4)?[k]:[];
-  if(!libGroups().includes(k))return [];
-  return groupSkills(k).filter(id=>!DISC.own(id));
+  return libGroups().includes(k)?groupSkills(k).filter(id=>!DISC.own(id)):[];
 }
-const studyLevel=k=>DISC.load().study?.[k]||0;
+function studyCost(k,upgrade=false){
+  return upgrade?LIB_TUNE.cost[studyLevel(k)]:SECRET[k]?5:mgCost(k).frag||5;
+}
+// 무학종사 연구생의 기존 시간 단축 효과는 가장 높은 한 명만 적용한다.
+function studyHours(k){
+  const team=libData().filter(Boolean).map(e=>libQ(e.q)).filter(Boolean);
+  return LIB_TUNE.hours[mugGr(MUG[k])]*Math.min(libCut(null),...team.map(libCut));
+}
 function study(k,upgrade=false,rnd=Math.random){
-  const D=DISC.load(),ids=studyOptions(k),level=studyLevel(k);
-  const cost=upgrade?(level+1)*LIB_TUNE.step:LIB_TUNE.research;
-  if(!SECT.load().lv.lib||ACC.scroll<cost)return null;
-  let id=k;
+  const S=SECT.load(),D=DISC.load();
+  if(!S.lv.lib||!MUG[k])return null;
+  const amount=studyCost(k,upgrade);
+  if(!amount||ACC.scroll<amount)return null;
   if(upgrade){
-    if(!libGroups().includes(k)||level>=LIB_TUNE.max||!groupSkills(k).some(x=>DISC.own(x)))return null;
-    D.study=D.study||{};D.study[k]=level+1;
-  }else{
-    if(!ids.length)return null;
-    id=ids[Math.floor(rnd()*ids.length)];
-    if(MUG[id].ref){const M=MG.load();M.frag[MUG[id].ref]=Math.max(M.frag[MUG[id].ref]||0,MGNEW[MUG[id].ref].need);MG.save();}
+    if(!libGroups().includes(k)||!groupSkills(k).some(id=>DISC.own(id)))return null;
+    const level=studyLevel(k);
+    store.set('gh-scroll',String(ACC.scroll-amount));
+    if(rnd()>=(100-level*10)/100)return false;
+    D.study||={};D.study[k]=level+1;DISC.save();return k;
+  }
+  const ids=studyOptions(k),jobs=studyJobs(S);
+  if(!ids.length||jobs.length>=libN(S)||jobs.some(j=>j.k===k))return null;
+  const id=ids[Math.floor(rnd()*ids.length)];
+  store.set('gh-scroll',String(ACC.scroll-amount));
+  const start=SNOW();
+  jobs.push({k,id,amount,start,until:start+Math.round(studyHours(k)*3600000)});
+  SECT.save();return id;
+}
+function finishStudies(S=SECT.load()){
+  const jobs=studyJobs(S),now=SNOW(),D=DISC.load();
+  let changed=false;
+  for(let i=jobs.length-1;i>=0;i--){
+    const j=jobs[i];if(j.until>now)continue;
+    jobs.splice(i,1);changed=true;
+    // 연구 도중 영입으로 먼저 익힌 초식은 남은 미습득 초식으로 바꾼다.
+    let id=j.id;
+    if(DISC.own(id)){
+      const left=studyOptions(j.k);
+      if(!left.length){addScroll(j.amount);continue;}
+      id=left[Math.floor(Math.random()*left.length)];
+    }
+    const ref=MUG[id].ref;
+    if(ref){MG.load().unl[ref]=1;MG.save();}
     D.own[id]=1;
   }
-  store.set('gh-scroll',String(ACC.scroll-cost));DISC.save();return id;
+  if(changed){DISC.save();SECT.save();}
 }
-function studyPanel(host,upgradeOnly=false){
-  const groups=libGroups(),label=k=>SETS[k]?.[0]||MUG[k].n;
-  const line=el_('div','asgBtns'),desc=el_('p','sd');
-  const action=btn_('svBtn red',null,()=>{
-    if(!upgradeOnly&&known()&&!studyOptions(key).length){
-      mwAsk(groupSkills(key).map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));
-      return;
+function studyRush(job){
+  if(!studyJobs().includes(job))return false;
+  const cost=procedurePrice(job);
+  if(!cost||ACC.geum<cost)return false;
+  store.set('gh-geum',String(ACC.geum-cost));job.until=SNOW();finishStudies();return true;
+}
+const studyTypes={all:'전체',sword:'검법',dagger:'암기',common:'공통',sim:'심법',mv:'경공',ex:'외공',secret:'비전'};
+const studyType=k=>CS_DEF[k]?.common?'common':CS_DEF[k]?.w||MUG[k].k;
+let studyFilter='all';
+function studyIcon(id){
+  const icon=el_('img','studyIcon');icon.alt=MUG[id].n;
+  const src=SKI[icOf(id)];if(!src)return el_('b','studyIcon',MUG[id].hz||MUG[id].n[0]);
+  icon.src=src;return icon;
+}
+function studyPanel(host,upgrade=false){
+  finishStudies();
+  const jobs=studyJobs(),filters=el_('div','studyFilters');
+  if(upgrade&&studyFilter==='secret')studyFilter='all';
+  for(const [key,name] of Object.entries(studyTypes)){
+    if(upgrade&&key==='secret')continue;
+    const tab=btn_('svBtn'+(key===studyFilter?' red':''),name,()=>{
+      studyFilter=key;sectRender();const body=$('#svBody .bdBody');body.scrollTop=0;body.querySelector('[data-type="'+key+'"]').scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    tab.dataset.type=key;tab.setAttribute('aria-pressed',String(key===studyFilter));filters.append(tab);
+  }
+  host.append(filters,el_('p','bdStat','보유 비급 조각 '+fmt(ACC.scroll)+' · '+(upgrade?'실패 시 조각 소모 · 단계 유지':'연구 중 '+jobs.length+'/'+libN())));
+  const keys=libGroups();if(!upgrade)keys.push(...Object.keys(SECRET));
+  for(const k of keys){
+    if(studyFilter!=='all'&&studyType(k)!==studyFilter)continue;
+    const row=el_('div','studyRow'),title=el_('div','studyTitle'),cells=el_('div','studyCells');
+    row.dataset.skill=k;
+    const level=studyLevel(k),ids=groupSkills(k),owned=ids.filter(id=>DISC.own(id)),full=owned.length===ids.length;
+    const job=jobs.find(j=>j.k===k),amount=studyCost(k,upgrade);
+    const have=ACC.scroll;
+    const fee='비급 조각 '+fmt(have)+'/'+amount;
+    const locked=SECRET[k]&&!full&&!studyOptions(k).length;
+    const condition=locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
+    title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));
+    for(const id of ids){
+      const known=DISC.own(id);
+      const cell=btn_('studyCell'+(known?'':' locked'),null,()=>mwAsk(MUG[id].n+' · '+MUG[id].d+' · '+(known?'습득 완료':upgrade?'연구 탭에서 습득':condition),null,$('#sectM')));
+      cell.setAttribute('aria-label',MUG[id].n+(known?' 습득':' 잠김'));
+      cell.append(studyIcon(id));if(!known)cell.append(el_('span',null,'🔒'));cells.append(cell);
     }
-    const id=study(key,upgradeOnly);
-    if(!id){devToast('','연구 조건 또는 보유 조각을 확인하세요');return;}
-    devToast('',upgradeOnly?'강화 +'+studyLevel(id):MUG[id].n+' 습득');
-    lobbyInfo();paint();
-  });
-  let key=upgradeOnly?groups[0]:null;
-  const known=()=>groupSkills(key).some(id=>DISC.own(id));
-  function pick(){
-    const box=sheetBox('연구할 무공 선택'),list=el_('div','asgList');
-    for(const k of [...groups,...Object.keys(SECRET)]){
-      const left=studyOptions(k).length;
-      const state=left?'미습득 '+left:groupSkills(k).every(id=>DISC.own(id))?'도감 보기':'S 숙련 필요';
-      const option=btn_('svBtn',label(k)+' · '+state,()=>{
-        key=k;sheetClose();slot.classList.add('chosen');slot.textContent=label(k)+' · 변경';paint();
-      });
-      option.dataset.skill=k;list.append(option);
+    const info=el_('small','studyInfo'),act=btn_('svBtn red',null,()=>{
+      if(job&&!upgrade){
+        mwAsk(studyName(k)+' 연구를 금자 '+procedurePrice(job)+'개로 즉시 완료할까요?',()=>{
+          if(!studyRush(job))devToast('','남은 시간과 금자를 확인하세요');
+          sectRender();lobbyInfo();
+        },$('#sectM'));return;
+      }
+      if(!upgrade&&full){mwAsk(ids.map(id=>MUG[id].n+' · '+MUG[id].d).join(' / '),null,$('#sectM'));return;}
+      const out=study(k,upgrade);
+      devToast('',out===null?'연구 조건과 조각을 확인하세요':out===false?'강화 실패 · 단계 유지':upgrade?'강화 성공 +'+studyLevel(k):studyName(k)+' 연구 시작');
+      sectRender();lobbyInfo();
+    });
+    if(upgrade){
+      act.textContent=!owned.length?'잠김':amount?'강화':'최대';
+      act.disabled=!owned.length||!amount||have<amount;
+      info.textContent=!owned.length?'무공 습득 필요':!amount?'최대 강화 +10':fee+' · 성공 '+(100-10*level)+'% · 효과 +'+level*2+'% → +'+(level+1)*2+'%';
+    }else if(job){
+      act.textContent='가속 · 금자 '+procedurePrice(job);act.disabled=ACC.geum<procedurePrice(job);
+      act.dataset.procedure='';act.dataset.until=job.until;
+      const bar=el_('progress');bar.max=job.until-job.start;bar.value=Math.max(0,SNOW()-job.start);bar.dataset.start=job.start;
+      info.append(bar,tmEl('span',null,job.until,' 남은 시간 '));
+    }else{
+      act.textContent=full?'도감':'연구';
+      act.disabled=!full&&(locked||have<amount||jobs.length>=libN());
+      info.textContent=full?'습득 완료':condition+' · '+durTxt(studyHours(k)*3600);
     }
-    box.append(list);
+    row.append(title,cells,act,info);host.append(row);
   }
-  const slot=upgradeOnly?el_('select','svBtn'):btn_('svBtn studySlot','＋ 무공 선택',pick);
-  if(upgradeOnly){
-    for(const k of groups)slot.append(new Option(label(k),k));
-    slot.onchange=()=>{key=slot.value;paint();};
-  }
-  function paint(){
-    const left=key?studyOptions(key).length:0,lv=key?studyLevel(key):0;
-    const cost=upgradeOnly?(lv+1)*LIB_TUNE.step:LIB_TUNE.research;
-    const book=key&&!upgradeOnly&&!left&&known();
-    desc.textContent='비급 조각 '+ACC.scroll+' · '+(upgradeOnly?'강화 +'+lv:
-      !key?'빈 칸을 눌러 무공 묶음을 고르세요':left?'미습득 초식 '+left+'개 중 무작위로 하나 습득':book?'습득 완료':'S 숙련 필요');
-    action.textContent=book?'도감 보기':(upgradeOnly?'강화':'연구')+' · '+cost;
-    action.disabled=!key||(!book&&(ACC.scroll<cost||(upgradeOnly?!known()||lv>=LIB_TUNE.max:!left)));
-  }
-  line.append(slot,action);host.append(el_('div','sh',upgradeOnly?'무공 강화':'무공 연구'),line,desc);paint();
 }
