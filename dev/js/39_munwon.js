@@ -72,7 +72,7 @@ function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=DISC.guardSlot(
   const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3),J=jl(q),si=q.eq.si;
   b.append(gradeCard({k:'q',id:q.id},'sm',44,60));
   const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));if(g)nm.append(el_('em',null,DISC.guardSlot(q)?'호법 중':roleName(g)));
-  b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 '+J.ng+' · 오성 '+J.os),el_('span',null,'심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
+  b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 자질 '+J.ng+' · 오성 '+J.os),el_('span',null,'심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
 function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
   const d=el_('div','dual mwPos'),board=el_('div','mwCard'),seats=el_('div','mwSeats');d.append(board);body.append(d);
   const face=(p)=>gradeCard(p,'seat',72,90);
@@ -124,7 +124,7 @@ function mwCodex(body){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role
   group('외공',Object.keys(EX_DEF).map(k=>mu(k)));group('심법',Object.keys(SIM_DEF).filter(k=>MUG[k]).map(k=>mu(k)));group('경공',Object.keys(MV_DEF).map(k=>mu(k)));
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
-  if(eqSlot!=null&&q){const top=el_('div','mwSubHead');top.append(btn_('mwBtn','‹ 상태창으로',()=>{eqSlot=null;mwRender();}),el_('b',null,'무공 설정 · '+q.n),el_('small',null,'Lv.'+q.lv+' · '+APT[q.apt||'beom']+' · 내공 '+DISC.ng(q)+'/'+DISC.ngMax(q)));body.append(top);
+  if(eqSlot!=null&&q){const top=el_('div','mwSubHead');top.append(btn_('mwBtn','‹ 상태창으로',()=>{eqSlot=null;mwRender();}),el_('b',null,'무공 설정 · '+q.n),el_('small',null,'Lv.'+q.lv+' · '+APT[q.apt||'beom']+' · 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)));body.append(top);
     const d=el_('div','dual pick'),a=el_('div','mwCard'),b=el_('div','mwCard eqList');a.append(el_('p','mwNote','장착 무공 15칸 · 칸을 누르면 바꿉니다'),slotGrid({q,E,sel:eqSlot,pick:i=>{eqSlot=i;eqSel=undefined;mwRender();}}));
     equipPick(b,q,mwRender);d.append(a,b);body.append(d);return;}
   const d=el_('div','dual'),info=el_('div','mwCard mwInfo'),right=el_('div','mwCard');d.append(info,right);body.append(d);
@@ -135,14 +135,21 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');who.append(el_('b','mwNm',q.n),apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
   const rl=el_('div',null,(q?'Lv.'+q.lv+' · ':'Lv.30 · ')+realm(q)[1]+' 경지 · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
   if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=capLv(q)?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
-  if(q)tx.append(el_('small','mwQi',qiLabel(q)));
-  const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,JLN[k]+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
-  const top=el_('div','mwTop');top.append(card,tx);info.append(top,mwTraits(q));
+  const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
+  const top=el_('div','mwTop');top.append(card,tx);info.append(top);
+  if(q){
+    const {family,amount,locked,detail}=qiDisplay(q),line=el_('div','mwQi');
+    const icon=el_('span','qiOrb '+family,qiElements[family]),label=el_('div');
+    icon.setAttribute('aria-label',qiElements[family]+'속성');
+    label.append(el_('b',null,'내공 '+amount+'년'),el_('span','qiLimit','자연 상한 '+qiCap(q)+'년'),el_('small',null,detail+(locked?' · 속성 고정':'')));
+    line.append(icon,label);tx.append(line);
+  }
+  info.append(mwTraits(q));
   const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)+(q?.permanentDamage?' · 영구 손상':'')));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
   if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
   const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
   if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
-  const hl=el_('h4','eqTitle','무공 설정');hl.append(el_('small',null,q?' 내공 '+DISC.ng(q)+'/'+DISC.ngMax(q)+' · 배지를 누르면 숙련 출처':' 호법 무공은 고정입니다'));right.append(hl);
+  const hl=el_('h4','eqTitle','무공 설정');hl.append(el_('small',null,q?' 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)+' · 배지를 누르면 숙련 출처':' 호법 무공은 고정입니다'));right.append(hl);
   right.append(slotGrid({q,E,sect:p.s,pick:q?i=>{eqSlot=i;eqSel=undefined;eqFilter='all';SND.sfx('sfx_click');mwRender();}:null,src:q?id=>pfSrcOpen(q,id):null}));
   if(!q){const det=el_('details','mwScroll');det.open=!!mwRender.scrollOpen;det.addEventListener('toggle',()=>{mwRender.scrollOpen=det.open;});det.append(el_('summary',null,'호법 비급 강화'));
     det.append(el_('p','mwNote','은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)+' · 비급 조각 '+fmt(ACC.scroll)));const box=el_('div');heroScrollUI(box,p.s,mwRender);det.append(box);right.append(det);}}
@@ -252,7 +259,7 @@ function offerCards(host){
   for(const q of pending){
     const row=el_('div','offerRow'),front=gradeCard({candidate:q},'rc',120,150,q.n);
     const back=el_('span','offerBack'),stats=el_('span','offerStats');
-    for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,JLN[k]+' '+v));
+    for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' '+v));
     back.append(el_('b',null,q.n+' · '+APT[q.apt]),el_('span',null,eqWeapon(q.eq)==='sword'?'검객':'암기술사'),stats,
       el_('span',null,TAL_DEF[q.tal]?.n||'선천 체질 없음'),
       el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));

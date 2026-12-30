@@ -107,11 +107,13 @@ function qiTick(q,now=SNOW()){
   if(v.years<qiCap(q))v.years=Math.min(qiCap(q),v.years+hours*qiRate(q));
   return v;
 }
-function qiLabel(q){
+function qiDisplay(q){
   const v=qiTick(q),family=v.lock||qiFamily(q.eq?.si);
   const amount=Math.floor(v.years*100)/100;
-  return '내공 '+amount+'년 · '+qiElements[family]+(v.lock?' (고정)':'')+
-    ' · 자연 상한 '+qiCap(q)+'년 · 하루 '+Number((24*qiRate(q)).toFixed(2))+'년';
+  return {family,amount,locked:!!v.lock,detail:
+    (q.lv<SLOT_LV.sim?'Lv.'+SLOT_LV.sim+'부터 심법으로 축적':
+      !qiRate(q)?'심법 미장착':v.years>=qiCap(q)?'자연 축적 완료':
+      '하루 '+Number((24*qiRate(q)).toFixed(2))+'년')};
 }
 function qiBlock(q,id){
   const lock=q.qi?.lock;
