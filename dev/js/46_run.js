@@ -6,7 +6,7 @@ const injWhy=q=>injLeft(q)>0?'부상 중':'';
 const mmss2=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 /* 지금 다치면 걸리는 시간: 1시간 × 의약당 레벨(60/45/30/20분) × (의약당 일꾼 신의 0.5) */
 function injMs(){const S=SECT.load(),L=S.lv.elix|0;
-  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60:1)*(wkList('elix').some(q=>hasLife(q,'sinui'))?.5:1));}
+  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60*workFactor('elix'):1)*(wkList('elix').some(q=>hasLife(q,'sinui'))?.5:1));}
 /* 화면에 적는 부상 시간: 적용 함수 injMs() 그대로 */
 const injTxt=()=>durTxt(Math.round(injMs()/1000));
 function injure(q,why){if(!q)return;const S=SECT.load();q.inj=Math.max(q.inj||0,SNOW()+injMs());q.injWhy=why;
@@ -43,7 +43,7 @@ function brewPct(d){const t=brewSum(d),o=d.odds.map(([k,w])=>({k,v:w*100/t}));o.
   for(const e of o.slice().sort((a,b)=>(b.v-b.p)-(a.v-a.p))){if(left<1)break;e.p++;left--;}return o;}
 const elixData=(S=SECT.load())=>S.elix||(S.elix={pots:[null,null,null],last:[null,null,null]});
 const potN=()=>slotsOf('elix','pots',SECT.load().lv.elix|0);
-const brewSec=sz=>Math.round(BREW[sz].sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*(1-dangEff('elix')));
+const brewSec=sz=>Math.round(BREW[sz].sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*workFactor('elix'));
 /* 시작할 수 없는 까닭 ('' = 가능) */
 function brewBlock(sz,i){const d=BREW[sz],E=elixData();if(!d||!Number.isInteger(i)||i<0||i>=potN()||E.pots[i])return'빈 단로 없음';
   if(d.lv&&(SECT.load().lv.elix|0)<d.lv)return '의약당 Lv'+d.lv+' 필요';

@@ -1,0 +1,111 @@
+"""Isolated building jobs, accelerated deadlines and collection after reload."""
+from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
+
+def check(browser,url,size):
+    page=browser.new_page(viewport=dict(width=size[0],height=size[1]))
+    errors=[]
+    page.on("pageerror",lambda err:errors.append(str(err)))
+    page.set_default_timeout(5000)
+    page.goto(url,wait_until='domcontentloaded',timeout=90000)
+    def run(body):
+        return page.evaluate("""()=>{
+          const t=window.__t,D=t.DISC.load(),S=t.SECT.load(),bag=t.bagOf(),gold=()=>+t.store.get('gh-gold');
+          const jobs=()=>[t.cave2()[0],t.qbData().run[0],t.pyoData()[0],t.armData().jobs[0],t.elixData().pots[0]];
+        """+body+"}")
+    def click(k,selector,tab=None):
+        run("t.uiTest('"+k+"')")
+        if tab:
+            page.locator('#svBody [data-view="'+tab+'"]').first.click()
+        page.locator('#svBody '+selector).first.click()
+    run("""
+      S.founded=true;
+      for(const k of 'main inn lib train bank mine herb elix arm cave pyo quest elder dorm'.split(' '))S.lv[k]=30;
+      for(let i=0;i<12;i++){
+        const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
+        q.eq=t.newEq('sword');q.pf={};D.list.push(q);
+      }
+      const [a,b,c,d]=D.list;
+      D.pos.head=a.id;S.dang.lib=a.id;
+      if(Math.abs(t.dangEff('lib')-.1)>1e-6)throw Error('duplicate head');
+      for(const k of ['lib','inn','arm','elix','quest','cave']){
+        S.dang[k]=b.id;S.deputy[k]=c.id;
+        for(const q of [a,b,c])q.tal2=['myeongsa'];
+        if(Math.abs(t.workFactor(k)-.5)>1e-6)throw Error(k+' '+t.workFactor(k));
+      }
+      if(Math.abs(t.libRate(d)-2*t.lvv('lib','frag',30))>.001)throw Error('lib');
+      for(const q of [a,b,c]){q.tal2=['baekrak'];q.jl.ss=10}
+      const w=t.rcRates(30);
+      if(w.some(x=>x<0)||Math.abs(w.reduce((a,b)=>a+b)-100)>.001)throw Error('rates');
+      D.pos.head=null;S.dang={};S.deputy={};
+      for(const q of [a,b,c])q.tal2=[];
+      bag.mat.ore=bag.mat.hy=bag.mat.herb=10000;t.store.set('gh-gold','1000000');
+      t.sectTick2(S,D,12);t.qbData().cards[0].k='bandit';
+      if(!t.caveStart(a.id,8)||!t.qbStart(t.qbData().cards[0].id,[b.id])||!t.pyoStart('near',[c.id]))throw Error('dispatch');
+    """)
+    # Additional building controls
+    click('dorm','.dmCard')
+    page.locator('#mwM .mwBack').click()
+    run("t.store.set('gh-scroll','100');t.uiTest('lib')")
+    for tab in ['study','study','upgrade']:
+        page.locator('#svBody [data-view="'+tab+'"]').click()
+        page.locator('#svBody .asgBtns select').first.select_option('sj')
+        page.locator('#svBody .asgBtns button').first.click()
+    assert run("return t.studyLevel('sj')===1&&+t.store.get('gh-scroll')===85")
+    ids=run("""
+      const [a,b]=D.list.slice(-2);
+      for(const q of [a,b]){t.qiInit(q);q.qi.years=40;q.qi.lock='none';q.eq.si='tn'}
+      b.deviation=true;t.uiTest('elder');return [a.id,b.id]
+    """)
+    page.locator('#svBody [data-view="calm"]').click()
+    for label,id_ in zip(['시술자','대상'],ids):
+        page.locator('#svBody select[aria-label="'+label+'"]').select_option(str(id_))
+    page.get_by_text('주화입마 치료 · 8시간',exact=True).click()
+    page.locator('#sectM .mwAsk .gold').click()
+    run("t.procedureList()[0].until=1;t.uiTest('elder')")
+    page.get_by_text('주화입마 치료 · 완료',exact=True).click()
+    assert run("return !D.list.at(-1).deviation&&!!D.list.at(-2).inj&&!t.procedureList().length")
+    click('train','.asgAutoB','train')
+    assert run("""
+      const q=D.list.find(q=>S.trn.includes(q.id)),k=q.eq.cs[0],v=q.pf[k]||0;
+      t.sectTick2(S,D,1);return q.pf[k]>v
+    """)
+    for k,value in [('bank','gold()'),('mine','bag.mat.ore'),('herb','bag.mat.herb')]:
+        before=run('return '+value)
+        click(k,'#bankGet' if k=='bank' else '#prodGet')
+        assert run('return '+value)>before,k
+    before=run('return gold()')
+    click('arm','.armGo')
+    assert run('return gold()')<before
+    before=run('return [gold(),bag.mat.herb]')
+    click('elix','.brewGo','brew')
+    assert run('return [gold(),bag.mat.herb]')==[before[0]-300,before[1]-3]
+    run("""
+      const [c,q,p]=jobs();
+      if(t.caveClaim(c.q)||t.qbClaim(q)||t.pyoClaim(p)||t.armClaim(0)||t.brewClaim(0))throw Error('early');
+      t.SECT.save();t.DISC.save();
+    """)
+    page.reload(wait_until='domcontentloaded',timeout=90000)
+    run("""
+      if(!jobs().every(j=>j&&j.until>1))throw Error('reload');
+      for(const j of jobs())j.until=1;
+      window.oldJobs=jobs();
+    """)
+    for k,sel,tab in [('cave','.caveGet','cave'),('quest','.qbGet',None),('pyo','.pyoGet',None),('arm','.armGet',None),('elix','.pot.done','brew')]:
+        click(k,sel,tab)
+        page.evaluate("document.querySelector('.asgSheet button:last-child')?.click()")
+    assert run("""const [c,q,p]=window.oldJobs;
+      return !jobs().some(Boolean)&&D.list[0].pc===1&&bag.it.some(i=>i.p==='w')&&
+        !t.caveClaim(c.q)&&!t.qbClaim(q)&&!t.pyoClaim(p)&&!t.armClaim(0)&&!t.brewClaim(0)""")
+    assert not errors,errors
+    print(size,'PASS',flush=True)
+    page.close()
+
+if __name__=='__main__':
+    ThreadingHTTPServer.request_queue_size=128
+    with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server,sync_playwright() as p:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        browser=p.chromium.launch(executable_path=which('chromium'))
+        for size in [(390,844),(1280,720)]:
+            check(browser,f'http://127.0.0.1:{server.server_port}/dev/?test=1',size)
+        browser.close()
+        server.shutdown()

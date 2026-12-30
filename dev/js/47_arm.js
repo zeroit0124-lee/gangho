@@ -6,7 +6,7 @@ const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
 const ENH_ENABLED=false;
 const armCap=(L=SECT.load().lv.arm|0)=>L<1?0:Math.min(10,3+Math.floor((L-1)/4));
 const armWk=l=>wkList('arm').some(q=>hasLife(q,l));
-const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*(armWk('jeryeon')?.75:1));
+const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm')*(armWk('jeryeon')?.75:1));
 const MAT_SHORT={ore:'철광석',hy:'현철'};
 /* 재료가 모자라면 그 까닭. '' = 낼 수 있음 */
 function costBlock(c){const B=bagOf();for(const m of ['ore','hy'])if((c[m]||0)>B.mat[m])return MAT_SHORT[m]+' 부족';return ACC.gold<c.silver?'은자 부족':'';}

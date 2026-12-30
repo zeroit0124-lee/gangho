@@ -25,7 +25,7 @@ const lifeMax=q=>APT_LIFE[q.apt||'beom'],lifeLeft=q=>Math.max(0,lifeMax(q)-(q.pc
 const cave2=(S=SECT.load())=>S.cave2||(S.cave2=[]);
 const caveOld=()=>DISC.load().list.filter(q=>q.post==='cave'&&q.mis);   // 2a 에서 보낸 옛 폐관 (옛 규칙으로 받는다)
 const caveSlots=()=>slotsOf('cave','run',SECT.load().lv.cave|0),caveUsed=()=>cave2().length+caveOld().length;
-const caveHours=h=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*(1-dangEff('cave'));
+const caveHours=h=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*workFactor('cave');
 /* 보낼 수 없는 까닭 ('' = 가능). 연무장·일꾼은 갈 수 있고 그 자리에서 빠진다 */
 function caveCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);if(r)return roleName(r);
   return lifeLeft(q)<1?'폐관 0/'+lifeMax(q):'';}
@@ -49,9 +49,9 @@ function caveClaim(id,rnd=Math.random){
 
 /* ---------- 돌파 ---------- */
 /* dh = 대환단 (null = 안 씀, 0 일반, 1 극품). 최대 95% */
-function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q),m=deputyQ('cave');
+function brkRate(q,dh){const S=SECT.load(),L=S.lv.cave|0,J=jl(q);
   let r=.5+(J.ch+J.ss)*.02+(q.tal==='docheche'?.2:0)+(dh==null?0:dh?.3:.2);
-  if(L)r+=lvv('cave','brk',L)+(m&&m!==q?Math.min(1,jl(m).ch/10)*.075:0);return Math.min(.95,r);}
+  if(L)r+=lvv('cave','brk',L)+roleSum('cave',m=>m===q?0:Math.min(1,jl(m).ch/10)*.15);return Math.min(.95,r);}
 function brkBlock(q){if(!canBreak(q))return'아직 돌파할 수 없습니다';const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);
   if((q.bk||0)>SNOW())return'다시 시도까지 '+durTxt(Math.ceil((q.bk-SNOW())/60000)*60);if(qiTick(q).years<qiNeed(q))return'내공 '+qiNeed(q)+'년 필요';const c=BRK_COST[q.lv];if(ACC.geum<c.geum)return'금자 부족';if(ACC.gold<c.silver)return'은자 부족';if(ACC.scroll<c.scroll)return'비급 조각 부족';return'';}
 function brkTry(q,useDh,rnd=Math.random){if(brkBlock(q))return null;const c=BRK_COST[q.lv];let dh=null;

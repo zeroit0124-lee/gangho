@@ -3,7 +3,7 @@ const PROD_DEF={mine:{mats:['ore','hy'],desc:'철광석이 쌓입니다. 병기�
 const MAT_N={ore:'철광석',hy:'현철',herb:'약초'},PROD_H=12,SAN_P=.05;
 const prodData=(S=SECT.load())=>{const p=S.prod||(S.prod={});for(const k of ['ore','hy','herb','sh'])p[k]=p[k]||0;return p;};
 const wkN=(w,l)=>w.filter(q=>hasLife(q,l)).length;
-/* 시간당 생산량: 기본 × (1 + 당주 + 장문인 5% + 일꾼 1명 10% + 생활 재능) */
+/* 시간당 생산량: 기본 × (1 + 직책별 운영 효과 + 일꾼 1명 10% + 생활 재능) */
 function prodRate(m){const b=m==='herb'?'herb':'mine',L=SECT.load().lv[b]|0;if(!L)return 0;const w=wkList(b),base=prodMul(b)+.1*w.length;
   return lvv(b,m,L)*(base+(m==='herb'?.2*wkN(w,'yakcho'):m==='hy'?.5*wkN(w,'jeryeon'):0));}
 function prodTick(S,hr){const P_=prodData(S);

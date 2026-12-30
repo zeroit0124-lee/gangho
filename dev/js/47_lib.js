@@ -5,13 +5,15 @@ const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
 const libOf=id=>libData().find(e=>e&&e.q===id)||null;
 const libQ=id=>DISC.load().list.find(q=>q.id===id)||null;
 /* 부관 자질은 dangEff에서 이미 절반 반영한다. */
-function libCut(q){const k=deputyQ('lib');let f=1-dangEff('lib')-mentorBonus('lib');
-  if(k&&hasLife(k,'muhak'))f*=1-.33/2;
-  if(q&&hasLife(q,'muhak'))f*=.67;return f;}
+function libCut(q){let f=workFactor('lib');
+  // 연구자 본인이 장문인인 경우 무학종사를 중복 반영하지 않는다.
+  const personal=hasLife(q,'muhak');
+  const other=roleSum('lib',m=>m!==q&&hasLife(m,'muhak')?1:0);
+  return f*(personal?.67:1)*(1-.33*other);}
 /* 제자 1명당 시간당 조각. 학재: 연구생 본인 +30%, 당주이면 전체 +10% (무학종사 시간 단축과 함께 적용) */
 const HAK_ME=.3,HAK_ALL=.1;
-const hakMul=q=>{const d=dangQ('lib');return(q&&hasLife(q,'hakjae')?1+HAK_ME:1)*(d&&hasLife(d,'hakjae')?1+HAK_ALL:1);};
-function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q)*(DISC.head()?1.05:1):0;}
+const hakMul=q=>{return(hasLife(q,'hakjae')?1+HAK_ME:1)*(1+HAK_ALL*roleSum('lib',m=>m!==q&&hasLife(m,'hakjae')?1:0));};
+function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q):0;}
 const libPick=S=>{const ts=libTargets();return ts.includes(S.rt)?S.rt:ts[0]||'';};
 /* 숙련 연구를 할 수 있는 무공: 장착 + 익힌 것 중 S 가 아닌 것 */
 const libPfList=q=>[...new Set([...eqOpenIds(q),...Object.keys(q.pf||{})])].filter(id=>MUG[id]&&pfRank(q,id)<4);

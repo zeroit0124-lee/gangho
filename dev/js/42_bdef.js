@@ -46,7 +46,7 @@ function advanceTalent(q,k){
 const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
-const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 교관·연구생','연구 시간 33% 줄임'],
+const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
@@ -152,7 +152,7 @@ const QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=
 const qbData=(S=SECT.load())=>S.qb||(S.qb={at:0,seq:0,cards:[],run:[],back:[],lastN:1});
 /* 게시판 갱신: 시각 구간이 바뀌면 새 카드 4장. 바꿨으면 true */
 function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.at&&qbWin(B.at)===qbWin(now))return false;
-  const q=dangQ('quest'),eye=q&&hasLife(q,'cheonri'),pool=Object.entries(QB_DEF).filter(([,d])=>L>=(d.min||1)).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?2:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
+  const eye=roleTalent('quest','cheonri'),pool=Object.entries(QB_DEF).filter(([,d])=>L>=(d.min||1)).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
   B.cards=[0,1,2,3].map(()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
 const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
@@ -161,8 +161,8 @@ const qbOld=()=>DISC.load().list.filter(q=>q.post==='quest'&&q.mis);   // 옛 �
 const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length};};
 /* 실패율: 기본 − 2%p × (최고 Lv − 필요 Lv) − 인원(2명 5 · 3명 10%p), 최소 5%. 기본 0% 는 0 */
 const qbFail=(k,qs)=>{const d=QB_DEF[k];return d.fail?Math.max(.05,d.fail-.02*(Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.05,.1][qs.length]):0;};
-const qbDur=(k,n)=>Math.round(QB_DEF[k].dur*[1,1,.8,.65][Math.max(1,n)]*(1-dangEff('quest')));   // 초
-const qbMul=()=>lvv('quest','rew',SECT.load().lv.quest|0)*(DISC.head()?1.05:1);
+const qbDur=(k,n)=>Math.round(QB_DEF[k].dur*[1,1,.8,.65][Math.max(1,n)]*workFactor('quest'));   // 초
+const qbMul=()=>lvv('quest','rew',SECT.load().lv.quest|0);
 /* 보낼 수 없는 까닭. 수련생·일꾼은 갈 수 있고 그 자리에서 빠진다 */
 function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);return r?roleName(r):'';}
 function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load(),i=B.cards.findIndex(c=>c.id===cid),sl=qbSlots();
@@ -221,12 +221,22 @@ function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
 const deputyQ=b=>DISC.load().list.find(q=>q.id===SECT.load().deputy?.[b]);
 const officerEff=(q,b)=>q?Math.min(1,abOf(q,b)/10)*DANG_MAX:0;
-const dangEff=b=>officerEff(dangQ(b),b)+.5*officerEff(deputyQ(b),b)+officerEff(DISC.head(),b);
-/* 건물 주 수치에 곱할 값: 1 + 당주 + 장문인 5% (+ 거상 당주 전장 50%) */
+// 연무장 교관은 trainBonus에서 별도 적용. 저장 이관 중 겹친 제자는 높은 직책 한 번만 적용한다.
+function roleSum(b,value){
+  const head=DISC.head(),chief=dangQ(b),dep=b==='train'?null:deputyQ(b);
+  return (head?value(head):0)+(chief&&chief!==head?value(chief):0)+
+    (dep&&dep!==head&&dep!==chief ? .5*value(dep) : 0);
+}
+const roleTalent=(b,key)=>roleSum(b,q=>hasLife(q,key)?1:0);
+const dangEff=b=>roleSum(b,q=>officerEff(q,b));
+const mentorBonus=b=>.1*roleTalent(b,'myeongsa');
+// 명사는 비용·시간·생산에만 적용한다. 확률에는 dangEff만 사용한다.
+const workFactor=b=>1-dangEff(b)-mentorBonus(b);
+/* 건물 주 수치에 곱할 값: 1 + 직책 자질 + 명사 + 해당 건물 전문 효과 */
 /* 경세지재: 장문인이면 생산 건물 네 곳 +10% (사용자 12/27 19:55) */
 const GYE_UP=.1,GYE_B=['bank','pyo','mine','herb'],gyeOn=()=>{const q=DISC.head();return!!q&&hasLife(q,'gyeongse');};
-const mentorBonus=b=>[dangQ(b),deputyQ(b),DISC.head()].reduce((v,q,i)=>v+(hasLife(q,'myeongsa')?(i===1?.05:.1):0),0);
-const prodMul=b=>1+dangEff(b)+mentorBonus(b)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'&&dangQ(b)&&hasLife(dangQ(b),'geosang')?0.5:0);
+
+const prodMul=b=>1+dangEff(b)+mentorBonus(b)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'?.5*roleTalent(b,'geosang'):0);
 /* 장문인 속성: 익힌 무공 중 숙련이 가장 높은 것(같으면 장착 주초식)의 속성. 속성이 없으면 null */
 function headEl(){const q=DISC.head();if(!q||!q.eq)return null;const score=id=>pfRank(q,id)*1000+((q.pf&&q.pf[id])||0);
   let top=q.eq.cs[0],k=score(top);for(const id in (q.pf||{})){if(MUG[id]&&score(id)>k){k=score(id);top=id;}}
@@ -241,8 +251,8 @@ function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const
 
 /* ---------- 초빙관: 일반 모집 확률·비용 (PLAN §3-2) ---------- */
 /* [범재,수재,기재,천재] %. 당주 심성(최대 ×1.2)·백락(×1.3)은 기재·천재에 곱하고 늘어난 만큼 범재에서 뺀다 */
-function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L));const up=m=>{const add=(w[2]+w[3])*(m-1);w[2]*=m;w[3]*=m;w[0]-=add;};
-  up(1+dangEff('inn'));if(hasLife(dangQ('inn'),'baekrak'))up(1.3);return w;}
+function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L));const up=m=>{const rare=w[2]+w[3];if(!rare)return;const add=Math.min(w[0],rare*(m-1));w[2]*=1+add/rare;w[3]*=1+add/rare;w[0]-=add;};
+  up(1+dangEff('inn'));up(1+.3*roleTalent('inn','baekrak'));return w;}
 /* 금자 모집의 천고기재 %: 초빙관 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
 const GODK_P=[.5,2];
 const rcGodkBase=L=>GODK_P[0]+(GODK_P[1]-GODK_P[0])*(Math.min(BMAX,Math.max(1,L|0))-1)/(BMAX-1);
@@ -251,8 +261,8 @@ const DEV_GODK=50;
 const rcGodk=L=>GH_DEV?DEV_GODK:rcGodkBase(L)*(1+dangEff('inn'));
 /* 금자 모집 [범재,수재,기재,천재,천고기재] %. 천고기재는 천재에서 뺀다 */
 const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(100-g)/100),g];const w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
-/* 일반 모집 은자: 당주 오성 최대 −20% */
-function rcCost(){const q=dangQ('inn'),e=q?Math.min(1,jl(q).os/10)*DANG_MAX:0;return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
+/* 일반 모집 은자: 직책별 오성 및 명사 반영 */
+function rcCost(){const e=roleSum('inn',q=>Math.min(1,jl(q).os/10)*DANG_MAX)+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
 /* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
