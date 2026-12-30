@@ -96,7 +96,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   if(i===5||i===6||i>=9)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
   const cur=slotId(E,i);
   if(eqSel===undefined||!list.some(c=>c.id===eqSel))eqSel=list.some(c=>c.id===cur)?cur:(list[0]?list[0].id:null);
-  const title=el_('h4','eqTitle',SLOT_N[i]+' 칸에 넣을 무공');title.append(el_('small',null,i===0?' 무기가 정해집니다':i<5?' '+(eqWeapon(E)==='sword'?'검':'암기')+' 보조 초식':''));host.append(title);
+  host.setAttribute('role','region');host.setAttribute('aria-label',SLOT_N[i]+' 무공 선택');
   {const chips=el_('div','eqChips');for(const [k,n] of [['all','전체'],['pf','숙련순'],['gr','등급순'],['el','속성 맞춤']]){const b=btn_('eqChip',n,()=>{eqFilter=k;redraw();});b.setAttribute('aria-pressed',String(eqFilter===k));chips.append(b);}host.append(chips);}
   const grid=el_('div','eqCands');
   for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):slotId(E,i)===c.id);
