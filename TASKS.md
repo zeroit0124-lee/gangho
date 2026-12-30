@@ -105,3 +105,4 @@ U01 Codex 9799b91 재능 도감 열람으로 이동 dev/js/39_munwon.js 및 테�
 
 U01 상태창 재능 칸에서 도감 버튼 제거, 문원 열람 재능 탭으로 이동.
 U03/U04 Codex 63ec154 주무공 조합 및 세 번째 적중 추가 공격 dev/js tests 문서 PR 참조 없음.
+U00 Codex fd7cbae 테스트 서버 건설 완료 건물 일괄 승급 설정 dev/js/99_test.js,41_lobby.js 및 테스트
