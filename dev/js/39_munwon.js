@@ -182,6 +182,7 @@ function mwTraits(q){const row=el_('div','mwTraits'),box=(cls,t,chips)=>{const b
     if(k===inheritedTalent(q))chip.prepend('후천 · ');
     return chip;
   });
+  if(q)box('personality','[성격] 1칸',[el_('span','mwChip',q.personality||'없음')]);
   box('life','[재능] 2칸 + 후천 1칸',chips);return row;}
 function talentBook(host){
   const list=el_('div','mwDex');
@@ -234,7 +235,7 @@ function rcNew(D,apt){
   const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n));let k=D.list.length+1;while(used.includes('제자'+k))k++;
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
   const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
-  return q;}
+  initPersonality(q);return q;}
 const rcPending=()=>DISC.load().offers||[];
 function rcDo(paid,count=1){
   if(rcBusy||rcPending().length||![1,10].includes(count)||rcBlock(paid))return null;
@@ -265,13 +266,14 @@ function rcDecide(id,accept){
 function offerCards(host){
   const pending=rcPending(),full=DISC.load().list.length>=SECT.cap();
   const note=el_('p',full?'rcWarn':'mwNote','후보 '+pending.length+'명 · 정원 '+DISC.load().list.length+'/'+SECT.cap()+
-    (full?' · 정원이 가득 찼습니다. 제자원 승급 후 영입하세요.':' · 카드를 누르면 자질과 재능을 볼 수 있습니다.'));
+    (full?' · 정원이 가득 찼습니다. 제자원 승급 후 영입하세요.':' · 카드를 누르면 자질·성격·재능을 볼 수 있습니다.'));
   const deck=el_('div','offerDeck');host.append(note,deck);
   for(const q of pending){
     const row=el_('div','offerRow'),front=gradeCard({candidate:q},'rc',120,150,q.n);
     const back=el_('span','offerBack'),stats=el_('span','offerStats');
     for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' '+v));
     back.append(el_('b',null,q.n+' · '+APT[q.apt]),el_('span',null,eqWeapon(q.eq)==='sword'?'검객':'암기술사'),stats,
+      el_('span',null,'성격 · '+q.personality),
       el_('span',null,TAL_DEF[q.tal]?.n||'선천 체질 없음'),
       el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));
     const caption=el_('small'),traits=traitRow(q);

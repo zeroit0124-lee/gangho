@@ -2,6 +2,8 @@
   const t=window.__t, D=t.DISC.load();
   const check=(ok,msg)=>{if(!ok)throw new Error(msg)};
   const q=t.rcNew(D,'cheon');
+  const traitUI=t.mwTraits(q);
+  check(q.personality&&traitUI.querySelector('.personality .mwChip').textContent===q.personality,'personality');
   D.list.push(q);
   q.jl={gn:10,ch:6};q.lg={gn:3};q.gk={gn:4};q.tal2=['sword1','sharp'];
   check(t.gkAdd(q,'gn')&&!t.gkAdd(q,'gn')&&t.jl(q).gn===18,'aptitude cap');

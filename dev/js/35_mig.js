@@ -25,12 +25,20 @@ function migSafe(q,L,prev){try{migQ(q,L,prev);}catch(e){console.error(e);window.
 /* 옛 화면(거울만 고침)에서 바뀐 장착을 따라간다 */
 function syncMirror(d){let ch=false;for(const q of d.list)if(q.eq&&q.eq.v===2&&q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}return ch;}
 const bakKey=()=>'gh-bak1-mg2-'+(store.get('gh-acct')||'local');
+// 성격은 선천 체질 및 재능과 별도로 저장한다.
+const PERSONALITIES=['근면','게으름','의협심','탐욕','호전적','신중함','냉철함','오만함','겁쟁이','야심가','고독함','인덕','무욕'];
+function initPersonality(q){
+  if(q.personality)return false;
+  q.personality=PERSONALITIES[Math.floor(Math.random()*PERSONALITIES.length)];
+  return true;
+}
 function discMigrate(d){let ch=false;
   if(!d.s2&&typeof bakOnce==='function')bakOnce('mg2','gh-mg2');   // 2단계 백업은 어떤 변환보다 먼저
   if(d.ver!==2){const raw=store.get('gh-mg2');if(raw&&store.get(bakKey())==null)store.set(bakKey(),raw);
     if(d.use){d.use=0;store.set('gh-sect','hwasan');sect='hwasan';}
     d.pos=d.pos||{head:null,elder:[]};d.ver=2;if(d.list.length)d.old8=1;ch=true;}
   if(!d.pos){d.pos={head:null,elder:[]};ch=true;}
+  for(const q of [...d.list,...(d.offers||[])])if(initPersonality(q))ch=true;
   for(const q of d.list){if(!q.apt){q.apt='beom';ch=true;}
     if(q.eq&&q.eq.v===2&&q.eq.cs.length<5){while(q.eq.cs.length<5)q.eq.cs.push(null);ch=true;}   // 9칸(2a): 옛 초식1=주공격, 옛 초식2~4=초식1~3, 초식4 빈 칸
     if(q.eq&&q.eq.v===2&&q.eq.bj===undefined){q.eq.bj=null;ch=true;}
