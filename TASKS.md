@@ -78,3 +78,4 @@ U12 장로원 벌모세수 통합·치료 및 금자 가속 검증 완료.
 U12 Codex 0d0c18d 절맥 시술자 초절정 기준 dev/js/47_elder.js, dev/index.html, tests/buildings.py 및 문서. PR 참조 없음.
 U12 절맥 시술자 초절정 조건 및 기존 진행 기록 호환 검사 완료.
 U18 Codex 9c352b1 성능 검증·최적화 dev/index.html, dev/js, tests 및 문서. PR 참조 없음.
+U18 개발판 초기 로딩 최적화 및 회귀 측정 완료. 60FPS 미달.

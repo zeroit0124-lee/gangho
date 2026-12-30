@@ -104,10 +104,12 @@ function dressPose(g,src,body,look){
     g.restore();
   }
 }
+const flashCache=new WeakMap();
 function flashFrame(frame){
+  if(flashCache.has(frame))return flashCache.get(frame);
   const cv=document.createElement('canvas');cv.width=frame.width;cv.height=frame.height;
   const g=cv.getContext('2d');g.drawImage(frame,0,0);g.globalCompositeOperation='source-in';
-  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);return cv;
+  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);flashCache.set(frame,cv);return cv;
 }
 function buildDiscSpr(body,look){const S=PSPR[body];if(!S)return null;const o={w:S.w,h:S.h,ax:S.ax,ax2:S.ax2,oy:S.oy},memo=new Map();
   for(const k in S){const v=S[k];if(!Array.isArray(v))continue;o[k]=v.map(fr=>{if(memo.has(fr))return memo.get(fr);const z={n:dyeCanvas(fr.n,body,look),f:dyeCanvas(fr.f,body,look),};z.wn=flashFrame(z.n);z.wf=flashFrame(z.f);memo.set(fr,z);return z;});}return o;}

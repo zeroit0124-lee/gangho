@@ -71,7 +71,18 @@ function updateUlt(dt,rdt){
       if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,ultSrc(SRC_UD));}}}}
 }
 function togglePause(){if(state==='play'){state='pause';document.querySelectorAll('#pause .mwAsk').forEach(e=>e.remove());show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
-async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
+// 첫 화면이 준비된 뒤 전투 자료를 미리 읽고, 빠른 출전도 같은 요청을 기다린다.
+let battleAssets;
+function prepareBattle(){
+  return battleAssets??=Promise.all([passetsP,mapP,loadBaseSprites(),loadWorldImages(),loadEffects(),loadMonsters(),loadBosses()]);
+}
+window.addEventListener('load',()=>setTimeout(prepareBattle,0),{once:true});
+let startingBattle=false;
+async function startGame(){
+  if(startingBattle)return;
+  startingBattle=true;
+  try{await prepareBattle();}finally{startingBattle=false;}
+  const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
   $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();startWave();if(G.pendingLv>0)openLevelUp();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
 function showOver(){$('#over h2').textContent=G.clear?'100파 돌파 · 승리':'강호에 쓰러지다';$('#over .seal').textContent=G.clear?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');

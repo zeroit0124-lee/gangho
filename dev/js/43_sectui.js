@@ -188,8 +188,12 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   if(lv===0){body.append(el_('p','sd',UNLOCK_TXT[k]||'건설 후 이용할 수 있습니다.'));return;}
   if(k!=='main'&&k!=='dorm'){
     const view=buildingTabs(body,k);
-    if(view==='staff'){buildingStaff(body,k,lv);return;}
+    return buildingContent(body,k,lv,view);
   }
+  buildingContent(body,k,lv);
+}
+function buildingContent(body,k,lv,view){
+  if(view==='staff'){buildingStaff(body,k,lv);return;}
   if(k==='main')bodyMain(body);else if(k==='inn'){body.classList.add('rcWrap');bodyInn(body);}else if(k==='dorm')bodyDorm(body);else if(k==='train')bodyTrain(body);else if(k==='bank')bodyBank(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='cave')bodyCave(body);else if(k==='lib')bodyLib(body);else if(k==='pyo')bodyPyo(body);else if(k==='mine'||k==='herb')bodyProd(body,k);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
 /* ---------- 부품 A: 카드 칸 · 후보 시트 ---------- */
 /* 장문인 재능으로 적용 중인 장문전 효과 */
@@ -244,7 +248,15 @@ function buildingTabs(body,k){
   tabs.style.gridTemplateColumns='repeat('+items.length+',minmax(0,1fr))';
   for(const [id,label] of items){
     const b=btn_('svBtn'+(current===id?' red':''),label,()=>{
-      buildingView[k]=id;body.scrollTop=0;sectRender();
+      if(buildingView[k]===id||b.getAttribute('aria-pressed')==='true')return;
+      buildingView[k]=id;body.scrollTop=0;
+      for(const tab of tabs.children){
+        tab.classList.toggle('red',tab===b);
+        tab.setAttribute('aria-pressed',String(tab===b));
+      }
+      while(tabs.nextSibling)tabs.nextSibling.remove();
+      body.classList.remove('rcWrap');
+      buildingContent(body,k,SECT.load().lv[k],id);
     });
     b.dataset.view=id;b.setAttribute('aria-pressed',String(current===id));
     if(id==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 잠김';}

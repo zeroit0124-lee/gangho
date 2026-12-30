@@ -13,7 +13,9 @@
    if(key==='dorm')check(!root.querySelector('.asgSlot'),'dorm');
    for(let i=0;i<tabs().length;i++){
      const b=tabs()[i];if(b.disabled)continue;
+     const header=root.querySelector('.bdHead');
      b.click();
+     if(b.dataset.view)check(header===root.querySelector('.bdHead'),key+' header reused');
      check(tabs()[i].getAttribute('aria-pressed')==='true',key+' selected');
      const content=root.querySelector('.bdBody');
      check(content.scrollWidth<=content.clientWidth+2,key+' overflow');
