@@ -75,3 +75,4 @@ U08 Codex 7ae5259 장경각 배치 분리 및 연구 무공 선택 dev/js/43_sec
 U08 장경각 배치·연구 분리 및 무공 선택 검사 완료.
 U12 Codex 284fd15 장로원 벌모세수 통합 dev/js/43_sectui.js,47_elder.js,dev/index.html,tests,문서. PR 참조 없음.
 U12 장로원 벌모세수 통합·치료 및 금자 가속 검증 완료.
+U12 Codex 0d0c18d 절맥 시술자 초절정 기준 dev/js/47_elder.js, dev/index.html, tests/buildings.py 및 문서. PR 참조 없음.
