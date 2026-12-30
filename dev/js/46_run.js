@@ -1,6 +1,6 @@
 /* ---------- 2b 부상·치료·연단·소모품 (PLAN §2-6·§3-10, ANSWERS 08:10) ---------- */
 /* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·교관·장로·일꾼·연구는 유지 */
-const QUIT_HURT=.3,INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
+const INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
 const injLeft=q=>q?Math.max(0,(q.inj||0)-SNOW()):0;
 const injWhy=q=>injLeft(q)>0?'부상 중':'';
 const mmss2=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
@@ -170,14 +170,7 @@ function useCons(i){if(state!=='play')return false;const c=G.cons&&G.cons[i];if(
   SND.sfx('sfx_upgrade',{vol:.7});ring(P.x,P.y,10,70,.4,'#9fffb0');consUsed(c);hudT=0;consHud();return true;}
 function consHud(){for(const i of [0,1]){const b=$('#item'+(i+1)),c=G.cons&&G.cons[i];b.textContent='';b.classList.toggle('set',!!(c&&!c.used));b.classList.toggle('used',!!(c&&c.used));
     if(c){b.append(itImg(ITIC[c.k]),el_('small',null,c.none?'없음':c.used?'씀':CSM[c.k].n));b.setAttribute('aria-label',CSM[c.k].n+(c.used?' 사용함':''));}else{b.textContent='+';b.setAttribute('aria-label','소모품 '+(i+1)+' 비어 있음');}}}
-/* 판에서 부상을 면하는 까닭 ('' = 쓰러지거나 낮은 체력에서 포기하면 부상): 의약당을 아직 안 지었거나, 30파 미만. 협행·돌파 실패 부상에는 안 씀 */
-const HURT_WAVE=30;
-const runSafe=()=>'';
-/* 포기 확인 창 안내: runEnd 와 같은 조건 */
-function quitNote(){const F=G.fighter;if(!F||F.k!=='head')return'기본 호법은 부상을 입지 않습니다';if(G.reaper)return'30분을 버텨 부상이 없습니다';
-  const why=runSafe();return why?'부상 없음('+why+')':'체력이 '+QUIT_HURT*100+'% 미만인 제자는 부상을 입습니다';}
-/* 판 끝(보상 때 한 번): 안 쓴 소모품 돌려받기, 쓰러진 제자(또는 체력 30% 미만에서 포기한 제자) 부상 (30분을 버티고 천마에게 쓰러진 것은 완주로 보고, runSafe 면 면제). 돌려주는 결과 줄 */
+/* 판 종료 시 소모품 반환과 속성 충돌만 처리한다. */
 function runEnd(){const out=[],n=consReturn();if(n)out.push(['안 쓴 소모품','돌려받음 '+n+'개']);
   if(G.fighter?.k==='head'){const q=G.fighter.q,msg=conflictEnd(q);if(msg)out.push([q.n,msg]);}
-  const F=G.fighter;if(F&&F.k==='head'&&(P.hp<=0||G.quit&&P.hp<P.maxHp*QUIT_HURT)&&!G.reaper){const q=DISC.load().list.find(q=>q.id===F.q.id);const why=runSafe();if(q){if(why)out.push([q.n,'부상 없음('+why+')']);else{injure(q,'run');out.push([q.n,'부상 '+durTxt(Math.round(injLeft(q)/1000))]);}}}
   return out;}

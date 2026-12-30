@@ -193,7 +193,7 @@ function conflictOf(q,id){
 function conflictEnd(q){
   const types=eqOpenIds(q).map(id=>conflictOf(q,id));
   if(!types.some(Boolean))return '';
-  injure(q,'run');q.deviation=true;
+  q.deviation=true;
   if(types.includes('opposite'))q.permanentDamage=true;
-  DISC.save();return '부상 · 주화입마'+(q.permanentDamage?' · 영구 손상':'');
+  DISC.save();return '주화입마'+(q.permanentDamage?' · 영구 손상':'');
 }

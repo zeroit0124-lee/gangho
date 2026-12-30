@@ -84,6 +84,8 @@ def check(browser, url, width, height):
         root = "#mwBody" if panel == "member" else "#svBody"
         assert page.locator(root).inner_text().strip(), panel
         assert page.locator(root).evaluate("e=>e.scrollWidth<=e.clientWidth+2"), panel
+    personality = page.locator("#mwBody .mwNm .mwPersonality")
+    assert personality.is_visible() and personality.inner_text() == page.evaluate("window.__t.DISC.load().list.find(q=>q.lv===50).personality")
     qi = page.locator("#mwBody .mwTop .mwTx > .mwQi")
     assert qi.is_visible() and "자연 상한" not in qi.inner_text() and "경지" in qi.locator(".qiRealm").inner_text()
     assert qi.locator(".qiOrb").inner_text() and "내공 " in qi.locator("b").inner_text()

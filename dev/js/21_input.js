@@ -10,8 +10,8 @@ document.querySelectorAll('.itm').forEach((b,i)=>{b.addEventListener('pointerdow
 $('#dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash();});
 $('#dashBtn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dash();}});
 $('#resumeBtn').addEventListener('click',togglePause);
-/* 포기는 한 번 더 확인. 체력 30% 미만에서 포기하면 출전 제자는 쓰러진 것처럼 부상 (runEnd) */
-function quitAsk(){const d=dlgBox($('#pause'),'판을 포기할까요?');d.c.append(el_('p',null,quitNote()));
+/* 포기 확인 */
+function quitAsk(){const d=dlgBox($('#pause'),'판을 포기할까요?');
   d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','포기',()=>{if(state!=='pause')return;d.close();G.quit=1;show('#pause',false);showOver();}));}
 $('#quitBtn').addEventListener('click',quitAsk);
 $('#againBtn').addEventListener('click',startGame);

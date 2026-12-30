@@ -14,5 +14,14 @@
  check(t.state==='over'&&G.rew===1&&G.clear,'victory');
  const gold=t.store.get('gh-gold');
  t.showOver();check(t.store.get('gh-gold')===gold,'duplicate');
+ const q=t.DISC.load().list.find(q=>q.lv===50);
+ const old=[G.fighter,G.quit,t.P.hp], injury=[q.inj,q.injWhy];
+ G.fighter={k:'head',q};
+ for(const quit of [0,1]){
+   G.quit=quit;t.P.hp=quit?1:0;
+   const rows=t.runEnd();
+   check(q.inj===injury[0]&&q.injWhy===injury[1]&&!JSON.stringify(rows).includes('부상'),'run injury '+quit);
+ }
+ [G.fighter,G.quit,t.P.hp]=old;
  return {wave:G.wave,boss:G.bossN,elite:G.eliteN,ms:Math.round(performance.now()-start)};
 }
