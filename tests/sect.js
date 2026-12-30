@@ -4,7 +4,7 @@
  const tabs=()=>[...root.querySelectorAll('.mbTabs button')];
  const expected={
   main:'문파 현황/직위',dorm:'',train:'배치/수련',cave:'배치/돌파/깨달음',lib:'배치/연구/강화',
-  elix:'배치/치료/연단',arm:'배치/제작/강화 잠김',elder:'전수/벌모세수/주화입마 치료',
+  elix:'배치/치료/연단',arm:'배치/제작/강화 잠김',elder:'전수/벌모세수',
   quest:'배치/임무',pyo:'배치/임무',inn:'배치/초빙',bank:'배치/생산 현황',mine:'배치/생산 현황',herb:'배치/생산 현황'
  };
  for(const [key,labels] of Object.entries(expected)){

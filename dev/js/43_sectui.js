@@ -51,6 +51,7 @@ function sectClose(){show('#sectM',false);document.querySelectorAll('#sectM .bdA
 /* 1초 타이머 하나: 남은 시간 글자만 바꾸고, 끝난 것이 있으면 다시 그린다 */
 function svClock(){if(!$('#sectM').classList.contains('on')){clearInterval(svIv);return;}let over=false;const now=SNOW();
   document.querySelectorAll('#svBody [data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}
+    if(e.dataset.procedure!=null){const cost=procedurePrice({until:+e.dataset.until});e.textContent='가속 · 금자 '+cost;e.disabled=ACC.geum<cost;return;}
     if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
   document.querySelectorAll('#svBody [data-tm-q]').forEach(e=>{const l=(+e.dataset.tmQ-now)/1000;if(l<=0)over=true;else e.textContent=hms(l);});
   if(over){sectTick();sectRender();lobbyInfo();}}
@@ -232,7 +233,7 @@ const BUILD_VIEWS={
   cave:[['brk','돌파'],['cave','깨달음']],lib:[['study','연구'],['upgrade','강화']],
   elix:[['heal','치료'],['brew','연단']],arm:[['make','제작'],['enh','강화']],
   quest:[['quest','임무']],pyo:[['pyo','임무']],
-  elder:[['transfer','전수'],['wash','벌모세수'],['calm','주화입마 치료']]
+  elder:[['transfer','전수'],['wash','벌모세수']]
 };
 const buildingView={};
 function buildingTabs(body,k){

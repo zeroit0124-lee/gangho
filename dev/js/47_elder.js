@@ -28,6 +28,7 @@ const PROCEDURES={wash:{name:'벌모세수',hours:24,need:30},calm:{name:'주화
 const procedureList=()=>DISC.load().procedures||=[];
 const procedureOf=q=>procedureList().find(j=>j.doc===q.id||j.patient===q.id);
 const innerFamily=q=>q.qi?.lock||qiFamily(q.eq.si);
+const treatmentKind=q=>q.blockedMeridian?'wash':q.deviation?'calm':null;
 function procedureBlock(kind,a,b){
   const def=PROCEDURES[kind];
   if(!def||!SECT.load().lv.elder||!a||!b||a===b)return '시술자와 대상을 선택하세요';
@@ -36,7 +37,7 @@ function procedureBlock(kind,a,b){
   if(innerFamily(a)!==innerFamily(b))return '동일 속성 필요';
   if(kind==='wash'?a.lv<35:rlmOf(a)<3)return kind==='wash'?'Lv35 이상 필요':'절정 이상 필요';
   if(qiTick(a).years<def.need)return '내공 '+def.need+'년 필요';
-  if(kind==='calm'&&!b.deviation)return '주화입마 상태가 아닙니다';
+  if(kind!==treatmentKind(b))return '치료 대상이 아닙니다';
   return '';
 }
 function procedureStart(kind,a,b){
@@ -53,7 +54,7 @@ function procedureFinish(j,rush=false){
   if(cost)store.set('gh-geum',String(ACC.geum-cost));
   jobs.splice(i,1);
   if(j.kind==='calm')b.deviation=false;
-  else {b.blockedMeridian=false;b.tal=mythTal();}
+  else {b.deviation=false;b.blockedMeridian=false;b.tal=mythTal();}
   qiTick(a).years/=2;a.inj=SNOW()+3600000;a.injWhy='procedure';
   DISC.save();return true;
 }
@@ -64,25 +65,67 @@ function bodyElder(host){
     host.append(btn_('svBtn','전수 대상 선택',()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='elder';sectRender();};mwOpen('tr');}));
     return;
   }
+  const list=DISC.load().list;
+  const patients=list.filter(q=>treatmentKind(q)&&!procedureOf(q));
+  host.append(el_('p','sd','주화입마 · 8시간 / 절맥 · 24시간 (체질 변환 포함)\n두 증상이 함께 있으면 절맥 시술로 모두 치료합니다.'));
   for(const j of procedureList()){
-    if(j.kind!==view)continue;
-    const cost=procedurePrice(j);
-    host.append(btn_('svBtn',PROCEDURES[j.kind].name+' · '+(cost?'즉시 완료 금자 '+cost:'완료'),()=>{
-      if(!procedureFinish(j,true))devToast('','금자 부족');sectRender();lobbyInfo();
-    }));
+    const a=tsFind(j.doc),b=tsFind(j.patient),cost=procedurePrice(j);
+    const row=el_('div','washRow');
+    row.append(el_('b',null,(b?.n||'대상 없음')+' · '+(j.kind==='wash'?'벌모세수':'주화입마 치료')),
+      el_('p','sd','시술자 '+(a?.n||'없음')));
+    const finish=rush=>{
+      if(!procedureFinish(j,rush)){devToast('','시술 상태와 보유 금자를 확인하세요');return;}
+      sectRender();lobbyInfo();devToast('',b.n+' 치료 완료');
+    };
+    if(cost){
+      const rush=btn_('svBtn washRush','가속 · 금자 '+cost,()=>{
+        const price=procedurePrice(j);
+        if(!price)return finish(false);
+        mwAsk(b.n+'의 시술을 금자 '+price+'개로 즉시 완료할까요?',()=>finish(true),$('#sectM'));
+      });
+      rush.dataset.until=j.until;rush.dataset.procedure='';rush.disabled=ACC.geum<cost;
+      row.append(tmEl('p','sd',j.until,'남은 시간 '),rush);
+    }else row.append(btn_('svBtn red washFinish','치료 완료',()=>finish(false)));
+    host.append(row);
   }
-  const choose=label=>{
-    const el=el_('select','svBtn');el.setAttribute('aria-label',label);
-    el.append(new Option(label,''));
-    for(const q of DISC.load().list)el.append(new Option(q.n+' Lv'+q.lv+' · '+qiElements[innerFamily(q)],q.id));
-    host.append(el);return el;
-  };
-  const doc=choose('시술자'),patient=choose('대상');
-  for(const [kind,d] of Object.entries(PROCEDURES))if(kind===view)host.append(btn_('svBtn',d.name+' · '+d.hours+'시간',()=>{
-    const a=tsFind(+doc.value),b=tsFind(+patient.value),why=procedureBlock(kind,a,b);
-    if(why)return devToast('',why);
-    mwAsk(d.name+' · '+b.n+(kind==='wash'?'의 기존 체질이 바뀝니다.':'.')+' 완료 시 '+a.n+'의 내공 절반과 부상 1시간이 발생합니다.',()=>{
-      if(procedureStart(kind,a,b))sectRender();
+  if(!patients.length&&!procedureList().length)host.append(el_('p','sd','주화입마나 절맥을 치료할 제자가 없습니다.'));
+  for(const b of patients)washPatient(host,b,list);
+}
+function washPatient(host,b,list){
+  const kind=treatmentKind(b),def=PROCEDURES[kind];
+  const symptoms=[b.deviation&&'주화입마',b.blockedMeridian&&'절맥'].filter(Boolean).join(' · ');
+  const row=el_('div','washRow'),pair=el_('div','washPair'),target=el_('div','asgSlot');
+  row.dataset.patient=b.id;
+  const portrait=q=>gradeCard({k:'q',id:q.id},'seat',72,90);
+  target.append(el_('small',null,'치료 대상'),portrait(b),el_('span',null,b.n));
+  const req=(kind==='wash'?'Lv35':'절정')+' 이상 · 동일 속성 · 내공 '+def.need+'년 이상';
+  let doctor=null;
+  const slot=btn_('asgSlot washSlot',null,()=>{
+    const box=sheetBox(b.n+' · 시술자 선택'),choices=el_('div','asgList');
+    box.append(el_('p','sd',req),choices);
+    for(const q of list){
+      if(procedureBlock(kind,q,b))continue;
+      const pick=btn_('asgCand',null,()=>{doctor=q;sheetClose();paint();});
+      pick.dataset.doc=q.id;
+      pick.append(portrait(q),el_('span','tx',q.n+' Lv'+q.lv+' · 내공 '+Math.floor(q.qi.years)+'년'));
+      choices.append(pick);
+    }
+    if(!choices.children.length)choices.append(el_('p','sd','조건에 맞는 건강한 시술자가 없습니다.'));
+  });
+  const start=btn_('svBtn red washStart','시술 시작 · '+def.hours+'시간',()=>{
+    const a=doctor;
+    mwAsk(b.n+'의 '+symptoms+' 치료'+(kind==='wash'?' 및 체질 변환':'')+'을 시작할까요? 완료 시 '+a.n+'의 내공이 절반으로 줄고 1시간 부상을 입습니다.',()=>{
+      if(!procedureStart(kind,a,b))devToast('','배치 상태와 시술 조건을 다시 확인하세요');
+      sectRender();
     },$('#sectM'));
-  }));
+  });
+  function paint(){
+    slot.replaceChildren(el_('small',null,'시술자'),doctor?portrait(doctor):el_('i',null,'+'),el_('span',null,doctor?doctor.n:'빈 칸'));
+    start.disabled=!doctor;
+  }
+  paint();pair.append(target,slot);
+  const busy=NOFIGHT[postOf(b)]||asgRole(b.id)||b.post;
+  slot.disabled=!!busy;
+  row.append(el_('b',null,symptoms+' · '+qiElements[innerFamily(b)]),pair,el_('p','sd',busy?'대상의 기존 작업을 먼저 해제하세요':req),start);
+  host.append(row);
 }

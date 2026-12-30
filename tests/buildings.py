@@ -70,13 +70,15 @@ def check(browser,url,size):
       for(const q of [a,b]){t.qiInit(q);q.qi.years=40;q.qi.lock='none';q.eq.si='tn'}
       b.deviation=true;t.uiTest('elder');return [a.id,b.id]
     """)
-    page.locator('#svBody [data-view="calm"]').click()
-    for label,id_ in zip(['시술자','대상'],ids):
-        page.locator('#svBody select[aria-label="'+label+'"]').select_option(str(id_))
-    page.get_by_text('주화입마 치료 · 8시간',exact=True).click()
+    page.locator('#svBody [data-view="wash"]').click()
+    assert page.locator('.washStart').is_disabled()
+    page.locator('.washSlot').click()
+    assert not page.locator(f'[data-doc="{ids[1]}"]').count()
+    page.locator(f'[data-doc="{ids[0]}"]').click()
+    page.locator('.washStart').click()
     page.locator('#sectM .mwAsk .gold').click()
     run("t.procedureList()[0].until=1;t.uiTest('elder')")
-    page.get_by_text('주화입마 치료 · 완료',exact=True).click()
+    page.locator('.washFinish').click()
     assert run("return !D.list.at(-1).deviation&&!!D.list.at(-2).inj&&!t.procedureList().length")
     click('train','.asgAutoB','train')
     assert run("""
@@ -110,6 +112,32 @@ def check(browser,url,size):
     assert run("""const [c,q,p]=window.oldJobs;
       return !jobs().some(Boolean)&&D.list[0].pc===1&&bag.it.some(i=>i.p==='w')&&
         !t.caveClaim(c.q)&&!t.qbClaim(q)&&!t.pyoClaim(p)&&!t.armClaim(0)&&!t.brewClaim(0)""")
+    # Check paid acceleration after all free rewards.
+    # Both conditions use one wash. Reload with the procedure still running.
+    doc=run("""
+      const [a,b]=D.list.slice(-4,-2);
+      S.trn=[];a.post=b.post=null;
+      for(const q of [a,b]){t.qiInit(q);q.qi.years=40;q.qi.lock='none';q.inj=0}
+      a.lv=35;b.blockedMeridian=b.deviation=true;
+      t.store.set('gh-geum','0');t.uiTest('elder');return a.id
+    """)
+    page.locator('#svBody [data-view="wash"]').click()
+    page.locator('.washSlot').click()
+    page.locator(f'[data-doc="{doc}"]').click()
+    page.locator('.washStart').click()
+    page.locator('#sectM .mwAsk .gold').click()
+    assert page.locator('.washRush').is_disabled()
+    assert run("return t.procedurePrice(t.procedureList()[0])===24&&!t.procedureFinish(t.procedureList()[0],true)")
+    page.reload(wait_until='domcontentloaded',timeout=90000)
+    run("t.store.set('gh-geum','25');t.uiTest('elder')")
+    page.locator('#svBody [data-view="wash"]').click()
+    page.locator('.washRush').click()
+    page.locator('#sectM .mwAsk .sub').click()
+    assert run("return +t.store.get('gh-geum')===25&&t.procedureList().length===1")
+    page.locator('.washRush').click()
+    page.locator('#sectM .mwAsk .gold').click()
+    assert run("""const b=D.list.at(-3);return !b.blockedMeridian&&!b.deviation&&
+      +t.store.get('gh-geum')===1&&!t.procedureList().length""")
     assert not errors,errors
     print(size,'PASS',flush=True)
     page.close()
