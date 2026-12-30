@@ -108,3 +108,4 @@ U03/U04 Codex 63ec154 주무공 조합 및 세 번째 적중 추가 공격 dev/j
 U00 Codex fd7cbae 테스트 서버 건설 완료 건물 일괄 승급 설정 dev/js/99_test.js,41_lobby.js 및 테스트
 
 U03/U04 삼재검법·비도술 주무공 3종 조합 및 1초식 3회 적중 추가 공격 완료. U00 테스트 설정 건설된 건물 무료 최대 승급 추가. 미건설과 신규 공사 제외.
+U03 Codex fde040e 무공 선택 중복 제목 제거 dev/js/38_equipui.js,dev/index.html PR 참조 없음.
