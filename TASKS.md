@@ -73,3 +73,4 @@ U05/U10 Codex 1284e91 초빙 최근 영입 1장 및 머리 정렬 dev/js/33_look
 U05/U10 최근 영입 1장 및 외형 목 정렬 회귀 검사 완료.
 U08 Codex 7ae5259 장경각 배치 분리 및 연구 무공 선택 dev/js/43_sectui.js, 47_lib.js, dev/index.html, tests, 문서. PR 참조 없음.
 U08 장경각 배치·연구 분리 및 무공 선택 검사 완료.
+U12 Codex 284fd15 장로원 벌모세수 통합 dev/js/43_sectui.js,47_elder.js,dev/index.html,tests,문서. PR 참조 없음.
