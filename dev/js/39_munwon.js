@@ -114,7 +114,8 @@ function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eld
 /* ---------- 열람 (도감) ---------- */
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
 function mwGuideHome(){if(IG_EL&&$('#mwBody').contains(IG_EL))IG_NEXT.before(IG_EL);}
-function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role','tablist');for(const [k,n] of [['mg','무공'],['ult','필살기'],['it','아이템']]){const b=btn_('mwSubTab',n,()=>{mwDexSub=k;mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(sub===k));tabs.append(b);}body.append(tabs);
+function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAttribute('role','tablist');for(const [k,n] of [['mg','무공'],['ult','필살기'],['tal','재능'],['it','아이템']]){const b=btn_('mwSubTab',n,()=>{mwDexSub=k;mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(sub===k));tabs.append(b);}body.append(tabs);
+  if(sub==='tal')return talentBook(body);
   if(sub==='it'){const c=el_('div','mwCard');c.append(el_('p','mwNote','전투 중 15~22초마다 주변에 나타나고 30초 뒤 사라집니다.'),IG_EL,el_('p','mwNote','점수 = (파×1000 + 처치) × 등급 · 은자 보상은 통과한 파와 정예·보스 처치에 따라 정해집니다.'));body.append(c);return;}
   const group=(title,rows)=>{body.append(el_('h4','eqTitle',title));const g=el_('div','mwDex');for(const r of rows)g.append(r);body.append(g);};
   const row=(src,name,tag,desc)=>{const r=el_('div','mwDexRow'),im=el_('img');im.src=src;im.alt='';const t=el_('div'),b=el_('b',null,name);b.append(el_('small',null,' '+tag));t.append(b,el_('span',null,desc));r.append(im,t);return r;};
@@ -180,16 +181,16 @@ function mwTraits(q){const row=el_('div','mwTraits'),box=(cls,t,chips)=>{const b
     if(k===inheritedTalent(q))chip.prepend('후천 · ');
     return chip;
   });
-  chips.push(btn_('mwChip','도감',()=>talentBook($('#mwM'))));
   box('life','[재능] 2칸 + 후천 1칸',chips);return row;}
 function talentBook(host){
-  const d=dlgBox(host,'재능 도감'),list=el_('div');
-  list.style.cssText='overflow:auto;max-height:48vh;text-align:left';
-  for(const k of Object.keys(LIFE_DEF)){
-    const [where,desc]=LIFE_INFO[k];
-    list.append(el_('p','dlgSmall',LIFE_DEF[k]+' · '+where+' — '+desc));
+  const list=el_('div','mwDex');
+  for(const [key,name] of Object.entries(LIFE_DEF)){
+    const [where,desc]=LIFE_INFO[key],card=el_('div','mwCard');
+    card.append(el_('b',null,name),el_('small','mwNote',where),el_('span',null,desc));
+    list.append(card);
   }
-  d.c.append(list);d.btns(btn_('sbtn gold','닫기',d.close));}
+  host.append(list);
+}
 /* 파문: 장문인·호법은 먼저 해제. 천재·선천 특성은 두 번 확인. 전별금 은자 Lv×100 */
 function expelBlock(q){if(procedureOf(q))return'시술 중';return DISC.head()===q||DISC.guardSlot(q)||eldData().includes(q.id)?'직위를 먼저 해제하세요':'';}
 function mwExpel(q){const why=expelBlock(q);if(why){devToast('',why);return;}

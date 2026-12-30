@@ -33,7 +33,10 @@
   check([...pool].filter(k=>t.combatNames[k]).length===14&&!pool.has('sword2'),'pool');
   const host=document.createElement('div');
   document.body.append(host);
-  t.talentBook(host);
+  const empty=t.mwTraits(null).querySelector('.life');
+  check(empty.textContent.includes('없음')&&!empty.textContent.includes('도감'),'empty talents');
+  t.mwCodex(host,'tal');
+  check(host.querySelector('[aria-selected=true]').textContent==='재능','talent tab');
   check(host.textContent.includes('암기종사')&&host.textContent.includes('백락'),'book');
   host.remove();
   const m=t.rcNew(D,'su');
