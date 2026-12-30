@@ -118,16 +118,27 @@ def check(browser,url,size):
       const [a,b]=D.list.slice(-4,-2);
       S.trn=[];a.post=b.post=null;
       for(const q of [a,b]){t.qiInit(q);q.qi.years=40;q.qi.lock='none';q.inj=0}
-      a.lv=35;b.blockedMeridian=b.deviation=true;
+      b.blockedMeridian=true;
+      for(const lv of [35,40]){
+        a.lv=lv;
+        if(t.procedureStart('wash',a,b))throw Error('underlevel wash');
+      }
+      b.deviation=true;
+      if(t.procedureStart('wash',a,b))throw Error('underlevel combined');
+      a.lv=41;a.qi.years=30;
       t.store.set('gh-geum','0');t.uiTest('elder');return a.id
     """)
     page.locator('#svBody [data-view="wash"]').click()
     page.locator('.washSlot').click()
+    assert '초절정 이상' in page.locator('.asgSheet').inner_text()
+    assert page.locator('.asgSheet [data-doc]').count()==1
     page.locator(f'[data-doc="{doc}"]').click()
     page.locator('.washStart').click()
     page.locator('#sectM .mwAsk .gold').click()
     assert page.locator('.washRush').is_disabled()
     assert run("return t.procedurePrice(t.procedureList()[0])===24&&!t.procedureFinish(t.procedureList()[0],true)")
+    # Prior saves can have a Lv35 doctor already operating.
+    run("D.list.at(-4).lv=35;t.DISC.save()")
     page.reload(wait_until='domcontentloaded',timeout=90000)
     run("t.store.set('gh-geum','25');t.uiTest('elder')")
     page.locator('#svBody [data-view="wash"]').click()

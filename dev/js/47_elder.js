@@ -24,7 +24,7 @@ function elderSeats(P_){const S=SECT.load(),lv=S.lv.elder|0;P_.append(el_('p','s
   for(let i=n;i<3;i++)g.append(lockSlot('장로 '+(i+1),i));
   P_.append(g,el_('p','sd','Lv'+ELD_LV+' 이상 제자를 임명합니다. 장로는 출전·협행·표행·폐관을 할 수 없고, 연무장 수련은 함께 할 수 있습니다. 기본 호법으로 하는 판에는 보너스가 없습니다.'));}
 
-const PROCEDURES={wash:{name:'벌모세수',hours:24,need:30},calm:{name:'주화입마 치료',hours:8,need:20}};
+const PROCEDURES={wash:{name:'벌모세수',hours:24,need:30,rank:4},calm:{name:'주화입마 치료',hours:8,need:20,rank:3}};
 const procedureList=()=>DISC.load().procedures||=[];
 const procedureOf=q=>procedureList().find(j=>j.doc===q.id||j.patient===q.id);
 const innerFamily=q=>q.qi?.lock||qiFamily(q.eq.si);
@@ -35,7 +35,7 @@ function procedureBlock(kind,a,b){
   if([a,b].some(q=>!DISC.load().list.includes(q)||NOFIGHT[postOf(q)]||asgRole(q.id)||q.post))return '다른 작업 중';
   if(injLeft(a)||a.deviation||a.blockedMeridian)return '건강한 시술자 필요';
   if(innerFamily(a)!==innerFamily(b))return '동일 속성 필요';
-  if(kind==='wash'?a.lv<35:rlmOf(a)<3)return kind==='wash'?'Lv35 이상 필요':'절정 이상 필요';
+  if(rlmOf(a)<def.rank||(kind==='wash'&&a.lv<=REALM[def.rank-1][0]))return REALM[def.rank][1]+' 이상 필요';
   if(qiTick(a).years<def.need)return '내공 '+def.need+'년 필요';
   if(kind!==treatmentKind(b))return '치료 대상이 아닙니다';
   return '';
@@ -98,7 +98,7 @@ function washPatient(host,b,list){
   row.dataset.patient=b.id;
   const portrait=q=>gradeCard({k:'q',id:q.id},'seat',72,90);
   target.append(el_('small',null,'치료 대상'),portrait(b),el_('span',null,b.n));
-  const req=(kind==='wash'?'Lv35':'절정')+' 이상 · 동일 속성 · 내공 '+def.need+'년 이상';
+  const req=REALM[def.rank][1]+' 이상 · 동일 속성 · 내공 '+def.need+'년 이상';
   let doctor=null;
   const slot=btn_('asgSlot washSlot',null,()=>{
     const box=sheetBox(b.n+' · 시술자 선택'),choices=el_('div','asgList');
