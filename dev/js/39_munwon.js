@@ -40,7 +40,7 @@ function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)=
       g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#eddbb5';g.textAlign='center';
       g.fillText(body==='hwasan'?'검객':'암기술사',cv.width/2,cv.height/2);return;
     }
-    const fr=q||S.failed?dyeCanvas(S.idle[0].n,body,q?.look||{robe:'blue',hair:'blk'}):S.idle[0].n;g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const k=Math.min(cv.width/fr.width,cv.height/fr.height);g.drawImage(fr,(cv.width-fr.width*k)/2,cv.height-fr.height*k,fr.width*k,fr.height*k);};draw();}
+    const fr=q||S.failed?dyeCanvas(S.idle[0].n,body,q?.look||{robe:'blue',hair:'blk'}):S.idle[0].n;if(q)return drawDiscPortrait(cv,fr,body);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const k=Math.min(cv.width/fr.width,cv.height/fr.height);g.drawImage(fr,(cv.width-fr.width*k)/2,cv.height-fr.height*k,fr.width*k,fr.height*k);};draw();}
 function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on'))return;const keep=host.querySelector('.mwBody'),y=keep?keep.scrollTop:0,cand=host.querySelector('.eqCands'),cy=cand?cand.scrollTop:0;mwGuideHome();host.textContent='';
   const L=mwPeople();if(!L.some(p=>mwSame(p,mwSel)))mwSel=L[0];
   const head=el_('div','mwHead');head.append(btn_('mwBack','‹',mwClose),el_('h2',null,'문원'));head.firstChild.setAttribute('aria-label','로비로');

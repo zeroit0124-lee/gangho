@@ -13,7 +13,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   mwCodex,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
   missionTeam,pyoData,
   waveKind,waveSeconds,combatProfile,score,runPay,runSafe,
-  dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
+  drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
   unlockLv,officerEff,
   trainBonus,sectTick2,
   study,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,

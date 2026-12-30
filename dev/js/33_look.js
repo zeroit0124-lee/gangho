@@ -13,14 +13,16 @@ function dyeCanvas(src,body,look){
   if(cache.size>=8)cache.delete(cache.keys().next().value);
   cache.set(key,frame);dyeCache.set(src,cache);return frame;
 }
-function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const custom=src.pose?.failed||look.hairShape||look.robeShape||(look.hair&&look.hair!=='blk')||(look.robe&&look.robe!=='blue');
-  if(custom&&lookAtlas?.naturalWidth===1402&&!(src.pose?.nm==='death'&&src.pose.c>0)){
+function makeDyeFrame(src,body,look){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  if(lookAtlas?.naturalWidth===1402&&!(src.pose?.nm==='death'&&src.pose.c>0)){
     dressPose(g,src,body,look);return c;
   }
   g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;
   const R=DYE.robe[look.robe]||DYE.robe.blue,H=DYE.hair[look.hair]||DYE.hair.blk,r0=hexc(R[1]),r1=hexc(R[2]),h0=hexc(H[1]),h1=hexc(H[2]);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<20)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),v=mx,sa=mx?(mx-mn)/mx:0;let hu=0;
     if(mx!==mn){if(mx===r)hu=((gg-b)/(mx-mn)+6)%6;else if(mx===gg)hu=(b-r)/(mx-mn)+2;else hu=(r-gg)/(mx-mn)+4;hu*=60;}
+    // 파츠를 불러오지 못한 경우에도 원본 피부의 밝은 부분을 무복 색으로 바꾸지 않는다.
+    if(hu<50&&r>gg&&gg>b&&v>.45)continue;
     if(((hu<50||hu>340)&&sa>.12&&sa<.7&&v>.45)||(hu>=30&&hu<=62&&sa>.45&&v>.4))continue;
     let t=-1,A,B;if(v<.33&&y/h<.62){t=Math.min(1,v/.33);A=h0;B=h1;}
     else if(body==='hwasan'?(sa<.3&&v>.45):(hu>=220&&hu<=325&&v>=.17)){t=body==='hwasan'?Math.min(1,(v-.45)/.55):Math.min(1,(v-.17)/.5);A=r0;B=r1;}
@@ -61,6 +63,14 @@ function lookLayer(body,kind,style,color){
     const gold=r>v+10&&v>b+14&&r>100;
     const skin=r>155&&r>=v&&v>=b-8;
     const face=hair&&x>=-6&&y>=-14&&x<=9&&(skin||y>=-6&&x>=-2||x>=3&&x<=6&&y>=-10);
+    // 염색 전에 시트의 얼굴 명암만 살리고 머리카락과 눈 윤곽은 남긴다.
+    const cheek=hair&&y>=-13&&y<=-2&&x>=(y< -8?2:-3)&&x<=7;
+    const cool=b>r+15&&v>r&&b>=150;
+    if(cheek&&(cool||r>=106&&r>=v-10&&b<=r+38)){
+      const shade=Math.max(0,Math.min(1,((cool?b:r)-100)/145));
+      d[i]=159+96*shade;d[i+1]=95+129*shade;d[i+2]=75+111*shade;
+      continue;
+    }
     if((!hair&&(gold||skin))||face||Math.max(r,v,b)<32)continue;
     // 협객복과 망토는 검은 속옷을 유지한다.
     if(!hair&&(index===2||index===4)&&r<v*1.4)continue;
@@ -113,9 +123,29 @@ function flashFrame(frame){
 }
 function buildDiscSpr(body,look){const S=PSPR[body];if(!S)return null;const o={w:S.w,h:S.h,ax:S.ax,ax2:S.ax2,oy:S.oy},memo=new Map();
   for(const k in S){const v=S[k];if(!Array.isArray(v))continue;o[k]=v.map(fr=>{if(memo.has(fr))return memo.get(fr);const z={n:dyeCanvas(fr.n,body,look),f:dyeCanvas(fr.f,body,look),};z.wn=flashFrame(z.n);z.wf=flashFrame(z.f);memo.set(fr,z);return z;});}return o;}
+// 원본 프레임의 투명 여백(검 81px, 암기 65px)을 제외하고 발끝을 맞춘다.
+const portraitBounds=new WeakMap();
+function drawDiscPortrait(cv,fr,body,close=false){
+  let bounds=portraitBounds.get(fr);
+  if(!bounds){
+    const w=fr.width,h=fr.height,d=fr.getContext('2d').getImageData(0,0,w,h).data;
+    let top=h,bottom=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(d[(y*w+x)*4+3]<128)continue;
+      top=Math.min(top,y);bottom=y;break;
+    }
+    if(bottom<top)return;
+    bounds={top,height:bottom-top+1};portraitBounds.set(fr,bounds);
+  }
+  const g=cv.getContext('2d'),w=cv.width,h=cv.height;
+  const size=close?h*1.38:Math.min(w*.93,h*.95);
+  const k=size/bounds.height,center=body==='hwasan'?40:36;
+  g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
+  g.drawImage(fr,w/2-center*k,(close?2:h-size)-bounds.top*k,fr.width*k,fr.height*k);
+}
 function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqWeapon(q.eq)==='sword'?'hwasan':'dang';const box=document.createElement('div');box.className='dlook';
   const cv=document.createElement('canvas');cv.width=120;cv.height=120;box.append(cv);
-  const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,120,120);const S=PSPR[body];if(!S){passetsP.then(draw);return;}const fr=dyeCanvas(S.idle[0].n,body,q.look);g.imageSmoothingEnabled=false;const k=Math.min(120/fr.width,120/fr.height);g.drawImage(fr,(120-fr.width*k)/2,120-fr.height*k,fr.width*k,fr.height*k);};draw();
+  const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,120,120);const S=PSPR[body];if(!S){passetsP.then(draw);return;}const fr=dyeCanvas(S.idle[0].n,body,q.look);drawDiscPortrait(cv,fr,body);};draw();
   const right=document.createElement('div');right.className='dlookr';
   const row=(lab,key)=>{const r=document.createElement('div');r.className='dlrow';const t=document.createElement('small');t.textContent=lab;r.append(t);
     for(const k of DYEK[key]){const b=document.createElement('button');b.className='ddye'+(q.look[key]===k?' on':'');b.style.background='linear-gradient(135deg,'+DYE[key][k][2]+','+DYE[key][k][1]+')';b.title=DYE[key][k][0];b.setAttribute('aria-label',lab+' '+DYE[key][k][0]);

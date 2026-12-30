@@ -57,7 +57,7 @@ function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.
   for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);requestAnimationFrame(fitCards);}
 /* 3칸 초상: 선 자세의 윗부분 */
 function lbFace(cv,p){const draw=()=>{const q=p.k==='q'?mwQ(p):null,body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
-    const fr=q?dyeCanvas(S.idle[0].n,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const h=fr.height*.7,k=cv.height/h;g.drawImage(fr,0,0,fr.width,h,(cv.width-fr.width*k)/2,0,fr.width*k,cv.height);};draw();}
+    const fr=q?dyeCanvas(S.idle[0].n,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,g=cv.getContext('2d');if(q)return drawDiscPortrait(cv,fr,body,true);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const h=fr.height*.7,k=cv.height/h;g.drawImage(fr,0,0,fr.width,h,(cv.width-fr.width*k)/2,0,fr.width*k,cv.height);};draw();}
 /* ---------- 사냥터 선택 ---------- */
 let huntSel='plain';
 function huntRender(){const box=$('#huntBody');box.textContent='';
