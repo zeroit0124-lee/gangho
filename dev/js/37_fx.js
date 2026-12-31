@@ -89,22 +89,22 @@ function drawSkillBolt(p){
 }
 // 원본 검광의 명암과 흰 칼날은 유지하고 계열마다 푸른 부분만 채색한다.
 const bladeTints=new WeakMap();
-function bladeFrame(frame,family){
+function bladeFrame(frame,family,color=artColor(family)){
   if(!family||family==='sj')return frame;
   let cache=bladeTints.get(frame);
   if(!cache){cache=new Map();bladeTints.set(frame,cache);}
-  if(cache.has(family))return cache.get(family);
+  if(cache.has(color))return cache.get(color);
   const c=document.createElement('canvas');c.width=frame.width;c.height=frame.height;
   const g=c.getContext('2d');g.drawImage(frame,0,0);
   const pixels=g.getImageData(0,0,c.width,c.height),v=pixels.data;
-  const tint=artColor(family).slice(1).match(/../g).map(h=>parseInt(h,16));
+  const tint=color.slice(1).match(/../g).map(h=>parseInt(h,16));
   for(let i=0;i<v.length;i+=4){
     if(!v[i+3])continue;
     const light=Math.min(v[i],v[i+1],v[i+2]),peak=Math.max(v[i],v[i+1],v[i+2]);
     const blue=peak-light,gain=.28+.72*peak/255;
     for(let j=0;j<3;j++)v[i+j]=light+blue*gain*tint[j]/255;
   }
-  g.putImageData(pixels,0,0);cache.set(family,c);return c;
+  g.putImageData(pixels,0,0);cache.set(color,c);return c;
 }
 function paintTrail(key,family,t,x,y,w,h){
   const frames=FXS[key]?.fr;
@@ -159,30 +159,16 @@ function drawBlade(f,k,t){
     ctx.fillStyle=artColor(family);ctx.fillRect(x,y,size,size);
   }
 }
-/* 찌르기 검광: 손 쪽이 넓고 끝이 뾰족한 삼각형. 판정(37_combat triHit)과 같은 길이·폭으로 그린다 */
-function fxTri(x0,x1,w,notch,color){ctx.beginPath();ctx.moveTo(x0,-w);ctx.lineTo(x1,0);ctx.lineTo(x0,w);ctx.lineTo(x0+(x1-x0)*notch,0);ctx.closePath();if(color){ctx.fillStyle=color;ctx.fill();}}
-function drawThrust(f,k,t){const L=f.r1,W=f.shape.tri,fam=f.shape.family,c=artColor(fam),grow=1-(1-Math.min(1,t/.32))**3,tail=Math.max(0,(t-.42)/.58),x0=15+(L*.8-15)*tail**1.5,x1=L*(.3+.7*grow),w=W*(1.25-.35*tail)*(.55+.45*grow);
-  ctx.globalAlpha=Math.min(1,k*2.2);
-  // 바깥 기운: 겹친 큰 삼각형
-  ctx.save();ctx.globalCompositeOperation='lighter';fxTri(x0-8,x1+14,w*1.55,.3,c+'30');fxTri(x0-4,x1+7,w*1.25,.26,c+'4a');ctx.restore();
-  // 옆 칼바람 두 장
-  for(const s of [-1,1]){ctx.save();ctx.translate(x0,s*w*.62);ctx.rotate(s*.07);fxTri(-10,(x1-x0)*.72,w*.3,.35,'#16223c');fxTri(-8,(x1-x0)*.69,w*.2,.35,c);ctx.restore();}
-  // 몸통: 어두운 테 → 계열색 → 밝은 속 → 흰 심
-  fxTri(x0-3,x1+4,w+2.5,.2,'#131d36');fxTri(x0,x1,w,.22,c);
-  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,c);g.addColorStop(.55,'#eef8ff');g.addColorStop(1,'#ffffff');
-  fxTri(x0+(x1-x0)*.08,x1-2,w*.66,.2,g);fxTri(x0+(x1-x0)*.26,x1-1,w*.3,.12,'#ffffff');
-  // 앞으로 밀려 나가는 삼각 물결
-  for(let i=0;i<3;i++){const u=(t*2.1+i/3)%1,x=x0+(x1-x0)*(.12+.72*u),h=w*(1-.8*(x/L))*1.18;ctx.beginPath();ctx.moveTo(x-9,-h);ctx.lineTo(x+7,0);ctx.lineTo(x-9,h);ctx.globalAlpha=Math.min(1,k*2)*(1-u)*.9;fxStroke('#ffffff',1.8);}
-  ctx.globalAlpha=Math.min(1,k*2.2);
-  // 흩어지는 삼각 파편
-  for(let i=0;i<9;i++){const s=i%2?1:-1,u=((i*.37)%1),x=x0+(x1-x0)*(.2+.75*u)+t*26,y=s*(w*(1-.7*u)+6+t*(16+i%3*9)),z=(5+i%3*2)*k;ctx.save();ctx.translate(x,y);ctx.rotate(s*.35);fxTri(-z,z*1.7,z*.6,.3,i%3?c:'#ffffff');ctx.restore();}
-  // 계열 장식
-  if(fam==='mh')for(let i=0;i<7;i++)fxPetal(x1*(.25+i*.12),Math.sin(i*2.4+t*5)*(w*.7+16*t),i+t*6,(10-i*.6)*Math.min(1,k*2),i%2?'#ff84ad':'#ffe4ad');
-  else if(fam==='nj')for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(x0,s*w);for(let i=1;i<=7;i++){const u=i/7;ctx.lineTo(x0+(x1-x0)*u,s*(w*(1-u)+(i<7?(i%2?8:-3):0)));}fxStroke('#5746b8',4);fxStroke('#f3ecff',1.6);}
-  else if(fam==='yus')for(let i=0;i<6;i++){const x=x0+(x1-x0)*(.1+i*.15),y=(i%2?1:-1)*(w*.8+t*18);fxKite(x,y,5*k,1.3,'#fffbd5');fxKite(x,y,1.3,5*k,'#fffbd5');}
-  else for(let i=0;i<4;i++)fxKite(x1*(.4+i*.16),(i%2?1:-1)*w*.5,8*k,2,'#ffbe48');
-  // 끝 섬광
-  const z=Math.sin(Math.min(1,t/.55)*Math.PI);if(z>0){fxKite(x1,0,24*z,3.2,'#ffffff');fxKite(x1,0,3.2,19*z,'#ffffff');fxKite(x1,0,11*z,7*z,c);fxKite(x1,0,6*z,4*z,'#ffffff');}}
+/* 찌르기 검광: 베기와 같은 픽셀 그림 5장(h_thrust). 그림의 끝(x 162)과 손 쪽 반폭(25)을 판정(37_combat triHit)의 길이·폭에 맞춘다 */
+const THR_TIP=162,THR_HALF=25,THR_AT=[0,.08,.18,.32,.68],THR_TINT={yus:'#2f9bff',nj:'#8d5cff',mh:'#ff4a8f'};
+function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r1,fam=f.shape.family,c=artColor(fam),sx=L/THR_TIP,sy=f.shape.tri*1.12/THR_HALF;let i=0;while(i<4&&t>=THR_AT[i+1])i++;
+  ctx.globalAlpha=Math.min(1,k*4);ctx.imageSmoothingEnabled=false;ctx.drawImage(bladeFrame(sheet.fr[i],fam,THR_TINT[fam]),0,-sheet.ch/2*sy,sheet.cw*sx,sheet.ch*sy);
+  const n=9,out=Math.sin(t*Math.PI);
+  if(fam==='mh')for(let j=0;j<6;j++)fxPetal(L*(.3+j*.13),Math.sin(j*2.4+t*5)*(f.shape.tri*.8+16*t),j+t*6,(9-j*.6)*Math.min(1,k*2),j%2?'#ff84ad':'#ffe4ad');
+  // 베기와 같은 각진 픽셀 파편. 뇌전일섬은 지그재그로 튄다
+  for(let j=0;j<n;j++){const u=(j+.5)/n,s=j%2?1:-1,x=L*(.2+.8*u)+t*22,y=s*(f.shape.tri*(1.1-u)+4+t*(14+j%3*8)),z=(j%3+2)*out;
+    ctx.fillStyle='#092963';ctx.fillRect(x-1,y-1,z+2,z+2);ctx.fillStyle=j%3?c:'#ffffff';ctx.fillRect(x,y,z,z);
+    if(fam==='nj'){ctx.fillStyle='#ebe2ff';ctx.fillRect(x+4,y+s*3,z+3,1.5);ctx.fillRect(x+7,y+s*3,1.5,s*5);ctx.fillRect(x+7,y+s*8,z+4,1.5);}}}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
