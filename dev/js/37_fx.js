@@ -133,11 +133,11 @@ function drawBlade(f,k,t){
   const spin=f.fx==='weaponSword',line=!!f.shape?.width;
   const sheet=FXS[spin?'h_swirl':line?'h_fsword':'h_cres'];
   if(!sheet)return;
-  const r=f.r1,phase=Math.min(1,t*1.5);
+  const r=f.r1*(spin||line?1:MAIN_FX.r),phase=Math.min(1,t*1.5);
   const frame=sheet.fr[Math.min(sheet.fr.length-1,Math.floor(phase*sheet.fr.length))];
   const family=f.shape?.family==='tjh'?f.shape.flip?'tjB':'tjA':f.shape?.family||'sj';   // 태극혜검은 붉은 검과 푸른 검이 번갈아 나간다
   ctx.imageSmoothingEnabled=false;
-  ctx.globalAlpha=Math.min(1,k*4);
+  ctx.globalAlpha=(spin||line?1:MAIN_FX.a)*Math.min(1,k*4);
   if(spin){
     const w=r*2.08,h=w*sheet.ch/sheet.cw;
     ctx.drawImage(frame,-w/2,2-h/2,w,h);
@@ -173,11 +173,14 @@ function drawBlade(f,k,t){
   }
 }
 /* 찌르기 검광: 베기와 같은 픽셀 그림 5장(h_thrust). 그림의 끝(x 162)과 손 쪽 반폭(25)을 판정(37_combat triHit)의 길이·폭에 맞춘다 */
+/* 1초식은 자주 나가므로 2·3초식보다 작고 옅게 그린다. a = 진하기, w = 찌르기 폭, r = 베기 크기 (사용자 12/31) */
+const MAIN_FX={a:.62,w:.72,r:.88};
 const THR_TIP=162,THR_HALF=25,THR_AT=[0,.08,.18,.32,.68],THR_TINT={yus:'#2f9bff',nj:'#8d5cff',mh:'#ff4a8f'};
-function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r1,fam=f.shape.family,c=artColor(fam),sx=L/THR_TIP,sy=f.shape.tri*1.12/THR_HALF;let i=0;while(i<4&&t>=THR_AT[i+1])i++;
-  ctx.globalAlpha=Math.min(1,k*4);ctx.imageSmoothingEnabled=false;ctx.drawImage(bladeFrame(sheet.fr[i],fam,THR_TINT[fam]),0,-sheet.ch/2*sy,sheet.cw*sx,sheet.ch*sy);
-  const n=9,out=Math.sin(t*Math.PI);
-  if(fam==='mh')for(let j=0;j<6;j++)fxPetal(L*(.3+j*.13),Math.sin(j*2.4+t*5)*(f.shape.tri*.8+16*t),j+t*6,(9-j*.6)*Math.min(1,k*2),j%2?'#ff84ad':'#ffe4ad');
+function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r1,fam=f.shape.family,c=artColor(fam),sx=L/THR_TIP,M=fam==='sj'?{a:.85,w:.9}:MAIN_FX,sy=f.shape.tri*1.12*M.w/THR_HALF;   // 태산압정(sj)은 3초식이라 더 또렷하게
+  let i=0;while(i<4&&t>=THR_AT[i+1])i++;
+  ctx.globalAlpha=M.a*Math.min(1,k*4);ctx.imageSmoothingEnabled=false;ctx.drawImage(bladeFrame(sheet.fr[i],fam,THR_TINT[fam]),0,-sheet.ch/2*sy,sheet.cw*sx,sheet.ch*sy);
+  const n=5,out=Math.sin(t*Math.PI);
+  if(fam==='mh')for(let j=0;j<3;j++)fxPetal(L*(.45+j*.2),Math.sin(j*2.4+t*5)*(f.shape.tri*.8+16*t),j+t*6,(9-j*.6)*Math.min(1,k*2),j%2?'#ff84ad':'#ffe4ad');
   // 베기와 같은 각진 픽셀 파편. 뇌전일섬은 지그재그로 튄다
   for(let j=0;j<n;j++){const u=(j+.5)/n,s=j%2?1:-1,x=L*(.2+.8*u)+t*22,y=s*(f.shape.tri*(1.1-u)+4+t*(14+j%3*8)),z=(j%3+2)*out;
     ctx.fillStyle='#092963';ctx.fillRect(x-1,y-1,z+2,z+2);ctx.fillStyle=j%3?c:'#ffffff';ctx.fillRect(x,y,z,z);
@@ -186,15 +189,17 @@ function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r
 const PETALS=[[897,12,54,52],[815,52,54,34],[950,82,62,52],[800,138,60,60],[924,190,68,38],[846,208,42,40]];
 function petalStorm(r,k,t){const F=FXI.mh;ctx.save();ctx.rotate(t*.9);ctx.globalAlpha=.3*Math.min(1,k*3);const w=r*(.55+.45*Math.min(1,t*2.2));paintTrail('h_swirl','mh',t,-w,-w*.82,2*w,1.64*w);ctx.restore();
   if(!(F?.complete&&F.naturalWidth)){plumDrift(r*(1-k**5),t,22);return;}
-  ctx.imageSmoothingEnabled=true;const n=50;
+  ctx.imageSmoothingEnabled=true;const n=64;
   for(let i=0;i<n;i++){const q=(i*.618)%1,late=(i%5)*.05,u=Math.max(0,Math.min(1,(t-late)/(.98-late)));if(!u)continue;
-    const far=r*(.35+.65*Math.sqrt((i+.5)/n)),d=far*(1-(1-u)**2.2),a=i*2.4+u*(1.9+q*1.1),flutter=Math.sin(u*9+i*1.7);
-    const [x,y,pw,ph]=PETALS[i%PETALS.length],size=(.24+.24*q)*(1-.25*u);
+    const far=r*(.42+.66*Math.sqrt((i+.5)/n)),d=far*(1-(1-u)**2.2),a=i*2.4+u*(1.9+q*1.1),flutter=Math.sin(u*9+i*1.7);
+    const [x,y,pw,ph]=PETALS[i%PETALS.length],size=(.27+.27*q)*(1-.2*u);
     ctx.save();ctx.translate(Math.cos(a)*d+u*r*.12,Math.sin(a)*d*.94-Math.sin(u*Math.PI)*8+flutter*4);ctx.rotate(a+flutter*.9+u*3);ctx.scale(size,size*(.55+.45*Math.abs(Math.cos(u*7+i))));
     ctx.globalAlpha=Math.min(1,u*6)*Math.min(1,(1-u)*2.6);ctx.drawImage(F,x,y,pw,ph,-pw/2,-ph/2,pw,ph);ctx.restore();}}
 /* 태극회류: 붉고 푸른 태극 그림(h_taegeuk 6장)이 피어나 돌다가 조각으로 풀린다. 칼날 끝을 판정 반경에 맞춘다 */
-function drawTaegeuk(){const S=FXS.h_taegeuk;if(!S||!P.tjh)return;const el=(G.tjD||2.5)-G.tjT,left=G.tjT,i=el<.08?0:el<.18?1:left<.14?5:left<.3?4:2+((el*4|0)%2),R=tjR(),k=R*2.12/S.cw;
-  ctx.save();ctx.translate(P.x,P.y+4);ctx.scale(1,.88);ctx.rotate((P.tjA||0)*.8);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(.9,left*6);ctx.drawImage(S.fr[i],-S.cw*k/2,-S.ch*k/2,S.cw*k,S.ch*k);ctx.restore();}
+function drawTaegeuk(){const S=FXS.h_taegeuk;if(!S||!P.tjh)return;const el=(G.tjD||2.5)-G.tjT,left=G.tjT,i=el<.08?0:el<.18?1:left<.14?5:left<.3?4:2+((el*4|0)%2),R=tjR(),k=R*2.04/S.cw;
+  ctx.save();ctx.translate(P.x,P.y+4);ctx.scale(1,.88);ctx.rotate((P.tjA||0)*.5);ctx.imageSmoothingEnabled=false;
+  // 피어날 때만 또렷하고, 도는 동안은 적과 바닥이 비치게 옅다
+  ctx.globalAlpha=Math.min(.7-.32*Math.min(1,Math.max(0,el-.2)/.35),left*6);ctx.drawImage(S.fr[i],-S.cw*k/2,-S.ch*k/2,S.cw*k,S.ch*k);ctx.restore();}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다

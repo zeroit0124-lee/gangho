@@ -164,3 +164,4 @@ U18/U03 찌르기 그림은 01_assets FXA.h_thrust, 그리기는 37_fx drawThrus
 U18/U03 매화산개 꽃잎은 37_fx petalStorm·PETALS(32_sect SIMG.fx_mh에서 오린 좌표)다. 다음 무공 조정은 태극혜검(3초식)이 우선이다.
 U18/U03 태극회류 수치는 34_csdef TJ·tjR, 그림은 37_fx drawTaegeuk. 계열 색은 BLADE_TINT. sfx의 at은 장마다 시작 비율이다. martial_audit이 sfx에 쓰인 그림 이름이 실제로 있는지 검사한다.
 U18/U03 날아가는 암기는 37_fx artDart(DART_IX 순서), 범위 그림은 areaArt. 지망산개의 그물은 장식이고 판정은 비도 12자루다.
+U18/U03 1초식 검 이펙트의 진하기와 크기는 37_fx MAIN_FX 하나로 조절한다. 태극회류 진하기는 drawTaegeuk이다.
