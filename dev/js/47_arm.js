@@ -1,5 +1,5 @@
 /* ---------- 철방 (PLAN §3-11, 시안 S2_B5). 제작 칸 = SECT.d.arm.jobs[{p,g,w,until}], 강화는 바로 ---------- */
-const ARM_PART={w:1,a:10,c:20},ARM_FAIL_FROM=7,ARM_FAIL=.3,ARM_UP=.1,ARM_PITY=10;
+const ARM_PART={w:1,a:10,c:20},EN_PITY=.1,EN_CHIEF=.1,ARM_UP=.1,ARM_PITY=10;
 /* 일반제작은 철광석만, 특수제작은 현철을 더 넣어 중급 확률이 높다. 나오는 것은 둘 다 하급·중급 (사용자 12/31) */
 const ARM_KIND={n:{n:'일반제작',sec:7200,cost:{ore:20,silver:1500}},s:{n:'특수제작',sec:14400,cost:{ore:20,hy:3,silver:3000}},
   /* 명품제작: 신수레이드의 정수로 만들고 실패하지 않는다. g = 정해진 등급, open = 여는 철방 레벨 (사용자 12/31) */
@@ -9,8 +9,6 @@ const armOdds=(k,L=SECT.load().lv.arm|0,safe=(armData().bad|0)>=CRAFT_SAFE)=>cra
 const armKind=j=>j.k||(j.g>=2?'s':'n');
 const armData=(S=SECT.load())=>{const A=S.arm||(S.arm={jobs:[null,null,null],last:[null,null,null]});return A;};
 const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
-// 강화 개방 단계 확정 전까지 기존 제작·분해·판매만 허용한다.
-const ENH_ENABLED=false;
 const armCap=(L=SECT.load().lv.arm|0)=>L<1?0:Math.min(10,3+Math.floor((L-1)/4));
 const armSec=k=>Math.round(ARM_KIND[k].sec*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm',eldVal(1))*(chiefHas('arm','jeryeon')?.75:1));
 const MAT_SHORT={ore:'철광석',hy:'현철',jung:'신수의 정수'};
@@ -35,11 +33,14 @@ function armClaim(i,rnd=Math.random){const S=SECT.load(),A=armData(S),j=A.jobs[i
 function enhList(){const L=[];for(const q of DISC.load().list)for(const p of ['w','a','c']){const it=q.eqp&&q.eqp[p];if(it)L.push({it,q});}
   for(const it of bagOf().it)if(it.t==='eq')L.push({it,q:null});return L;}
 const enhFind=u=>enhList().find(x=>x.it.u===u)||null;
-const enhCost=it=>{const n=(it.en|0)+1;return{silver:500*n,ore:2*n};};
-/* 성공률: +7 부터 70%, 당주(근력) 실패 최대 −10%p */
-const enhRate=it=>(it.en|0)+1<ARM_FAIL_FROM?1:1-Math.max(0,ARM_FAIL-Math.min(1,dangEff('arm')/DANG_MAX)*.1);
-function enhBlock(u){if(!ENH_ENABLED)return'강화 잠김';const x=enhFind(u);if(!x||!(SECT.load().lv.arm|0))return'잠김';return(x.it.en|0)>=armCap()?'강화 상한':costBlock(enhCost(x.it));}
-function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=enhFind(u),rate=enhRate(x.it);costPay(enhCost(x.it));const ok=rnd()<rate;if(ok)x.it.en=(x.it.en|0)+1;
+const enhCost=it=>{const r=EN_T[it.en|0];return r?{ore:r[1],silver:r[2],hy:r[3],jung:r[4]}:null;},enhMax=it=>Math.min(armCap(),EN_CAP[it.g]);
+/* 성공률: 표 + 이 장비가 잇달아 실패한 횟수(it.ef)마다 10%p + 당주(근력) 최대 10%p */
+const enhRate=it=>{const r=EN_T[it.en|0];return r?Math.min(1,r[0]+EN_PITY*(it.ef|0)+Math.min(1,dangEff('arm')/DANG_MAX)*EN_CHIEF):0;};
+function enhBlock(u){const x=enhFind(u);if(!x||!(SECT.load().lv.arm|0))return'잠김';const n=x.it.en|0;return n>=EN_CAP[x.it.g]?EQ_GN[x.it.g]+' 최대 강화':n>=armCap()?'철방 Lv'+enhLv(n+1)+' 필요':costBlock(enhCost(x.it));}
+/* +n 까지 강화할 수 있는 철방 레벨 */
+const enhLv=n=>n<=3?1:1+(n-3)*4;
+/* 실패하면 재료만 사라진다. 단계와 장비는 그대로 */
+function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=enhFind(u),rate=enhRate(x.it);costPay(enhCost(x.it));const ok=rnd()<rate;if(ok){x.it.en=(x.it.en|0)+1;delete x.it.ef;}else x.it.ef=(x.it.ef|0)+1;
   SECT.save();DISC.save();lobbyInfo();return{ok,it:x.it};}
 
 /* ---------- 화면 ---------- */
@@ -65,20 +66,21 @@ function armMake(host,k){const cols=el_('div','armCols'),P_=el_('div'),R=el_('di
     else{const name=(j.k?ARM_KIND[j.k].n:EQ_GN[j.g])+' · '+armThing(j.p,j.w),done=SNOW()>=j.until,sm=el_('small',null,name+(done?' · 완료':' · '));if(!done)sm.append(tmEl('span',null,j.until,'남은 '));b.append(sm);
       if(done)r.append(b,btn_('svBtn red armGet','받기',()=>{const o=armClaim(i);if(!o)return;SND.sfx(o.fail?'sfx_hurt':'sfx_upgrade');if(o.fail)devToast('','제작 실패 · '+prodTxt(o.back)+' 돌려받음');else devToast('',(o.up?'높은 등급! ':'')+eqName(o.item)+' '+eqNum(o.item)+(o.to==='mail'?' · 행낭 가득, 우편':' 완성'));sectRender();}));}
     if(!b.parentNode)r.prepend(b);R.append(r);}}
-function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강화 상한 · 철방 Lv에 따라 +10까지 지금 +'+cap+' · +'+ARM_FAIL_FROM+'부터 실패 '+Math.round(ARM_FAIL*100)+'% (재료만 사라짐)'));
+function armEnh(P_){const L=enhList();P_.append(el_('p','sd','하급 +3 · 중급 +6 · 명품 +10까지, 지금 철방은 +'+armCap()+'까지 강화합니다.'));
   if(!L.length){P_.append(el_('p','sd','강화할 장비가 없습니다. [제작]에서 만듭니다.'));return;}
   if(!L.some(x=>x.it.u===armSel))armSel=L[0].it.u;
   const x=enhFind(armSel),it=x.it,box=el_('div','armRes');
-  if((it.en|0)>=cap)box.append(el_('b',null,eqName(it)),el_('small',null,eqEffText(it)+' · 강화 상한입니다'));
-  else{const nx={...it,en:(it.en|0)+1};box.append(el_('b',null,eqName(it)+' → +'+nx.en),el_('small',null,eqEffText(it)+' → '+eqNum(nx)),el_('small','armRate','성공률 '+Math.round(enhRate(it)*100)+'%'),costRows(enhCost(it)));}
-  const why=enhBlock(armSel),go=btn_('svBtn red armEnhGo',why||'강화',()=>{const o=enhDo(armSel);if(!o)return;SND.sfx(o.ok?'sfx_upgrade':'sfx_hurt');devToast('',o.ok?'강화 성공 · '+eqName(o.it):'강화 실패 · 재료가 사라졌습니다');sectRender();});go.disabled=!!why;
-  const cols=el_('div','armCols'),A_=el_('div'),Z=el_('div');cols.append(A_,Z);P_.append(cols);A_.append(box,go);Z.append(el_('div','sh','장비 고르기'));const g=el_('div','armList');
+  const why=enhBlock(armSel);if((it.en|0)>=enhMax(it))box.append(el_('b',null,eqName(it)),el_('small',null,eqEffText(it)+' · '+((it.en|0)>=EN_CAP[it.g]?EQ_GN[it.g]+' 장비의 최대 강화입니다':'철방 레벨을 올리면 더 강화할 수 있습니다')));
+  else{const nx={...it,en:(it.en|0)+1};box.append(el_('b',null,eqName(it)+' → +'+nx.en),el_('small',null,eqEffText(it)+' → '+eqNum(nx)),el_('small','armRate','성공률 '+Math.round(enhRate(it)*100)+'%'+(it.ef?' · 실패 '+it.ef+'번으로 +'+Math.round(EN_PITY*it.ef*100)+'%p':'')),costRows(enhCost(it)),el_('small',null,'실패하면 재료만 사라지고, 다음 성공률이 '+EN_PITY*100+'%p 오릅니다.'));}
+  const go=btn_('svBtn red armEnhGo',why||'강화',()=>{const o=enhDo(armSel);if(!o)return;SND.sfx(o.ok?'sfx_upgrade':'sfx_hurt');devToast('',o.ok?'강화 성공 · '+eqName(o.it):'강화 실패 · 다음 성공률 '+Math.round(enhRate(o.it)*100)+'%');sectRender();});go.disabled=!!why;
+  const cols=el_('div','armCols'),A_=el_('div'),Z=el_('div');cols.append(A_,Z);P_.append(cols);A_.append(box,go);
+  if(GH_DEV)A_.append(btn_('svBtn','테스트 · 강화 재료 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;store.set('gh-gold',String(ACC.gold+150000));SECT.save();lobbyInfo();sectRender();}));Z.append(el_('div','sh','장비 고르기'));const g=el_('div','armList');
   for(const y of L){const b=btn_('asgCand'+(y.it.u===armSel?' on':''),null,()=>{armSel=y.it.u;SND.sfx('sfx_click');sectRender();});b.dataset.u=y.it.u;b.setAttribute('aria-pressed',String(y.it.u===armSel));
     const tx=el_('span','tx');tx.append(el_('b',null,eqName(y.it)),el_('small',null,y.q?y.q.n+' 장착':'행낭'));b.append(itImg(itIcon(y.it)),tx);g.append(b);}
   Z.append(g);}
 function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK_TXT.arm));if(!lv)return;
-  P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)+(bagOf().mat.jung?' · 신수의 정수 '+fmt(bagOf().mat.jung):'')));
-  if(buildingView.arm==='enh'&&ENH_ENABLED)armEnh(P_);else armMake(P_,armK);
-  P_.append(el_('p','sd','제련기재 당주는 제작 시간 −25%, 신공귀장 당주는 중급 확률 +10%p입니다. 당주의 근력은 강화 실패를 줄입니다.'));}
+  P_.append(el_('p','bdStat','강화 상한 +'+armCap()+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)+(bagOf().mat.jung?' · 신수의 정수 '+fmt(bagOf().mat.jung):'')));
+  if(buildingView.arm==='enh')armEnh(P_);else armMake(P_,armK);
+  P_.append(el_('p','sd','제련기재 당주는 제작 시간 −25%, 신공귀장 당주는 중급 확률 +10%p입니다. 당주의 근력은 강화 성공률을 최대 10%p 올립니다.'));}
 /* 행낭 설명 창 › [강화(철방으로)] */
-function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}
+function armGo(u){armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

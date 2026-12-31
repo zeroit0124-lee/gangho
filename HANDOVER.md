@@ -181,3 +181,4 @@ U17 임무 보상은 48_quest msClaim에서만 준다(M.rdy = 이뤘지만 안 �
 U16 상점은 53_shop SHOP 표 한 곳(구매 기록 S.shop.b, 코인 S.coin). U17 명인록은 54_rank이고 테스트 서버에서만 옛 20_net 화면을 대신한다. 운영에 올릴 때는 계정 확인을 바꾼 SQL이 따로 필요하다. 다음은 천마레이드(신승·검황·천마·혈마·독마, 무공 5개씩, 직접 조종, 비무대).
 U16 천마레이드는 55_cheonma 한 파일(표 CM·CM_F, 무공 CM_A, 모양 cmZ)이고, 전투 파일에는 G.cm 일 때의 연결만 있다. 판이 시작되면 G.cm 이 있고 newGame 이 지운다. 결과는 showOver→cmEnd 로 갈라져 전투 점수·일일 임무·숙련과 섞이지 않는다. 저장은 S.cm(day·n·foe·last·open·st·first·beat).
 U16 상태이상은 56_status 한 파일: 표 ST, 약 ST_CURE, 거는 적 ST_FOE·등급 확률 ST_GRADE. 걸기 stAdd, 매 걸음 stTick, 상태는 P.st. 새 적이나 무공은 stAdd(종류)만 부른다. 천마레이드 무공은 모양에 st 를 적는다. 옛 보스 장판의 1초 둔화(P.slowLeft)는 1등급에서도 그대로다.
+U15 강화 표는 45_bag EN_T 한 곳(성공률·재료), 등급 한계 EN_CAP. 규칙은 47_arm enhRate·enhBlock·enhDo. 실패 횟수는 장비의 it.ef 이고 성공하면 지운다. ENH_ENABLED 는 없앴다.

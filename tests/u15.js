@@ -5,7 +5,7 @@
   if(!t.armStart(p,'n','sword',0))throw Error('craft '+p);
   t.armData().jobs[0].until=1;
   const o=t.armClaim(0),item=bag.it.find(i=>i.p===p);
-  if(o.item.p!==p||t.armClaim(0)||t.enhDo(item.u)||item.en)throw Error('enh');
+  if(o.item.p!==p||t.armClaim(0)||item.en)throw Error('enh');
   if(!(p==='c'?t.eqSell(item.u):t.eqDismantle(item.u)))throw Error('salvage');
  }
 }

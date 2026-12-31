@@ -4,7 +4,7 @@
  const tabs=()=>[...root.querySelectorAll('.mbTabs button')];
  const expected={
   main:'건설/임명',train:'수련/돌파/폐관',lib:'연구/강화',
-  elix:'치료/제약/영단',arm:'제작/강화 잠김',elder:'전수/벌모세수',quest:'',inn:'모집/정원',bank:''
+  elix:'치료/제약/영단',arm:'제작/강화',elder:'전수/벌모세수',quest:'',inn:'모집/정원',bank:''
  };
  for(const [key,labels] of Object.entries(expected)){
    t.uiTest(key);
