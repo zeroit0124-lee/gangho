@@ -139,11 +139,16 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
   else{cardApply({t:'fb'});text(P.x,P.y-40,FALLBACK.name,'#a6edc9',1.2);}}
 
 /* 공격 발동 */
-function csUpdate(dt){const L=P.ld,B=L.baseS;
+function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
       if(B.def.basic==='slash')swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
       P.cd=iv;}}
-  if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
+  if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){
+    if(S.def.on){   // 켜졌다 쉬는 초식: 사거리에 적이 있을 때 켜지고, 끝난 뒤부터 쉰다
+      if(S.on>0){S.on-=dt;S.k-=dt;if(S.k<=0){CSF[S.id](S);S.k+=S.def.tick;}if(S.on<=0)S.t=S.def.cd*S.m.cd*cdMul();}
+      else{S.t-=dt;if(S.t<=0&&nearest(110*RS*S.m.area)){S.on=S.def.on;S.k=0;SND.sfx('sfx_sword_spin',{vol:.5});}}
+      continue;}
+    S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
 
 /* ---------- 판 끝 성장: 장문인·호법으로 세운 제자만 경험치·숙련 (기본 호법은 협객 경험치만) ---------- */
 function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,rlmOf(q)>=3?e.aura:null,o.sim?e.si:null,e.mv];

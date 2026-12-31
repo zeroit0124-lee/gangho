@@ -130,12 +130,18 @@ const BASIC={slash:['sj','ny','moon','tjh','dwg','syg'],thrust:['yus','mh','nj']
 const BASIC_DMG={slash:45,thrust:39,throw:20},BASIC_GRADE=[1,1.15,1.3];
 /* 베기 범위: 기본 사거리 배율과 좌우 반각. 세 번째 원형 베기도 같은 반경이다 (사용자 12/31) */
 const SLASH={reach:1.3,half:Math.PI/3};
+/* 찌르기 1초식: 끝이 뾰족한 삼각형. len = 길이(기획px, 베기 약 169보다 김), w = 손 쪽 반폭, hits = [늦게 나가는 초, 벌어진 각도, 피해 배율] (사용자 12/31) */
+const THRUST={yus:{len:260,w:38,hits:[[0,0,1]],d:'길고 큰 일격으로 꿰뚫으며 앞으로 파고든다'},
+  nj:{len:240,w:32,hits:[[0,-.06,.55],[.11,.06,.55]],d:'번개처럼 두 번 이어 찌른다'},
+  mh:{len:220,w:27,hits:[[0,0,.45],[0,-.38,.35],[0,.38,.35]],d:'세 갈래로 벌려 찌른다'},tsap:{len:240,w:34}};
+/* 켜졌다 쉬는 초식 {초식: {on 지속, tick 타격 간격, cd 끝난 뒤 쉬는 초, dmg}} */
+const PULSE={syg3:{on:3,tick:.25,cd:5,dmg:10}};
 const BASIC_TXT={slash:'전방을 부채꼴로 벤다',thrust:'이동 방향으로 길게 찌른다',throw:'가장 가까운 적에게 암기를 던진다'};
 /* 예전 1초식의 특수 효과를 맡은 2·3초식 {초식: [원래 효과, 설명]}. 매화산개는 이미 원형 꽃잎이라 그대로 쓴다 */
 const MOVED={
   leaf:['ny','벨 때마다 잎사귀 검기가 여러 갈래로 날아간다'],moon3:['moon','달빛 검기가 적 위로 내리꽂힌다'],
   tjh3:['tjh','검 여덟 자루의 검진이 주위를 돌며 연속으로 벤다'],dwg2:['dwg','앞으로 꿰뚫는 큰 검기를 날린다 (5초)'],
-  syg3:['syg','검기가 내 주위를 쉬지 않고 돈다'],
+  syg3:['syg','적이 다가오면 3초 동안 검기가 내 주위를 돌고 5초 쉰다'],
   nj2:['nj','번개 검기가 적 사이를 튀며 연쇄 피해를 준다'],yb2:['yb','던진 비도가 다음 적에게 튕긴다'],
   shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],
   mist3:['mist','지나간 자리에 독안개를 남긴다'],tlm3:['tlm','사방 12방향으로 비도를 뿌린다 (3초)']};
@@ -208,12 +214,12 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   }
   for(const [id,[from,d]] of Object.entries(MOVED)){
     const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];
-    Object.assign(CS_DEF[id],{role:['ny','yb'].includes(from)?'mod':'atk',impl:from==='yb'?'passive':impl,pf,mot,rh,dmg:from==='syg'?6:dmg,cd:({syg:.25,tlm:3})[from]||cd,lv3,fx:from});MUG[id].d=d;
+    Object.assign(CS_DEF[id],{role:['ny','yb'].includes(from)?'mod':'atk',impl:from==='yb'?'passive':impl,pf,mot,rh,dmg,cd:({tlm:3})[from]||cd,lv3,fx:from},PULSE[id]);MUG[id].d=d;
   }
   for(const kind in BASIC)for(const id of BASIC[kind]){
     const d=CS_DEF[id];
     Object.assign(d,{role:'main',impl:'base',basic:kind,pf:null,mot:kind,rh:0,cd:0,dmg:+(BASIC_DMG[kind]*BASIC_GRADE[d.gr]).toFixed(1),lv3:kind==='throw'?'cnt':'area'});
-    MUG[id].d=BASIC_TXT[kind]+(id==='yus'?'. 찌르며 앞으로 파고든다':'');
+    MUG[id].d=THRUST[id]?.d||BASIC_TXT[kind];
   }
   for(const [nature,{ids}] of Object.entries(NATURES)){
     for(const id of ids)CS_DEF[id].nature=nature;
