@@ -32,6 +32,11 @@ RULES = r"""o=>{
  D.pos.head=D.list[1].id;const h0=pyoGold('near',[q]);D.list[1].tal2=['gyeongse'];ok(pyoGold('near',[q])>h0,'gyeongse');D.pos.head=null;
  const n=Math.round(1000*lvv('quest','rew',15)*1.3*(1+missionEff([q,D.list[2]])));q.personality='인덕';D.list[2].personality='인덕';ok(pyoGold('near',[q,D.list[2]])===n,'reward unchanged');
  S.pyo[0].until=1;S.qb.run[0].until=1;const out=svCollect();ok(out.pyo===1&&out.quest===1,'collect all');ok(svCanResend(),'resend available');
+ // 협행 카드는 3장, 자동 배치·파견은 협행부터 채우고 남은 칸에 호위를 보낸다. 칸이나 제자가 없으면 아무것도 하지 않는다
+ {const keep=JSON.stringify([S.pyo,S.qb,S.pyoLast,S.lv.quest]);S.pyo=[];S.qb.run=[];S.qb.at=0;qbRefresh(S,SNOW());ok(S.qb.cards.length===3,'three cards');S.qb.cards.push({id:1,k:'bandit'});qbRefresh(S,SNOW());ok(S.qb.cards.length===3,'old board trimmed');
+  S.qb.cards=[{id:801,k:'bandit'},{id:802,k:'bandit'}];const n=free().length,o=missionSendAll(),used=[...S.qb.run,...S.pyo].flatMap(r=>r.qs);
+  ok(o.quest===Math.min(2,n)&&o.quest+o.pyo===Math.min(3,n)&&new Set(used).size===used.length,'send all '+JSON.stringify([n,o]));const z=missionSendAll();ok(!z.quest&&!z.pyo,'nothing left');
+  [S.pyo,S.qb,S.pyoLast,S.lv.quest]=JSON.parse(keep);}
  S.qb.cards=[];ok(svResend()>=1&&S.pyo.length>=1,'resend escort');
 }"""
 
@@ -73,7 +78,8 @@ def main():
             assert page.locator("#svBody").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
             card = page.locator("#svBody .pyoCard").first
             card.scroll_into_view_if_needed()
-            card.locator(".missionAuto").click()
+            card.locator(".missionTeam button").first.click()
+            page.locator(".asgSheet .asgCand").first.click()
             assert "성공 100%" in card.inner_text()
             page.screenshot(path=f"/tmp/escort-{size[0]}.png")
             card.locator(".pyoGo").click()

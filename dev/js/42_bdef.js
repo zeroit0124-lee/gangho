@@ -170,12 +170,12 @@ function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList(
 /* ---------- 협의당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 const QB_DEF={bandit:{n:'산적 소탕',dur:1800,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,need:8,gold:[1500,3500],fail:.15,w:30},
   cult:{n:'마교 잠입',dur:28800,need:15,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,need:20,gold:[6000,10000],fail:.3,w:10,min:10}};
-const QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
+const QB_CARDS=3,QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
 const qbData=(S=SECT.load())=>S.qb||(S.qb={at:0,seq:0,cards:[],run:[],back:[],lastN:1});
-/* 게시판 갱신: 시각 구간이 바뀌면 새 카드 4장. 바꿨으면 true */
-function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.at&&qbWin(B.at)===qbWin(now))return false;
+/* 게시판 갱신: 시각 구간이 바뀌면 새 카드 3장. 바꿨으면 true */
+function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.cards.length>QB_CARDS)B.cards.length=QB_CARDS;if(B.at&&qbWin(B.at)===qbWin(now))return false;
   const eye=roleTalent('quest','cheonri'),pool=Object.entries(QB_DEF).filter(([,d])=>L>=(d.min||1)).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
-  B.cards=[0,1,2,3].map(()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
+  B.cards=Array.from({length:QB_CARDS},()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
 const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
 const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':q.post;
@@ -205,11 +205,11 @@ function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.in
   if(ok&&d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}out.msg+=' · 경험치 +'+fmt(xgain(xp));
   if(ok)S.fame=(S.fame|0)+3;B.run.splice(i,1);B.back=[...run.qs,...B.back.filter(id=>!run.qs.includes(id))].slice(0,12);SECT.save();DISC.save();return out;}
-/* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·일꾼은 보내지 않는다 */
-function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D=DISC.load();if(sl.used>=sl.run)break;
+/* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게(spread 면 남은 칸에 고르게 나눔). 장문인·호법·일꾼은 보내지 않는다 */
+function qbAutoSend(spread){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D=DISC.load();if(sl.used>=sl.run)break;
     const back=q=>{const i=B.back.indexOf(q.id);return i<0?99:i;};
     const av=D.list.filter(q=>!qbCan(q)).sort((a,b)=>back(a)-back(b)||b.lv-a.lv||jl(b).sb-jl(a).sb);
-    const size=Math.min(sl.team,B.lastN||1,av.length);if(!size)break;let best=null;
+    const size=Math.min(sl.team,spread?Math.ceil(av.length/(sl.run-sl.used)):B.lastN||1,av.length);if(!size)break;let best=null;
     for(const c of B.cards){const need=QB_DEF[c.k].need,team=av.slice(0,size);if(!team.some(q=>q.lv>=need)){const x=av.find(q=>q.lv>=need);if(!x)continue;team[size-1]=x;}
       const f=qbFail(c.k,team);if(!best||f<best.f)best={f,c,team};}
     if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}

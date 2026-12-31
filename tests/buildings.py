@@ -51,7 +51,7 @@ def check(browser,url,size):
         assert card.locator('.qbGo').is_disabled()
         card.locator('.missionTeam button').first.click()
         page.locator('.asgSheet .asgCand').first.click()
-        card.locator('.missionAuto').click()
+        assert card.locator('.missionTeam button').count()==4 and card.locator('.missionTeam button').last.inner_text()=='출발' and page.locator('#svBody .missionAuto').count()==1
         assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
         card.locator('.qbGo').click()
     # Additional building controls

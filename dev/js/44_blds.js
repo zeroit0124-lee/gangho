@@ -75,11 +75,24 @@ function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd
   P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 다른 직책과 겸할 수 있고, 수련 중에도 출전할 수 있습니다.'));}
 /* 잠긴 칸 (구간에서 열림) */
 const lockSlot=(label,t)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,t));return d;};
-/* 협의당: 진행 칸 + 게시판 4장 (PLAN §3-7) */
+/* 자동 배치·파견: 빈 진행 칸을 협행부터 채우고, 남으면 갈 수 있는 가장 긴 호위를 보낸다. 인원은 남은 칸에 고르게 나눈다 */
+function missionSendAll(){
+  const quest=qbAutoSend(true);let pyo=0;
+  for(;;){
+    const sl=pyoSlots(),left=sl.run-sl.used;if(left<1)break;
+    const all=DISC.load().list.filter(q=>!qbCan(q)).length,k=Object.keys(PYO_DEF).reverse().find(k=>missionTeam('pyo',k).length);
+    if(!k||!pyoStart(k,missionTeam('pyo',k).slice(0,Math.max(1,Math.ceil(all/left)))))break;pyo++;
+  }
+  return{quest,pyo};
+}
+/* 협의당: 자동 배치·파견 + 진행 칸 + 게시판 3장 (PLAN §3-7) */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
 const qbRange=(a,m)=>{const x=Math.round(a[0]*m),y=Math.round(a[1]*m);return x===y?fmt(x):fmt(x)+'~'+fmt(y);};
 function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.append(el_('p','sd','협행은 실패할 수 있지만 특별한 보상이 있고, 호위는 실패 없이 은자를 받습니다.'));if(!lv)return;
   const B=qbData(),sl=qbSlots(),now=SNOW(),done=(name,sub,btn)=>{const r=el_('div','srow'),b=el_('b',null,name+' ');b.append(sub);r.append(b);if(btn)r.append(btn);P_.append(r);};
+  const all=btn_('svBtn red missionAuto','⚡ 자동 배치 · 파견',()=>{sectTick();const o=missionSendAll(),t=[['협행',o.quest],['호위',o.pyo]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'팀').join(' · ');
+    SND.sfx('sfx_click');devToast('',t?t+' 출발':'보낼 수 있는 임무나 제자가 없습니다');sectRender();lobbyInfo();});
+  all.disabled=sl.used>=sl.run;P_.prepend(all);
   P_.append(el_('div','sh','진행 중 '+sl.used+' / '+sl.run));
   for(const r of B.run){const names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),end=now>=r.until;
     const sub=end?el_('small',null,'귀환! '+names):el_('small',null,names+' · 실패 '+Math.round(r.fail*100)+'% · ');if(!end)sub.append(tmEl('span',null,r.until,'남은 '));
@@ -95,7 +108,7 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
     missionControls(row,'quest',c.k,c.id);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
   P_.append(el_('p','sd','보낸 제자 중 신법이 가장 높은 사람이 협행 시간을 줄이고 호위 은자를 늘립니다. 인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));escortCards(P_);}
-// 자동 배치는 후보만 고른다. 실제 파견은 출발 단추에서 기존 검사를 다시 통과해야 한다.
+// 보낼 후보를 고른다. 실제 파견은 pyoStart·qbStart 의 검사를 다시 통과해야 한다.
 function missionTeam(kind,k){
   const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
   const list=DISC.load().list.filter(q=>!(escort?pyoWhy(q,k):qbCan(q)));
@@ -106,14 +119,9 @@ function missionTeam(kind,k){
 // 카드 안에서 편성을 미리 보고 출발할 때만 기존 파견 함수에 넘긴다.
 function missionControls(row,kind,k,cid){
   const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots(),def=(escort?PYO_DEF:QB_DEF)[k];
-  const team=el_('div','missionTeam'),summary=el_('small','qbSum'),actions=el_('div','asgBtns');
+  const team=el_('div','missionTeam'),summary=el_('small','qbSum');
   const why=q=>escort?pyoWhy(q,k):qbCan(q);
   let ids=[];
-  const auto=btn_('svBtn missionAuto','자동 배치',()=>{
-    const next=missionTeam(kind,k);
-    if(!next.length)return devToast('','조건에 맞는 대기 제자가 없습니다');
-    ids=next;paint();
-  });
   const go=btn_('svBtn red qbGo'+(escort?' pyoGo':''),'출발',()=>{
     const party=ids.filter(id=>id!=null);if(!(escort?pyoStart(k,party):qbStart(cid,party)))return devToast('','배치와 임무 조건을 확인하세요');
     SND.sfx('sfx_click');devToast('',def.n+' 출발');sectRender();lobbyInfo();
@@ -138,13 +146,15 @@ function missionControls(row,kind,k,cid){
       const q=tsFind(ids[i]),slot=btn_('svBtn',q?q.n+' Lv'+q.lv:'＋ 제자',()=>choose(i));
       slot.disabled=sl.used>=sl.run;team.append(slot);
     }
+    for(let i=sl.team;i<3;i++){const b=btn_('svBtn','🔒 Lv'+seatLv('quest','team',i));b.disabled=true;team.append(b);}
+    team.append(go);
     const qs=ids.map(tsFind).filter(Boolean);
-    auto.disabled=sl.used>=sl.run;
-    go.disabled=auto.disabled||!qs.length||qs.some(why)||!qs.some(q=>q.lv>=def.need);
-    summary.textContent=auto.disabled?'진행 칸이 가득 찼습니다':!qs.length?'제자를 선택하세요':escort?
+    const full=sl.used>=sl.run;
+    go.disabled=full||!qs.length||qs.some(why)||!qs.some(q=>q.lv>=def.need);
+    summary.textContent=full?'진행 칸이 가득 찼습니다':!qs.length?'제자를 선택하세요':escort?
       '은자 '+fmt(pyoGold(k,qs))+' · 성공 100%':durTxt(qbDur(k,qs))+' · 성공 '+Math.round(100*(1-qbFail(k,qs)))+'%';
   }
-  actions.append(auto,go);row.append(team,summary,actions);paint();
+  row.append(team,summary);paint();
 }
 
 // 협행은 게시판에 같은 임무가 남아 있을 때만 동일 제자로 다시 보낸다.

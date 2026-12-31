@@ -168,3 +168,5 @@ U06/U10 Claude bee18f0 2026-12-31 초빙관·제자원을 객잔으로 통합 de
 U06/U10 Claude 완료. 테스트 서버 반영.
 U06/U08/U13/U14 Claude 1082d9a 2026-12-31 정원 20명 인원 개편 dev/js 32·42·43·44·46·47·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U06/U08/U13/U14 Claude 완료. 테스트 서버 반영.
+U14 Claude 6528821 2026-12-31 협행 화면 배치 조정 dev/js 42·44, dev/index.html, tests 및 문서. 열린 PR 없음.
+U14 Claude 완료. 테스트 서버 반영은 사용자 승인 대기.
