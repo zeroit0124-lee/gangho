@@ -71,9 +71,9 @@ def check(browser,url,size):
       S.qb.cards=[{id:1,k:'bandit'},{id:2,k:'near'}];S.qb.run=[];S.pyo=[];ok(caveStart(d.id,8)&&headBlock(d)==='폐관수련 중'&&guardBlock('hwasan',d)==='폐관수련 중','cave');ok(qbStart(1,[e.id])&&headBlock(e)==='협행 중'&&!DISC.setGuard('hwasan',e),'quest');
       ok(pyoStart('near',[D.list[5].id])&&headBlock(D.list[5])==='호위 중','escort');D.procedures=[{kind:'calm',doc:D.list[6].id,patient:D.list[7].id,until:9e15}];ok(headBlock(D.list[6])==='시술 중'&&guardBlock('hwasan',D.list[7])==='시술 중','treatment');
       // 장로 역할과 보너스
-      D.procedures=[];S.qb.run=[];S.pyo=[];S.cave2=[];D.pos={head:null,elder:[]};S.elder=[null,null,null];const [p,q,r]=D.list;p.jl.ng=18;q.jl.os=18;r.jl.sb=18;p.eld=q.eld=r.eld=0;const m0=prodMul('bank'),a0=armSec(1),b0=brewSec(),g0=qbMul(),f0=qbFail('bounty',[D.list[8]]);
+      D.procedures=[];S.qb.run=[];S.pyo=[];S.cave2=[];D.pos={head:null,elder:[]};S.elder=[null,null,null];const [p,q,r]=D.list;p.jl.ng=18;q.jl.os=18;r.jl.sb=18;p.eld=q.eld=r.eld=0;const m0=prodMul('bank'),a0=armSec('n'),b0=brewSec(),g0=qbMul(),f0=qbFail('bounty',[D.list[8]]);
       ok([1,9,10,20,30].map(l=>slotsOf('elder','seat',l)).join()==='1,1,2,3,3','seats');[p,q,r].forEach((x,i)=>ok(asgSet({t:'elder',b:'elder',i},x.id),'elder '+i));
-      near(eldVal(0),.114,'grand');near(elderFx().take,.076,'take');p.tal2=['veteran'];near(elderFx().out,.134,'veteran');near(prodMul('bank')-m0,.114,'inner');near(prodMul('train'),1,'only estate');ok(armSec(1)<a0&&brewSec()<b0&&Math.abs(b0/brewSec()-1.114)<.01,'craft');near(qbMul()/g0,1.114,'outer');near(f0-qbFail('bounty',[D.list[8]]),.057,'fail');
+      near(eldVal(0),.114,'grand');near(elderFx().take,.076,'take');p.tal2=['veteran'];near(elderFx().out,.134,'veteran');near(prodMul('bank')-m0,.114,'inner');near(prodMul('train'),1,'only estate');ok(armSec('n')<a0&&brewSec()<b0&&Math.abs(b0/brewSec()-1.114)<.01,'craft');near(qbMul()/g0,1.114,'outer');near(f0-qbFail('bounty',[D.list[8]]),.057,'fail');
       S.lv.elder=1;near(eldVal(1),0,'closed inner');near(eldVal(0),.002+.054+.02,'level 1');S.lv.elder=30;
       S.elder=[null,null,null];ok(asgAuto([1,0,2].map(i=>({t:'elder',b:'elder',i})))===3&&S.elder.join()===[p,q,r].map(x=>x.id).join(),'auto fits role');
       SECT.save();DISC.save();mainTab='staff';sectSel='main';sectRender();}""")

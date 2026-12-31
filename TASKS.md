@@ -180,3 +180,5 @@ U02/U06 Claude e9b3b0d 2026-12-31 문파 맵 배치 dev/js/43, dev/index.html, d
 U02/U06 Claude 완료. 테스트 서버 반영.
 U09 Claude 3526cc1 2026-12-31 의약당 제약·영단 개편, 철방 명칭 dev/js 42·43·45·46·47_arm·48·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U09 Claude 완료. 테스트 서버 반영.
+U15 Claude 0f2bdd6 2026-12-31 철방 일반·특수 제작 dev/js 42·43·45·47_arm·99, dev/index.html, tests 및 문서. 열린 PR 없음.
+U15 Claude 완료. 테스트 서버 반영.

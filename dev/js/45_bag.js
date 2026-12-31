@@ -11,7 +11,7 @@ const CSM={hoebok:{n:'금창약',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},dae
 const EQ_GN=['일반','정련','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 const EQ_BASE={w:[.05,.10,.18,.30],a:[.03,.06,.09,.13],c:[.03,.05,.08,.12]},EQ_STEP={w:.015,a:.005,c:.005};
-/* 제작 재료 (PLAN §3-11). hy = 현철. 분해·팔기 값도 여기서 계산 */
+/* 등급별 기준값. 분해·팔기 값만 여기서 계산하고, 제작 비용은 47_arm ARM_KIND */
 const EQ_CRAFT=[{ore:10,silver:500},{ore:30,silver:3000},{ore:80,silver:15000,hy:2},{hy:30,silver:50000}];
 const eqVal=it=>EQ_BASE[it.p][it.g]+EQ_STEP[it.p]*(it.en|0);
 const eqName=it=>EQ_GN[it.g]+' '+(it.p==='w'?EQ_WN[it.w]||'검':it.p==='a'?'호신갑':'옥패')+(it.en?' +'+it.en:'');
@@ -67,9 +67,9 @@ function eqwCheck(){const S=SECT.load();if(eqwFor===S)return 0;const D=DISC.load
   const have=new Set([...bagOf(S).it,...D.list.flatMap(eqpList),...mailList(S).filter(m=>!m.got).map(m=>m.r.item).filter(Boolean)].map(i=>i.u));
   for(const [id,e] of Object.entries(S.eqw||{})){if(D.list.some(q=>q.id===+id&&q.n===e.n))continue;for(const it of e.it)if(!have.has(it.u)){bagGive(it);back++;}}
   eqwFor=S;SECT.save();if(back)devToast('','주인 없는 장비 '+back+'개를 돌려받았습니다');return back;}
-/* 분해: 제작 철광석 30% + 강화에 쓴 철광석 50%(신병은 현철 30%). 팔기: 제작 은자 20% + 강화 은자 20% */
+/* 분해: 제작 철광석 30% + 강화에 쓴 철광석 50%(신병은 현철 3 = 특수제작 10의 30%). 팔기: 제작 은자 20% + 강화 은자 20% */
 const enCost=n=>{let s=0;for(let i=1;i<=(n|0);i++)s+=i;return{silver:500*s,ore:2*s};};
-const eqScrap=it=>{const c=EQ_CRAFT[it.g],e=enCost(it.en);return{ore:Math.floor((c.ore||0)*.3+e.ore*.5),hy:it.g===3?Math.floor(c.hy*.3):0};};
+const eqScrap=it=>{const c=EQ_CRAFT[it.g],e=enCost(it.en);return{ore:Math.floor((c.ore||0)*.3+e.ore*.5),hy:it.g===3?3:0};};
 const eqPrice=it=>Math.floor((EQ_CRAFT[it.g].silver+enCost(it.en).silver)*.2);
 function eqDismantle(u){const it=bagGet(u);if(!it||it.t!=='eq')return null;const r=eqScrap(it),B=bagOf();bagDrop(u);B.mat.ore+=r.ore;B.mat.hy+=r.hy;SECT.save();return r;}
 function eqSell(u){const it=bagGet(u);if(!it||it.t!=='eq')return 0;const g=eqPrice(it);bagDrop(u);store.set('gh-gold',String(ACC.gold+g));rlGold('bag',g);SECT.save();lobbyInfo();return g;}

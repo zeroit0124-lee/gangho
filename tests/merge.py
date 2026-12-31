@@ -62,6 +62,16 @@ RULES=r"""()=>{
   const o=JSON.parse(JSON.stringify(S));o.lv.inn=4;o.lv.dorm=11;o.capMin=16;o.free=2;o.dang={inn:a.id};o.ups=[{k:'dorm',to:12,until:9e15},{k:'inn',to:5,until:9e15},{k:'train',to:9,until:9e15}];
   sectDefaults(o);ok(o.lv.inn===12&&o.lv.dorm===undefined&&o.ups.length===1&&o.capMin===16&&o.free===2&&o.dang.inn===a.id&&o.b.inn===2,'old inn save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'inn once');
   const v={b:{main:2,inn:1,dorm:2,lib:0,train:1,bank:0,quest:0},cash:0,up:{k:'dorm',until:9e15},t:SNOW()};sectMig3(v);ok(v.lv.inn===20&&!v.ups.length&&v.ver===3&&Math.max(dormCap(v.lv.inn),v.capMin)>=16,'first version save '+JSON.stringify(v.lv));SECT.save();}
+ // 철방: 일반제작(일반·정련)과 특수제작(명품·신병), 영단과 같은 확률, 신병 10회 확정, 옛 저장
+ {const B=bagOf(S).mat,A=armData(S),set=(o,h,g)=>{B.ore=o;B.hy=h;store.set('gh-gold',String(g));},fin=r=>{A.jobs[0].until=1;return armClaim(0,()=>r).item.g;};S.dang={};A.jobs=[null,null,null];A.miss=0;
+  ok([1,9,10,20,30].map(l=>{return armHi(l)===danMid(false,l)?armHi(l):'x';}).join()==='0,0,0.1,0.2,0.3','same odds');
+  S.lv.arm=9;set(100,20,99999);ok(armBlock('w','s')==='철방 Lv10 필요'&&!armStart('w','s','sword')&&armStart('w','n','sword')&&B.ore===80&&ACC.gold===98499&&B.hy===20&&fin(0)===0,'normal');
+  S.lv.arm=30;ok(armStart('a','s',null,0)&&B.ore===0&&B.hy===10&&ACC.gold===83499&&armSec('s')<43200&&armClaim(0)===null&&fin(.29)===3&&A.miss===0,'special up');
+  set(9999,999,9999999);const g=[];for(let i=0;i<11;i++){ok(armStart('w','s','dagger',0),'start');g.push(fin(.99));}ok(g.join('')==='22222222232'&&A.miss===1,'pity '+g);
+  ok(armStart('w','n','sword',0)&&fin(.29)===1&&A.miss===1&&armStart('w','n','sword',0)&&fin(.3)===0,'normal odds');
+  for(let x=0;x<4;x++){A.jobs[0]={p:'w',g:x,w:'sword',until:1};ok(armClaim(0,()=>0).item.g===x&&A.miss===1,'old job '+x);}
+  ok(armKind({g:0})==='n'&&armKind({g:3})==='s'&&armKind({k:'s'})==='s'&&eqScrap({t:'eq',g:3,en:0}).hy===3,'old last and scrap');
+  const n=eqPrice({g:3,en:0});ok(n<=15000&&eqPrice({g:1,en:0})<1500,'no resale profit');bagOf(S).it=[];A.miss=0;A.last=[null,null,null];S.lv.arm=30;}
  S.cave2=[];S.trn=[null,null,null,null,null];for(const q of D.list)q.post=null;S.lv.arm=0;S.lv.elix=0;SECT.save();DISC.save();}"""
 
 def check(browser,url,size):
