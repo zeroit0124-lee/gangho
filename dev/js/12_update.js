@@ -67,7 +67,7 @@ function update(dt,rdt){
   const pd=20*atkMul()*P.ddm;let j=0;
   for(const p of G.proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;let alive=p.life>0;
     if(alive&&p.pierce<=1&&WM.m){for(const o of nearObs(p.x,p.y,90,_no)){if(o.r&&(p.x-o.x)**2+(p.y-o.y)**2<(o.r*0.85)**2){alive=false;for(let q=0;q<4;q++)part(p.x,p.y,rand(-70,70),rand(-70,70),0.25,'#d8d0c0',2);break;}}}
-    if(alive){query(p.x,p.y,10,tmp);for(const e of tmp){if(e.dead||p.hits.indexOf(e.id)>=0)continue;const dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.r+7)*(e.r+7)){if(p.volley&&!p.volley.hit){p.volley.hit=true;mainArtHit();}
+    if(alive){query(p.x,p.y,10,tmp);for(const e of tmp){if(e.dead||p.hits.indexOf(e.id)>=0)continue;const dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.r+7)*(e.r+7)){if(p.volley&&!p.volley.hit){p.volley.hit=true;weaponHit();}
       damage(e,p.dmg!=null?p.dmg:pd*(p.m||1),p.vx,p.vy,60,false,false,!!p.m,p.src||null);if(!p.fs){const d0=ET[e.t];if(!p.src&&!d0.boss&&!(e.scd>0)){e.stun=Math.max(e.stun||0,d0.elite?0.08:0.2);e.scd=0.6;}if(P.poison&&!(p.src&&p.src.nofx)){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;}}p.hits.push(e.id);part(p.x,p.y,rand(-60,60),rand(-60,60),0.25,'#dfe7f0',2);if(--p.pierce<=0){if(p.bounce>0){let t=null,bd=320*320;for(const o of G.enemies){if(o.dead||p.hits.indexOf(o.id)>=0)continue;const dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;t=o;}}if(t){p.bounce--;p.pierce=1;p.a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(p.a)*470;p.vy=Math.sin(p.a)*470;p.life=Math.max(p.life,0.9);sfx({k:'d_spin',x:p.x,y:p.y,sc:0.32,dur:0.3});for(let q=0;q<4;q++)part(p.x,p.y,rand(-80,80),rand(-80,80),0.25,'#ffd36b',2);break;}}alive=false;break;}}}}
     if(alive)G.proj[j++]=p;}G.proj.length=j;
   // 투사체 순회와 압축이 끝난 뒤에만 새 비도를 추가한다.

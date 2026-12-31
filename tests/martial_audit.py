@@ -66,14 +66,14 @@ window.audit=async()=>{
    if(!ok||independent&&motion||d.role==='main'&&(id!=='syg')!==motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
    results[id]=[...new Set(hits)].join(',')+' '+(motion?'atk':'-')+(poison?' poison':'');
  }
- for(const ids of [['sj','sx','tsap'],['bd','cj','gt']]){
+ for(const ids of [['sj'],['bd']]){
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
    const sword=ids[0]==='sj';
    const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=30;
    q.eq=newEq(sword?'sword':'dagger');q.eq.cs=[...ids,null,null];
    for(const id of ids)DISC.load().own[id]=1;
    ldBuild({k:'head',q});
-   if(P.ld.art!==ids[0]||!mainArtSlot(q,q.eq).classList.contains('active'))throw Error('main art');
+   if(P.ld.art||mainArtSlot(q,q.eq).classList.contains('active'))throw Error('main art');
    Object.assign(P,{dx:1,dy:0,cd:99,inv:99,cnt:3});
    G.enemies=[];G.spawnLeft=0;G.waveT=30;buildGrid();
    if(sword)swingHwasan();else fireDang();
@@ -101,16 +101,19 @@ window.audit=async()=>{
    if(P.ld.art||mainArtSlot(q,q.eq).classList.contains('active'))throw Error('deactivate');
    results[ids[0]+'Combo']='PASS';
  }
- for(const [label,[name,...ids]] of [...Object.entries(SETS),["commonDart",SETS.iyc]]){
+ for(const [label,[name,...ids]] of Object.entries(SETS)){
    const key=ids[0];
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
-   const d=CS_DEF[key],sword=label!=='commonDart'&&d.w==='sword';
+   const d=CS_DEF[key],sword=d.w==='sword';
    const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;q.eq=newEq(sword?'sword':'dagger');
    const slots=d.role==='main'?ids:[q.eq.cs[0],...ids];
    q.eq.cs=slots.concat(Array(5-slots.length).fill(null));
    for(const id of slots)DISC.load().own[id]=1;
    ldBuild({k:'head',q});
    const L=P.ld,B=L.baseS;
+   if(key==='sj'&&(Math.abs(P.bonusLd-.25)>.0001||P.formCrit!==.03))throw Error('attack + nature');
+   if(key==='bd'&&P.cnt!==L.base.cnt+1)throw Error('dagger bonus');
+   if(key==='mh'&&Math.abs(P.natureArea-1.35)>.0001)throw Error('plum area');
    if(L.art!==key||!mainArtSlot(q,q.eq).textContent.includes(name))throw Error('activate '+key);
    Object.assign(P,{dx:1,dy:0,inv:99,cd:99});
    G.enemies=[];G.spawnLeft=0;G.waveT=30;G.proj=[];G.np=[];G.rings=[];
@@ -123,11 +126,29 @@ window.audit=async()=>{
      else MAINF[B.id](B);
      if(!sword)for(let j=0;j<5;j++)update(1/60,1/60);
      if(L.artHits!==n%3)throw Error('count '+key+' '+n);
-     const fx=G.rings.some(f=>f.fx===key)||G.np.some(p=>p.artKey===key);
+     const fx=G.rings.some(f=>f.fx===(sword?'weaponSword':'weaponDarts'));
      if(fx!==(n===3))throw Error('effect '+key+' '+n);
    }
    render();results[label+'Triple']='PASS';
  }
+ for(const id of ['sx','tsap']){
+   P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
+   G.enemies=[];P.dx=1;P.dy=0;
+   const targets=[-60,70,150,210].map(offset=>{
+     const e=spawnEnemy('wolf');Object.assign(e,{x:P.x+offset,y:P.y,hp:1e6,r:7});return e;
+   });
+   buildGrid();
+   const slot=mkSlot('cs',1,id,0);slot.m=csMods(slot.def,1,false);
+   CSF[id](slot);
+   const hit=targets.map(e=>Number(e.hp<1e6)).join('');
+   if(hit!==(id==='sx'?'1110':'0100'))throw Error(id+' geometry '+hit);
+ }
+ const old=structuredClone(DISC.load()),member=old.list[0]||rcNew(old,'su');
+ old.list=[member];member.eq=newEq('sword');member.eq.cs=['sj','iyc2','iyc3',null,null];
+ old.own.iyc2=1;member.pf={iyc:5,iyc2:20};
+ discMigrate(old);
+ if(!old.own.iyc||member.pf.iyc!==20||member.eq.cs[1]!=='iyc'||member.eq.cs[2])throw Error('old form');
+ results.migration=results.geometry='PASS';
  return results;
 };
 """

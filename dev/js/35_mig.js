@@ -38,7 +38,27 @@ function discMigrate(d){let ch=false;
     if(d.use){d.use=0;store.set('gh-sect','hwasan');sect='hwasan';}
     d.pos=d.pos||{head:null,elder:[]};d.ver=2;if(d.list.length)d.old8=1;ch=true;}
   if(!d.pos){d.pos={head:null,elder:[]};ch=true;}
-  for(const q of [...d.list,...(d.offers||[])])if(initPersonality(q))ch=true;
+  // 폐기한 공통 파생 초식의 습득과 최고 숙련을 원본으로 이전한다.
+  for(const id of Object.keys(d.own||{})){
+    const base=retiredBase(id);
+    if(base!==id&&d.own[id]&&!d.own[base]){d.own[base]=1;ch=true;}
+  }
+  for(const q of [...d.list,...(d.offers||[])]){
+    if(initPersonality(q))ch=true;
+    if(q.eq?.cs?.some(id=>retiredBase(id)!==id)){
+      const seen=new Set();
+      q.eq.cs=q.eq.cs.map(id=>{
+        const base=retiredBase(id);
+        if(seen.has(base))return null;
+        seen.add(base);return base;
+      });
+      legacyMirror(q.eq);ch=true;
+    }
+    for(const id of Object.keys(q.pf||{})){
+      const base=retiredBase(id);
+      if(base!==id&&q.pf[id]>(q.pf[base]||0)){q.pf[base]=q.pf[id];ch=true;}
+    }
+  }
   for(const q of d.list){if(!q.apt){q.apt='beom';ch=true;}
     if(q.eq&&q.eq.v===2&&q.eq.cs.length<5){while(q.eq.cs.length<5)q.eq.cs.push(null);ch=true;}   // 9칸(2a): 옛 초식1=주공격, 옛 초식2~4=초식1~3, 초식4 빈 칸
     if(q.eq&&q.eq.v===2&&q.eq.bj===undefined){q.eq.bj=null;ch=true;}

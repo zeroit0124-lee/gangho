@@ -84,7 +84,7 @@ function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
 function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return q;}
 /* 판 밖 합에 더할 특성 값 (초식 정의 d) */
-function talOut(q,d){return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
+function talOut(q,d){return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+(CS_DEF[id]&&CS_DEF[id].w==='sword'?talFx(q,'pfSword'):0)));
 /* 모든 칸에서 빼기 (파문·삭제) */

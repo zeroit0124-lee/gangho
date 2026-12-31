@@ -19,8 +19,9 @@ function mainArtSlot(q,E){
     const img=el_('img');img.alt='';img.src=SKI[icOf(art.key)];icon.append(img);
   }
   const title=art?.active?art.name:'빈칸';
-  const hint=art?.active?'1초식 3회 적중마다 '+art.effect+' 추가':
-    art?art.ids.map(id=>MUG[id].n).join(' · '):'같은 무공 초식 3개 장착';
+  const weapon=eqWeapon(E)==='sword'?'원형 베기':'팔방 비도';
+  const hint=(art?.active?art.effect:art?art.ids.map(id=>MUG[id].n).join(' · '):'같은 무공 초식 3개 장착')
+    +' / 1초식 3회 적중 시 '+weapon;
   info.append(el_('b',null,'주무공 · '+title),el_('small',null,hint));
   row.append(icon,info,el_('strong',null,(art?.count||0)+'/3'));
   return row;
@@ -102,7 +103,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):slotId(E,i)===c.id);
     const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own?' no':''),null,()=>{eqSel=c.id;redraw();});b.setAttribute('aria-pressed',String(c.id===eqSel));
     if(c.id){const im=el_('img');im.alt='';im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
-      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':bn>0?EL_N[CS_DEF[c.id].el]+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
+      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':bn>0?'심법'+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
     else{b.append(el_('i','eqNone','－'),el_('b',null,'비우기'));}
     grid.append(b);}
   if(i>=10)host.append(el_('p','mwNote','해당 무공 S 달성 후 장경각에서 연구한 비전을 장착합니다.'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));

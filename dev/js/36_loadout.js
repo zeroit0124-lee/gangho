@@ -11,7 +11,7 @@ function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.b
 
 function mkSlot(k,i,id,r){const def=k==='cs'?CS_DEF[id]:null,m=def?def.mot:'mvhit';
   return{k,i,id,key:id,def,lv:0,max:k==='cs'?5:3,r,pw:1+PF_ADD[r],sx:r===4,out:0,inLv:0,w:def?def.w:null,mot:m,rh:def?def.rh:0,po:MOT[m].po,t:0,m:null};}
-// 기존 비도술 조합도 유지한다. 같은 초식은 한 번만 센다.
+// 같은 초식은 한 번만 센다.
 function mainArtState(ids){
   if(!CS_DEF[ids[0]])return null;
   const equipped=new Set(ids.filter(Boolean));
@@ -20,11 +20,8 @@ function mainArtState(ids){
     if(!SETS[key])continue;
     const [name,...skills]=SETS[key];
     const count=skills.filter(id=>equipped.has(id)).length;
-    if(!best||count>best.count)best={key,name,ids:skills,count,active:count===3,effect:ART_BOOK[key][5]};
+    if(!best||count>best.count)best={key,name,ids:skills,count,active:count===3,effect:artLabel(key)};
   }
-  if(!best?.active&&['bd','cj','gt'].every(id=>equipped.has(id)))
-    return {key:'bd',name:SETS.bd[0],ids:['bd','cj','gt'],count:3,active:true,effect:ART_BOOK.bd[5]};
-  if(best?.key==='iyc'&&CS_DEF[ids[0]].w==='dagger')best.effect='쌍월 팔방 비도';
   return best;
 }
 function ldBuild(F){
@@ -49,20 +46,23 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
   const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
   let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;
-  const active=L.cs.filter(s=>s&&s.lv),cfg=COMBAT_CFG,T=P.traits;
+  const active=L.cs.filter(Boolean),cfg=COMBAT_CFG,T=P.traits;
   const secrets=who&&rlmOf(who)>=4?who.eq.secrets||[]:[];
   const aura=who&&rlmOf(who)>=3&&who.eq.aura;
   P.ignP+=T.instinct||0;P.dmgTake*=1-(T.calm||0);P.giK*=1+(T.spirit||0);
-  const traits=natureBonus(active);
-  P.cdK/=(1+(T.swift||0))*(1+traits.쾌);
-  P.natureArea=1+traits.환;
+  const traits=natureBonus(active),bonus=ART_BOOK[L.art]?.[5]||{};
+  P.bonusLd=traits.중+(bonus.atk||0);
+  P.formCrit=traits.극+(bonus.crit||0);
+  P.dmgTake*=1-(bonus.guard||0);
+  P.artCount=bonus.count||0;
+  P.artReach=1+(bonus.reach||0);
+  P.cdK/=(1+(T.swift||0))*(1+traits.쾌+(bonus.speed||0));
+  P.natureArea=1+traits.환+(bonus.area||0);
   P.plife*=P.natureArea;
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
     S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(S.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
     const set=setOf(S.id);if(who)S.out+=studyLevel(set)*LIB_TUNE.bonus;
-    if(SETS[set]&&active.some(other=>other!==S&&setOf(other.id)===set))S.out+=cfg.pair;
     if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
-    S.out+=traits.중;
     m.area*=P.natureArea;
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
@@ -70,13 +70,15 @@ function ldRecalc(){const L=P.ld,b=L.base;
     else if(S.id==='bd'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;L.baseS=S;if(m.sp)P.pierce++;}
     else if(d.role==='main'){L.baseS=S;if(S.id==='yb')P.bounce=1+(m.cnt?1:0);if(m.sp&&d.w==='dagger')P.pierce++;}
     else if(S.id==='ny')P.ny=S.lv+x;
-    else if(S.id==='iyc'){P.dbl=S.lv;if(x)P.dblB=b.dblB+.15;L.iycS=S;}
+    else if(S.id==='iyc'){P.dbl=S.lv;S.inLv=.1*(S.lv-1);L.iycS=S;}
     else if(S.id==='ygs'){P.fly=S.lv+x;L.ygsS=S;}
-    else if(S.id==='gt')P.pierce+=S.lv+x;
+    else if(S.id==='gt'){P.pierce+=S.lv+x;P.targets+=S.lv+x;}
     else if(S.id==='md')P.poison=S.lv+x;
     else if(d.impl==='legacy'){P[d.pf]=S.lv;if(x)P.sx[S.id]=1;}
     else if(m.sp&&d.w==='dagger')sp=true;}
   if(sp)P.pierce++;
+  if(L.baseS?.id==='bd')P.cnt+=P.artCount;
+  P.bounce+=bonus.bounce||0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   if(simS){const e=E(simS);if(simS.id==='tn')P.tnP=40/e;else if(simS.id==='hw')P.bonusLd+=0.10*e;else if(simS.id==='tc'){P.cdK*=(1-0.08*e);P.dmgTake*=(1-0.10*e);}}
   if(L.ex){const e=E(L.ex);if(L.ex.id==='gj'){P.gj=1;P.gjP=20/e;}else if(L.ex.id==='cps')P.dmgTake*=(1-0.08*e);else if(L.ex.id==='ycg'){P.dmgTake*=(1-0.10*e);P.regen+=0.005*e;}}
@@ -113,6 +115,8 @@ function cardApply(c){
 const UPSREF={iyc:['hwasan',3],ygs:['hwasan',2],gt:['dang',2],md:['dang',3],moon:['hwasan',4],tjh:['hwasan',5],mist:['dang',4]};
 function upText(S){const n=S.lv+1;
   if(S.k==='cs'){const d=S.def;
+    if(S.id==='iyc')return '1초식 추가타 피해 +10%';
+    if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
     if(d.impl==='legacy'){if(UPSREF[S.id])return UPS[UPSREF[S.id][0]][UPSREF[S.id][1]].d();if(NUPS[S.id])return NUPS[S.id].d();}
     return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='yb'?'튕김 +1':S.id==='tlm'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(['tn','hw','tc'].includes(S.id)?' · 효과 ×'+LVM[n-1]:'');
@@ -122,7 +126,7 @@ function cardView(c){
   if(c.t==='sd'){const d=SD_DEF[c.key],n=P.ld.sd[c.key];return{hz:d.hz,tag:'심득 · 공통',name:d.n,em:n+' → '+(n+1)+' / 5',desc:d.d};}
   if(c.t==='fb')return{ic:FALLBACK.ic,tag:'심득 · 공통',name:FALLBACK.name,em:'무한',desc:FALLBACK.d()};
   const S=c.S,m=MUG[S.id];
-  const kind=S.k==='cs'?(S.def.role==='main'?'주공격':'보조 초식')+' · '+EL_N[S.def.el]:S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
+  const kind=S.k==='cs'?(S.def.role==='main'?'주공격':'보조 초식')+' · '+natureLabel(S.id):S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
   return{ic:icOf(S.id),rk:P.ld.who==='head'?RANKN[S.r]:'',tag:kind+(c.t==='open'?' · 처음 사용':'')+(P.ld.who==='head'?' · '+rankFull(S.r):''),name:m.n,em:c.t==='open'?'새로 켜기':'Lv'+S.lv+' → '+(S.lv+1),desc:c.t==='open'?m.d:upText(S)};}
 /* 자동 선택: 단계가 낮은 심득부터 */
 function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
@@ -132,7 +136,7 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))fireDang(true);}else if(typeof MAINF!=='undefined')MAINF[B.id](B);
+      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl)fireDang(true);}else if(typeof MAINF!=='undefined'){MAINF[B.id](B);if(P.dbl&&B.id==='tlm')MAINF.tlm(B,true);}
       P.cd=iv*(B.id==='tlm'?2.5:1);}
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}

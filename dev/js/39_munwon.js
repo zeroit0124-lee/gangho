@@ -130,8 +130,8 @@ function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAt
   }
   const ordered=ids=>ids.sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b]));
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
-  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)]?.[0]||(CS_DEF[k].role==='main'?'주공격':'보조'))));
-  group('공통 초식',SETS.iyc.slice(1).map(id=>mu(id,SETS.iyc[0])));group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
+  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)][0]+' · '+artLabel(setOf(k)))));
+  group('공통 초식',Object.keys(COMMON_CS).map(id=>mu(id,'공통')));group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
   group('외공',ordered(Object.keys(EX_DEF)).map(k=>mu(k)));group('심법',ordered(Object.keys(SIM_DEF).filter(k=>MUG[k])).map(k=>mu(k)));group('경공',ordered(Object.keys(MV_DEF)).map(k=>mu(k)));
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].filter(entry=>entry[2]!=='필살기').map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
 function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);

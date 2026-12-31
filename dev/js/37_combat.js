@@ -4,8 +4,11 @@ const SRC_HY={id:'hy',mot:'mvhit',po:.5,rh:0,bl:1};
 const SRC_UH={id:'ultw',w:'sword',mot:'slash',po:1,ult:1,rh:.24},SRC_UD={id:'ultw',w:'dagger',mot:'throw',po:.5,ult:1};
 function hitFx(e,d,kx,ky,src){
   if(e.reaper)return;
+  if(P.poison&&P.ld.w==='sword'&&src===P.ld.baseS){
+    e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;
+  }
   if(EXTRA_CS[src.id]||src.id==='iyc'||src.id==='ygs')
-    skillBurst(src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
+    skillBurst("spark:"+src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
   const D=ET[e.t],boss=!!D.boss,el=!!D.elite,M=MOT[src.mot||'mvhit'];
   if(e.pom&&!(e.brk>0)&&src.po){e.po-=src.po*(src.ult?3:1);if(e.po<=0){e.po=0;e.brk=BRK_T;e.stun=Math.max(e.stun||0,BRK_T);}}
   if(!(e.brk>0)){if(M.st&&!boss)e.stun=Math.max(e.stun||0,M.st*(el?.5:1));
@@ -16,23 +19,23 @@ function hitFx(e,d,kx,ky,src){
 let hookLock=0;
 function mainHitHook(B){if(B.w!=='sword')return;
   if(P.ny)discLeaf();
-  if(P.fly){const a0=Math.atan2(P.dy,P.dx);for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}}
-  if(P.dbl&&!hookLock&&B.id==='yus'&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB)){hookLock=1;MAINF.yus(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:B.inLv}));hookLock=0;}
-  else if(P.dbl&&!hookLock&&B.id==='syg'&&Math.random()<Math.min(.8,.15*P.dbl+P.dblB))sygHit(B,true);}
-function sygHit(B,extra=false){let landed=false;const R=110*RS*B.m.area;query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;landed=true;damage(e,CS_DEF.syg.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,B);}if(landed&&!extra)mainArtHit();}
+  if(P.fly){const a0=Math.atan2(P.dy,P.dx);for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea*P.artReach,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}}
+  if(P.dbl&&!hookLock&&B.id==='yus'){hookLock=1;MAINF.yus(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:P.ld.iycS.inLv}));hookLock=0;}
+}
+function sygHit(B,extra=false){let landed=false;const R=110*RS*B.m.area;query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;landed=true;damage(e,CS_DEF.syg.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,B);}if(landed&&!extra)weaponHit();}
 function sygTick(S,dt){S.tk=(S.tk||0)-dt;if(S.tk>0)return;S.tk+=0.25*cdMul();if(S.tk<0)S.tk=0.25;const R=110*RS*S.m.area;
-  sfx({k:'h_swirl',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.55});sygHit(S);
+  sfx({k:'h_swirl',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.55});sygHit(S);if(P.dbl)sygHit({...S,inLv:P.ld.iycS.inLv},true);
   S.hk=(S.hk||0)+1;if(S.hk>=4){S.hk=0;SND.sfx('sfx_sword_slash',{vol:.4,rate:1.3});mainHitHook(S);}}
 const MAINF={
   syg(){},
   yus(S){let landed=false;const L=140*RS*S.m.area,HW=40*RS/2,dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx);P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});
     query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);const hit=tmp.slice();
     for(const e of hit){if(e.dead)continue;const ex=e.x-P.x,ey=e.y-P.y,t=Math.max(0,Math.min(L,ex*dx+ey*dy));if(Math.hypot(ex-dx*t,ey-dy*t)>HW+e.r*0.8)continue;landed=true;damage(e,CS_DEF.yus.dmg*atkMul(),dx,dy,0,false,true,false,S);}
-    if(landed&&!hookLock)mainArtHit();
+    if(landed&&!hookLock)weaponHit();
     sfx({k:'h_fsword',x:P.x+dx*L*.5,y:P.y+dy*L*.5-6,ang:a,sc:L/80,dur:0.2,fl:Math.cos(a)<0});bfx('slash',P.x+dx*L*.55,P.y+dy*L*.55-8,L*.9,.25,a);
     P.x+=dx*32*RS;P.y+=dy*32*RS;pushObs(P,P.r);clampArena(P);if(Math.abs(dx)>0.2)P.face=dx<0?-1:1;mainHitHook(S);},
-  tlm(S){const volley=P.ld.art?{hit:false}:null,n=12+4*S.m.cnt;SND.sfx('sfx_dart',{vol:.6,rate:.8});P.atkT=P.atkMax=0.3;
-    for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,volley,pierce:P.pierce,bounce:0,hits:[],dmg:CS_DEF.tlm.dmg*atkMul()*P.ddm,src:S});}}};
+  tlm(S,extra=false){const volley=extra?null:{hit:false},n=12+4*S.m.cnt+P.artCount;SND.sfx('sfx_dart',{vol:.6,rate:.8});P.atkT=P.atkMax=0.3;
+    for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,volley,pierce:P.pierce,bounce:0,hits:[],dmg:CS_DEF.tlm.dmg*atkMul()*P.ddm,src:extra?P.ld.iycS:S});}}};
 
 /* ---------- 보조 초식(재사용 대기) ---------- */
 const aimAng=()=>{const t=nearest(RNG_D);return t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.dy,P.dx);};
@@ -46,50 +49,26 @@ const CSF={
   byt(S){const t=nearest(RNG_D);if(!t)return;G.dz.push({x:t.x,y:t.y,r:90*RS*S.m.area,t:0.5,k:1e9,kind:'byt',dmg:CS_DEF.byt.dmg*atkMul(),src:S});SND.sfx('sfx_dart',{vol:.4,rate:.6});}};
 
 // 추가 공격은 일반 타격과 별개이며 추가타·관통으로 다시 충전되지 않는다.
-function mainArtHit(){
+function weaponHit(){
   const L=P.ld;
-  if(!L.art||++L.artHits<3)return;
+  if(++L.artHits<3)return;
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
-  const key=L.art,hit=mainHit();
-  if(key==='ygs'){
-    const a=aimAng();
-    for(const delta of [-.8,0,.8])artBolt(L.baseS,a+delta,'hunt',hit*.65,key);
-    SND.sfx('sfx_sword_energy',{vol:.6});
-    return;
-  }
-  const push=key==='tjh'||key==='syg',radius=P.range*(push?1.55:1.3);
-  skillBurst(key,P.x,P.y,radius,.42);
-  sfx({k:'h_swirl',x:P.x,y:P.y+2,sc:radius*2.05/96,dur:.38});
-  ring(P.x,P.y,radius*.65,radius,.28,ART_BOOK[key][6]);
+  const radius=P.range*1.3,hit=mainHit();
+  skillBurst('weaponSword',P.x,P.y,radius,.38);
   SND.sfx('sfx_sword_spin',{vol:.7});
   query(P.x,P.y,radius,tmp);
   for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=radius+e.r)
-    damage(e,hit,e.x-P.x,e.y-P.y,push?750:380,true,true,false,L.baseS);
-  if(key==='mh'||key==='nj'){
-    const target=nearest(radius);
-    if(target){
-      const {x,y}=target,r=radius*.65;
-      skillBurst(key==='mh'?'bud':key,x,y,r,.55);
-      query(x,y,r,tmp);
-      for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-x,e.y-y)<=r+e.r)
-        damage(e,hit*.5,e.x-x,e.y-y,120,true,false,false,L.baseS);
-    }
-  }
+    damage(e,hit,e.x-P.x,e.y-P.y,380,true,true,false,L.baseS);
 }
 function artDarts(){
-  const key=P.ld.art,n=['py','tlm'].includes(key)?12:8,hit=mainHit();
-  skillBurst(key,P.x,P.y,52,.32);
-  sfx({k:'d_spin',x:P.x,y:P.y,sc:.8,dur:.32});
+  const hit=mainHit();
+  skillBurst('weaponDarts',P.x,P.y,52,.32);
   SND.sfx('sfx_dart',{vol:.7});
-  for(let i=0;i<n;i++){
-    const a=i*2*Math.PI/n;
-    if(['md','chh','mist'].includes(key)){
-      artBolt(P.ld.baseS,a,'poison',hit,key);
-      continue;
-    }
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
     G.proj.push({x:P.x,y:P.y,a,vx:Math.cos(a)*470,vy:Math.sin(a)*470,
-      life:1.1*P.plife,pierce:key==="gt"?3:1,bounce:key==="yb"?1:0,hits:[],dmg:hit,src:P.ld.baseS});
+      life:1.1*P.plife,pierce:1,bounce:0,hits:[],dmg:hit,src:P.ld.baseS});
   }
 }
 
@@ -108,13 +87,25 @@ function dashFx(when){
 function artBolt(S,a,form,hit,key){
   const home=form==='hunt'||form==='venom',speed=home?420:620;
   G.np.push({x:P.x,y:P.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-    life:home?1.4:.65,r:(form==='wave'?21:form==='fan'?8:12)*S.m.area,
+    life:(home?1.4:.65)*P.natureArea*(key==='ygs'?P.artReach:1),r:(form==='wave'?21:form==='fan'?8:12)*S.m.area,
     pierce:home||form==='poison'?1:form==='fan'?2:999,dmg:hit,hits:[],sh:'qi',
     home,psn:form==='venom'||form==='poison',src:S,artKey:key,form});
 }
 for(const id of Object.keys(EXTRA_CS))CSF[id]=S=>{
   const d=S.def,hit=d.dmg*atkMul(),r=95*RS*S.m.area;
-  if(d.mot==='quake'){
+  if(id==='sx'||id==='tsap'){
+    // Both collision and trail use this same oriented capsule.
+    const a=Math.atan2(P.dy,P.dx),dx=Math.cos(a),dy=Math.sin(a),scale=S.m.area;
+    const from=id==='sx'?-74*scale:0,to=(id==='sx'?158:119)*scale,width=(id==='sx'?19:12)*scale;
+    query(P.x,P.y,to+width,tmp);
+    for(const e of tmp.slice()){
+      const x=e.x-P.x,y=e.y-P.y,t=Math.max(from,Math.min(to,x*dx+y*dy));
+      if(!e.dead&&Math.hypot(x-dx*t,y-dy*t)<=width+e.r)
+        damage(e,hit,dx,dy,0,false,true,false,S);
+    }
+    skillBurst(id,P.x,P.y,to,.32,a,{from,width});
+    SND.sfx('sfx_sword_slash',{vol:.45,rate:id==='sx'?1.1:1.35});
+  }else if(d.mot==='quake'){
     query(P.x,P.y,r,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=r+e.r)
       damage(e,hit,0,0,0,false,false,false,S);

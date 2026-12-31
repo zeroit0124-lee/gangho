@@ -130,7 +130,7 @@ function finishStudies(S=SECT.load()){
     const j=jobs[i];if(j.until>now)continue;
     jobs.splice(i,1);changed=true;
     // 연구 도중 영입으로 먼저 익힌 초식은 남은 미습득 초식으로 바꾼다.
-    let id=j.id;
+    let id=retiredBase(j.id);
     if(DISC.own(id)){
       const left=studyOptions(j.k);
       if(!left.length){addScroll(j.amount);continue;}
