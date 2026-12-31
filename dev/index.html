@@ -957,12 +957,12 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
  .dual.pick .eqList:has(.formRows) .eqInfo img{display:none}
 }
 /* 신수레이드 */
-.raidTop{display:flex;gap:10px;align-items:center}.raidTop canvas{width:112px;height:112px;flex:none;border:1px solid #8a6d35;border-radius:10px;background:radial-gradient(#4a3a5a,#1a110c)}.raidTop>div{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px}.raidTop small{color:#d8c79c}.raidN{font:800 22px "Nanum Myeongjo",serif;color:#ffe2a0}.raidBest{color:#f3d98a}
+.raidTop{display:flex;gap:6px;align-items:center;min-height:150px;padding:8px 10px 8px 4px;border:1px solid #8a6d35;border-radius:10px;background:#1a110c center 30%/cover no-repeat;text-shadow:0 1px 3px #000}.raidTop canvas{width:140px;height:140px;flex:none;filter:drop-shadow(0 6px 5px #000a)}.raidTop>div{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px}.raidTop small{color:#d8c79c}.raidN{font:800 22px "Nanum Myeongjo",serif;color:#ffe2a0}.raidBest{color:#f3d98a}
 .raidAtk{display:flex;flex-direction:column;gap:3px}.raidAtk p{margin:0;display:grid;grid-template-columns:84px 1fr;font-size:12px}.raidAtk b{color:#ffb0a0}.raidPrize span.on{color:#7be08a;font-weight:700}
 .duelPick em{font-style:normal;font-size:10px;color:#d8c79c}.duelPick em.good{color:#7be08a}.duelPick em.bad{color:#ff9a8a}.raidSet .duelPick{height:136px!important}
 .raidNow{font:800 26px "Nanum Myeongjo",serif;color:#ffd36b;text-align:right}.duelTeams .foe>small{text-align:right;font-size:11px;color:#d8c79c}.duelRes .raidScore{font-size:20px;font-weight:800;color:#f6ead0}
-#lobby .raidB{position:absolute;z-index:3;padding:0;border:2px solid #d9b24c;border-radius:50%;background:radial-gradient(#6a5488,#1a110c);cursor:pointer;overflow:visible}.raidB canvas{display:block;width:100%;height:100%;border-radius:50%}.raidB b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px "Noto Sans KR",sans-serif}.raidB i{position:absolute;right:-8px;top:-4px;padding:1px 5px;border-radius:8px;background:#a3241b;color:#fff;font:700 10px "Noto Sans KR",sans-serif}.raidB.lock canvas{filter:grayscale(1) brightness(.6)}.raidB.lock i{background:#4a3a2a}
-#lobby .lz>#lzRaid{left:74%;top:65%;width:7%;height:auto;aspect-ratio:1}#duelM .sd{font-size:12px;line-height:1.5;margin:0}#pzRaid{right:4cqw;top:56cqw;width:17cqw;height:17cqw}
+#lobby .raidB{position:absolute;z-index:3;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:visible}.raidB canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0009)}.raidB b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px "Noto Sans KR",sans-serif}.raidB i{position:absolute;right:-8px;top:-4px;padding:1px 5px;border-radius:8px;background:#a3241b;color:#fff;font:700 10px "Noto Sans KR",sans-serif}.raidB.lock canvas{filter:grayscale(1) brightness(.6)}.raidB.lock i{background:#4a3a2a}
+#lobby .lz>#lzRaid{left:73.5%;top:64%;width:8%;height:auto;aspect-ratio:1}#duelM .sd{font-size:12px;line-height:1.5;margin:0}#pzRaid{right:4cqw;top:55cqw;width:20cqw;height:20cqw}
 /* 대련 */
 #duelM.on{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));z-index:20;background:#120c08}
 #duelM .mbTabs{margin:0}.duelLeft{font-size:13px;color:#f3d98a}
@@ -1256,13 +1256,13 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/34_csdef.js?v=214"></script>
 <script src="js/35_mig.js?v=200"></script>
 <script src="js/42_bdef.js?v=208"></script>
-<script src="js/45_bag.js?v=225"></script>
+<script src="js/45_bag.js?v=226"></script>
 <script src="js/46_run.js?v=207"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=220"></script>
 <script src="js/47_pyo.js?v=200"></script>
 <script src="js/47_prod.js?v=206"></script>
-<script src="js/47_arm.js?v=207"></script>
+<script src="js/47_arm.js?v=226"></script>
 <script src="js/47_elder.js?v=223"></script>
 <script src="js/47_ts.js?v=195"></script>
 <script src="js/36_loadout.js?v=210"></script>
@@ -1272,12 +1272,12 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/39_munwon.js?v=221"></script>
 <script src="js/40_ui.js?v=146"></script>
 <script src="js/41_lobby.js?v=225"></script>
-<script src="js/43_sectui.js?v=208"></script>
+<script src="js/43_sectui.js?v=226"></script>
 <script src="js/44_blds.js?v=209"></script>
 <script src="js/48_quest.js?v=223"></script>
-<script src="js/49_duel.js?v=225"></script>
-<script src="js/49_duelnet.js?v=224"></script>
-<script src="js/50_raid.js?v=225"></script>
+<script src="js/49_duel.js?v=227"></script>
+<script src="js/49_duelnet.js?v=226"></script>
+<script src="js/50_raid.js?v=227"></script>
 <script src="js/90_main.js?v=136"></script>
 <script src="js/99_test.js?v=225"></script>
 </body>

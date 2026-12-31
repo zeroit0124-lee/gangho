@@ -88,7 +88,7 @@ function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).sli
     if(!team.length){skip.push('보낼 제자 없음');continue;}
     if(pyoStart(last.k,team.map(q=>q.id)))n++;}return n;}
 function elixRepeat(skip){let n=0;const E=elixData();for(let i=0;i<potN();i++){const l=E.last[i];if(E.pots[i]||!l)continue;const root=!!l.root&&bagCount('sansam')>0,why=brewBlock(i,root);if(why)skip.push(why);else if(brewStart(i,root))n++;}return n;}
-function armRepeat(skip){let n=0;const A=armData();for(let i=0;i<armSlots();i++){const j=A.last[i];if(A.jobs[i]||!j)continue;const k=armKind(j),why=armBlock(j.p,k);if(why)skip.push(why);else if(armStart(j.p,k,j.w,i))n++;}return n;}
+function armRepeat(skip){let n=0;const A=armData();for(let i=0;i<armSlots();i++){const j=A.last[i];if(A.jobs[i]||!j)continue;const k=armKind(j);if(ARM_KIND[k].g!=null)continue;const why=armBlock(j.p,k);if(why)skip.push(why);else if(armStart(j.p,k,j.w,i))n++;}return n;}
 function svCanResend(){const S=SECT.load(),sl=qbSlots(),p=pyoSlots(),E=elixData(),A=armData(S);
   return!!((S.lv.quest|0)&&sl.used<sl.run&&qbData(S).cards.some(c=>QB_DEF[c.k]))||(p.used<p.run&&(S.pyoLast||[]).some(x=>qbData(S).cards.some(c=>c.k===x.k)))||E.last.some((v,i)=>i<potN()&&v&&!E.pots[i])||A.last.some((v,i)=>i<armSlots()&&v&&!A.jobs[i]);}
 function svResend(){sectTick();const skip=[],pyo=pyoRepeat(skip),quest=qbAutoSend(),elix=elixRepeat(skip),arm=armRepeat(skip);SND.sfx('sfx_click');
