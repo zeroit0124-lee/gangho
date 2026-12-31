@@ -139,3 +139,4 @@ U06/U07 당주 건물 목록은 42_bdef DANG_B, 장문전 배치 화면은 44_bl
 U06 정원 식은 42_bdef dormCap(10 + Lv×2/3). 겸할 수 없는 자리는 21개다.
 U06 파견 가능 여부는 42_bdef qbCan 하나로 판정한다(호위도 같음). 자리를 비우는 상태는 seatOff(폐관·시술), 수련이 멈추는 상태는 trnOff다. 칸이 열리는 레벨은 seatLv로 읽는다. 다음 과제는 난이도 조정이다.
 U02/U07 추가 내공은 47_cave caveQiGain. 옛 폐관(q.mis)에는 적용하지 않는다.
+U04 기본 베기 검광 배치는 37_fx drawBlade의 BLADE_EDGE(원본 프레임별 칼날 끝 x)를 기준으로 한다. h_cres 그림을 바꾸면 이 값도 다시 잰다.

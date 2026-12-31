@@ -113,6 +113,9 @@ function paintTrail(key,family,t,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(bladeFrame(frame,family),x,y,w,h);ctx.restore();
 }
+const BLADE_EDGE=[76,87,95,105,108];
+// 기본 베기는 몸을 가리지 않게 위로 벨 때 캐릭터 뒤에 그린다
+const bladeBehind=f=>f.fx==='sj'&&!f.shape?.width&&Math.sin(f.angle)<-.38;
 function drawBlade(f,k,t){
   const spin=f.fx==='weaponSword',line=!!f.shape?.width;
   const sheet=FXS[spin?'h_swirl':line?'h_fsword':'h_cres'];
@@ -133,9 +136,10 @@ function drawBlade(f,k,t){
       fxKite(r,0,15*spark,2,'#faffff');fxKite(r,0,2,13*spark,'#ffffff');
     }
   }else{
-    const h=r*1.26,w=h*sheet.cw/sheet.ch;
+    // 칼날 바깥쪽은 판정 반경에, 안쪽은 몸 앞에 맞춘다. 원본 프레임마다 다른 칼날 끝을 기준으로 놓는다.
+    const sx=r*.92/107,sy=r*1.44/71,front=r*(.88+.12*phase);
     if(f.shape?.flip)ctx.scale(1,-1);
-    ctx.drawImage(bladeFrame(frame,family),r-w,-h/2,w,h);
+    ctx.drawImage(bladeFrame(frame,family),front-BLADE_EDGE[sheet.fr.indexOf(frame)]*sx,-37*sy,sheet.cw*sx,sheet.ch*sy);
     if(family==='mh'||family==='ny'){
       for(let i=0;i<6;i++){
         const a=-.72+i*.28,rr=r*(.75+.28*t);
@@ -157,7 +161,7 @@ function drawBlade(f,k,t){
 }
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
-  ctx.save();ctx.globalAlpha=Math.min(1,k*2);ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+  ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
   const base=setOf(f.fx);
   if(f.fx==='yus'){
     const d=r*(1-k**5);
