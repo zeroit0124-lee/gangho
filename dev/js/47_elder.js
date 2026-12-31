@@ -11,7 +11,8 @@ const eldAb=(q,i)=>Math.max(...ELD_SEAT[i].ab.map(k=>Math.min(JL_MAX,jl(q)[k])))
 const eldPower=(q,i)=>((SECT.load().lv.elder|0)*.002+eldAb(q,i)*.003+(eldFit(q,i)?.02:0))*(1+dangEff('elder'));
 function eldVal(i){if(i>=eldN())return 0;const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);return q?eldPower(q,i):0;}
 const eldInfo=(q,i)=>ELD_SEAT[i].ab.map(k=>JLN[k]+' '+jl(q)[k]).join(' · ')+' · 보너스 +'+bagPct(eldPower(q,i));
-const elderFx=()=>{const v=eldVal(0);return{out:v,take:v*2/3};};
+let duelEld=null;   // 대련에서 다른 배치의 값을 잴 때만 그 문파의 대장로 보정으로 바꾼다
+const elderFx=()=>{const v=duelEld??eldVal(0);return{out:v,take:v*2/3};};
 function eldLines(){const f=elderFx(),a=eldVal(1),b=eldVal(2);return['대장로 · 피해 +'+bagPct(f.out)+' · 받는 피해 −'+bagPct(f.take),'내전 · 장원 생산·제작·연단 효율 +'+bagPct(a),'외전 · 협행·호위 은자 +'+bagPct(b)+' · 협행 실패 −'+pct(b*50)+'%p'];}
 function eldMirror(){const D=DISC.load();D.pos=D.pos||{head:null};D.pos.elder=eldData().filter(id=>id!=null);DISC.save();}
 /* 자리 i 에 id (null = 해임). 자리에서 내려온 장로는 12시간 출전 불가 */
