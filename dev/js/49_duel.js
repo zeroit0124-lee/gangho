@@ -246,7 +246,7 @@ function duelFight(r){
   duelHost().querySelectorAll('.asgSheet').forEach(e=>e.remove());
   const box=duelHost().firstChild,V=duelShow={r,box,B:r.raid?raidNew(r.mine,r.beast,r.seed):duelNew(r.mine,r.foe,r.seed),spd:+store.get('gh-duelspd')===2?2:1,intro:1.3,acc:0,last:performance.now(),end:0};
   box.className='mw duelPlay';box.textContent='';
-  const top=el_('div','duelTop'),one=s=>V.B.U.find(u=>u.side===s),bar=(n,s)=>{const e=el_('div','duelBar'+(s?' foe':'')),t=el_('div'),i=el_('i');t.append(i);e.append(el_('small',null,r.replay?s?'방어 · 나':'도전':r.raid&&s?'이번 주 신수':s?r.foe.user?'상대 유저':'상대':'나 · '+(ACC.id||'무명객')),duelTitle(n,r.m==='solo'?one(s).n:''),t);V['bar'+s]=i;return e;};
+  const top=el_('div','duelTop'),one=s=>V.B.U.find(u=>u.side===s),bar=(n,s)=>{const e=el_('div','duelBar'+(s?' foe':'')),t=el_('div'),i=el_('i');t.append(i);e.append(el_('small',null,r.raid&&s?'이번 주 신수':r.replay?s?'방어 · 나':'도전':s?r.foe.user?'상대 유저':'상대':'나 · '+(ACC.id||'무명객')),duelTitle(n,r.m==='solo'?one(s).n:''),t);V['bar'+s]=i;return e;};
   V.clock=el_('span','duelClock','VS');top.append(bar(r.replay?r.mine.name:SECT.load().name||'우리 문파',0),V.clock,bar(r.foe.name,1));
   const view=el_('div','duelView'),cvs=el_('canvas');cvs.setAttribute('aria-label','대련 전투 화면');view.append(cvs);V.cv=cvs;V.view=view;
   const foot=el_('div','duelCtl'),jin=k=>k?DUEL_FORM[k].n+' · '+formTxt(DUEL_FORM[k]):'',sp=btn_('svBtn',V.spd+'×',()=>{V.spd=V.spd===1?2:1;store.set('gh-duelspd',String(V.spd));sp.textContent=V.spd+'×';});sp.setAttribute('aria-label','대련 배속 바꾸기');

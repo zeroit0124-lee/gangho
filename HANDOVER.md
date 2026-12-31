@@ -175,3 +175,4 @@ U06/U16 신수레이드는 dev/js/50_raid.js. 전투는 49_duel의 duelStepB가 
 U15/U16 명품제작은 47_arm ARM_KIND.m(g가 있으면 등급 고정·실패 없음). 다음은 신수레이드 주간 피해량 순위이며 서버 SQL 승인이 필요하다.
 U16 신수별 그림은 50_raid의 raidIcon(로비 단추)·raidBg(전장, 볼 때 받음). 전장 바닥이 37%부터라 49_duel duelDraw에서 1.17배로 키워 맞춘다.
 U06 금분세수는 35_mig heroRetire(저장 pos.out[자리]). 은퇴한 자리는 비울 수 없다(seatHeld). U16 주간 순위는 docs/server/RAID_SERVER.md를 읽고 승인된 뒤 50_raid에 연결한다.
+U16 레이드 순위는 51_raidnet. 서버가 준 씨앗·배치로 raidPlay(rnd,s)를 계산하고 raid_end로 보낸다. 서버가 안 되거나 신수를 바꾼 테스트 상태면 순위 없이 진행한다.

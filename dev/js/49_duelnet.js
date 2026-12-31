@@ -1,10 +1,10 @@
 /* ---------- 유저 간 대련 (테스트 서버 전용, docs/server/DUEL_SERVER.md) ----------
-   운영과 분리된 gangho-dev 프로젝트의 함수 6개만 부른다. 연결되지 않으면 49_duel 의 이 기기 순위로 돈다. */
+   운영과 분리된 gangho-dev 프로젝트의 함수만 부른다(대련 6개, 신수레이드 4개). 연결되지 않으면 49_duel 의 이 기기 순위로 돈다. */
 const DUEL_SRV={url:'https://renvllubxbrgznnwvpmn.supabase.co/rest/v1/rpc/',key:'sb_publishable_IUnxgvc2VANUMlm-uPFZoA_pXHNoW6n',ms:8000};
 const duelNetOn=()=>GH_DEV&&(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]duelnet=1(&|$)/.test(location.search));
 const NET={st:'off',b:{},sent:{},log:[]};   // st: off 꺼짐 · load 확인 중 · ok 연결 · err 연결 안 됨
 async function netRpc(fn,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),DUEL_SRV.ms);
-  try{const r=await fetch(DUEL_SRV.url+'dev_duel_'+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
+  try{const r=await fetch(DUEL_SRV.url+(fn.startsWith('raid_')?'dev_':'dev_duel_')+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
 /* 이 기기의 대련 이름과 열쇠. 이름이 이미 쓰이고 있으면 숫자를 붙인다 */
 const netCut=(s,n)=>[...String(s)].slice(0,n).join('');
 const netName=()=>store.get('gh-duelname')||netCut(ACC.id||'무명객',8);
