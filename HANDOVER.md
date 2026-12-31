@@ -170,3 +170,4 @@ U16 대련은 dev/js/49_duel.js 하나. duelStat이 36_loadout 계산을 빌리�
 U16 대련 순위는 49_duel duelNext·duelAtRank·duelBot·duelWeek. 상대 기록은 {name, lv, at}이고 duelTeam이 전투 값으로 바꾼다. 유저 배치도 같은 모양으로 넣는다. 서버 단계에서는 테스트용 표 분리와 능력치 조작 검증이 필요하다.
 U16 대련 서버는 docs/server/duel_dev.sql(미적용)·duel_dev.test.mjs. 운영 gh_submit에는 p_ver 인자가 없어 V2 랭킹 전송이 실패하므로 운영 반영 전에 고쳐야 한다.
 U16 다음은 게임 연결이다. 주소 https://renvllubxbrgznnwvpmn.supabase.co, publishable 키만 쓴다. 테스트 서버(GH_DEV)에서만 연결하고 실패하면 기기 안의 임의 문파 대련으로 돈다.
+U16 dev/js/49_duelnet.js: netSync(열 때 맞춤)·netPut(배치)·duelPlayNet(대련)·netClaim(보상)·duelSnap/duelClean(기록). 로컬 주소에서는 ?duelnet=1일 때만 연결한다. 전투 계산을 바꾸면 옛 방어 기록의 다시 보기는 결과가 달라질 수 있어 저장된 승패를 표시한다.

@@ -99,7 +99,7 @@ function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};con
 function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>x.k==='bandit'))return false;c[0].k='bandit';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
-  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=duelWeek(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
+  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=duelWeek(S)||ch;if(S.duel?.net&&NET.st==='off')setTimeout(netSync,0);ch=mailSweep()||ch;if(ch)SECT.save();
     const sig=JSON.stringify([mailUnread(),S.ms.new,nextTodo()&&nextTodo().n]);if(ch||sig!==msSig){msSig=sig;msPaint();}}
   finally{msBusy=false;}}
 /* 셈: fight(판 끝) · boss · send(협행·호위 보내기) · rc(모집) · arena */

@@ -17,10 +17,9 @@ ok((await put('갑','solo',solo(20),K('다른열쇠'))).status==='badkey','key')
 for(const [o,m] of [[{lv:51},'lv'],[{jl:{gn:19,ch:6,sb:6,ng:6,os:6,ss:6}},'jl'],[{jl:{gn:6}},'jl missing'],[{rlm:4},'realm'],[{eqp:{w:{g:3}}},'grade'],[{eqp:{w:{g:0,v:10}}},'roll'],[{eqp:{a:{g:1,v:99}}},'roll a'],[{eqp:{w:{g:1,en:5}}},'enhance'],[{n:'<b>길고긴이름'.repeat(2)},'name'],[{lv:'20'},'type'],[{lv:20.5},'fraction'],[{eq:{}},'eq']])ok((await put('갑','solo',solo(20,o))).status==='badteam','reject '+m);
 ok((await put('갑','team',solo(20))).status==='badteam','size');ok((await put('갑','team',team(30))).status==='ok','team');ok((await start('병','solo')).status==='noteam','no team');
 // 다섯 번, 앞뒤 10명, 자리 차지
-let r=99;for(let i=0;i<5;i++){const s=await start('갑','solo');ok(s.status==='ok'&&s.left===4-i&&s.rank===r&&s.foe.rank!==r&&Math.abs(s.foe.rank-r)<=10&&s.foe.rank<=100,'start');
+let r=99;for(let i=0;i<5;i++){const s=await start('갑','solo');ok(s.status==='ok'&&s.left===49-i&&s.rank===r&&s.foe.rank!==r&&Math.abs(s.foe.rank-r)<=10&&s.foe.rank<=100,'start');
   ok((await end('을',s.id,true)).status==='closed','not mine');const e=await end('갑',s.id,true);const want=s.foe.rank<r&&s.foe.lv<=35?s.foe.rank:r;ok(e.rank===want&&e.was===r,'take '+JSON.stringify([s.foe,e]));r=e.rank;ok((await end('갑',s.id,true)).status==='closed','once');}
-ok((await start('갑','solo')).status==='limit','limit');
-await db.exec('reset role');await sane('solo');await sane('team');
+await db.exec('reset role');await db.exec("update dev_duel_user set day_n=50");ok((await start('갑','solo')).status==='limit','limit');await sane('solo');await sane('team');
 // 유저끼리: 방어자가 밀리고 기록이 남는다
 await db.exec("update dev_duel_user set day_n=0; delete from dev_duel_rank where mode='solo'; insert into dev_duel_rank(mode,rank,name) values('solo',1,'을'),('solo',2,'갑')");
 let s=await start('갑','solo');ok(s.foe.user==='을'&&s.foe.at.length===9&&s.foe.name==='을문','user foe');ok((await end('갑',s.id,true)).rank===1,'beat user');

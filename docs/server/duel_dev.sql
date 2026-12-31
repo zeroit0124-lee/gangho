@@ -145,7 +145,7 @@ begin
   return jsonb_build_object('status', 'ok', 'rank', v_rank);
 end $$;
 
--- 2) 대련 시작: 횟수를 쓰고 서버가 상대와 씨앗을 정한다. 끝내지 않고 나가면 진 것으로 남는다
+-- 2) 대련 시작 (하루 5번은 게임이 지키고, 서버는 [테스트 · 횟수 채우기]를 위해 50번까지 받는다. 운영용은 5번): 횟수를 쓰고 서버가 상대와 씨앗을 정한다. 끝내지 않고 나가면 진 것으로 남는다
 create function public.dev_duel_start(p_name text, p_key text, p_mode text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare st text; d date := public._dev_duel_day(); used int; me int; last int; up int; down int; q int; t public.dev_duel_team; f public.dev_duel_rank; ft public.dev_duel_team; m public.dev_duel_match; sc text;
 begin
@@ -154,7 +154,7 @@ begin
   perform pg_advisory_xact_lock(884200);
   select * into t from public.dev_duel_team where name = p_name and mode = p_mode; if not found then return jsonb_build_object('status', 'noteam'); end if;
   select case when day = d then day_n else 0 end into used from public.dev_duel_user where name = p_name for update;
-  if used >= 5 then return jsonb_build_object('status', 'limit'); end if;
+  if used >= 50 then return jsonb_build_object('status', 'limit'); end if;
   select rank into me from public.dev_duel_rank where mode = p_mode and name = p_name;
   select max(rank) into last from public.dev_duel_rank where mode = p_mode;
   up := least(10, me - 1); down := least(10, last - me);
@@ -164,7 +164,7 @@ begin
   update public.dev_duel_user set day = d, day_n = used + 1 where name = p_name;
   insert into public.dev_duel_match(mode, name, foe_name, foe_bot, my_rank, foe_rank, seed, my_at, foe_at, my_lv, foe_lv)
     values (p_mode, p_name, f.name, f.bot, me, q, floor(random() * 2147483647)::int, t.at, ft.at, t.lv, coalesce(ft.lv, round(8 + 42 * (100 - f.bot) / 99.0)::int)) returning * into m;
-  return jsonb_build_object('status', 'ok', 'id', m.id, 'seed', m.seed, 'rank', me, 'left', 4 - used, 'mine', m.my_at,
+  return jsonb_build_object('status', 'ok', 'id', m.id, 'seed', m.seed, 'rank', me, 'left', 49 - used, 'mine', m.my_at,
     'foe', jsonb_build_object('rank', q, 'bot', f.bot, 'user', f.name, 'name', coalesce(nullif(sc, ''), f.name), 'lv', m.foe_lv, 'at', m.foe_at));
 end $$;
 
