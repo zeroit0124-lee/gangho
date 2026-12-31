@@ -242,6 +242,8 @@ function simBonus(sim,simLv,simPwE,cs){
 /* 심법 속성 특징 (사용자 승인 12/27 12:23). 입문 기준값이며 상승 ×1.5, 절세 ×2.5.
    dmg = 판 밖 합, speed = 공격·이동 속도, guard = 받는 피해 감소, weak = 때린 적이 받는 피해, dot = 둔화·중독·출혈 지속,
    art = 외공·경공·필살기 효과, regen = 초당 회복. 무속성은 기존 simBonus(모든 초식 피해)를 그대로 쓴다. */
+/* 판 밖 강화 합의 상한: 기본의 약 2.3배. 경지 배율은 밖에서 곱한다 (사용자 12/28 18:28) */
+const OUT_CAP=1.3;
 const SIM_TRAIT={yang:{dmg:.04,speed:.04,guard:.02},yin:{weak:.06,dot:.2},fire:{dmg:.1},water:{art:.1},wood:{regen:.003},metal:{speed:.06},earth:{guard:.08}};
 const SIM_TRAIT_GR=[1,1.5,2.5],YIN_T=3,CLEANSE_T=15;
 /* power = 판 안 심법 레벨 · 숙련 · 혼원지체 · 강기를 곱한 값 */

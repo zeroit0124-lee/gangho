@@ -26,7 +26,7 @@ function enhList(){const L=[];for(const q of DISC.load().list)for(const p of ['w
 const enhFind=u=>enhList().find(x=>x.it.u===u)||null;
 const enhCost=it=>{const n=(it.en|0)+1;return{silver:500*n,ore:2*n};};
 /* 성공률: +7 부터 70%, 당주(근력) 실패 최대 −10%p */
-const enhRate=it=>(it.en|0)+1<ARM_FAIL_FROM?1:1-Math.max(0,ARM_FAIL-dangEff('arm')/DANG_MAX*.1);
+const enhRate=it=>(it.en|0)+1<ARM_FAIL_FROM?1:1-Math.max(0,ARM_FAIL-Math.min(1,dangEff('arm')/DANG_MAX)*.1);
 function enhBlock(u){if(!ENH_ENABLED)return'강화 잠김';const x=enhFind(u);if(!x||!(SECT.load().lv.arm|0))return'잠김';return(x.it.en|0)>=armCap()?'강화 상한':costBlock(enhCost(x.it));}
 function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=enhFind(u),rate=enhRate(x.it);costPay(enhCost(x.it));const ok=rnd()<rate;if(ok)x.it.en=(x.it.en|0)+1;
   SECT.save();DISC.save();lobbyInfo();return{ok,it:x.it};}

@@ -1,5 +1,5 @@
 /* ---------- 1단계: 타격(경직·밀려남·강인도·출혈) · 주초식/보조 초식 동작 ---------- */
-const SRC_DOT={id:'dot',dot:1,mot:'dot',po:0,rh:0},SRC_BURN={id:'burn',dot:1,mot:'dot',po:0,rh:.25};
+const SRC_DOT={id:'dot',dot:1,mot:'dot',po:0,rh:0},SRC_BLEED={id:'dot',dot:1,mot:'dot',po:0,rh:0,out:0},SRC_BURN={id:'burn',dot:1,mot:'dot',po:0,rh:.25};
 const SRC_HY={id:'hy',mot:'mvhit',po:.5,rh:0,bl:1};
 const SRC_UH={id:'ultw',w:'sword',mot:'slash',po:1,ult:1,rh:.24},SRC_UD={id:'ultw',w:'dagger',mot:'throw',po:.5,ult:1};
 function hitFx(e,d,kx,ky,src){

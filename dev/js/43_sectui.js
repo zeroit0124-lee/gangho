@@ -207,9 +207,9 @@ function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q
   if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='dep'&&a.b==='cave')return ['부관 · 50%','돌파 +'+pct(Math.min(1,jl(q).ch/10)*7.5)+'%p'];
   if(a.t==='dep')return ['부관 · 50%','효율 +'+Math.round(officerEff(q,a.b)*50)+'%'];if(a.t==='dang'){const ab=BDEF[a.b].ab,top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
-    return[(ab?JLN[ab]+' '+abOf(q,a.b)+' · +'+Math.round(Math.min(1,abOf(q,a.b)/10)*DANG_MAX*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':''):''),[tal,life].filter(Boolean).join(' · '),top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음'];}
+    return[(ab?JLN[ab]+' '+abOf(q,a.b)+' · +'+Math.round(officerEff(q,a.b)*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':''):''),[tal,life].filter(Boolean).join(' · '),top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음'];}
   if(a.b==='cave')return['체질 '+jl(q).ch+' · 돌파 +'+Math.round(Math.min(1,jl(q).ch/10)*15)+'%p',[tal,life].filter(Boolean).join(' · ')];
-  if(a.b==='lib')return['오성 '+jl(q).os+' · 연구 시간 −'+Math.round(Math.min(1,jl(q).os/10)*20)+'%',[tal,life].filter(Boolean).join(' · ')];
+  if(a.b==='lib')return['오성 '+jl(q).os+' · 연구 효율 +'+Math.round(officerEff(q,'lib')*100)+'%',[tal,life].filter(Boolean).join(' · ')];
   const f=fieldBest(q,a.f);return['오성 '+jl(q).os,[tal,life].filter(Boolean).join(' · '),f.id?KYO_F[a.f]+' '+RANKN[f.r]:KYO_F[a.f]+' 숙련 없음'];}
 function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id),f=a.t==='kyo'&&a.b==='train'&&q?SECT.load().kyo[a.b][a.i].f:null;
   const b=btn_('asgSlot'+(q&&lifeFit(q,a)?' fit':''),null,()=>{SND.sfx('sfx_click');if(tap)tap();else if(q)slotMenu(a,q);else candSheet(a);});b.dataset.slot=a.t+'-'+a.b+(a.t==='dang'?'':'-'+a.i);

@@ -30,9 +30,9 @@ def check(browser,url,size):
       for(const k of ['lib','inn','arm','elix','quest','cave']){
         S.dang[k]=b.id;S.deputy[k]=c.id;
         for(const q of [a,b,c])q.tal2=['myeongsa'];
-        if(Math.abs(t.workFactor(k)-.5)>1e-6)throw Error(k+' '+t.workFactor(k));
+        if(Math.abs(t.workFactor(k)-1/1.5)>1e-6)throw Error(k+' '+t.workFactor(k));
       }
-      if(Math.abs(t.libRate(d)-2*t.lvv('lib','frag',30))>.001)throw Error('lib');
+      if(Math.abs(t.libRate(d)-1.5*t.lvv('lib','frag',30))>.001)throw Error('lib');
       for(const q of [a,b,c]){q.tal2=['baekrak'];q.jl.ss=10}
       const w=t.rcRates(30);
       if(w.some(x=>x<0)||Math.abs(w.reduce((a,b)=>a+b)-100)>.001)throw Error('rates');

@@ -133,3 +133,5 @@ U02/U04 Claude d165b8b 2026-12-31 심법 속성 특징·강기 연결 dev/js 10�
 U02/U04 Claude 심법 속성 특징·강기·혈마지체 연결 완료.
 U01 Claude 32f1f6b 2026-12-31 성격 13종 효과 연결 dev/js 12·14·31·35·36·39·42·46·47·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U01 Claude 성격 13종 효과·설명 창 완료.
+U01/U04/U06 Claude 217c8d9 2026-12-31 재능 효과 점검·속성 체질·승인 밸런스 3건 dev/js 10·12·14·34·36·37_combat·42·43·46·47_arm, dev/index.html, tests 및 문서. 열린 PR 없음.
+U01/U04/U06 Claude 완료. 난이도 배율은 사용자 결정 대기.

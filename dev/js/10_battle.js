@@ -3,7 +3,7 @@ let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
   Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name});
-  P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,sx:{},ld:null};
+  P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
 
@@ -52,7 +52,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}
 function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
-  if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(1+k+(src.inLv||0))/(1+k);}
+  if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
   const T=P.traits,C=COMBAT_CFG;
   if(T){
     if(ET[e.t].boss)d*=1+(T.veteran||0);
@@ -92,7 +92,7 @@ function heal(v,quiet){if(v<=0||P.hp<=0)return;const b=P.hp;P.hp=Math.min(P.maxH
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */
 function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;const q=F.k==='head'?F.q:null;P.traits=combatProfile(q,q?eqWeapon(q.eq):F.s==='dang'?'dagger':'sword');
   P.maxHp=Math.floor(P.maxHp*(1+(P.traits.stout||0)));P.hp=P.maxHp;
-  P.resist=realm(q)[3]+(P.traits.iron||0);P.dmgK=(P.dmgK||1)*realm(q)[2]*(1+.02*P.jl.gn);P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
+  P.resist=realm(q)[3]+(P.traits.iron||0);P.dmgK=(P.dmgK||1)*realm(q)[2];P.gnOut=.02*P.jl.gn;P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
 function hurt(d){const doom=d>=1e8;if(!doom&&P.ignP&&Math.random()<P.ignP){P.inv=HURT_INV;text(P.x,P.y-34,'회피','#cfe0ff');return;}
   if(P.shield&&!doom){P.shield=0;bfx('gjb',P.x,P.y-12,90,.35);P.gjT=P.gjP;P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,'금종조','#ffd36b');ultGain(2);return;}if(!doom){
     if(P.hp<=P.maxHp*.3)d*=1-(P.traits.resolve||0);

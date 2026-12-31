@@ -60,7 +60,7 @@ function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW
     const to=bagGive(item);SECT.save();return{item,to};
   }
   let x=rnd()*brewSum(d),k=d.odds[0][0];for(const [kk,w] of d.odds){if(x<w){k=kk;break;}x-=w;}
-  const q=dangQ('elix'),r=rnd(),n=(r<.5?1:r<.85?2:3)+(q&&hasLife(q,'yakseon')?1:0),best=rnd()<.05+(wkList('elix').some(w=>hasLife(w,'yeondan'))?.1:0)?1:0;
+  const r=rnd(),more=roleTalent('elix','yakseon'),n=(r<.5?1:r<.85?2:3)+Math.floor(more)+(more%1&&rnd()<more%1?1:0),best=rnd()<.05+(wkList('elix').some(w=>hasLife(w,'yeondan'))?.1:0)?1:0;
   const item={t:'cs',k,x:best,n};E.pots[i]=null;const to=bagGive(item,itName(item)+' ×'+n);SECT.save();return{item,to};}
 let brewSz='s';
 function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(item)+' ×'+item.n),el_('small',null,to==='mail'?'행낭이 가득 차 우편으로 보냈습니다':'행낭에 넣었습니다'));

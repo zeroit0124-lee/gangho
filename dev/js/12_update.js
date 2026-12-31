@@ -34,7 +34,7 @@ function update(dt,rdt){
   // 적 이동
   const farX=VW*0.9+220,farY=VH*0.9+220;
   for(const e of G.enemies){if(e.dead)continue;if(e.scd>0)e.scd-=dt;if(e.pT>0){e.pT-=dt;e.ptk=(e.ptk||0)-dt;if(e.ptk<=0){e.ptk=0.5;damage(e,e.psn*(3+3*P.poison)*0.5*atkMul()*P.psnM,0,0,0,false,false,true,SRC_DOT);for(let q=0;q<2;q++)part(e.x+rand(-8,8),e.y-8,rand(-15,15),rand(-40,-15),0.5,q?'#9be36b':'#c59bff',2);if(e.dead)continue;}}
-    if(e.blT>0){e.blT-=dt;e.blk-=dt;if(e.blk<=0){e.blk=0.5;damage(e,e.blD*BLEED_P*e.bl*0.5,0,0,0,false,false,true,SRC_DOT);if(e.dead)continue;}}else e.bl=0;
+    if(e.blT>0){e.blT-=dt;e.blk-=dt;if(e.blk<=0){e.blk=0.5;damage(e,e.blD*BLEED_P*e.bl*0.5,0,0,0,false,false,true,SRC_BLEED);if(e.dead)continue;}}else e.bl=0;
     if(e.brk>0){e.brk-=dt;if(e.brk<=0)e.po=e.pom;}if(e.vulT>0)e.vulT-=dt;if(e.yinT>0)e.yinT-=dt;if(e.root>0)e.root-=dt;if(e.frz>0)e.frz-=dt;
     const d=ET[e.t];let dx=P.x-e.x,dy=P.y-e.y;
     if(Math.abs(dx)>farX||Math.abs(dy)>farY){const side=Math.abs(P.dx)>Math.abs(P.dy)?(P.dx>0?1:3):(P.dy>0?2:0);const p=edgePos(side);e.x=p[0];e.y=p[1];dx=P.x-e.x;dy=P.y-e.y;}

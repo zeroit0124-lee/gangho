@@ -17,10 +17,10 @@ const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
    fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword = 숙련 획득 */
 const TAL_R=['영웅','전설','신화','초월'];
 const tl=(n,r,d,fx)=>({n,r,d,fx});
-const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),hyeoneum:tl('현음지체',0,'음 무공 피해 +15%',{yin:.15}),
-  geumgang:tl('금강지체',1,'받는 피해 −15%',{take:.85}),mandok:tl('만독불침',1,'중독 면역 · 중독 피해 +20%',{psn:.2}),noeryeong:tl('뇌령지체',1,'금(金) 속성 초식 피해 +25%',{metal:.25}),
-  guyang:tl('구양지체',2,'양 무공 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 무공 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
-  ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 심법 회복 2배',{wood:2}),
+const TAL_DEF={sunyang:tl('순양지체',0,'양 속성 심법 장착 시 피해 +15%',{yang:.15}),hyeoneum:tl('현음지체',0,'음 속성 심법 장착 시 피해 +15%',{yin:.15}),
+  geumgang:tl('금강지체',1,'받는 피해 −15%',{take:.85}),mandok:tl('만독불침',1,'중독 피해 +20% · 중독 면역은 중독을 쓰는 적이 나올 때 적용',{psn:.2}),noeryeong:tl('뇌령지체',1,'금 속성 심법 장착 시 피해 +25%',{metal:.25}),
+  guyang:tl('구양지체',2,'양 속성 심법 장착 시 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 속성 심법 장착 시 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
+  ohaeng:tl('오행지체',2,'오행 속성 심법 장착 시 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 심법 회복 2배',{wood:2}),
   cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
 /* 천고기재의 선천 특성 확률·희귀도는 천재와 같다(사용자 확정 12/27 16:20) */
 const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
@@ -48,7 +48,7 @@ const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
 const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
-  yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 당주','연단 결과 1개 더'],
+  yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 장문인·당주·부관','연단 결과 1개 더 (부관은 50% 확률)'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
   geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문인','전장·표국·철광·약전 생산 +10%']};
 const combatNames={
@@ -83,8 +83,8 @@ const mythTal=(rnd=Math.random)=>{const L=talPool(2);return L[Math.floor(rnd()*L
 function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=recruitTalents.slice(),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
 function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return q;}
-/* 판 밖 합에 더할 특성 값 (초식 정의 d) */
-function talOut(q,d){return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
+/* 판 밖 합에 더할 특성 값 (초식 정의 d, 장착 심법 정의 sim). 초식에 속성이 없으면 장착한 심법의 속성으로 판정한다 (사용자 12/31) */
+function talOut(q,d,sim){d={w:d.w,el:d.el||(d.yy?null:sim?.el),yy:d.yy||(d.el?null:sim?.yy)};return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+(CS_DEF[id]&&CS_DEF[id].w==='sword'?talFx(q,'pfSword'):0)));
 /* 모든 칸에서 빼기 (파문·삭제) */
@@ -201,7 +201,7 @@ function sectTick2(S,D,hr){
       q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*own*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*own*(1+B.base)*hr);}}
   libTick(S,D,hr);prodTick(S,hr);}
 
-/* 관련 자질 0~10 */
+/* 관련 자질 0~18 */
 const abOf=(q,b)=>BDEF[b].ab?jl(q)[BDEF[b].ab]:0;
 /* 맞는 생활 재능(금테) */
 const DANG_LIFE={inn:['baekrak'],bank:['geosang'],lib:['hakjae']};
@@ -218,10 +218,11 @@ function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
     if(a.t!=='kyo'||a.b!=='train'){const s=a.t==='kyo'?{...a,f:'sword'}:a,q=asgRank(s).find(q=>!asgCan(q,s)&&!((a.t==='lib'||a.t==='elder')&&injLeft(q)));if(q&&asgSet(s,q.id))n++;continue;}
     let best=null;for(const f in KYO_F){const s={...a,f},q=asgRank(s).find(q=>!asgCan(q,s));if(q){const k=fieldBest(q,f).r*100+jl(q).os;if(!best||k>best.k)best={k,f,q};}}
     if(best&&asgSet({...a,f:best.f},best.q.id))n++;}return n;}
-/* 당주 효과: 관련 자질/10 × 20% */
+/* 당주 효과: 관련 자질 1점당 2%, 상한 18점 36% (사용자 12/28 19:00) */
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
 const deputyQ=b=>DISC.load().list.find(q=>q.id===SECT.load().deputy?.[b]);
-const officerEff=(q,b)=>q?Math.min(1,abOf(q,b)/10)*DANG_MAX*workMul(q,b):0;
+const statEff=v=>Math.min(JL_MAX,v)/10*DANG_MAX;
+const officerEff=(q,b)=>q?statEff(abOf(q,b))*workMul(q,b):0;
 /* 성격의 건물 효율. 배치된 사람만 고독함·인덕의 영향을 받는다. 인덕은 여러 명이어도 한 번만 적용한다. */
 function buildingIds(b){const S=SECT.load();
   return [...new Set([S.dang[b],S.deputy?.[b],...(S.wk[b]||[]),...(S.kyo[b]||[]).map(c=>c?.q),...(b==='train'?S.trn:[]),...(b==='lib'?libData(S).map(e=>e?.q):[])].filter(id=>id!=null))];}
@@ -240,16 +241,16 @@ const roleTalent=(b,key)=>roleSum(b,q=>hasLife(q,key)?1:0);
 const dangEff=b=>roleSum(b,q=>officerEff(q,b));
 const mentorBonus=b=>.1*roleTalent(b,'myeongsa');
 // 명사는 비용·시간·생산에만 적용한다. 확률에는 dangEff만 사용한다.
-const workFactor=b=>1-dangEff(b)-mentorBonus(b);
+// 시간은 (1 + 효율)로 나눈다. 빼는 식은 자질 18에서 0 아래로 내려간다 (사용자 12/28 19:00).
+const workFactor=b=>1/(1+dangEff(b)+mentorBonus(b));
 /* 건물 주 수치에 곱할 값: 1 + 직책 자질 + 명사 + 해당 건물 전문 효과 */
 /* 경세지재: 장문인이면 생산 건물 네 곳 +10% (사용자 12/27 19:55) */
 const GYE_UP=.1,GYE_B=['bank','pyo','mine','herb'],gyeOn=()=>{const q=DISC.head();return!!q&&hasLife(q,'gyeongse');};
 
 const prodMul=b=>1+dangEff(b)+mentorBonus(b)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'?.5*roleTalent(b,'geosang'):0);
-/* 장문인 속성: 익힌 무공 중 숙련이 가장 높은 것(같으면 장착 주초식)의 속성. 속성이 없으면 null */
-function headEl(){const q=DISC.head();if(!q||!q.eq)return null;const score=id=>pfRank(q,id)*1000+((q.pf&&q.pf[id])||0);
-  let top=q.eq.cs[0],k=score(top);for(const id in (q.pf||{})){if(MUG[id]&&score(id)>k){k=score(id);top=id;}}
-  const d=CS_DEF[top]||SIM_DEF[top],el=d&&d.el;return el&&el!=='none'?el:null;}
+/* 장문인 속성: 장착한 심법의 속성. 무속성이면 null. 같은 속성 심법을 쓰는 제자의 피해 +5% */
+const simFamily=q=>{const f=q?.eq&&q.lv>=SLOT_LV.sim?qiFamily(q.eq.si):'none';return f==='none'?null:f;};
+const headEl=()=>simFamily(DISC.head());
 /* 떠난 사람·없는 사람의 자리 비우기 (옛 화면에서 내보낸 경우 포함) */
 function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const q=D.list.find(q=>q.id===id);return!q||!!NOFIGHT[postOf(q)];};let ch=false;
   for(const b in S.deputy)if(b==='main'||gone(S.deputy[b])){delete S.deputy[b];ch=true;}
@@ -271,7 +272,7 @@ const rcGodk=L=>GH_DEV?DEV_GODK:rcGodkBase(L)*(1+dangEff('inn'));
 /* 금자 모집 [범재,수재,기재,천재,천고기재] %. 천고기재는 천재에서 뺀다 */
 const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(100-g)/100),g];const w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
 /* 일반 모집 은자: 직책별 오성 및 명사 반영 */
-function rcCost(){const e=roleSum('inn',q=>Math.min(1,jl(q).os/10)*DANG_MAX*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
+function rcCost(){const e=roleSum('inn',q=>statEff(jl(q).os)*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))/(1+e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
 /* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
