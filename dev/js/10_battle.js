@@ -2,7 +2,7 @@
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name});
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null});$('#hud').classList.remove('cmOn');
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
@@ -51,7 +51,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   if(Math.abs(Math.cos(ang))>.2)P.face=Math.cos(ang)<0?-1:1;
   flySwords(ang);
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}
-function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
+function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;if(e.cm&&!(d=cmGuard(e,d,src)))return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
   if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(P.eqAtk||1)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
   const T=P.traits,C=COMBAT_CFG;
@@ -67,7 +67,7 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src)hitFx(e,d,kx,ky,src);
   else{if(melee)e.stun=Math.max(e.stun||0,e.t==='boss'?0:e.t==='elite'?0.15:(big?0.5:0.35));const l=Math.hypot(kx,ky)||1,res=e.t==='boss'?0.08:e.t==='elite'?0.35:1;e.kx+=kx/l*kn*res;e.ky+=ky/l*kn*res;}
   if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
-function kill(e){if(e.dead)return;e.dead=true;if(e.final)G.clear=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
+function kill(e){if(e.dead)return;if(e.cm){cmFall(e);return;}e.dead=true;if(e.final)G.clear=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);
   if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +'+RUN.frag.elite*DROP_X,'#d9b8ff');}

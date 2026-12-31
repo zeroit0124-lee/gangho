@@ -11,7 +11,7 @@ const MAPSRC='';let MAPI=null;const MAPS=2,MAPOX=-775*MAPS,MAPOY=-500*MAPS;const
 const ARENA_OLD=[[-1150,-360],[-910,-530],[-590,-510],[-350,-430],[330,-430],[610,-530],[850,-520],[1130,-400],[1110,-160],[1330,-60],[1350,280],[1110,380],[810,460],[570,580],[370,700],[-390,710],[-670,660],[-950,520],[-1170,360],[-1470,280],[-1490,120],[-1230,0],[-1250,-160]];
 const ARENA=[[-2510,-2510],[2510,-2510],[2510,2510],[-2510,2510]];
 function inArena(x,y){let c=false;for(let i=0,j=ARENA.length-1;i<ARENA.length;j=i++){const a=ARENA[i],b=ARENA[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-function clampArena(o){if(inArena(o.x,o.y))return;let bx=o.x,by=o.y,bd=1e18;for(let i=0,j=ARENA.length-1;i<ARENA.length;j=i++){const a=ARENA[j],b=ARENA[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((o.x-a[0])*dx+(o.y-a[1])*dy)/(dx*dx+dy*dy))),px=a[0]+dx*t,py=a[1]+dy*t,d=(px-o.x)**2+(py-o.y)**2;if(d<bd){bd=d;bx=px;by=py;}}o.x=bx;o.y=by;}
+function clampArena(o){if(G.cm){cmClamp(o);return;}if(inArena(o.x,o.y))return;let bx=o.x,by=o.y,bd=1e18;for(let i=0,j=ARENA.length-1;i<ARENA.length;j=i++){const a=ARENA[j],b=ARENA[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((o.x-a[0])*dx+(o.y-a[1])*dy)/(dx*dx+dy*dy))),px=a[0]+dx*t,py=a[1]+dy*t,d=(px-o.x)**2+(py-o.y)**2;if(d<bd){bd=d;bx=px;by=py;}}o.x=bx;o.y=by;}
 document.documentElement.style.setProperty('--heart','url('+ASSETS.heart+')');
 const loadBaseSprites=async()=>{const imgs={};await Promise.all(Object.keys(ASSETS).map(async k=>{imgs[k]=await loadImg(ASSETS[k]);}));
   for(const k in SC){const sc=SC[k],img=imgs[k],rows=img.height/16,fr=[];

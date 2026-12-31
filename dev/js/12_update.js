@@ -18,7 +18,7 @@ function update(dt,rdt){
   if(rdt===undefined)rdt=dt; // rdt: 실제 시간 (몹 리젠·웨이브·생존시간), dt: 느려진 게임 시간
   G.t+=rdt;G.ct+=dt;for(const k in G.buffs)if(G.buffs[k]>0)G.buffs[k]=Math.max(0,G.buffs[k]-dt);
   if(G.clear){showOver();return;}
-  G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<100)startWave();
+  if(!G.cm){G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<100)startWave();}
   if(G.spawnLeft>0){G.spawnCd-=rdt;while(G.spawnCd<=0&&G.spawnLeft>0){if(G.enemies.length>=MAXE){G.spawnCd=0.25;break;}spawnEnemy(pickType(G.wave));G.spawnLeft--;G.spawnCd+=G.spawnGap;}}
   // 이동
   let mx=0,my=0;
@@ -36,6 +36,7 @@ function update(dt,rdt){
   for(const e of G.enemies){if(e.dead)continue;if(e.scd>0)e.scd-=dt;if(e.pT>0){e.pT-=dt;e.ptk=(e.ptk||0)-dt;if(e.ptk<=0){e.ptk=0.5;damage(e,e.psn*(3+3*P.poison)*0.5*atkMul()*P.psnM,0,0,0,false,false,true,SRC_DOT);for(let q=0;q<2;q++)part(e.x+rand(-8,8),e.y-8,rand(-15,15),rand(-40,-15),0.5,q?'#9be36b':'#c59bff',2);if(e.dead)continue;}}
     if(e.blT>0){e.blT-=dt;e.blk-=dt;if(e.blk<=0){e.blk=0.5;damage(e,e.blD*BLEED_P*e.bl*0.5,0,0,0,false,false,true,SRC_BLEED);if(e.dead)continue;}}else e.bl=0;
     if(e.brk>0){e.brk-=dt;if(e.brk<=0)e.po=e.pom;}if(e.vulT>0)e.vulT-=dt;if(e.yinT>0)e.yinT-=dt;if(e.root>0)e.root-=dt;if(e.frz>0)e.frz-=dt;
+    if(e.cm){cmStep(e,dt,rdt);if(state!=='play'){updateFx(dt);return;}continue;}
     const d=ET[e.t];let dx=P.x-e.x,dy=P.y-e.y;
     if(Math.abs(dx)>farX||Math.abs(dy)>farY){const side=Math.abs(P.dx)>Math.abs(P.dy)?(P.dx>0?1:3):(P.dy>0?2:0);const p=edgePos(side);e.x=p[0];e.y=p[1];dx=P.x-e.x;dy=P.y-e.y;}
     const l=Math.hypot(dx,dy)||1;let vx=dx/l*e.spd,vy=dy/l*e.spd;
@@ -75,13 +76,13 @@ function update(dt,rdt){
   // 30분 천마 강림
   if(G.reaper&&!G.reaper.dead&&state==='play'){const e=G.reaper;e.spd+=dt*30;e.stun=0;e.brk=e.root=e.frz=0;e.kx=0;e.ky=0;if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r+4){P.inv=0;hurt(1e9);}}
   // 접촉 피해
-  if(P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){hurt(enemyHit(hitKind(e),e));break;}}}
+  if(!G.cm&&P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){hurt(enemyHit(hitKind(e),e));break;}}}
   if(P.regen&&state==='play')heal(P.maxHp*P.regen*dt,true);if(P.drT>0)P.drT-=dt;
   // 경험치 구슬
   j=0;for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;if(d<60*(1+.2*sdLv('mag')))g.mag=true;if(g.mag){const s=g.fast?950:Math.max(380,600-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt;}
     if(d<P.r+8){gainExp(g.v);continue;}G.gems[j++]=g;}G.gems.length=j;
   // 아이템
-  G.itemT-=rdt;if(G.itemT<=0){G.itemT=rand(15,22);spawnItemNear();}
+  if(!G.cm)G.itemT-=rdt;if(G.itemT<=0){G.itemT=rand(15,22);spawnItemNear();}
   j=0;for(const it of G.items){it.life-=rdt;if(it.life<=0)continue;if(Math.hypot(P.x-it.x,P.y-it.y)<P.r+18){applyItem(it);continue;}G.items[j++]=it;}G.items.length=j;
   // 정리
   j=0;for(const e of G.enemies)if(!e.dead)G.enemies[j++]=e;G.enemies.length=j;

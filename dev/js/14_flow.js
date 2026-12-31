@@ -78,14 +78,15 @@ function prepareBattle(){
 }
 window.addEventListener('load',()=>setTimeout(prepareBattle,0),{once:true});
 let startingBattle=false;
-async function startGame(){
+/* cm = {foe,st}: 천마레이드(55_cheonma). 그 밖에는 사냥터 전투 */
+async function startGame(_ev,cm){
   if(startingBattle)return;
   startingBattle=true;
   try{await prepareBattle();}finally{startingBattle=false;}
-  const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
-  $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();startWave();if(G.pendingLv>0)openLevelUp();}
+  const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);if(cm?.foe)cmBuild(cm.foe,cm.st);else buildWorld(huntId());
+  $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();if(G.cm)cmBegin();else startWave();if(G.pendingLv>0)openLevelUp();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
-function showOver(){$('#over h2').textContent=G.clear?'100파 돌파 · 승리':'강호에 쓰러지다';$('#over .seal').textContent=G.clear?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
+function showOver(){if(G.cm){cmEnd();return;}$('#over h2').textContent=G.clear?'100파 돌파 · 승리':'강호에 쓰러지다';$('#over .seal').textContent=G.clear?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
   const rec={name:G.name,sect:P.disc?'disc':P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};
   const st=[['생존',mmss(rec.time)],['처치',fmt(rec.kills)],['레벨',rec.lv],['보스 격파',rec.bosses]];
   $('#ostats').innerHTML=st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');$('#oscore').textContent=fmt(rec.score);

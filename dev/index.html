@@ -963,6 +963,14 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .raidRank{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:8px;background:#2a1b10}.raidRank span{flex:1;min-width:0;font-size:13px;font-weight:700;color:#f3d98a}.raidRank .svBtn{flex:0 0 auto;min-height:44px}.raidRanks li{flex:none}.raidRanks li:has(.svBtn){grid-template-columns:52px 1fr auto auto;gap:0 8px;padding-right:4px}.raidRanks .svBtn{min-height:44px;font-size:12px;padding:0 8px}.raidNow{font:800 26px "Nanum Myeongjo",serif;color:#ffd36b;text-align:right}.duelTeams .foe>small{text-align:right;font-size:11px;color:#d8c79c}.duelRes .raidScore{font-size:20px;font-weight:800;color:#f6ead0}
 #lobby .raidB{position:absolute;z-index:3;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:visible}.raidB canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0009)}.raidB b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px "Noto Sans KR",sans-serif}.raidB i{position:absolute;right:-8px;top:-4px;padding:1px 5px;border-radius:8px;background:#a3241b;color:#fff;font:700 10px "Noto Sans KR",sans-serif}.raidB.lock canvas{filter:grayscale(1) brightness(.6)}.raidB.lock i{background:#4a3a2a}
 #lobby .lz>#lzRaid{left:73.5%;top:64%;width:8%;height:auto;aspect-ratio:1}#duelM .sd{font-size:12px;line-height:1.5;margin:0}#pzRaid{right:4cqw;top:55cqw;width:20cqw;height:20cqw}
+/* 천마레이드 */
+#lobby .lz>#lzCm{left:64.5%;top:64%;width:8%;height:auto;aspect-ratio:1}#pzCm{right:4cqw;top:82cqw;width:20cqw;height:20cqw}
+#hud.cmOn .hr>span,#hud.cmOn .lvrow{display:none}
+.cmIn{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:10px}.cmIn>div{display:flex;flex-direction:column;gap:8px;min-width:0}.cmIn h3{margin:2px 0 -2px;font:800 15px "Nanum Myeongjo",serif;color:#f3d98a}
+.cmSt,.cmWho{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.cmWho{grid-template-columns:repeat(3,minmax(0,1fr))}.cmSt button,.cmWho button{min-width:0;min-height:48px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #6e5a35;border-radius:9px;background:#24170f;color:#f6ead0;font:inherit;cursor:pointer}.cmSt b,.cmWho b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmSt small,.cmWho small{font-size:11px;color:#d8c79c}.cmSt [aria-pressed=true],.cmWho [aria-pressed=true]{background:#6a1a15;border-color:#f0c75a}.cmSt :disabled,.cmWho :disabled{opacity:.45}.cmSt .done small{color:#7be08a}.cmWho canvas{width:56px;height:56px}
+.cmPz{display:flex;flex-wrap:wrap;gap:5px}.cmPz span{padding:4px 9px;border-radius:12px;background:#2a1b10;font-size:12px}.cmPz .on{background:#1f3a22;color:#a9f0b4}.cmTip{margin:0;font-size:12px;color:#d8c79c}#cmM .duelFoot .duelGo{flex:1 0 100%}#cmM .duelFoot .svBtn{flex:1;font-size:12px}#cmM .duelFoot{display:flex;flex-direction:row;gap:6px;flex:none;flex-wrap:wrap;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+#cmR.on{z-index:21;display:flex;align-items:center;justify-content:center;background:#120c08c9}.cmCard{width:min(360px,92cqw);max-height:94cqh;overflow:auto;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid #b8913f;border-radius:14px;background:#1a110c;color:#f6ead0;font-family:"Noto Sans KR",sans-serif}.cmCard canvas{width:84px;height:84px}.cmCard h3{margin:0;font:800 28px "Nanum Myeongjo",serif;color:#c9b8a0}.cmCard h3.win{color:#ffd36b}.cmCard p{margin:0;font-size:14px}.cmDim{color:#d8c79c}.cmOpen{color:#7be08a;font-weight:700}.cmGain{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.cmGain span{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:14px;background:#2a1b10;font-size:13px}.cmGain img{width:20px;height:20px;object-fit:contain}.cmCard .btns{display:flex;gap:8px;width:100%}.cmCard .btns button{flex:1;min-height:46px}
+@container stage (orientation:landscape){#cmM .msWrap{max-width:860px}.cmIn{flex-direction:row}#cmM .duelFoot .duelGo{flex:2 1 0}.cmIn>div{flex:1}.cmWho canvas{width:44px;height:44px}}
 /* 대련 */
 #duelM.on{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));z-index:20;background:#120c08}
 #duelM .mbTabs{margin:0}.duelLeft{font-size:13px;color:#f3d98a}
@@ -1272,14 +1280,14 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 </div>
 
 <script src="js/00_core.js?v=136"></script>
-<script src="js/01_assets.js?v=217"></script>
+<script src="js/01_assets.js?v=233"></script>
 <script src="js/02_defs.js?v=192"></script>
 <script src="js/03_env.js?v=185"></script>
-<script src="js/10_battle.js?v=218"></script>
+<script src="js/10_battle.js?v=233"></script>
 <script src="js/11_world.js?v=146"></script>
-<script src="js/12_update.js?v=217"></script>
-<script src="js/13_render.js?v=218"></script>
-<script src="js/14_flow.js?v=216"></script>
+<script src="js/12_update.js?v=233"></script>
+<script src="js/13_render.js?v=233"></script>
+<script src="js/14_flow.js?v=233"></script>
 <script src="js/20_net.js?v=136"></script>
 <script src="js/21_input.js?v=165"></script>
 <script src="js/30_martial.js?v=155"></script>
@@ -1288,9 +1296,9 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/33_look.js?v=158"></script>
 <script src="js/34_csdef.js?v=214"></script>
 <script src="js/35_mig.js?v=228"></script>
-<script src="js/42_bdef.js?v=208"></script>
+<script src="js/42_bdef.js?v=233"></script>
 <script src="js/45_bag.js?v=232"></script>
-<script src="js/46_run.js?v=207"></script>
+<script src="js/46_run.js?v=233"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=220"></script>
 <script src="js/47_pyo.js?v=200"></script>
@@ -1304,17 +1312,18 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/38_equipui.js?v=208"></script>
 <script src="js/39_munwon.js?v=228"></script>
 <script src="js/40_ui.js?v=231"></script>
-<script src="js/41_lobby.js?v=232"></script>
+<script src="js/41_lobby.js?v=233"></script>
 <script src="js/43_sectui.js?v=226"></script>
 <script src="js/44_blds.js?v=209"></script>
 <script src="js/48_quest.js?v=232"></script>
-<script src="js/52_notice.js?v=232"></script>
+<script src="js/52_notice.js?v=233"></script>
 <script src="js/49_duel.js?v=232"></script>
 <script src="js/49_duelnet.js?v=232"></script>
 <script src="js/50_raid.js?v=232"></script>
 <script src="js/51_raidnet.js?v=232"></script>
 <script src="js/53_shop.js?v=232"></script>
 <script src="js/54_rank.js?v=232"></script>
+<script src="js/55_cheonma.js?v=233"></script>
 <script src="js/90_main.js?v=136"></script>
 <script src="js/99_test.js?v=229"></script>
 </body>
