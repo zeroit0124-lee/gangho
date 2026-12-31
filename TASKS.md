@@ -150,3 +150,5 @@ U02 Claude 79f5fd1 2026-12-31 등급 카드 몸통 크기 통일 dev/index.html,
 U02 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
 U06/U07 Claude 81aaea9 2026-12-31 폐관동 통합, 당주 단일화, 장문전 배치, 정원·일꾼 축소 dev/js 03·32·35·39·42·43·44·46·47_arm·47_cave·47_lib·47_prod·47_ts·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U06/U07 Claude 완료. 테스트 서버 반영(앞선 U02·U08 변경 포함).
+U06 Claude 4a793e6 2026-12-31 정원 최대 20→30명 dev/js/42_bdef.js, dev/index.html, tests/merge.py 및 문서. 열린 PR 없음.
+U06 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
