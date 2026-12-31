@@ -49,6 +49,15 @@ function plumDrift(r,t,count){
     fxPetal(Math.cos(a)*d,Math.sin(a)*d,a+1.8+t*5+i,s,i%3? '#ff719d':'#ffdae2');
   }
 }
+/* 암기 여섯 무공의 날아가는 모습(d_arts, 무공마다 2장). 지금 좌표계의 원점이 암기 끝이다 */
+const DART_IX={bd:0,yb:1,shb:2,py:3,mist:4,tlm:5};
+function artDart(base,k,p){const S=FXS.d_arts,i=DART_IX[base];if(!S||i==null)return false;const fr=S.fr[i*2+(Math.floor(G.t*12+p.x*.05)&1)];
+  ctx.imageSmoothingEnabled=k<.6;
+  // 꼬리는 날아온 거리만큼만 보인다
+  if(p.fx0==null||p.fa!==p.a){p.fx0=p.x-p.vx*.02;p.fy0=p.y-p.vy*.02;p.fa=p.a;}const w=Math.min(150,48+Math.hypot(p.x-p.fx0,p.y-p.fy0)/k);
+  ctx.drawImage(fr,150-w,0,w,S.ch,8+(5-w)*k,-S.ch*k/2,w*k,S.ch*k);return true;}
+/* 범위 그림 4장(시작·확장·최대·사라짐)을 반경 r 에 맞춘다 */
+function areaArt(key,r,k,t,turn=0,at=[0,.12,.28,.7]){const S=FXS[key];if(!S)return;let i=0;while(i<3&&t>=at[i+1])i++;ctx.rotate(t*turn);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*4);ctx.drawImage(S.fr[i],-r,-r,2*r,2*r);}
 function drawSkillBolt(p){
   const id=p.src?.id,base=p.artKey||setOf(id);
   if(!ART_BOOK[base]&&base!=='chh')return false;
@@ -65,6 +74,7 @@ function drawSkillBolt(p){
   }
   const wave=p.form==='wave'||base==='dwg'||base==='moon';
   const dart=p.psn||p.src?.w==='dagger';
+  if(dart&&(p.sh!=='needle'||base==='py')&&artDart(p.weaponDart?'bd':base,p.sh==='needle'?1:p.form==='fan'?.72:.9,p)){ctx.restore();return true;}
   if(dart&&!wave)paintTrail('h_fsword',base,.35,-92,-10,95,20);
   const w=wave?83:dart?93:88,h=wave?58:dart?21:25;
   paintTrail(wave?'h_cres':dart?'d_dart':'h_fsword',p.tone||base,.5+.15*Math.sin(G.t*23),10-w,-h/2,w,h);
@@ -115,7 +125,7 @@ function paintTrail(key,family,t,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(bladeFrame(frame,family),x,y,w,h);ctx.restore();
 }
-const underFx=f=>f.fx==='bud'||f.fx==='nj3';   // 몸을 가리지 않게 발밑에 그리는 범위 이펙트
+const underFx=f=>f.fx==='bud'||f.fx==='nj3'||f.fx==='shb3'||f.fx==='tlmnet';   // 몸을 가리지 않게 발밑에 그리는 범위 이펙트
 const BLADE_EDGE=[76,87,95,105,108];
 // 기본 베기는 몸을 가리지 않게 위로 벨 때 캐릭터 뒤에 그린다
 const bladeBehind=f=>f.fx==='sj'&&!f.shape?.width&&Math.sin(f.angle)<-.38;
@@ -208,6 +218,11 @@ function drawSkillBurst(f){
       fxKite(d,0,10*k,2,'#fff9d7');
       ctx.beginPath();ctx.moveTo(d,0);ctx.quadraticCurveTo(d*.6,-12*k,d*.2,0);fxStroke('#ffcb66',2*k);
     }
+  }else if(f.fx==='shb3'){areaArt('d_petal',r*1.12,k,t,.9);
+  }else if(f.fx==='tlmnet'){areaArt('d_net',r,k,t,.25);
+  }else if(f.fx==='hop'){
+    // 튕긴 암기가 다음 적까지 그리는 궤적
+    ctx.globalAlpha=k*.9;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(r*.5,-r*.16,r*(1-k*k),0);fxStroke('#7a3205',6*k+1);fxStroke('#ff9a2e',3.5*k+.6);fxStroke('#fff1c4',1.4*k);
   }else if(f.fx==='nj3'&&FXS.h_storm){
     // 뇌운진: 먹구름 고리와 번개가 판정 반경까지 터지는 그림 4장
     const S=FXS.h_storm,i=t<.1?0:t<.26?1:t<.68?2:3,w=r*2.3;
