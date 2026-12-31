@@ -78,7 +78,9 @@ function eqwCheck(){const S=SECT.load();if(eqwFor===S)return 0;const D=DISC.load
   for(const [id,e] of Object.entries(S.eqw||{})){if(D.list.some(q=>q.id===+id&&q.n===e.n))continue;for(const it of e.it)if(!have.has(it.u)){bagGive(it);back++;}}
   eqwFor=S;SECT.save();if(back)devToast('','주인 없는 장비 '+back+'개를 돌려받았습니다');return back;}
 /* 분해: 제작 철광석 30% + 강화에 쓴 철광석 50%(신병은 현철 3 = 특수제작 10의 30%). 팔기: 제작 은자 20% + 강화 은자 20% */
-const enCost=n=>{let s=0;for(let i=1;i<=(n|0);i++)s+=i;return{silver:500*s,ore:2*s};};
+/* 강화 표: +1~+10 한 단계마다 [성공률, 철광석, 은자, 현철, 신수의 정수] (사용자 2027-01-01). EN_CAP = 하급·중급·명품·신병의 한계 */
+const EN_T=[[1,10,500,0,0],[1,15,1000,0,0],[1,20,1500,0,0],[.9,30,3000,1,0],[.8,40,4500,1,0],[.7,50,6000,2,0],[.6,60,9000,3,2],[.5,70,12000,4,3],[.4,80,16000,5,4],[.3,100,20000,6,6]],EN_CAP=[3,6,10,10];
+const enCost=n=>{const o={silver:0,ore:0};for(const [,ore,silver] of EN_T.slice(0,n|0)){o.ore+=ore;o.silver+=silver;}return o;};
 const eqScrap=it=>{const c=EQ_CRAFT[it.g],e=enCost(it.en);return{ore:Math.floor((c.ore||0)*.3+e.ore*.5),hy:it.g===3?3:0};};
 const eqPrice=it=>Math.floor((EQ_CRAFT[it.g].silver+enCost(it.en).silver)*.2);
 function eqDismantle(u){const it=bagGet(u);if(!it||it.t!=='eq')return null;const r=eqScrap(it),B=bagOf();bagDrop(u);B.mat.ore+=r.ore;B.mat.hy+=r.hy;SECT.save();return r;}
@@ -145,7 +147,7 @@ function itemPopup(it,q){const host=bagHost(),need=bagOn()&&!q&&DISC.load().list
     if(need)r.append(btn_('sbtn gold','장착할 제자 고르기',()=>{close();bagToMw();}));
     if(q)r.append(btn_('sbtn gold','장착',()=>{eqpSet(q,it.u);bagPart=null;SND.sfx('sfx_upgrade');done(eqName(it)+' 장착');}));
     const s=eqScrap(it),got=[s.ore?'철광석 '+s.ore:'',s.hy?'현철 '+s.hy:''].filter(Boolean).join(' · ')||'남는 것 없음';
-    if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(철방으로)',()=>{close();armGo(it.u);}));
+    if((it.en|0)<EN_CAP[it.g]&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(철방으로)',()=>{close();armGo(it.u);}));
     r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);},host)));
     r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));},host)));}
   else{const A=itemActions(it,q);for(const a of A)r.append(btn_('sbtn gold',a.n,()=>done(a.run())));if(need&&DISC.load().list.some(d=>itemActions(it,d).length>A.length))r.append(btn_('sbtn gold','먹일 제자 고르기',()=>{close();bagToMw();}));}

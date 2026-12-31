@@ -269,7 +269,6 @@ function buildingTabs(body,k){
       buildingContent(body,k,SECT.load().lv[k],id);
     });
     b.dataset.view=id;b.setAttribute('aria-pressed',String(current===id));
-    if(id==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 잠김';}
     tabs.append(b);
   }
   body.append(tabs);
