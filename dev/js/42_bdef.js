@@ -13,13 +13,13 @@ const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
 
-/* ---------- 특성: 선천(특수 체질 14, 모집 때만) + 재능(생활 재능 17, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
-   fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword = 숙련 획득 */
+/* ---------- 특성: 선천(특수 체질 15, 모집 때만) + 재능(생활 재능 17, 모집 최대 2 · 전수로 최대 3) (PLAN §2-2) ----------
+   fx 는 지금 게임에 있는 수치만. all·yang·yin·metal·sword·dagger·oheng = 판 밖 합, take = 받는 피해 배율, psn = 중독 피해, pf·pfSword·pfDagger = 숙련 획득 */
 const TAL_R=['영웅','전설','신화','초월'];
 const tl=(n,r,d,fx)=>({n,r,d,fx});
 const TAL_DEF={sunyang:tl('순양지체',0,'양 속성 심법 장착 시 피해 +15%',{yang:.15}),hyeoneum:tl('현음지체',0,'음 속성 심법 장착 시 피해 +15%',{yin:.15}),
   geumgang:tl('금강지체',1,'받는 피해 −15%',{take:.85}),mandok:tl('만독불침',1,'중독 피해 +20% · 중독 면역은 중독을 쓰는 적이 나올 때 적용',{psn:.2}),noeryeong:tl('뇌령지체',1,'금 속성 심법 장착 시 피해 +25%',{metal:.25}),
-  guyang:tl('구양지체',2,'양 속성 심법 장착 시 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 속성 심법 장착 시 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
+  guyang:tl('구양지체',2,'양 속성 심법 장착 시 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 속성 심법 장착 시 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),cheonsu:tl('천수지체',2,'암기 초식 피해 +30% · 암기 숙련 획득 +50%',{dagger:.3,pfDagger:.5}),
   ohaeng:tl('오행지체',2,'오행 속성 심법 장착 시 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 심법 회복 2배',{wood:2}),
   cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
 /* 천고기재의 선천 특성 확률·희귀도는 천재와 같다(사용자 확정 12/27 16:20) */
@@ -78,15 +78,33 @@ const TAL_OFF=[];   // 혈마지체는 목 심법 회복(SIM_TRAIT.wood)과 함�
 const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r&&!TAL_OFF.includes(k));
 function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];for(;r<3;r++){x-=w[r];if(x<0)break;}const L=talPool(r);return L[Math.floor(rnd()*L.length)];}
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;
-const mythTal=(rnd=Math.random)=>{const L=talPool(2);return L[Math.floor(rnd()*L.length)];};
+/* 특성이 정하는 무기: 선천검체 = 검, 천수지체 = 암기, 검술·암기 계열 재능 = 그 무기 */
+const talWeapon=k=>['sword','dagger'].find(w=>TAL_DEF[k]?.fx[w])||null;
+const lifeWeapon=k=>TAL_LINES[talFamily(k)]?talFamily(k):null;
+/* w 를 주면 그 무기와 맞지 않는 무기 체질은 뺀다(벌모세수) */
+const mythTal=(rnd=Math.random,w=null)=>{const L=talPool(2).filter(k=>!w||!talWeapon(k)||talWeapon(k)===w);return L[Math.floor(rnd()*L.length)];};
 /* 서로 다른 생활 재능 목록 */
 function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=recruitTalents.slice(),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
-function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return q;}
+function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return fitWeapon(q);}
+/* 초빙한 제자의 무기를 특성에 맞춘다. 선천 → 먼저 뽑은 무기 재능 → 원래 무기 순. 어긋난 무기 재능은 다른 재능으로 바꾼다 (사용자 12/31) */
+function fitWeapon(q,rnd=Math.random){
+  const w=talWeapon(q.tal)||q.tal2.map(lifeWeapon).find(Boolean)||eqWeapon(q.eq);
+  q.tal2=q.tal2.map(k=>{
+    if(!lifeWeapon(k)||lifeWeapon(k)===w)return k;
+    const L=recruitTalents.filter(x=>!lifeWeapon(x)&&!q.tal2.includes(x));
+    return L[Math.floor(rnd()*L.length)];
+  });
+  q.life=q.tal2[0]||null;
+  if(eqWeapon(q.eq)!==w)q.eq=newEq(w);
+  return q;
+}
 /* 판 밖 합에 더할 특성 값 (초식 정의 d, 장착 심법 정의 sim). 초식에 속성이 없으면 장착한 심법의 속성으로 판정한다 (사용자 12/31) */
-function talOut(q,d,sim){d={w:d.w,el:d.el||(d.yy?null:sim?.el),yy:d.yy||(d.el?null:sim?.yy)};return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'?talFx(q,'sword'):0);}
+function talOut(q,d,sim){d={w:d.w,el:d.el||(d.yy?null:sim?.el),yy:d.yy||(d.el?null:sim?.yy)};return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'||d.w==='dagger'?talFx(q,d.w):0);}
+/* 무기 체질의 숙련 보너스. 공통 초식은 지금 든 무기로 본다 */
+const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWeapon(q.eq):d.w;return talFx(q,w==='sword'?'pfSword':'pfDagger');};
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
-const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+(CS_DEF[id]&&CS_DEF[id].w==='sword'?talFx(q,'pfSword'):0)));
+const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+pfWeapon(q,id)));
 /* 모든 칸에서 빼기 (파문·삭제) */
 function asgDrop(id,S=SECT.load()){for(const b in S.deputy)if(S.deputy[b]===id)delete S.deputy[b];if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.lib2)S.lib2=S.lib2.map(e=>e&&e.q===id?null:e);if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
   if(S.qb){for(const r of S.qb.run)r.qs=r.qs.filter(x=>x!==id);S.qb.run=S.qb.run.filter(r=>r.qs.length);}

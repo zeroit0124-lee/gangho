@@ -1,4 +1,4 @@
-"""선천 14종, 전투 재능 18종, 생활 재능 17종과 판 밖 합·직책 자질. Run with python3 -B tests/talents.py"""
+"""선천 15종, 전투 재능 18종, 생활 재능 17종과 판 밖 합·직책 자질. Run with python3 -B tests/talents.py"""
 import sys
 import threading
 from functools import partial
@@ -20,7 +20,7 @@ CASE = r"""async()=>{
    look:{robe:DYEK.robe[0],hair:'blk'},eq:newEq('sword'),qi:{years:40,at:SNOW(),lock:null,bonus:false},exp:0,pt:0,post:null,...o});
  const reset=(...list)=>{D.list=list;D.pos={head:null,elder:[]};S.dang={};S.deputy={};S.wk={};S.elder=[null,null,null];S.trn=[];for(const k in S.kyo)S.kyo[k]=[];S.lib2=[null,null,null];S.cave2=[];S.pyo=[];
    for(const k of BKEYS)S.lv[k]=30;S.founded=1;S.wpn=null;};
- // 선천 14종과 전투 재능 18종: 전투 상태 또는 실제 피해가 달라져야 한다.
+ // 선천 15종과 전투 재능 18종: 전투 상태 또는 실제 피해가 달라져야 한다.
  const enter=(o={},si=null,w='sword')=>{const q=person(1,{...o,eq:legacyMirror({v:2,cs:[w==='sword'?'sj':'bd',null,null,null,null],ex:null,si,mv:'csb',ult:null,bj:null,aura:null,secrets:[]})});reset(q);
    newGame('t');G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);state='test';WM.m=null;G.spawnLeft=0;G.waveT=99;return q;};
  const out=(tal,si,w)=>{enter({tal},si,w);return P.ld.cs[0].out;};
@@ -28,7 +28,7 @@ CASE = r"""async()=>{
  for(const [tal,yes,no,v] of [['sunyang',['sg'],['sy','jy','tn',null],.15],['hyeoneum',['sy'],['sg','hb','tn'],.15],['noeryeong',['gg'],['jy','tn'],.25],
    ['guyang',['sg'],['sy','tn'],.3],['gueum',['sy'],['sg','tn'],.3],['ohaeng',['gg','cm','hb','jy','ht','tc','hw'],['sg','sy','tn','tg',null],.15]]){
    for(const si of yes)near(gain(tal,si),v,tal+' '+si);for(const si of no)near(gain(tal,si),0,tal+' '+si);near(gain(tal,yes[0],'dagger'),v,tal+' dagger');tested.add(tal);}
- near(gain('cheonmu'),.2,'cheonmu');near(gain('geomche'),.3,'geomche');near(gain('geomche',null,'dagger'),0,'geomche dagger');
+ near(gain('cheonmu'),.2,'cheonmu');near(gain('geomche'),.3,'geomche');near(gain('geomche',null,'dagger'),0,'geomche dagger');near(gain('cheonsu',null,'dagger'),.3,'cheonsu');near(gain('cheonsu'),0,'cheonsu sword');tested.add('cheonsu');
  enter();const p0={take:P.dmgTake,ult:P.ultK,psn:P.psnM};enter({tal:'geumgang'});near(P.dmgTake,p0.take*.85,'geumgang');enter({tal:'guyang'});near(P.ultK,p0.ult*1.5,'guyang charge');
  enter({tal:'mandok'});near(P.psnM,p0.psn*1.2,'mandok');enter({tal:'cheondok'});near(P.psnM,p0.psn*1.3,'cheondok');near(P.psnHeal,.01,'cheondok heal');
  enter({tal:'hyeolma'},'cm');near(P.regen,.006,'hyeolma');enter({tal:'honwon'},'jy');near(P.ld.cs[0].out-out(null,'jy'),.05,'honwon');
@@ -65,6 +65,17 @@ CASE = r"""async()=>{
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);
  {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',chief('quest'),pick,(a,c)=>c>a);}
  const miss=Object.keys(LIFE_DEF).filter(k=>!tested.has(k));ok(!miss.length,'coverage '+miss);
+ // 무기 체질의 숙련과 공통 초식
+ {const sword=person(1,{tal:'geomche'}),dag=person(2,{tal:'cheonsu',eq:newEq('dagger')}),none=person(3),nd=person(4,{eq:newEq('dagger')}),r=(q,b,id)=>pfMul(q,id)/pfMul(b,id);
+  near(r(sword,none,'sj'),1.5,'sword mastery');near(r(sword,none,'bd'),1,'sword other');near(r(dag,nd,'bd'),1.5,'dagger mastery');near(r(dag,nd,'sj'),1,'dagger other');near(r(dag,nd,'iyc'),1.5,'common follows weapon');near(r(sword,none,'cj'),1.5,'common follows sword');}
+ // 초빙·창설: 무기, 체질, 재능이 어긋나지 않는다.
+ {const weapons={sword:0,dagger:0},seen={geomche:0,cheonsu:0,sword1:0,dagger1:0};
+  const check=q=>{const w=eqWeapon(q.eq),k=talWeapon(q.tal);ok(!k||k===w,'constitution '+q.tal+' '+w);ok(q.tal2.every(x=>!lifeWeapon(x)||lifeWeapon(x)===w),'talent '+q.tal2+' '+w);
+   ok(new Set(q.tal2).size===q.tal2.length&&q.tal2.every(x=>LIFE_DEF[x])&&q.life===(q.tal2[0]||null),'list');weapons[w]++;for(const x of [q.tal,...q.tal2])if(x in seen)seen[x]++;};
+  for(const apt of ['beom','su','gi','cheon','godk'])for(let i=0;i<8000;i++){const q=rollDisc(rcNew({list:[]},apt),true);check(q);ok(q.tal2.length>=LIFE_ROLL[apt][0]&&q.tal2.length<=2,'count');}
+  ok(Object.values(seen).every(n=>n>300),'all appear '+JSON.stringify(seen));ok(Math.abs(weapons.sword/40000-.5)<.015,'balance '+weapons.sword);
+  for(let i=0;i<400;i++){reset();S.rc=null;S.free=0;fdFirstRecruit(S);D.list.forEach(check);ok(TAL_DEF[D.list[0].tal].r===2,'founder');}
+  for(let i=0;i<2000;i++)ok(mythTal(Math.random,'sword')!=='cheonsu'&&mythTal(Math.random,'dagger')!=='geomche','treatment');}
  // 자질 18까지 반영, 시간은 0 아래로 가지 않음, 판 밖 합 상한
  {const q=k=>person(k,{jl:{gn:18,ch:18,sb:18,ng:18,os:18,ss:18},tal2:['myeongsa']});reset(q(1),q(2),q(3));near(officerEff(D.list[0],'bank'),.36,'stat 18');D.pos.head=1;
   for(const k of ['inn','lib','elix','arm','cave','quest','bank']){S.dang[k]=2;S.deputy[k]=3;near(dangEff(k),.9,'officers');ok(workFactor(k)>.4&&workFactor(k)<1,'time '+k);}

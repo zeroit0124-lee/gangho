@@ -140,3 +140,5 @@ U14 Claude cebccb3 2026-12-31 표국 폐지·협의당 호위 통합, 테스트 
 U14 Claude 완료. 테스트 서버 반영.
 U10 Claude bb7aad2 2026-12-31 초빙관 빈칸 카드 자리 dev/js 39·43, dev/index.html, tests/recruit.py 및 문서. 열린 PR 없음.
 U10 Claude 완료. 테스트 서버 반영.
+U01/U10 Claude 61d82ec 2026-12-31 무기·특성 맞춤, 천수지체 dev/js 36·39·42·43·47_elder·47_ts·99, dev/index.html, tests/talents.py 및 문서. 열린 PR 없음.
+U01/U10 Claude 완료. 테스트 서버 반영.

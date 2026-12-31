@@ -54,7 +54,7 @@ function procedureFinish(j,rush=false){
   if(cost)store.set('gh-geum',String(ACC.geum-cost));
   jobs.splice(i,1);
   if(j.kind==='calm')b.deviation=false;
-  else {b.deviation=false;b.blockedMeridian=false;b.tal=mythTal();}
+  else {b.deviation=false;b.blockedMeridian=false;b.tal=mythTal(Math.random,eqWeapon(b.eq));}
   qiTick(a).years/=2;a.inj=SNOW()+3600000;a.injWhy='procedure';
   DISC.save();return true;
 }

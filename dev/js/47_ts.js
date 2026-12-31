@@ -55,6 +55,7 @@ function tsGives(m,p){const box=el_('div','mwCard tsGive');box.append(el_('h4','
   /* 고를 것이 없으면 칩을 눌러 설명, 골라야 하면 칩은 고르기·옆 [효과]가 설명 */
   for(const k of T){const pick=T.length>TS_TAL,c=tsChip(tsTal.includes(k),LIFE_DEF[k],talents(m).includes(k)?'스승':'본인',()=>{if(!pick){traitShow('life',k,c);return;}tsTal=tsTal.includes(k)?tsTal.filter(x=>x!==k):[...tsTal,k].slice(-TS_TAL);SND.sfx('sfx_click');sectRender();},k);
     if(!pick){c.dataset.trait=k;g2.append(c);continue;}const w=el_('span','tsTal'),i=btn_('mwChip tsInfo','효과',()=>traitShow('life',k,i));i.dataset.trait=k;i.setAttribute('aria-label',LIFE_DEF[k]+' 효과');w.append(c,i);g2.append(w);}
+  {const off=p?tsTal.filter(k=>lifeWeapon(k)&&lifeWeapon(k)!==eqWeapon(p.eq)):[];if(off.length)box.append(el_('p','mwNote tsWpn',off.map(k=>LIFE_DEF[k]).join('·')+' · '+p.n+'의 지금 무기에는 효과가 없습니다'));}
   if(!T.length)g2.append(el_('p','mwNote','전할 재능이 없습니다'));
   const G=tsGk(m,p),ks=Object.keys(G);box.append(el_('p','tsH','깨달음 절반(내림)'),el_('p','tsLine tsGkL',ks.length?ks.map(k=>JLN[k]+' +'+G[k].up+' → +'+G[k].n).join(' · ')+(p?' (상한 안에서)':''):'스승이 깨달음으로 올린 자질이 없습니다'));
   box.append(el_('p','mwNote','안 넘어감: 선천 특성 · 레벨 · 장비(행낭으로)'));return box;}

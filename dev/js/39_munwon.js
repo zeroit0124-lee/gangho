@@ -211,7 +211,7 @@ function pfSrcOpen(q,id){const host=$('#mwM'),o=el_('div','pfSrc'),c=el_('div');
   row('판','30파 이상 · 30파 미만은 비례','1판');row('연무장','12시간 1판 × Lv 배율 × 교관','1판 × n',!SECT.load().lv.train);
   row('장경각 숙련 연구','','12시간 1판',true);row('대련','','승 0.4 · 패 0.25',true);
   const got=[],ap=APT_PF[q.apt||'beom'];if(ap)got.push(APT[q.apt]+' '+(ap>0?'+':'−')+Math.round(Math.abs(ap)*100)+'%');
-  const tp=talFx(q,'pf')+(CS_DEF[id]&&CS_DEF[id].w==='sword'?talFx(q,'pfSword'):0);if(tp)got.push(TAL_DEF[q.tal].n+' +'+Math.round(tp*100)+'%');
+  const tp=talFx(q,'pf')+pfWeapon(q,id);if(tp)got.push(TAL_DEF[q.tal].n+' +'+Math.round(tp*100)+'%');
   const m=el_('div','pfMul','이 제자 획득 배율');m.append(el_('b',null,got.join(' · ')||'추가 없음'));c.append(m);o.append(c);host.append(o);}
 /* 외형 염색 작은 창 */
 function mwDye(q){const host=$('#mwM'),o=el_('div','mwAsk'),c=el_('div');const draw=()=>{c.textContent='';lookUI(c,q,()=>{draw();mwRender();});c.append(btn_('sbtn gold','닫기',()=>o.remove()));};draw();o.append(c);host.append(o);}
