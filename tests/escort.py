@@ -18,7 +18,7 @@ OLD = r"""()=>{
 }"""
 NEW = r"""o=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},S=SECT.load(),D=DISC.load();
- ok(!BKEYS.includes('pyo')&&!BDEF.pyo&&!BDEF.cave&&BKEYS.length===12,'building list');
+ ok(!BKEYS.includes('pyo')&&!BDEF.pyo&&!BDEF.cave&&BKEYS.length===10,'building list');
  ok(D.list.length===6&&S.pyo.length===1&&postOf(D.list.find(q=>q.id===o.c))==='pyo'&&asgRole(o.d).b==='bank','saved');
 }"""
 RULES = r"""o=>{

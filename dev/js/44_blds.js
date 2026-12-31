@@ -4,7 +4,7 @@
 function bodyOld(P_,k){P_.append(el_('p','sd',UNLOCK_TXT[k]||''));}
 let mainTab='sum';
 /* 장문전 「배치」: 건물마다 당주 한 칸. 안 지은 건물은 잠긴 칸 */
-const CHIEF_AB={train:['os','ss','ch'],inn:['ss','os']},chiefAb=k=>CHIEF_AB[k]||[BDEF[k].ab];
+const CHIEF_AB={train:['os','ss','ch'],inn:['ss','os'],bank:['os','ch','gn']},chiefAb=k=>CHIEF_AB[k]||[BDEF[k].ab];
 function chiefBoard(P_){
   const S=SECT.load(),keys=DANG_B.slice().sort((a,b)=>unlockLv(a)-unlockLv(b)),open=keys.filter(k=>S.lv[k]|0),list=open.map(b=>({t:'dang',b}));
   P_.append(el_('p','sd','건물마다 당주 한 명을 둡니다. 당주의 자질과 재능만큼 그 건물이 좋아집니다.'));
@@ -12,7 +12,7 @@ function chiefBoard(P_){
   bar.append(el_('span','bdStat','당주 '+list.filter(a=>asgGet(a)!=null).length+' / '+open.length),btn_('svBtn','⚡ 자동 배치',()=>{const n=asgAuto(list);SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
   for(const k of keys){
     if(!(S.lv[k]|0)){g.append(lockSlot(BDEF[k].n,bdLock(k)||'건설 전'));continue;}
-    const q=dangQ(k);g.append(cardSlot({t:'dang',b:k},BDEF[k].n,q?['효율 +'+Math.round(officerEff(q,k)*100)+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]));}
+    const q=dangQ(k);g.append(cardSlot({t:'dang',b:k},BDEF[k].n,q?['효율 +'+(k==='bank'?openWorks():[k]).map(w=>Math.round(officerEff(q,w)*100)).join('·')+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]));}
   P_.append(bar,g);}
 function hallHeadSheet(){
   const box=sheetBox('장문인 임명'),list=el_('div','mwRecs'),h=DISC.head();
@@ -75,13 +75,6 @@ function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd
   P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 다른 직책과 겸할 수 있고, 수련 중에도 출전할 수 있습니다.'));}
 /* 잠긴 칸 (구간에서 열림) */
 const lockSlot=(label,t)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,t));return d;};
-/* 전장: 쌓임 막대 + 수확 + 일꾼 칸 (PLAN §3-8) */
-function bodyBank(P_){const S=SECT.load(),lv=S.lv.bank|0;P_.append(el_('p','sd','시간이 지나면 은자가 쌓입니다. 12시간분까지.'));if(!lv)return;
-  const rate=bankRate(),max=rate*PROD_H,v=Math.floor(S.cash),box=el_('div','prodBox'),bar=el_('div','prodBar'),fill=el_('i');
-  fill.style.width=Math.min(100,max?S.cash/max*100:0).toFixed(1)+'%';bar.append(fill,el_('span',null,'은자 '+fmt(v)+' / '+fmt(Math.round(max))));
-  const get=btn_('svBtn red','수확',()=>{sectTick();const v=Math.floor(S.cash);if(v<1)return;S.cash-=v;SECT.save();store.set('gh-gold',String(ACC.gold+v));rlGold('bank',v);SND.sfx('sfx_reward');devToast('','은자 +'+fmt(v));sectRender();lobbyInfo();});get.id='bankGet';get.disabled=v<1;
-  box.append(bar,el_('p','bdStat','시간당 '+fmt(Math.round(rate))+' · 최대 '+fmt(Math.round(max))+' (12시간분)'),get);P_.append(box);workerRow(P_,'bank');
-}
 /* 협의당: 진행 칸 + 게시판 4장 (PLAN §3-7) */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
 const qbRange=(a,m)=>{const x=Math.round(a[0]*m),y=Math.round(a[1]*m);return x===y?fmt(x):fmt(x)+'~'+fmt(y);};

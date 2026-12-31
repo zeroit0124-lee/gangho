@@ -80,7 +80,7 @@ def check(browser, url, width, height):
     assert page.evaluate("window.__t.DISC.load().list[0].qi.years===60")
     assert page.evaluate("window.__t.DISC.load().list.find(q=>q.lv===50).eq.aura==='aura'")
     page.evaluate(Path(__file__).with_name("sect.js").read_text())
-    for panel in "main train lib inn elix elder bank mine herb quest arm member".split():
+    for panel in "main train lib inn elix elder bank quest arm member".split():
         page.evaluate("(k)=>window.__t.uiTest(k)", panel)
         root = "#mwBody" if panel == "member" else "#svBody"
         assert page.locator(root).inner_text().strip(), panel

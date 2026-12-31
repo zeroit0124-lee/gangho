@@ -5,7 +5,7 @@ RULES=r"""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9,m+' '+a+' '+b),D=DISC.load(),S=SECT.load();
  ok([1,10,20,30].map(dormCap).join()==='11,20,25,30'&&dormCap(0)===10,'capacity');
  ok([1,9,10,20,29,30].map(l=>slotsOf('train','trn',l)).join()==='2,2,3,4,4,5','trainees');
- ok(DANG_B.length===9&&!DANG_B.some(k=>['main','dorm','elder'].includes(k)),'chief buildings');
+ ok(DANG_B.length===7&&!DANG_B.some(k=>['main','dorm','elder'].includes(k)),'chief buildings');
  S.founded=1;for(const k of BKEYS)S.lv[k]=30;
  for(let i=0;i<20;i++){const q=rcNew(D,'cheon');q.lv=25;q.personality='의협심';q.tal2=[];q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.gk={};q.st={};q.pf={};D.list.push(q);}
  const [a,b]=D.list;
@@ -22,7 +22,7 @@ RULES=r"""()=>{
  ok(caveStart(a.id,8)&&postOf(a)==='cave'&&S.trn.filter(x=>x!=null).length===5,'separate');
  // 모든 건물이 장문전 레벨일 때 정원으로 모든 자리를 채운다(수련은 겸직)
  for(let m=1;m<=30;m++){for(const k of BKEYS)S.lv[k]=k==='main'||unlockLv(k)<=m?m:0;const L=S.lv;
-  const need=3+DANG_B.filter(k=>L[k]).length+2*['bank','mine','herb'].filter(k=>L[k]).length+libN()+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;ok(go<=DANG_B.filter(k=>L[k]).length+libN()+eldN(),'mission pool '+m);ok(need<=dormCap(L.dorm),'enough at '+m+' '+need);if(m===30)ok(need===27,'full');}
+  const need=3+DANG_B.filter(k=>L[k]).length+2*openWorks().length+libN()+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;ok(go<=dormCap(L.dorm)-3-2*openWorks().length-caveSlots(),'mission pool '+m);ok(need<=dormCap(L.dorm),'enough at '+m+' '+need);if(m===30)ok(need===25,'full');}
  for(const k of BKEYS)S.lv[k]=30;ok(seatLv('lib','job',2)===30&&seatLv('train','trn',3)===20,'open level');
  // 수련 겸직: 협행·폐관·부상 동안 칸은 남고 수련만 멈춘다
  {S.cave2=[];const c=D.list[5],xp=()=>{const v=c.exp,l=c.lv;sectTick2(S,D,.01);return c.exp!==v||c.lv!==l;};ok(S.trn[0]===c.id&&xp(),'training');
@@ -44,6 +44,15 @@ RULES=r"""()=>{
   ok(S.dang.inn===c1.id&&S.elder[0]===e1.id&&S.lib2[0]?.q===l1.id&&S.trn[0]===t1.id,'seats kept');near(dangEff('inn'),eff,'chief works');near(libTotal(),rate,'research works');ok(t1.exp!==x||t1.lv!==l,'training goes on');
   ok([c1,e1,l1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
   S.qb.run[0].until=1;const o=qbClaim(S.qb.run[0],()=>0);ok(o&&S.dang.inn===c1.id,'returned');S.pyo=[];S.qb.run=[];S.dang={};S.wk={};S.elder=[null,null,null];S.lib2=[null,null,null];DISC.setHead(null);D.pos.guard=null;for(const q of D.list)q.post=null;}
+ // 장원: 생산은 Lv1·6·12에 열리고, 옛 세 건물 저장은 가장 높은 레벨·당주·일꾼·재료를 이어받는다
+ {ok(BKEYS.length===10&&!BDEF.herb&&!BDEF.mine,'ten buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
+  S.lv.bank=5;S.b.bank=1;ok(prodRate('herb')===0&&!asgSet({t:'wk',b:'herb',i:0},a.id),'herb locked');S.lv.bank=12;ok(prodRate('hy')>0&&near(prodRate('ore'),lvv('mine','ore',12),'ore')===undefined,'mine open');
+  near(bdCost('bank',1),4000,'cost');S.dang={bank:a.id};a.jl={gn:18,ch:9,sb:5,ng:5,os:5,ss:5};near(dangEff('bank'),.1,'os');near(dangEff('herb'),.18,'ch');near(dangEff('mine'),.36,'gn');
+  const o=JSON.parse(JSON.stringify(S));o.lv.bank=8;o.lv.herb=14;o.lv.mine=3;o.dang={mine:b.id};o.ups=[{k:'mine',to:15,until:9e15},{k:'bank',to:9,until:9e15},{k:'inn',to:9,until:9e15}];o.wk={herb:[a.id,null],mine:[null,b.id]};o.prod={ore:7,hy:1,herb:9,sh:0};o.cash=55;
+  sectDefaults(o);ok(o.lv.bank===15&&o.lv.herb===undefined&&o.dang.bank===b.id&&o.ups.length===1&&o.wk.herb[0]===a.id&&o.wk.mine[1]===b.id&&o.prod.ore===7&&o.cash===55,'old save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'once');
+  S.wk={mine:[b.id,null]};S.lv.bank=11;asgClean();ok(S.wk.mine[0]===null,'closed seat cleared');
+  S.lv.bank=30;S.wk={};S.dang={};S.cash=100.5;S.prod={ore:5.5,hy:2,herb:3,sh:0};const g=ACC.gold,B=bagOf(S).mat,h=B.herb,r=B.ore;const c=svCollect();ok(ACC.gold===g+c.gold&&c.gold>=100&&B.herb===h+c.mat.herb&&B.ore===r+c.mat.ore&&!estateReady(),'collect all');
+  a.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};S.wk={};}
  S.cave2=[];S.trn=[null,null,null,null,null];for(const q of D.list)q.post=null;S.lv.arm=0;S.lv.elix=0;SECT.save();DISC.save();}"""
 
 def check(browser,url,size):
@@ -53,17 +62,17 @@ def check(browser,url,size):
     page.evaluate(RULES)
     page.evaluate("window.__t.uiTest('bank')")
     body=page.locator('#svBody')
-    assert body.locator('[data-slot^="wk-bank-"]').count()==2 and not body.locator('.mbTabs').count()
+    assert body.locator('[data-slot^="wk-"]').count()==6 and body.locator('#bankGet').count()==1 and not body.locator('.mbTabs').count()
     page.screenshot(path=f'/tmp/merge-bank-{size[0]}.png')
     body.get_by_text('장문전에서 배치').click()
-    assert body.locator('.chiefGrid [data-slot^="dang-"]').count()==7 and body.locator('.chiefGrid .lock').count()==2
+    assert body.locator('.chiefGrid [data-slot^="dang-"]').count()==5 and body.locator('.chiefGrid .lock').count()==2
     page.screenshot(path=f'/tmp/merge-empty-{size[0]}.png')
     body.locator('[data-slot="dang-inn"]').click()
     name=page.locator('.asgSheet .asgCand:not(:disabled) .tx b').first.inner_text().split(' ')[0]
     page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
     assert name in body.locator('[data-slot="dang-inn"]').inner_text()
     body.get_by_text('자동 배치').click()
-    assert '당주 7 / 7' in body.inner_text()
+    assert '당주 5 / 5' in body.inner_text()
     page.wait_for_timeout(2500);page.screenshot(path=f'/tmp/merge-full-{size[0]}.png')
     page.evaluate("window.__t.uiTest('inn')");assert '당주 '+name in body.inner_text()
     for view in ['train','brk','cave']:

@@ -162,3 +162,5 @@ U03/U04 Claude 2cdea1a 2026-12-31 1초식 통일, 특수 효과 2·3초식 이�
 U03/U04 Claude 완료. 테스트 서버 반영.
 U03/U04 Claude d95aa55 2026-12-31 어검술 공통 초식 전환 dev/js 02·10·31·34·35·36·37_combat, dev/index.html, tests 및 문서. 열린 PR 없음.
 U03/U04 Claude 완료. 테스트 서버 반영.
+U06/U13 Claude ac68828 2026-12-31 전장·약전·철광을 장원으로 통합 dev/js 32·42·43·44·46·47_prod·99, dev/index.html, tests 및 문서. 열린 PR 없음.
+U06/U13 Claude 완료. 테스트 서버 반영.

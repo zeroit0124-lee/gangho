@@ -19,7 +19,7 @@ def check(browser,url,size):
         page.locator('#svBody '+selector).first.click()
     run("""
       S.founded=true;
-      for(const k of 'main inn lib train bank mine herb elix arm quest elder dorm'.split(' '))S.lv[k]=30;
+      for(const k of 'main inn lib train bank elix arm quest elder dorm'.split(' '))S.lv[k]=30;
       for(let i=0;i<12;i++){
         const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.personality='의협심';q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
         q.eq=t.newEq('sword');q.pf={};D.list.push(q);
@@ -101,10 +101,11 @@ def check(browser,url,size):
       const q=D.list.find(q=>S.trn.includes(q.id)),k=q.eq.cs[0],v=q.pf[k]||0;
       t.sectTick2(S,D,1);return q.pf[k]>v
     """)
-    for k,value in [('bank','gold()'),('mine','bag.mat.ore'),('herb','bag.mat.herb')]:
-        before=run('return '+value)
-        click(k,'#bankGet' if k=='bank' else '#prodGet')
-        assert run('return '+value)>before,k
+    before=run('return [gold(),bag.mat.ore,bag.mat.herb,bag.mat.hy]')
+    click('bank','#bankGet')
+    after=run('return [gold(),bag.mat.ore,bag.mat.herb,bag.mat.hy]')
+    assert all(a>b for a,b in zip(after,before)),(before,after)
+    assert page.locator('#svBody #bankGet').is_disabled()
     before=run('return gold()')
     click('arm','.armGo')
     assert run('return gold()')<before

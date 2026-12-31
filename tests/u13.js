@@ -1,10 +1,10 @@
 ()=>{
  const t=window.__t,S=t.SECT.load(),p=t.prodData(S);
  for(const k of ['bank','mine','herb'])for(const [level,n] of [[0,0],[1,2],[10,2],[30,2]])if(t.slotsOf(k,'wk',level)!==n)throw Error(k+' workers '+level);
- S.lv.mine=S.lv.bank=S.lv.herb=10;
+ S.lv.bank=12;
  t.sectTick2(S,t.DISC.load(),48);
  for(const k of ['ore','hy','herb'])if(Math.abs(p[k]-12*t.prodRate(k))>.001)throw Error('storage '+k);
  if(S.cash!==t.bankRate()*12)throw Error('bank limit');
  p.sh=2;
- if(t.prodHarvest('herb',()=>0).san!==2||t.prodHarvest('herb',()=>0).san)throw Error('rare harvest');
+ if(t.prodHarvest(()=>0).san!==2||t.prodHarvest(()=>0).san)throw Error('rare harvest');
 }
