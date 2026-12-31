@@ -19,7 +19,7 @@ def check(browser,url,size):
         page.locator('#svBody '+selector).first.click()
     run("""
       S.founded=true;
-      for(const k of 'main inn lib train bank mine herb elix arm cave quest elder dorm'.split(' '))S.lv[k]=30;
+      for(const k of 'main inn lib train bank mine herb elix arm quest elder dorm'.split(' '))S.lv[k]=30;
       for(let i=0;i<12;i++){
         const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.personality='의협심';q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
         q.eq=t.newEq('sword');q.pf={};D.list.push(q);
@@ -27,16 +27,16 @@ def check(browser,url,size):
       const [a,b,c,d]=D.list;
       D.pos.head=a.id;S.dang.lib=a.id;
       if(Math.abs(t.dangEff('lib')-.1)>1e-6)throw Error('duplicate head');
-      for(const k of ['lib','inn','arm','elix','quest','cave']){
-        S.dang[k]=b.id;S.deputy[k]=c.id;
+      for(const k of ['lib','inn','arm','elix','quest','train']){
+        S.dang[k]=b.id;
         for(const q of [a,b,c])q.tal2=['myeongsa'];
-        if(Math.abs(t.workFactor(k)-1/1.5)>1e-6)throw Error(k+' '+t.workFactor(k));
+        if(Math.abs(t.workFactor(k)-1/1.4)>1e-6)throw Error(k+' '+t.workFactor(k));
       }
-      if(Math.abs(t.libRate(d)-1.5*t.lvv('lib','frag',30))>.001)throw Error('lib');
+      if(Math.abs(t.libRate(d)-1.4*t.lvv('lib','frag',30))>.001)throw Error('lib');
       for(const q of [a,b,c]){q.tal2=['baekrak'];q.jl.ss=10}
       const w=t.rcRates(30);
       if(w.some(x=>x<0)||Math.abs(w.reduce((a,b)=>a+b)-100)>.001)throw Error('rates');
-      D.pos.head=null;S.dang={};S.deputy={};
+      D.pos.head=null;S.dang={};
       for(const q of [a,b,c])q.tal2=[];
       bag.mat.ore=bag.mat.hy=bag.mat.herb=10000;t.store.set('gh-gold','1000000');
       t.sectTick2(S,D,12);t.qbData().cards[0].k='bandit';
@@ -53,20 +53,13 @@ def check(browser,url,size):
         card.locator('.missionAuto').click()
         assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
         card.locator('.qbGo').click()
-    for k in ['bank','mine','herb','arm','elix']:
-        run("t.uiTest('"+k+"')")
-        page.locator('#svBody [data-view="staff"]').click()
-        assert page.locator('#svBody [data-slot^="wk-"]').count()==3
-        page.locator('#svBody .buildingTabs button').nth(1).click()
     # Additional building controls
     click('dorm','.dmCard')
     page.locator('#mwM .mwBack').click()
     run("t.store.set('gh-scroll','100');t.uiTest('lib')")
-    click('lib','[data-slot="lib-lib-0"]','staff')
+    click('lib','[data-slot="lib-lib-0"]')
     page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
     assert run("return !!t.libData()[0]")
-    page.locator('#svBody [data-view="study"]').click()
-    assert not page.locator('#svBody .asgSlot,#svBody .asgAutoB').count()
     page.locator('.studyFilters [data-type="sword"]').click()
     row=page.locator('.studyRow[data-skill="sj"]')
     assert row.locator('.locked').count()==2
@@ -129,7 +122,7 @@ def check(browser,url,size):
       for(const j of jobs())j.until=1;
       window.oldJobs=jobs();
     """)
-    for k,sel,tab in [('cave','.caveGet','cave'),('quest','.qbGet',None),('quest','.pyoGet',None),('arm','.armGet',None),('elix','.pot.done','brew')]:
+    for k,sel,tab in [('train','.caveGet','cave'),('quest','.qbGet',None),('quest','.pyoGet',None),('arm','.armGet',None),('elix','.pot.done','brew')]:
         click(k,sel,tab)
         page.evaluate("document.querySelector('.asgSheet button:last-child')?.click()")
     assert run("""const [c,q,p]=window.oldJobs;

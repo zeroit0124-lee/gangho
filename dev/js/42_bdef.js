@@ -3,12 +3,12 @@
 /* 상수 (DESIGN §R4 · ECONOMY §9) */
 const BCOST_G=1.15,BSPIKE={10:3,20:3},BMAX=30;
 const BBASE={main:5000,yuk:1000,saeng:2000,elder:6000};
-const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],5:['cave'],6:['herb'],7:['elix'],8:['quest'],12:['mine'],14:['arm'],20:['elder']};
+const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],6:['herb'],7:['elix'],8:['quest'],12:['mine'],14:['arm'],20:['elder']};
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
-/* 문파 정원: 기본 10명 + 제자원 1레벨마다 1명, Lv30 에 40명 (사용자 12/27 18:34) */
-const DORM_BASE=10,dormCap=L=>DORM_BASE+Math.max(0,Math.min(BMAX,L|0));
+/* 문파 정원: 제자원 Lv1 5명 → Lv10 10명 → Lv20 15명 → Lv30 20명 (사용자 12/31) */
+const DORM_BASE=5,dormCap=L=>DORM_BASE+Math.floor(Math.max(0,Math.min(BMAX,L|0))/2);
 const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
@@ -48,8 +48,8 @@ const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
 const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['협의당 호위 (보낸 제자)','호위 은자 +10%'],
-  yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 장문인·당주·부관','연단 결과 1개 더 (부관은 50% 확률)'],
-  sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
+  yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 당주','극품 확률 +10%p'],yakseon:['의약당 장문인·당주','연단 결과 1개 더'],
+  sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광 일꾼·병기방 당주','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 당주','제작할 때 10% 확률로 한 등급 위'],
   geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','배치하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문인','전장·철광·약전 생산과 호위 은자 +10%']};
 const combatNames={
   sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',
@@ -106,39 +106,36 @@ const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWea
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+pfWeapon(q,id)));
 /* 모든 칸에서 빼기 (파문·삭제) */
-function asgDrop(id,S=SECT.load()){for(const b in S.deputy)if(S.deputy[b]===id)delete S.deputy[b];if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.lib2)S.lib2=S.lib2.map(e=>e&&e.q===id?null:e);if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
+function asgDrop(id,S=SECT.load()){if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.lib2)S.lib2=S.lib2.map(e=>e&&e.q===id?null:e);if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
   if(S.qb){for(const r of S.qb.run)r.qs=r.qs.filter(x=>x!==id);S.qb.run=S.qb.run.filter(r=>r.qs.length);}
-  for(const k in S.kyo)for(const c of S.kyo[k])if(c&&c.q===id)S.kyo[k][S.kyo[k].indexOf(c)]=null;clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
+  clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
 
-/* ---------- 당주·교관 배치 (PLAN §2-5). 주소: {t:'dang',b} | {t:'kyo',b,i,f} ---------- */
+/* ---------- 당주·일꾼 배치 ---------- */
 const KYO_F={sword:'검',dagger:'암기',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
 const fieldOf=id=>CS_DEF[id]?CS_DEF[id].w:'sin';
-const kyoN=b=>{const L=SECT.load().lv[b]|0;return L<1?0:b==='train'?slotsOf('train','kyo',L):1;};
 const sameAddr=(a,b)=>a.t===b.t&&a.b===b.b&&(a.t==='dang'||a.i===b.i);
-/* 칸 주소: 당주 dang · 교관 kyo · 일꾼 {t:'wk',b,i} · 연무장 수련생 {t:'trn',b:'train',i} */
-function asgGet(a){const S=SECT.load();if(a.t==='dep')return S.deputy?.[a.b]??null;if(a.t==='lib'){const e=libData(S)[a.i];return e?e.q:null;}if(a.t==='elder')return eldData(S)[a.i]??null;if(a.t==='dang')return S.dang[a.b]??null;if(a.t==='trn')return S.trn[a.i]??null;if(a.t==='wk')return(S.wk[a.b]||[])[a.i]??null;const c=S.kyo[a.b]&&S.kyo[a.b][a.i];return c?c.q:null;}
-/* 이 제자가 맡은 당주·교관 자리 (없으면 null) */
-function asgRole(id){const S=SECT.load();for(const b in S.deputy)if(S.deputy[b]===id)return{t:'dep',b};{const i=(S.elder||[]).indexOf(id);if(i>=0)return{t:'elder',b:'elder',i};}for(const b in S.dang)if(S.dang[b]===id)return{t:'dang',b};for(const b in S.kyo){const i=S.kyo[b].findIndex(c=>c&&c.q===id);if(i>=0)return{t:'kyo',b,i,f:S.kyo[b][i].f};}for(const b in S.wk){const i=S.wk[b].indexOf(id);if(i>=0)return{t:'wk',b,i};}return null;}
-/* 당주·교관만: 파견(협행·폐관)은 일꾼이면 자리에서 빠지고 갈 수 있다 */
+/* 칸 주소: 당주 {t:'dang',b} · 일꾼(전장·철광·약전) {t:'wk',b,i} · 연무장 수련생 {t:'trn',b:'train',i} */
+function asgGet(a){const S=SECT.load();if(a.t==='lib'){const e=libData(S)[a.i];return e?e.q:null;}if(a.t==='elder')return eldData(S)[a.i]??null;if(a.t==='dang')return S.dang[a.b]??null;if(a.t==='trn')return S.trn[a.i]??null;return(S.wk[a.b]||[])[a.i]??null;}
+/* 이 제자가 맡은 당주·일꾼 자리 (없으면 null) */
+function asgRole(id){const S=SECT.load();{const i=(S.elder||[]).indexOf(id);if(i>=0)return{t:'elder',b:'elder',i};}for(const b in S.dang)if(S.dang[b]===id)return{t:'dang',b};for(const b in S.wk){const i=S.wk[b].indexOf(id);if(i>=0)return{t:'wk',b,i};}return null;}
+/* 당주·장로만: 파견(협행·폐관)은 일꾼이면 자리에서 빠지고 갈 수 있다 */
 const asgBoss=id=>{const r=asgRole(id);return r&&r.t!=='wk'?r:null;};
-const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dep'?' 부관':r.t==='dang'?' 당주':r.t==='kyo'?' 교관':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
+const roleName=r=>r?r.t==='elder'?'장로':BDEF[r.b].n+(r.t==='dang'?' 당주':' 일꾼'):'';   // 장로도 당주처럼 파견 불가
 /* 배치할 수 없는 까닭. '' = 가능 */
 function asgCan(q,a){
   if(a.t==="wk"&&(!SLOTS[a.b]?.wk||!Number.isInteger(a.i)||a.i<0||a.i>=slotsOf(a.b,"wk",SECT.load().lv[a.b])))return "일꾼 칸 잠김";
-  if(a.t==='kyo'&&(a.b!=='train'||a.i!==0))return'교관은 연무장 한 자리입니다';
   if(a.t==='trn'&&!(a.i>=0&&a.i<slotsOf('train','trn',SECT.load().lv.train)))return'수련 칸 잠김';
-  if(['dep','dang'].includes(a.t)&&(['main','dorm','elder'].includes(a.b)||a.t==='dep'&&a.b==='train'))return'배치 없음';if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
+  if(a.t==='dang'&&!DANG_B.includes(a.b))return'배치 없음';if(a.t==='dang'&&!(SECT.load().lv[a.b]|0))return'건설 전';
+  if(a.t==='trn'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(injLeft(q))return injWhy(q);const i=SECT.load().trn.indexOf(q.id);return i>=0&&i!==a.i?'수련 중':'';}
   if(a.t==='lib'){if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];const r=asgRole(q.id);if(r)return roleName(r);const i=libData().findIndex(e=>e&&e.q===q.id);return i>=0&&i!==a.i?'연구 중':'';}   // 장문인·호법·부상자도 연구할 수 있다
   if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(q.post==='lib')return'장경각 연구 중';
   const r=asgRole(q.id);if(r&&!sameAddr(r,a))return roleName(r);
   if(a.t==='elder'&&q.lv<ELD_LV)return'Lv'+ELD_LV+' 필요';
   if(a.t==='elder'&&rlmOf(q)<perOf(q,'elderRank'))return '야심가 · 절정 이상 필요';
-  if(a.t==='kyo'&&SECT.load().kyo[a.b].some((c,i)=>c&&i!==a.i&&c.f===a.f&&c.q!==q.id))return'같은 분야 교관 있음';return'';}
+  return'';}
 function asgSet(a,id){sectTick();const S=SECT.load(),D=DISC.load();   // 배치를 바꾸기 전 시간은 옛 배치로 계산한다
   const q=id==null?null:D.list.find(q=>q.id===id);if(id!=null&&(!q||asgCan(q,a)))return false;
-  if(a.t==='dep'){S.deputy=S.deputy||{};if(q)S.deputy[a.b]=id;else delete S.deputy[a.b];}
-  else if(a.t==='dang'){if(q)S.dang[a.b]=id;else delete S.dang[a.b];}
-  else if(a.t==='kyo')S.kyo[a.b][a.i]=q?{q:id,f:a.f}:null;
+  if(a.t==='dang'){if(q)S.dang[a.b]=id;else delete S.dang[a.b];}
   else if(a.t==='wk'){const w=S.wk[a.b]||(S.wk[a.b]=[]);while(w.length<=a.i)w.push(null);w[a.i]=q?id:null;}
   else if(a.t==='lib')libSet(a.i,q?id:null);
   else if(a.t==='elder')eldSet(a.i,q?id:null);
@@ -150,20 +147,19 @@ function trnSync(){libSync();const S=SECT.load(),D=DISC.load(),n=slotsOf('train'
   for(let i=0;i<S.trn.length;i++){const id=S.trn[i];if(id==null)continue;const q=D.list.find(q=>q.id===id);if(!q||!(q.post==='train'||(q.post==='lib'&&libOf(id)))||i>=n||seen.has(id)){S.trn[i]=null;ch=true;}else seen.add(id);}
   for(const q of D.list){if(q.post!=='train'||seen.has(q.id))continue;let i=0;while(i<n&&S.trn[i]!=null)i++;if(i<n){S.trn[i]=q.id;seen.add(q.id);}else q.post=null;ch=true;}
   if(ch){SECT.save();DISC.save();}}
-/* 연무장 교관 (PLAN §3-4): 기본 = 오성/10 × 20% (가장 높은 1명) + 분야 = 그 분야 숙련 B +20 · A +35 · S +50%. 명사 ×1.3, 합 최대 +70% */
-const KYO_RANK=[0,0,.2,.35,.5],KYO_MAX=.7;
-function trainKyo(){const S=SECT.load(),D=DISC.load();return S.kyo.train.slice(0,kyoN('train')).filter(Boolean).map(c=>({f:c.f,q:D.list.find(q=>q.id===c.q)})).filter(c=>c.q);}
+/* 연무장 당주가 익힌 무공은 수련생의 같은 무공 숙련을 더 빨리 올린다: 당주 숙련 B +20 · A +35 · S +50% */
+const TEACH=[0,0,.2,.35,.5];
 function trainBonus(t){
-  const list=trainKyo();
-  const learn=1+perOf(t,'learn');
-  const base=learn*Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.05:0)));
-  const of=id=>Math.min(KYO_MAX*learn,base+learn*Math.max(0,...list.filter(c=>c.f===fieldOf(id)).map(c=>KYO_RANK[pfRank(c.q,id)])));
-  const ids=t?eqOpenIds(t):[],best=ids.sort((a,b)=>of(b)-of(a))[0];
-  return {base,of,f:best&&of(best)>base?fieldOf(best):null,fv:best?of(best)-base:0};
+  const c=dangQ('train'),learn=1+perOf(t,'learn'),of=id=>c?learn*TEACH[pfRank(c,id)]:0;
+  const best=(t?eqOpenIds(t):[]).sort((a,b)=>of(b)-of(a))[0],fv=best?of(best):0;
+  return {of,f:fv>0?fieldOf(best):null,fv};
 }
+const teachTxt=B=>B.f?'당주 '+KYO_F[B.f]+' +'+Math.round(B.fv*100)+'%':'';
 /* 다음 숙련까지 가장 적게 남은 판 수 (장착 무공 중). 모두 S 면 null */
 function pfLeft(q){const t=PF_TIER[q.apt||'beom'];let m=null;for(const id of eqOpenIds(q)){const r=pfRank(q,id);if(r>=4)continue;const v=t[r]-((q.pf&&q.pf[id])||0);if(m===null||v<m)m=v;}return m;}
-/* 전장 시간당 은자: 일꾼 1명 +10%, 상재 일꾼 +25%, 당주·거상·장문인은 prodMul */
+/* 당주가 그 재능을 가졌는가 */
+const chiefHas=(b,l)=>{const q=dangQ(b);return!!q&&hasLife(q,l);};
+/* 전장 시간당 은자: 일꾼 +10%, 상재 일꾼 +25%, 당주·거상·장문인은 prodMul */
 const wkList=b=>(SECT.load().wk[b]||[]).slice(0,SLOTS[b].wk?slotsOf(b,'wk',SECT.load().lv[b]|0):0).map(id=>id==null?null:DISC.load().list.find(q=>q.id===id)).filter(Boolean);
 function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(.1+(hasLife(q,'sangjae')?.25:0)),0));}
 /* ---------- 협의당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
@@ -202,7 +198,7 @@ function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.in
   if(ok&&d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}out.msg+=' · 경험치 +'+fmt(xgain(xp));
   if(ok)S.fame=(S.fame|0)+3;B.run.splice(i,1);B.back=[...run.qs,...B.back.filter(id=>!run.qs.includes(id))].slice(0,12);SECT.save();DISC.save();return out;}
-/* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·당주·교관·일꾼은 빼지 않는다 */
+/* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·당주·일꾼은 빼지 않는다 */
 function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D=DISC.load();if(sl.used>=sl.run)break;
     const back=q=>{const i=B.back.indexOf(q.id);return i<0?99:i;};
     const av=D.list.filter(q=>!qbCan(q)&&q.post!=='lib'&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(q.id)).sort((a,b)=>back(a)-back(b)||(a.post==='train')-(b.post==='train')||b.lv-a.lv||jl(b).sb-jl(a).sb);
@@ -216,44 +212,38 @@ function sectTick2(S,D,hr){
   if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q),own=trainMul(q);
-      q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*own*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*own*(1+B.base)*hr);}}
+      q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*own*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*own*hr);}}
   libTick(S,D,hr);prodTick(S,hr);}
 
 /* 관련 자질 0~18 */
 const abOf=(q,b)=>BDEF[b].ab?jl(q)[BDEF[b].ab]:0;
 /* 맞는 생활 재능(금테) */
-const DANG_LIFE={inn:['baekrak'],bank:['geosang'],lib:['hakjae']};
-const WK_LIFE={bank:['sangjae','geosang'],elix:['sinui','yeondan'],herb:['yakcho','simmani'],mine:['jeryeon'],arm:['jeryeon','singong']};
-const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak')||hasLife(q,'hakjae'):a.t==='elder'?false:a.t==='dang'?(DANG_LIFE[a.b]||[]).some(l=>hasLife(q,l)):hasLife(q,'myeongsa')||(a.b==='lib'&&hasLife(q,'muhak'));
-/* 그 분야에서 가장 높은 숙련 */
-function fieldBest(q,f){let best={r:0,v:0,id:null};for(const id in (q.pf||{})){if(!MUG[id]||fieldOf(id)!==f)continue;const r=pfRank(q,id),v=q.pf[id]||0;if(best.id===null||r>best.r||(r===best.r&&v>best.v))best={r,v,id};}return best;}
+const DANG_LIFE={inn:['baekrak'],bank:['geosang'],lib:['hakjae','muhak'],quest:['cheonri'],elix:['sinui','yeondan','yakseon'],arm:['jeryeon','singong']};
+const WK_LIFE={bank:['sangjae'],herb:['yakcho','simmani'],mine:['jeryeon']};
+const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>hasLife(q,l)):a.t==='lib'?hasLife(q,'muhak')||hasLife(q,'hakjae'):a.t==='elder'?false:hasLife(q,'myeongsa')||(DANG_LIFE[a.b]||[]).some(l=>hasLife(q,l));
 /* 추천 순서 */
-function asgRank(a){const D=DISC.load(),fs=a.t==='trn'?trainKyo().map(c=>c.f):null,left=q=>{const v=pfLeft(q);return v===null?1e9:v;},
-    key=q=>a.t==='trn'?[eqOpenIds(q).some(id=>fs.includes(fieldOf(id)))?1:0,-left(q),q.lv]:a.t!=='kyo'?[lifeFit(q,a)?1:0,abOf(q,a.b),q.lv]:a.b!=='train'?[lifeFit(q,a)?1:0,abOf(q,a.b),q.lv]:[fieldBest(q,a.f).r,jl(q).os,lifeFit(q,a)?1:0];
+function asgRank(a){const D=DISC.load(),left=q=>{const v=pfLeft(q);return v===null?1e9:v;},
+    key=q=>a.t==='trn'?[trainBonus(q).fv,-left(q),q.lv]:[lifeFit(q,a)?1:0,abOf(q,a.b),q.lv];
   return D.list.slice().sort((x,y)=>{const bx=asgCan(x,a)?1:0,by=asgCan(y,a)?1:0;if(bx!==by)return bx-by;const p=key(x),r=key(y);for(let i=0;i<p.length;i++)if(p[i]!==r[i])return r[i]-p[i];return 0;});}
-/* 자동 배치: 빈 칸만. 교관은 아직 없는 분야 중 가장 숙련이 높은 사람·분야. */
+/* 자동 배치: 빈 칸만 */
 function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
-    if(a.t!=='kyo'||a.b!=='train'){const s=a.t==='kyo'?{...a,f:'sword'}:a,q=asgRank(s).find(q=>!asgCan(q,s)&&!((a.t==='lib'||a.t==='elder')&&injLeft(q)));if(q&&asgSet(s,q.id))n++;continue;}
-    let best=null;for(const f in KYO_F){const s={...a,f},q=asgRank(s).find(q=>!asgCan(q,s));if(q){const k=fieldBest(q,f).r*100+jl(q).os;if(!best||k>best.k)best={k,f,q};}}
-    if(best&&asgSet({...a,f:best.f},best.q.id))n++;}return n;}
+    const q=asgRank(a).find(q=>!asgCan(q,a)&&!((a.t==='lib'||a.t==='elder')&&injLeft(q)));if(q&&asgSet(a,q.id))n++;}return n;}
 /* 당주 효과: 관련 자질 1점당 2%, 상한 18점 36% (사용자 12/28 19:00) */
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
-const deputyQ=b=>DISC.load().list.find(q=>q.id===SECT.load().deputy?.[b]);
 const statEff=v=>Math.min(JL_MAX,v)/10*DANG_MAX;
 const officerEff=(q,b)=>q?statEff(abOf(q,b))*workMul(q,b):0;
 /* 성격의 건물 효율. 배치된 사람만 고독함·인덕의 영향을 받는다. 인덕은 여러 명이어도 한 번만 적용한다. */
 function buildingIds(b){const S=SECT.load();
-  return [...new Set([S.dang[b],S.deputy?.[b],...(S.wk[b]||[]),...(S.kyo[b]||[]).map(c=>c?.q),...(b==='train'?S.trn:[]),...(b==='lib'?libData(S).map(e=>e?.q):[])].filter(id=>id!=null))];}
+  return [...new Set([S.dang[b],...(S.wk[b]||[]),...(b==='train'?S.trn:[]),...(b==='lib'?libData(S).map(e=>e?.q):[])].filter(id=>id!=null))];}
 function placeMul(q,b){const ids=buildingIds(b);if(!ids.includes(q.id))return 0;
   const aid=ids.some(id=>id!==q.id&&perOf(DISC.load().list.find(x=>x.id===id),'aid'))?PERSONALITY.인덕.aid:0;
   return aid+perOf(q,ids.length===1?'alone':'crowd');}
 const workMul=(q,b)=>!q?1:1+perOf(q,'work')+placeMul(q,b);
 const trainMul=q=>1+perOf(q,'train')+placeMul(q,'train');
-// 연무장 교관은 trainBonus에서 별도 적용. 저장 이관 중 겹친 제자는 높은 직책 한 번만 적용한다.
+// 장문인은 모든 건물에, 당주는 맡은 건물에 100% 적용한다.
 function roleSum(b,value){
-  const head=DISC.head(),chief=dangQ(b),dep=b==='train'?null:deputyQ(b);
-  return (head?value(head):0)+(chief&&chief!==head?value(chief):0)+
-    (dep&&dep!==head&&dep!==chief ? .5*value(dep) : 0);
+  const head=DISC.head(),chief=dangQ(b);
+  return (head?value(head):0)+(chief&&chief!==head?value(chief):0);
 }
 const roleTalent=(b,key)=>roleSum(b,q=>hasLife(q,key)?1:0);
 const dangEff=b=>roleSum(b,q=>officerEff(q,b));
@@ -271,9 +261,7 @@ const simFamily=q=>{const f=q?.eq&&q.lv>=SLOT_LV.sim?qiFamily(q.eq.si):'none';re
 const headEl=()=>simFamily(DISC.head());
 /* 떠난 사람·없는 사람의 자리 비우기 (옛 화면에서 내보낸 경우 포함) */
 function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const q=D.list.find(q=>q.id===id);return!q||!!NOFIGHT[postOf(q)];};let ch=false;
-  for(const b in S.deputy)if(b==='main'||gone(S.deputy[b])){delete S.deputy[b];ch=true;}
-  for(const b in S.dang)if(['main','dorm','elder'].includes(b)||gone(S.dang[b])){delete S.dang[b];ch=true;}
-  for(const b in S.kyo)S.kyo[b].forEach((c,i)=>{if(c&&gone(c.q)){S.kyo[b][i]=null;ch=true;}});
+  for(const b in S.dang)if(!DANG_B.includes(b)||gone(S.dang[b])){delete S.dang[b];ch=true;}
   libData(S).forEach((e,i)=>{if(e&&gone(e.q)){S.lib2[i]=null;ch=true;}});
   for(const b in S.wk)S.wk[b].forEach((id,i)=>{if(id!=null&&gone(id)){S.wk[b][i]=null;ch=true;}});if(ch)SECT.save();}
 
@@ -293,21 +281,24 @@ const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(
 function rcCost(){const e=roleSum('inn',q=>statEff(jl(q).os)*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))/(1+e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
-/* 건물 13곳(표국은 협의당 호위로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
-const BKEYS=['main','inn','dorm','train','cave','lib','quest','bank','elix','herb','arm','mine','elder'];
-const OLDB=['main','lib','train','inn','dorm','bank','quest','cave'];
-const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os',kyo:1},
-  cave:{n:'폐관동',grp:'yuk',ab:'ss'},lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'전장',grp:'saeng',ab:'os'},
+/* 건물 12곳(표국은 협의당 호위로, 폐관동은 연무장으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
+const BKEYS=['main','inn','dorm','train','lib','quest','bank','elix','herb','arm','mine','elder'];
+const OLDB=['main','lib','train','inn','dorm','bank','quest'];
+/* 당주가 있는 건물. 배치는 장문전 「배치」 탭에서만 한다 */
+const DANG_B=BKEYS.filter(k=>!['main','dorm','elder'].includes(k));
+const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os'},
+  lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'전장',grp:'saeng',ab:'os'},
   elix:{n:'의약당',grp:'saeng',ab:'os'},herb:{n:'약전',grp:'saeng',ab:'ch'},arm:{n:'병기방',grp:'saeng',ab:'gn'},mine:{n:'철광',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
 
 /* 구간: Lv1~9 = 1, 10~19 = 2, 20~ = 3. 옛 저장의 1·2·3 은 새 Lv1·10·20 */
 const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
-const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},cave:{cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
-const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,2,3]}};
+const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
+const SLOTS={train:{trn:[2,3,4,5],run:[1,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,3,4],team:[1,2,3]},lib:{job:[1,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
-const slotsOf=(k,name,L)=>L<1?0:SLOTS[k][name][tierOf(L)-1];
+// 값이 4개인 칸은 마지막 값을 Lv30에 연다
+const slotsOf=(k,name,L)=>{const a=SLOTS[k][name];return L<1?0:L>=BMAX&&a.length>3?a[3]:a[tierOf(L)-1];};
 
 /* 비용·시간·해금 */
 function bdCost(k,L){let c=BBASE[BDEF[k].grp]*Math.pow(BCOST_G,L-1)*(BSPIKE[L]||1);return Math.round(c);}
@@ -343,18 +334,10 @@ function durTxt(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600)
 /* ---------- 저장 변환 (gh-sect2) ---------- */
 const sectBak=k=>'gh-bak2-'+k+'-'+(store.get('gh-acct')||'local');
 function bakOnce(name,key){const raw=store.get(key);if(raw!=null&&store.get(sectBak(name))==null)store.set(sectBak(name),raw);}
-function sectDefaults(S){S.lv=S.lv||{};for(const k of BKEYS)S.lv[k]=S.lv[k]|0;S.ups=S.ups||[];S.name=S.name||'';S.wpn=S.wpn||null;S.wpnAt=S.wpnAt||0;S.founded=S.founded||0;S.fame=S.fame|0;S.free=S.free|0;S.capMin=S.capMin|0;
-  S.dang=S.dang||{};S.kyo=S.kyo||{train:[null,null,null],cave:[null],lib:[null]};S.trn=S.trn||[null,null,null,null,null,null];S.wk=S.wk||{};
-  // 기존 담당자가 동시에 두 자리를 갖지 않도록 부관이 비어 있을 때만 이관한다.
-  S.deputy=S.deputy||{};
-  // 장문전 담당자는 DISC.head()만 참조한다. 예전 당주를 장문인으로 승격하지 않는다.
-  delete S.dang.main;delete S.deputy.main;
-  for(const b of ['lib','cave']){
-    const id=S.kyo[b]?.[0]?.q;
-    if(id!=null&&S.deputy[b]==null)S.deputy[b]=id;
-    S.kyo[b]=[];
-  }
-  S.kyo.train=[S.kyo.train?.find(Boolean)||null];
+function sectDefaults(S){S.lv=S.lv||{};for(const k of BKEYS)S.lv[k]=S.lv[k]|0;S.ups=(S.ups||[]).filter(u=>BDEF[u.k]);S.name=S.name||'';S.wpn=S.wpn||null;S.wpnAt=S.wpnAt||0;S.founded=S.founded||0;S.fame=S.fame|0;S.free=S.free|0;S.capMin=S.capMin|0;
+  S.dang=S.dang||{};S.trn=S.trn||[];while(S.trn.length<5)S.trn.push(null);S.wk=S.wk||{};
+  // 장문전 담당자는 DISC.head()만 참조한다. 부관·교관은 없앴다 (사용자 12/31).
+  delete S.dang.main;delete S.deputy;delete S.kyo;
   S.seen=S.seen||{};bagInit(S);}
 /* 1단계 정원(10 + 옛 숙소 Lv×2). 새 식보다 크면 그 값을 정원 하한(capMin)으로 남겨 정원이 줄지 않게 한다 */
 const oldCap=b=>10+2*Math.min(3,b|0);

@@ -18,7 +18,7 @@ OLD = r"""()=>{
 }"""
 NEW = r"""o=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},S=SECT.load(),D=DISC.load();
- ok(!BKEYS.includes('pyo')&&!BDEF.pyo&&BKEYS.length===13,'building list');
+ ok(!BKEYS.includes('pyo')&&!BDEF.pyo&&!BDEF.cave&&BKEYS.length===12,'building list');
  ok(D.list.length===6&&S.pyo.length===1&&postOf(D.list.find(q=>q.id===o.c))==='pyo'&&asgRole(o.d).b==='bank','saved');
 }"""
 RULES = r"""o=>{
@@ -67,7 +67,6 @@ def main():
             grid = page.locator("#svBody").inner_text()
             assert "표국" not in grid and "협의당" in grid
             page.evaluate("()=>{sectSel='quest';sectRender();}")
-            page.locator('#svBody [data-view="quest"]').first.click()
             text = page.locator("#svBody").inner_text()
             assert "협행 게시판" in text and "호위 · 늘 받을 수 있음" in text and "근거리 호위" in text
             assert page.locator("#svBody .pyoCard").count() == 3 and page.locator("#svBody .pyoRun").count() == 1

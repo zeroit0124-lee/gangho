@@ -17,7 +17,7 @@ CASE = r"""async()=>{
  const D=DISC.load(),S=SECT.load();
  const person=(id,personality,o={})=>({id,n:'시험'+id,lv:45,rlm:4,apt:'beom',personality,tal:null,tal2:[],jl:{gn:5,ch:5,sb:5,ng:5,os:5,ss:5},pf:{},gk:{},
    look:{robe:DYEK.robe[0],hair:'blk'},eq:newEq('sword'),qi:{years:0,at:SNOW(),lock:null,bonus:false},exp:0,pt:0,post:null,...o});
- const reset=(...list)=>{D.list=list;D.pos={head:null,elder:[]};S.dang={};S.deputy={};S.wk={};S.elder=[null,null,null];S.trn=[];for(const k in S.kyo)S.kyo[k]=[];S.lib2=[null,null,null];S.cave2=[];S.pyo=[];
+ const reset=(...list)=>{D.list=list;D.pos={head:null,elder:[]};S.dang={};S.wk={};S.elder=[null,null,null];S.trn=[];S.lib2=[null,null,null];S.cave2=[];S.pyo=[];
    for(const k of BKEYS)S.lv[k]=30;S.founded=1;S.wpn=null;};
  ok(PERSONALITIES.length===13&&PERSONALITIES.every(k=>PERSONALITY[k].good),'table');
  // 전투
@@ -40,9 +40,9 @@ CASE = r"""async()=>{
  S.wk={};S.dang.quest=1;const eff=dangEff('quest');D.list[0].personality='게으름';near(dangEff('quest'),eff*.8,'officer');
  reset(person(1,'의협심'));S.lib2[0]={q:1,job:'frag'};const lib=libRate(D.list[0]);D.list[0].personality='탐욕';near(libRate(D.list[0]),lib*.8,'greed study');D.list[0].personality='근면';near(libRate(D.list[0]),lib*1.2,'diligent study');
  // 수련·교관
- const train=name=>{const q=person(1,name,{lv:41,exp:0}),k=person(2,'의협심',{pf:{sj:99}});reset(q,k);S.trn=[1];q.post='train';S.kyo.train=[{q:2,f:'sword'}];S.t=SNOW();const B=trainBonus(q);sectTick2(S,D,.001);return{base:B.base,of:B.of('sj'),exp:q.exp,pf:q.pf.sj};};
+ const train=name=>{const q=person(1,name,{lv:41,exp:0}),k=person(2,'의협심',{pf:{sj:99}});reset(q,k);S.trn=[1];q.post='train';S.dang.train=2;S.t=SNOW();const B=trainBonus(q);sectTick2(S,D,.001);return{of:B.of('sj'),exp:q.exp,pf:q.pf.sj};};
  const t0=train('의협심'),t1=train('근면'),t2=train('야심가'),t3=train('오만함'),t4=train('냉철함');
- near(t1.exp/t0.exp,1.2,'train xp');near(t1.pf/t0.pf,1.2,'train mastery');near(t2.exp/t0.exp,1.3,'ambition');near(t3.of,t0.of*.8,'arrogant learning');near(t4.base,t0.base*.9,'cool learning');
+ near(t1.exp/t0.exp,1.2,'train xp');near(t1.pf/t0.pf,1.2,'train mastery');near(t2.exp/t0.exp,1.3,'ambition');near(t3.of,t0.of*.8,'arrogant learning');near(t4.of,t0.of*.9,'cool learning');
  // 폐관
  const cave=name=>{const q=person(1,name);reset(q);const now=SNOW();ok(caveStart(1,8),'cave start');const c=S.cave2[0],ms=c.until-now;c.until=0;const r=caveClaim(1,()=>1);return{ms,pt:q.pt,pts:r.pts};};
  const c0=cave('의협심'),c1=cave('게으름'),c2=cave('무욕');ok(c0.pt===0&&c1.pt===1&&c1.pts===1,'insight');ok(Math.abs(c2.ms/c0.ms-.8)<.001,'cave time');

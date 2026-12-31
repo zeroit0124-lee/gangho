@@ -3,7 +3,6 @@ const libData=(S=SECT.load())=>S.lib2||(S.lib2=[null,null,null]);
 const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
 const libOf=id=>libData().find(e=>e&&e.q===id)||null;
 const libQ=id=>DISC.load().list.find(q=>q.id===id)||null;
-/* 부관 자질은 dangEff에서 이미 절반 반영한다. */
 function libCut(q){let f=workFactor('lib');
   // 연구자 본인이 장문인인 경우 무학종사를 중복 반영하지 않는다.
   const personal=hasLife(q,'muhak');
@@ -45,9 +44,14 @@ function libTick(S,D,hr){
 /* 배치한 제자 전체의 시간당 조각 */
 const libTotal=()=>libData().reduce((sum,e)=>{const q=e&&libQ(e.q);return sum+(q?libRate(q):0);},0);
 function bodyLib(P_){
-  const upgrade=buildingView.lib==='upgrade',rate=libTotal();
-  if(!upgrade)P_.append(el_('p','bdStat libAuto',rate?'비급 조각 자동 생산 · 시간당 '+rate.toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'
-    :'배치 탭에서 제자를 배치하면 비급 조각이 자동으로 생산됩니다'));
+  const upgrade=buildingView.lib==='upgrade',rate=libTotal(),n=libN();
+  if(!upgrade){
+    P_.append(el_('p','bdStat libAuto',rate?'비급 조각 자동 생산 · 시간당 '+rate.toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'
+      :'연구 제자를 배치하면 비급 조각이 자동으로 생산됩니다'));
+    const g=el_('div','trnGrid');
+    for(let i=0;i<3;i++){const a={t:'lib',b:'lib',i},q=i<n&&libQ(asgGet(a));g.append(i<n?cardSlot(a,'연구 제자 '+(i+1),q?['조각 시간당 '+libRate(q).toFixed(2)]:[]):lockSlot('연구 제자 '+(i+1),i));}
+    P_.append(g,el_('div','sh','무공 연구'));
+  }
   studyPanel(P_,upgrade);
 }
 

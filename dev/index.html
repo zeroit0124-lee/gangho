@@ -408,7 +408,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .lbItem{display:flex;align-items:center;justify-content:center}.lbItem.set{position:relative;border-style:solid}.lz>.lbItem.set{position:absolute}.lbItem img{width:78%;pointer-events:none}.lbItem small{position:absolute;right:1px;bottom:1px;font:700 11px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 .itm{overflow:hidden;touch-action:none}.itm img{width:36px;height:36px;pointer-events:none;display:block;margin:0 auto -4px}.itm small{display:block;font:700 10px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000}.itm.set{border-style:solid}.itm.used{opacity:.4}
 @container stage (orientation:landscape){.csBox{border-radius:14px 14px 0 0}#csM.on{flex-direction:row;justify-content:flex-end}.csBox{width:430px;max-width:100%;height:100%;max-height:100%;border-top:0;border-left:2px solid #b8913f;border-radius:14px 0 0 14px}}
-/* 2b 폐관동·돌파 (시안 S2_B6) */
+/* 폐관·돌파 (시안 S2_B6) */
 .caveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .caveSlot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:150px;box-sizing:border-box;padding:4px 2px;border:1px solid #6e5a35;border-radius:10px;background:#1a110c;color:#f6ead0;font:400 11px "Noto Sans KR",sans-serif;text-align:center}
 button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;color:#c9a24b}.caveSlot b{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.caveSlot small{font-size:10px;color:#d8c79c;word-break:keep-all}
@@ -461,7 +461,7 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .mbRow>button.mbName{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:#f6ead0;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;padding:0;text-align:left;white-space:nowrap}.mbName em{font-style:normal;color:#f3d98a;margin-left:4px}
 .mbRow .bdUp{margin-left:auto;justify-content:flex-end}.mbRow .bdUp .rush{margin-left:0}
 .mbInfo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:12px;color:#d8c79c}
-.dangLine{justify-content:space-between}.bdBody .sbtn{min-height:44px;min-width:44px}
+.dangLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}.bdBody .sbtn{min-height:44px;min-width:44px}
 .mbTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#d8c79c}
 .mbTabs,.mbGrps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}.mbGrps{grid-template-columns:repeat(4,minmax(0,1fr))}.mbGrps .svBtn{padding:0 2px;font-size:12px}
 .asgAutoB{display:block;margin:0 0 8px auto}
@@ -495,7 +495,7 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .asgSheet>div{display:flex;flex-direction:column;gap:8px;max-height:72%;box-sizing:border-box;padding:10px 12px;border-top:2px solid #b8913f;border-radius:14px 14px 0 0;background:#1d150f;color:#f6ead0}
 .asgSheet .sd{margin:0;font-size:12px;line-height:1.5;color:#cdbf9f}
 .asgHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 15px "Nanum Myeongjo",serif;color:#f3d98a}
-.asgBtns,.asgChips{display:flex;gap:6px}.asgBtns .svBtn,.asgChips .svBtn{flex:1}
+.asgBtns{display:flex;gap:6px}.asgBtns .svBtn{flex:1}
 .asgList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 .asgCand{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:72px;padding:6px 10px;border:1px solid #6e5a35;border-radius:10px;background:#24170f;color:#f6ead0;font-family:inherit;text-align:left;cursor:pointer}
 .asgCand .tx{display:flex;flex-direction:column;gap:1px;min-width:0}.asgCand b{font-size:13px}.asgCand small{font-size:11px;color:#cdbf9f}.asgCand em{font-style:normal;font-size:11px;color:#ff9b8a}.asgCand.off{opacity:.55;cursor:default}
@@ -829,6 +829,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape){#banner{top:max(26%,124px)}}
 /* 카드 위로 나온 용머리가 칸 이름·앞줄 단추를 가리지 않게 모든 등급에 같은 윗자리를 둔다 */
 .asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:9px}
+@container stage (orientation:portrait){.chiefGrid{width:256px;margin:0 auto}}
 .mwFace{margin-top:14px}.offerFace{margin-top:20px}.dmCard{padding-top:12px}
 .mwSeats .mwSeat>.eqNone{width:72px;height:104px}
 @container stage (orientation:landscape) and (max-height:560px){.asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:6px}.mwFace{margin-top:11px}.offerFace{margin-top:14px}.mwSeats .mwSeat>.eqNone{width:56px;height:81px}}
@@ -1200,7 +1201,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/00_core.js?v=136"></script>
 <script src="js/01_assets.js?v=146"></script>
 <script src="js/02_defs.js?v=136"></script>
-<script src="js/03_env.js?v=178"></script>
+<script src="js/03_env.js?v=185"></script>
 <script src="js/10_battle.js?v=175"></script>
 <script src="js/11_world.js?v=146"></script>
 <script src="js/12_update.js?v=175"></script>
@@ -1210,31 +1211,31 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/21_input.js?v=165"></script>
 <script src="js/30_martial.js?v=155"></script>
 <script src="js/31_disc.js?v=173"></script>
-<script src="js/32_sect.js?v=182"></script>
+<script src="js/32_sect.js?v=185"></script>
 <script src="js/33_look.js?v=158"></script>
 <script src="js/34_csdef.js?v=175"></script>
-<script src="js/35_mig.js?v=176"></script>
-<script src="js/42_bdef.js?v=182"></script>
+<script src="js/35_mig.js?v=185"></script>
+<script src="js/42_bdef.js?v=185"></script>
 <script src="js/45_bag.js?v=147"></script>
-<script src="js/46_run.js?v=175"></script>
-<script src="js/47_cave.js?v=176"></script>
-<script src="js/47_lib.js?v=182"></script>
+<script src="js/46_run.js?v=185"></script>
+<script src="js/47_cave.js?v=185"></script>
+<script src="js/47_lib.js?v=185"></script>
 <script src="js/47_pyo.js?v=176"></script>
-<script src="js/47_prod.js?v=173"></script>
-<script src="js/47_arm.js?v=175"></script>
+<script src="js/47_prod.js?v=185"></script>
+<script src="js/47_arm.js?v=185"></script>
 <script src="js/47_elder.js?v=180"></script>
-<script src="js/47_ts.js?v=180"></script>
+<script src="js/47_ts.js?v=185"></script>
 <script src="js/36_loadout.js?v=180"></script>
 <script src="js/37_fx.js?v=171"></script>
 <script src="js/37_combat.js?v=175"></script>
 <script src="js/38_equipui.js?v=169"></script>
-<script src="js/39_munwon.js?v=183"></script>
+<script src="js/39_munwon.js?v=185"></script>
 <script src="js/40_ui.js?v=146"></script>
 <script src="js/41_lobby.js?v=161"></script>
-<script src="js/43_sectui.js?v=182"></script>
-<script src="js/44_blds.js?v=176"></script>
+<script src="js/43_sectui.js?v=185"></script>
+<script src="js/44_blds.js?v=185"></script>
 <script src="js/48_quest.js?v=136"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=182"></script>
+<script src="js/99_test.js?v=185"></script>
 </body>
 </html>

@@ -50,11 +50,11 @@ def check(browser,url,size):
     # 배치 칸은 채움·빈칸·잠김과 설명 줄 수에 상관없이 카드 위치와 크기가 같다.
     page.evaluate("""()=>{const t=window.__t,D=t.DISC.load(),S=t.SECT.load();
       for(const k of BKEYS)S.lv[k]=12;
-      for(let i=0;i<2;i++){const q=t.rcNew(D,'beom');q.lv=25;q.personality='의협심';q.tal2=i?[]:['yakcho'];D.list.push(q);
+      for(let i=0;i<1;i++){const q=t.rcNew(D,'beom');q.lv=25;q.personality='의협심';q.tal2=i?[]:['yakcho'];D.list.push(q);
         t.asgSet({t:'wk',b:'herb',i},q.id);}
-      t.DISC.save();t.SECT.save();buildingView.herb='staff';}""")
-    for key in ['main','herb']:
-        page.evaluate("k=>{mainTab='roles';window.__t.uiTest(k)}",key)
+      t.DISC.save();t.SECT.save();t.asgSet({t:'dang',b:'inn'},D.list.at(-1).id);}""")
+    for key,tab in [('main','roles'),('main','staff'),('lib','')]:
+        page.evaluate("([k,t])=>{mainTab=t;window.__t.uiTest(k)}",[key,tab])
         rows=page.evaluate("""()=>[...document.querySelectorAll('#svBody .hallSeats,#svBody .asgCells,#svBody .trnGrid')].map(g=>[...g.children].map(c=>{
           const r=c.getBoundingClientRect(),f=c.querySelector('.gcard,i').getBoundingClientRect();
           return [r.width,r.height,f.width,f.height,f.y-r.y].map(Math.round).join();}))""")

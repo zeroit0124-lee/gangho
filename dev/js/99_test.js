@@ -19,7 +19,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   study,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
   rcDecide,rcPending,offerCards,
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
-  bankRate,productionSummary,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,
+  bankRate,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,
   mapDrops,mapOpen,mailList,mailSweep,
   startWave,kill,update,showOver,ldRecalc,CSF,huntOpen,bodyElix,eqOpenIds,
   assetAudit(){

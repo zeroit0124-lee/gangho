@@ -156,7 +156,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
     line.append(icon,label);tx.append(line);
   }
   info.append(mwTraits(q));
-  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)+(q?.permanentDamage?' · 영구 손상':'')));if(q&&canBreak(q)&&!(SECT.load().lv.cave|0)){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','폐관동에서 돌파'));
+  const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)+(q?.permanentDamage?' · 영구 손상':'')));if(q&&canBreak(q)&&!caveLv()){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','연무장에서 돌파'));
   if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
   const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
   if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
@@ -208,7 +208,7 @@ function pfSrcOpen(q,id){const host=$('#mwM'),o=el_('div','pfSrc'),c=el_('div');
   const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.pf[id])||0,sum=el_('p','pfSum',MUG[id].n+' · ');sum.append(el_('b','rk'+r,rankFull(r)));
   if(r<4){sum.append(' · 다음 '+RANKN[r+1]+'까지 ',el_('em',null,Math.max(.01,+(t[r]-v).toFixed(2))+'판'));}else sum.append(' · 최고 등급');c.append(sum);
   const row=(n,d,val,off)=>{const x=el_('div','pfRow'+(off?' off':'')),a=el_('div');a.append(el_('b',null,n),el_('small',null,off?'아직 열리지 않았습니다':d));x.append(a,el_('span',null,val));c.append(x);};
-  row('판','30파 이상 · 30파 미만은 비례','1판');row('연무장','12시간 1판 × Lv 배율 × 교관','1판 × n',!SECT.load().lv.train);
+  row('판','30파 이상 · 30파 미만은 비례','1판');row('연무장','12시간 1판 × Lv 배율 × 당주','1판 × n',!SECT.load().lv.train);
   row('대련','','승 0.4 · 패 0.25',true);
   const got=[],ap=APT_PF[q.apt||'beom'];if(ap)got.push(APT[q.apt]+' '+(ap>0?'+':'−')+Math.round(Math.abs(ap)*100)+'%');
   const tp=talFx(q,'pf')+pfWeapon(q,id);if(tp)got.push(TAL_DEF[q.tal].n+' +'+Math.round(tp*100)+'%');

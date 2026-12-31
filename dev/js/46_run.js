@@ -1,12 +1,12 @@
 /* ---------- 2b 부상·치료·연단·소모품 (PLAN §2-6·§3-10, ANSWERS 08:10) ---------- */
-/* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·교관·장로·일꾼·연구는 유지 */
+/* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·장로·일꾼·연구는 유지 */
 const INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
 const injLeft=q=>q?Math.max(0,(q.inj||0)-SNOW()):0;
 const injWhy=q=>injLeft(q)>0?'부상 중':'';
 const mmss2=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-/* 지금 다치면 걸리는 시간: 1시간 × 의약당 레벨(60/45/30/20분) × (의약당 일꾼 신의 0.5) */
+/* 지금 다치면 걸리는 시간: 1시간 × 의약당 레벨(60/45/30/20분) × (의약당 당주 신의 0.5) */
 function injMs(){const S=SECT.load(),L=S.lv.elix|0;
-  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60*workFactor('elix'):1)*(wkList('elix').some(q=>hasLife(q,'sinui'))?.5:1));}
+  return Math.round(INJ_MS*(L?lvv('elix','inj',L)/60*workFactor('elix'):1)*(chiefHas('elix','sinui')?.5:1));}
 /* 화면에 적는 부상 시간: 적용 함수 injMs() 그대로 */
 const injTxt=()=>durTxt(Math.round(injMs()/1000));
 function injure(q,why){if(!q)return;const S=SECT.load();q.inj=Math.max(q.inj||0,SNOW()+injMs());q.injWhy=why;
@@ -51,7 +51,7 @@ function brewBlock(sz,i){const d=BREW[sz],E=elixData();if(!d||!Number.isInteger(
   if(bagOf().mat.herb<d.herb)return'약초 부족';if(ACC.gold<d.silver)return'은자 부족';return'';}
 function brewStart(sz,i){if(brewBlock(sz,i))return false;const d=BREW[sz],E=elixData();if(d.root)bagTake('sansam');bagOf().mat.herb-=d.herb;store.set('gh-gold',String(ACC.gold-d.silver));rlGold('elix',-d.silver);
   E.pots[i]={sz,until:SNOW()+brewSec(sz)*1000};E.last[i]=sz;SECT.save();return true;}
-/* 받기: 종류 1가지 × 1~3개(50·35·15%, 약선 당주 +1), 극품 5%(연단기재 일꾼 +10%p). 행낭 가득이면 우편 */
+/* 받기: 종류 1가지 × 1~3개(50·35·15%, 약선 당주 +1), 극품 5%(연단기재 당주 +10%p). 행낭 가득이면 우편 */
 function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW()<p.until)return null;const d=BREW[p.sz];
   if(d.tier){
     const elements=Object.keys(qiElements),el=elements[Math.floor(rnd()*elements.length)];
@@ -60,7 +60,7 @@ function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW
     const to=bagGive(item);SECT.save();return{item,to};
   }
   let x=rnd()*brewSum(d),k=d.odds[0][0];for(const [kk,w] of d.odds){if(x<w){k=kk;break;}x-=w;}
-  const r=rnd(),more=roleTalent('elix','yakseon'),n=(r<.5?1:r<.85?2:3)+Math.floor(more)+(more%1&&rnd()<more%1?1:0),best=rnd()<.05+(wkList('elix').some(w=>hasLife(w,'yeondan'))?.1:0)?1:0;
+  const r=rnd(),n=(r<.5?1:r<.85?2:3)+roleTalent('elix','yakseon'),best=rnd()<.05+(chiefHas('elix','yeondan')?.1:0)?1:0;
   const item={t:'cs',k,x:best,n};E.pots[i]=null;const to=bagGive(item,itName(item)+' ×'+n);SECT.save();return{item,to};}
 let brewSz='s';
 function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(item)+' ×'+item.n),el_('small',null,to==='mail'?'행낭이 가득 차 우편으로 보냈습니다':'행낭에 넣었습니다'));
@@ -91,17 +91,14 @@ function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('
     P_.append(sz,el_('p','bdStat',d.n+' 연단 · '+durTxt(brewSec(brewSz))+(d.tier?' · 속성 무작위':' · 무작위 소모품')),el_('p','sd',d.tier?'의약당 Lv'+d.lv+(d.root?' · 백년삼왕 1개 필요':''):odds.join(' · ')),el_('p','sd',d.tier?'영약 1개':'1개 50% · 2개 35% · 3개 15% · 극품 5%'),
       el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)),go,el_('p','sd','행낭이 가득 차면 결과는 우편으로 갑니다'));}
 }
-/* 일꾼 칸 (생산·의약당·병기방 공통) */
-function workerRow(P_,k,max){const lv=SECT.load().lv[k]|0,n=slotsOf(k,'wk',lv),g=el_('div','trnGrid');
-  P_.append(el_('div','sh','일꾼'));for(let i=0;i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(i+1),q?[wkText(k,q)]:[]));}
-  for(let i=n;i<max;i++)g.append(lockSlot('일꾼 '+(i+1),i));P_.append(g);}
+/* 일꾼 칸: 전장·철광·약전만 건물 안에서 한 명 배치한다 */
+function workerRow(P_,k){const a={t:'wk',b:k,i:0},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id),g=el_('div','trnGrid');
+  g.append(cardSlot(a,'일꾼',q?[wkText(k,q)]:[]));P_.append(el_('div','sh','일꾼'),g);}
 /* 일꾼 효과 한 줄 (cardSlot·후보 시트 공통) */
 const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +10% · 백년삼왕 5%':hasLife(q,'yakcho')?'일꾼 +30% (약초감별)':'일꾼 +10%',
   mine:q=>hasLife(q,'jeryeon')?'일꾼 +10% · 현철 +50%':'일꾼 +10%',
-  arm:q=>hasLife(q,'singong')?'신공귀장 · 한 등급 위 10%':hasLife(q,'jeryeon')?'제련기재 · 제작 시간 −25%':'효과 없음 (제련기재·신공귀장)',
-  bank:q=>hasLife(q,'sangjae')?'일꾼 +35% (상재)':'일꾼 +10%',
-  elix:q=>hasLife(q,'sinui')?'신의 · 부상 시간 −50%':hasLife(q,'yeondan')?'연단기재 · 극품 +10%p':'효과 없음 (신의·연단기재)'};
-const wkText=(b,q)=>{const m=workMul(q,b);return (WK_TXT[b]?WK_TXT[b](q):'일꾼')+(['herb','mine','bank'].includes(b)&&m!==1?' · 성격 ×'+(+m.toFixed(2)):'');};
+  bank:q=>hasLife(q,'sangjae')?'일꾼 +35% (상재)':'일꾼 +10%'};
+const wkText=(b,q)=>{const m=workMul(q,b);return WK_TXT[b](q)+(m!==1?' · 성격 ×'+(+m.toFixed(2)):'');};
 
 /* 다친 제자에게 치료약 (행낭) */
 ITEM_ACTS.push((it,q)=>it.k==='chiryo'&&q&&injLeft(q)>0?{n:q.n+' 치료',run:()=>{bagTake('chiryo',it.x|0);q.inj=0;SECT.save();DISC.save();lobbyInfo();return q.n+' 치료 완료';}}:null);

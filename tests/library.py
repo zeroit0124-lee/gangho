@@ -9,7 +9,7 @@ def check(browser,url,size):
     page.evaluate("""()=>{const t=window.__t,D=t.DISC.load(),S=t.SECT.load();S.founded=true;
       for(const k of BKEYS)S.lv[k]=20;
       for(let i=0;i<4;i++){const q=t.rcNew(D,'beom');q.lv=25;q.personality='의협심';q.tal2=[];D.list.push(q);}
-      t.DISC.save();t.SECT.save();buildingView.lib='staff';t.uiTest('lib');}""")
+      t.DISC.save();t.SECT.save();t.uiTest('lib');}""")
     body=page.locator('#svBody')
     page.locator('[data-slot="lib-lib-0"]').click()
     page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
@@ -24,12 +24,12 @@ def check(browser,url,size):
       return {rate,one,got,gain,again:q.pf[id]-pf,job:S.lib2[1].job,two:libTotal()};}""")
     assert r['rate']>0 and abs(r['one']-r['rate']*10)<1e-6,r
     assert abs(r['got']-r['gain'])<1e-9 and r['again']==r['got'] and r['job']=='frag' and r['two']>r['rate'],r
-    page.locator('#svBody [data-view="study"]').click()
+    page.evaluate("window.__t.uiTest('lib')")
     text=body.inner_text()
     assert '비급 조각 자동 생산' in text and '숙련 연구' not in text and '연구 대상 변경' not in text
     page.screenshot(path=f'/tmp/lib-study-{size[0]}.png')
     page.evaluate("()=>{const t=window.__t;asgSet({t:'lib',b:'lib',i:0},null);asgSet({t:'lib',b:'lib',i:1},null);t.uiTest('lib');}")
-    assert '배치 탭에서' in body.inner_text()
+    assert '연구 제자를 배치하면' in body.inner_text()
     assert not errors,errors
     print(size,'PASS');page.close()
 
