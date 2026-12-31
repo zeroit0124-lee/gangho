@@ -30,6 +30,10 @@ RULES=r"""()=>{
   injure(c,'quest');ok(S.trn[0]===c.id&&!xp(),'paused by injury');c.inj=0;ok(xp(),'healed');
   ok(asgSet({t:'dang',b:'inn'},c.id)&&S.trn[0]===c.id&&xp(),'chief trains');S.dang={};
   S.elder=[null,null,D.list[9].id];S.lv.elder=20;S.b.elder=2;asgClean();ok(!asgRole(D.list[9].id),'closed elder seat');S.lv.elder=30;}
+ // 폐관 내공 2배: 과정 시간 기준으로 더하고, 상한을 넘거나 깎지 않으며 취소하면 없다
+ {const q=D.list[6],go=(h,y,cancel)=>{S.cave2=[];q.pc=0;q.inj=0;q.qi={years:y,at:SNOW(),lock:null,bonus:false};ok(caveStart(q.id,h),'start '+h);if(cancel){ok(caveCancel(q.id),'cancel');return q.qi.years-y;}S.cave2[0].until=1;const r=caveClaim(q.id,()=>1);near(Math.round((q.qi.years-y-r.qi)*1e3),0,'reported');return r.qi;};
+  q.lv=25;q.rlm=2;q.eq.si='tn';const rate=qiRate(q);near(rate*24,6,'base rate');near(Math.round(go(8,0)*1e3),2000,'8h');near(Math.round(go(24,0)*1e3),6000,'24h');near(Math.round(go(24,qiCap(q)-1)*1e3),1000,'cap');ok(go(24,qiCap(q)+5)===0&&q.qi.years>=qiCap(q)+5,'over cap kept');ok(go(8,3,true)<.001,'cancelled');
+  q.eq.si=null;ok(go(8,0)===0,'no heart method');S.cave2=[];q.post=null;}
  // 협의당 겸직: 당주·장로·연구·수련은 자리를 지키고, 장문인·호법·일꾼은 못 간다
  {const [h,g,w,c1,e1,l1,t1]=D.list.slice(10,17);for(const q of D.list)q.post=null;S.trn=[null,null,null,null,null];S.lib2=[null,null,null];S.elder=[null,null,null];
   DISC.setHead(h.id);DISC.setGuard('hwasan',g);const seat=(a,q)=>ok(asgSet(a,q.id),'seat '+a.t);

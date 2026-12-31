@@ -154,3 +154,5 @@ U06 Claude 4a793e6 2026-12-31 정원 최대 20→30명 dev/js/42_bdef.js, dev/in
 U06 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
 U06 Claude 94c4820 2026-12-31 정원 30명, 일꾼 2명, 협의당 겸직 dev/js 39·42·43·44·46·47_cave·47_elder·47_lib·47_prod·47_pyo·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U06 Claude 완료. 테스트 서버 반영.
+U02/U07 Claude d6b8bad 2026-12-31 폐관 내공 2배 dev/js/47_cave.js, dev/index.html, tests/merge.py 및 문서. 열린 PR 없음.
+U02/U07 Claude 완료. 테스트 서버 반영.
