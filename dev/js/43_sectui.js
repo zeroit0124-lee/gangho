@@ -121,6 +121,20 @@ function svNotice(){const S=SECT.load(),main=S.lv.main|0;
   if(k)return{key:k,t:BDEF[k].n+((BDEF[k].n.charCodeAt(BDEF[k].n.length-1)-0xAC00)%28?'이':'가')+' 열렸습니다',d:UNLOCK_TXT[k]||''};
   if(BUILD_PAR(main)>(S.seen.par||1))return{key:'par',t:'동시 공사가 늘었습니다',d:'동시에 '+BUILD_PAR(main)+'곳을 지을 수 있습니다'};return null;}
 function svSaw(key){const S=SECT.load();S.seen[key]=key==='par'?BUILD_PAR(S.lv.main):1;SECT.save();}
+/* ---------- 문파 맵 (사용자 12/31, 배경 그림은 GPT). 좌표는 그림 픽셀: [터 가운데 x, 터 앞변 y]. safe = 화면에 꼭 들어와야 하는 범위 [x0,y0,x1,y1] ---------- */
+const SV_MAP={
+  p:{src:'assets/1ae9e7b373bf.webp',w:1024,h:1536,safe:[62,205,962,1300],b:232,main:330,at:{main:[515,478],inn:[192,730],quest:[511,730],lib:[831,730],train:[298,983],bank:[727,983],elix:[190,1220],elder:[513,1220],arm:[833,1220]}},
+  l:{src:'assets/64d777bea303.webp',w:1536,h:1024,safe:[70,226,1466,790],b:196,main:250,at:{main:[767,440],lib:[203,446],inn:[459,446],quest:[1080,446],train:[1337,446],bank:[254,723],elix:[598,723],arm:[958,723],elder:[1300,723]}}};
+/* 아직 못 짓는 건물: 빈터에 열리는 레벨만 적는다 */
+function svLock(k){const d=el_('div','svCell lock');d.dataset.k=k;d.append(el_('span','nm','🔒 '+BDEF[k].n),el_('span','st',BDEF.main.n+' Lv'+unlockLv(k)));return d;}
+/* 화면을 꽉 채우되 터가 잘리지 않게 맞춘다. 세로로 긴 화면은 배경만 최대 15% 늘리고, 낮은 화면은 12%까지 눌러 맞춘 뒤 모자라면 위아래로 넘겨 본다 */
+function svLayout(){const g=document.querySelector('#svBody .svMap');if(!g)return;const m=g.firstChild,W=g.clientWidth,H=g.clientHeight;if(!W||!H)return;
+  const M=SV_MAP[W>H?'l':'p'],[x0,y0,x1,y1]=M.safe,sx=Math.min(Math.max(W/M.w,H/M.h),W/(x1-x0)),sy=Math.max(sx*.88,Math.min(H/(y1-y0),Math.max(sx,Math.min(H/M.h,sx*1.15))));
+  const inner=Math.max(H,(y1-y0)*sy),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),ox=clamp((W-(x0+x1)*sx)/2,Math.min(0,W-M.w*sx),Math.max(0,W-M.w*sx)),oy=clamp((inner-(y0+y1)*sy)/2,Math.min(0,inner-M.h*sy),0);
+  m.style.height=inner+'px';m.style.backgroundImage='url('+M.src+')';m.style.backgroundSize=M.w*sx+'px '+M.h*sy+'px';m.style.backgroundPosition=ox+'px '+oy+'px';
+  for(const c of m.children){const [x,y]=M.at[c.dataset.k],w=(c.dataset.k==='main'?M.main:M.b)*sx,im=c.querySelector('img'),lock=!im;
+    c.style.width=Math.max(w,72)+'px';if(im)im.style.width=im.style.height=w+'px';c.style.left=ox+x*sx-Math.max(w,72)/2+'px';c.style.top=oy+(y+(lock?-90:10))*sy-(lock?0:w)+'px';}}
+window.addEventListener('resize',()=>requestAnimationFrame(svLayout));
 function svRender(host){const S=SECT.load(),c=svCount(),par=BUILD_PAR(S.lv.main);
   const head=el_('div','svHead'),l1=el_('div','svLine'),act=el_('div','svAct');
   const back=btn_('svBtn ico','‹',sectClose);back.id='sClose';back.setAttribute('aria-label','로비로');
@@ -129,14 +143,14 @@ function svRender(host){const S=SECT.load(),c=svCount(),par=BUILD_PAR(S.lv.main)
   const all=btn_('svBtn red','모두 받기',svCollect);all.id='svAll';all.disabled=!svCanCollect();
   const again=btn_('svBtn','모두 다시 보내기',svResend);again.id='svAgain';again.disabled=!svCanResend();
   act.append(all,again);head.append(l1,act);host.append(head);
-  const grid=el_('div','svGrid');for(const k of BKEYS)if(bShown(k))grid.append(svCell(k));
-  const nx=nextOpen();if(nx){const d=el_('div','svCell next');d.append(el_('span',null,'다음:'),el_('span',null,BDEF.main.n+' Lv'+unlockLv(nx)),el_('span',null,'· '+BDEF[nx].n));grid.append(d);}
+  const grid=el_('div','svGrid svMap'),map=el_('div','svLand');for(const k of BKEYS)map.append(bShown(k)?svCell(k):svLock(k));grid.append(map);
   host.append(grid);if(svRes)host.append(svResCard());
   const foot=el_('div','svFoot');
   if(!S.ups.length){const b=btn_(null,'공사 없음 · 동시 '+par+'곳',()=>{sectSel='main';sectRender();});foot.append(b);}
   else{foot.append(btn_(null,'공사 '+S.ups.length+'/'+par+'곳 '+(svFold?'▸':'▾'),()=>{svFold=!svFold;sectRender();}));
     if(!svFold)for(const u of S.ups){const r=btn_('svJob',null,()=>{sectSel=u.k;sectRender();});r.append(el_('span',null,BDEF[u.k].n+' Lv'+u.to+' '+((S.lv[u.k]|0)?'승급':'건설')+' 중'),tmEl('b',null,u.until,'⏱ '));foot.append(r);}}
   host.append(foot);
+  svLayout();
   const n=svNotice();if(n){const card=el_('div','svCard'),tx=el_('div',null);card.setAttribute('role','dialog');card.setAttribute('aria-label',n.t);tx.append(el_('b',null,n.t),document.createTextNode(n.d));card.append(tx);
     if(n.key!=='par')card.append(btn_('svBtn red','가 보기',()=>{svSaw(n.key);sectSel=n.key;sectRender();}));
     card.append(btn_('svBtn','닫기',()=>{svSaw(n.key);sectRender();}));host.append(card);}}
