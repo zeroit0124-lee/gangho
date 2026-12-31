@@ -19,7 +19,7 @@ function chiefBoard(P_){
     if(i>=eldN(S))return lockSlot(n,(S.lv.elder|0)?'장로원 Lv'+seatLv('elder','seat',i):bdLock('elder')||'장로원 건설');
     const q=asgGet(a)!=null&&DISC.load().list.find(q=>q.id===asgGet(a));return cardSlot(a,n,[q?'보너스 +'+bagPct(eldPower(q,i)):ELD_SEAT[i].ab.map(k=>JLN[k]).join('·')]);}),(S.lv.elder|0)?eldLines():[]);
   chiefSec(B,'dang','당주',keys.map(k=>{if(!(S.lv[k]|0))return lockSlot(BDEF[k].n,bdLock(k)||'건설 전');
-    const q=dangQ(k);return cardSlot({t:'dang',b:k},BDEF[k].n,q?k==='bank'?openWorks().map(w=>WORK[w].n+' +'+Math.round(officerEff(q,w)*100)+'%'):['효율 +'+Math.round(officerEff(q,k)*100)+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]);}));
+    const q=dangQ(k);return cardSlot({t:'dang',b:k},BDEF[k].n,q?k==='bank'?['평균 효율 +'+Math.round(openWorks().reduce((n,w,i,L)=>n+officerEff(q,w)/L.length,0)*100)+'%']:['효율 +'+Math.round(officerEff(q,k)*100)+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]);}));
   B.append(el_('p','sd','장문인이나 호법으로 임명하면 맡던 자리는 비게 됩니다. 폐관·협행·호위·시술 중에는 임명할 수 없습니다. 장로는 일류 이상이고, 해임하면 12시간 동안 출전할 수 없습니다. 대장로 보너스는 제자로 출전할 때 적용됩니다.'));P_.append(B);}
 function hallHeadSheet(){
   const box=sheetBox('장문인 임명'),list=el_('div','mwRecs'),h=DISC.head();

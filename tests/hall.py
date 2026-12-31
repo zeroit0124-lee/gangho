@@ -88,6 +88,7 @@ def check(browser,url,size):
     # 문원 「임명」도 같은 판: 장문인·호법·장로·당주를 바꾸고 상태창으로 가고, 닫으면 시트가 남지 않는다
     page.evaluate("()=>{show('#sectM',false);const D=DISC.load();SECT.load().elder=[null,null,null];for(const q of D.list){q.eld=0;q.post=null;}mwBackTo=null;mwOpen('pos');}")
     mw=page.locator('#mwBody');slot=lambda k:mw.locator(f'[data-slot="{k}"]')
+    assert page.evaluate("new Set([...document.querySelectorAll('#mwBody .chiefSec:not(.top) .asgSlot:not(.lock)')].map(e=>{const c=getComputedStyle(e);return c.borderColor+c.boxShadow+c.borderWidth})).size")==1
     assert mw.locator('.chiefSec').count()==3 and mw.locator('.chiefGrid>*').count()==12 and mw.locator('.mwTab[aria-selected="true"]').inner_text()=='임명'
     slot('dang-inn').click();page.locator('#mwM .asgSheet .asgCand').filter(has_text='시험3').click();assert '시험3' in slot('dang-inn').inner_text()
     slot('dang-inn').click();page.locator('#mwM .asgSheet').get_by_text('빼기',exact=True).click();assert '비어 있음' in slot('dang-inn').inner_text()

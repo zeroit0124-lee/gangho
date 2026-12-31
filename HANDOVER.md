@@ -157,3 +157,4 @@ U02 임명 판은 44_blds chiefBoard·chiefSec 하나를 장문전과 문원(39_
 U09/U15 확률은 42_bdef LV_ANCH.craft·craftOdds·craftRoll 하나를 철방(armOdds)과 의약당(danOdds)이 함께 쓴다. 새 규칙으로 시작한 것은 f:1, 연속 실패 횟수는 S.arm.bad·S.elix.bad다. brewClaim·armClaim은 실패 때 {fail,back}을 돌려준다.
 U04 전투 재능 수치를 바꾸려면 COMBAT_CFG만 고치면 설명도 함께 바뀐다.
 U03 닫기 단추는 38_equipui equipPick의 pickX다.
+U02 천고기재 무지개는 index.html .gcard.g-godk::after 하나이고, 천재 틀 그림(--frame)을 마스크로 써서 테두리만 물들인다.
