@@ -37,13 +37,16 @@ function lbMake(pre,k){
   at(lbMake('l','bag'),'left:83.6%;top:1.6%;width:4.2%');
   lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(88.3+i*3.9)+'%;top:2%;width:3.7%'));
   /* 세로: 아래에서부터 쌓는 한 칸(화면이 짧아도 겹치지 않게) */
-  const col=el_('div','pzCol'),top=el_('div','pzTop'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
-  const rank=btn_('pzRankB','강호 명인록 ▾',()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';top.append(rank);
+  const col=el_('div','pzCol'),rail=el_('div','pzRail'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
+  const rank=btn_('pzRankB',null,()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';rank.setAttribute('aria-label','강호 명인록');{const im=el_('img');im.src=PV2.s_trophy;im.alt='';rank.append(im);}
   const who=el_('div','pzWho');who.id='pzWho';who.append($('#pzSectN'));
   $('#pzStart').querySelector('img').src=UIA.btn_start;row.append(...lbMake('p','item'),$('#pzStart'));menu.append(...lbMake('p','menu'));
-  col.append(top,$('#pzHero'),who,lbMake('p','pick'),lbMake('p','hunt'),row,menu);
+  col.append($('#pzHero'),who,lbMake('p','pick'),lbMake('p','hunt'),row,menu);
   pv.insertBefore(col,pv.querySelector('.z-toast'));
-  lbMake('p','sys').forEach((b,i)=>{b.style.right='calc(3cqw + '+(3-i)*44+'px)';pv.insertBefore(b,pv.querySelector('.z-toast'));});pv.insertBefore(lbMake('p','bag'),pv.querySelector('.z-toast'));
+  /* 왼쪽 줄: 임무·행낭·명인록 (사용자 12/31 로비 재정리). 우편·설정은 소리와 함께 오른쪽 위 */
+  const [ms,mail,set]=lbMake('p','sys');mail.style.right='calc(3cqw + 92px)';set.style.right='calc(3cqw + 46px)';
+  for(const [b,n] of [[ms,'임무'],[lbMake('p','bag'),'행낭'],[rank,'명인록']]){b.classList.add('railB');b.append(el_('b','railT',n));rail.append(b);}
+  for(const e of [mail,set,rail])pv.insertBefore(e,pv.querySelector('.z-toast'));
 })();
 /* 선택한 출전 인물 그리기: 호법은 문파 검객, 장문인은 염색한 모습 */
 let lbSprKey='',lbSpr=null;

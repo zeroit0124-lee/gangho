@@ -998,6 +998,20 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .duelOut{display:grid;grid-template-columns:52px 1fr 48px;align-items:center;gap:6px;font-size:12px}.duelOut div{height:9px;border-radius:5px;background:#2a1f15;overflow:hidden}.duelOut i{display:block;height:100%;background:#d9992e}.duelOut span{text-align:right}
 @container stage (orientation:landscape){.duelBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}.duelBody>.mwCard{min-height:0;overflow:auto}.duelFoot{flex-direction:row;align-items:center;justify-content:flex-end}.duelFoot .duelGo{min-height:44px;min-width:200px}.duelSet{position:relative}#duelM .duelSet .mbTabs{position:absolute;top:0;right:0;width:52%}.duelGrid .duelCell{height:54px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:5px;text-align:left}.duelGrid .duelCell .gcard{grid-row:1/3}.duelGrid .duelCell b{align-self:end}.duelGrid .duelCell.none{display:flex}.gcard.duelFace{width:32px;height:43px}.duelPick{height:98px!important}.duelOne .duelCell{height:112px}
 #duelM .mw{max-width:none}.duelPlay{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;grid-template-rows:auto auto minmax(0,1fr);gap:4px 8px;position:relative}.duelPlay .duelCtl{grid-area:1/1/2/4}.duelPlay .duelTop{grid-area:2/1/3/4}.duelPlay .duelView{grid-area:3/2/4/3}.duelPlay .duelTeams{display:contents}.duelTeams>div{grid-area:3/1/4/2;overflow:hidden}.duelTeams>.foe{grid-area:3/3/4/4}}
+/* 로비 재정리 (사용자 12/31): 세로 = 위 이름·재화 한 줄 / 왼쪽 임무·행낭·명인록 / 오른쪽 레이드 / 아래 출전·전투·메뉴. 이름은 초상 아래 한 번만 */
+#lzWho,#pzWho{display:none}
+.pv2 .p2res,.pv2 .p2res[style*="right"]{width:31cqw;top:23cqw;right:auto!important}.pv2 .p2res[style*="right"]{left:34.5cqw}.pv2 .p2res b{font-size:3.1cqw;right:10%}
+.pv2 .p2scr{left:66cqw;top:23cqw;height:6.4cqw;width:31cqw;box-sizing:border-box;margin:0}.pv2 .p2scr span{display:none}.pv2 .p2scr img{height:7.4cqw}.pv2 .p2scr b{margin-left:auto;font:700 3.1cqw "Noto Sans KR",sans-serif}
+.pv2>.lbSys,.pv2 .p2ic.sndT{top:4cqw!important;width:42px!important;height:42px;min-width:42px!important;min-height:42px!important;display:flex;align-items:center;justify-content:center;border:1px solid #b98a34;border-radius:10px;background:linear-gradient(#2b1c12,#120b08)}.pv2>.lbSys img,.pv2 .p2ic.sndT img{width:26px;height:26px;object-fit:contain}
+.pzRail{position:absolute;left:2.5cqw;top:35cqw;z-index:3;display:flex;flex-direction:column;gap:2.6cqw}.pv2 .pzRail .railB{position:relative;left:auto;right:auto;top:auto;width:max(46px,12.5cqw);height:max(46px,12.5cqw);display:block;padding:0;border:1px solid #b98a34;border-radius:12px;background:linear-gradient(#4a1712,#1a0c08);box-shadow:0 2px 6px #0008}.pzRail .railB>img{width:100%;height:100%;object-fit:contain;border:0;border-radius:11px}.pzRail #pzRankB>img{padding:14%;box-sizing:border-box}
+.railT{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:1px 7px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px/1.35 "Noto Sans KR",sans-serif;white-space:nowrap}
+.pv2 .pzCol{top:33cqw}#pzRaid{top:35cqw!important;right:3cqw!important}
+.lbPick{align-items:flex-start}.lbSlot b,.lbSlot[data-pk=hwasan] b,.lbSlot[data-pk=dang] b,.lbSlot.mid b{left:50%!important;right:auto!important;bottom:auto!important;top:88%;transform:translateX(-50%);width:max-content;max-width:150%;padding:1px 8px;border-radius:8px;background:#140c08e6;border:1px solid #6e5a35;font:700 11px/1.4 "Noto Sans KR",sans-serif}.lbSlot[aria-pressed=true] b{border-color:#f0c75a;background:#6a1a15;color:#ffe9b0}
+.lbSlot{opacity:1;filter:none}.lbSlot[aria-pressed=false] canvas,.lbSlot[aria-pressed=false] img.fr{filter:saturate(.6) brightness(.72)}
+.pzCol .lbPick{width:74cqw;gap:5cqw;margin-bottom:20px}
+.lbItem{position:relative}.lbItem::after{content:'소모품';position:absolute;left:0;right:0;bottom:3px;font:700 9px/1 "Noto Sans KR",sans-serif;color:#d8c79c;text-align:center}.lbItem.set::after{content:none}.lz>.lbItem{position:absolute}.lz>#lzHero{top:18.5%!important}
+@container stage (orientation:landscape) and (max-height:360px){.lbSlot b{display:block}.lz>#pick3{margin-top:-32px}}
+.lbMenu:has(.chip) img{filter:grayscale(.75) brightness(.55)}.lbMenu .chip{right:auto!important;left:50%!important;top:30%!important;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -1271,7 +1285,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/38_equipui.js?v=208"></script>
 <script src="js/39_munwon.js?v=228"></script>
 <script src="js/40_ui.js?v=146"></script>
-<script src="js/41_lobby.js?v=225"></script>
+<script src="js/41_lobby.js?v=230"></script>
 <script src="js/43_sectui.js?v=226"></script>
 <script src="js/44_blds.js?v=209"></script>
 <script src="js/48_quest.js?v=229"></script>
