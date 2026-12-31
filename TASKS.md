@@ -208,5 +208,5 @@ U15/U16 Claude dfe58ce 2026-12-31 명품 제작 dev/js/47_arm·45_bag·43_sectui
 U16 Claude c1b3184 2026-12-31 신수별 로비 문장·전장 dev/js/50_raid·49_duel, dev/index.html, dev/assets, tests/raid.py 및 문서. 완료, 테스트 서버 반영.
 U06 Claude a4aca2f 2026-12-31 기본 호법 금분세수 dev/js/35_mig·39_munwon, dev/index.html, tests/hall.py 및 문서. 완료, 테스트 서버 반영.
 U16 Claude a4aca2f 2026-12-31 신수레이드 주간 순위 설계 docs/server/RAID_SERVER.md·raid_dev.sql. 설계 완료, gangho-dev 적용.
-U16 Claude d0dbbd0 2026-12-31 신수레이드 주간 순위 연결 dev/js/51_raidnet(신규)·50_raid·49_duel·49_duelnet·48_quest·99_test, dev/index.html, tests/raid_net.py 및 문서. 완료, 테스트 서버 반영 대기.
-U17 Claude db0f0c1 2026-12-31 로비 재정리 dev/js/41_lobby, dev/index.html 및 문서. 완료, 테스트 서버 반영 대기.
+U16 Claude d0dbbd0 2026-12-31 신수레이드 주간 순위 연결 dev/js/51_raidnet(신규)·50_raid·49_duel·49_duelnet·48_quest·99_test, dev/index.html, tests/raid_net.py 및 문서. 완료, 테스트 서버 반영.
+U17 Claude db0f0c1 2026-12-31 로비 재정리 dev/js/41_lobby, dev/index.html 및 문서. 완료, 테스트 서버 반영.
