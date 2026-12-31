@@ -89,7 +89,7 @@ function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.
 }
 const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*GRADE_ATK[G.grade||1]*((e&&e.dmg)||1);   // e.dmg: 15분 이후 강해진 일반 적 ×2
 const hitKind=e=>ET[e.t].boss?'boss':ET[e.t].elite?'elite':'mob';
-function heal(v,quiet){if(v<=0||P.hp<=0)return;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
+function heal(v,quiet){if(v<=0||P.hp<=0)return;if(stOn('inner'))v*=ST.inner.heal;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */
 function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?maxHpOf(F.q):maxHpOf(null,F.s);P.hp=P.maxHp;P.chDr=Math.min(CH_DR_MAX,CH_DR*P.jl.ch);P.dmgTake=1-P.chDr;const q=F.k==='head'?F.q:null;P.traits=combatProfile(q,q?eqWeapon(q.eq):F.s==='dang'?'dagger':'sword');
   P.maxHp=Math.floor(P.maxHp*(1+(P.traits.stout||0)));P.hp=P.maxHp;

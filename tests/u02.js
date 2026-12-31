@@ -53,7 +53,7 @@
   const claim=r=>{t.elixData().pots[0].until=1;let i=0;return t.brewClaim(0,()=>r[Math.min(i++,r.length-1)]).item.k;};
   // 제약: 바로 만들어지고 재료만큼 빠지며, 피독단은 아직 못 만든다
   const n0=t.bagCount('hoebok');check(t.pillMake('hoebok',5,()=>0).item.n===5&&t.bagCount('hoebok')===n0+5&&mat.herb===985&&gold()===498500,'instant pill');
-  check(t.pillMake('chiryo').item.k==='chiryo'&&mat.herb===980&&gold()===498000&&t.pillMake('haedok')===null&&t.pillMake('hoebok',0)===null,'pill rules');
+  check(t.pillMake('chiryo').item.k==='chiryo'&&mat.herb===980&&gold()===498000&&t.pillMake('sohwan')===null&&t.pillMake('hoebok',0)===null,'pill rules');
   mat.herb=2;check(t.pillBlock('hoebok')==='약초 부족'&&t.pillMake('hoebok')===null&&mat.herb===2,'no herb');mat.herb=1000;
   // 영단: 확률표, 백년삼왕 관문과 소모, 결과 종류
   t.bagAdd({t:'cs',k:'sansam',x:0,n:4});

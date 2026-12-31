@@ -3,7 +3,7 @@
    물품: [번호, 주는 것, 가격, 재고]. 주는 것 = mat(재료)·scroll·cs(소모품)·qi(영약 등급, 속성은 고른다)·title(한 번만). 번호는 바꾸지 않는다(구매 기록에 쓴다) */
 const SHOP={
   silver:{n:'일반 상점',tab:'일반',cur:'gold',per:'day',L:[
-    ['book',{cs:'book1',n:1},5000,1],['hoebok',{cs:'hoebok',n:1},500,3],['chiryo',{cs:'chiryo',n:1},1500,2],['sohwan',{cs:'sohwan',n:1},3000,1],
+    ['book',{cs:'book1',n:1},5000,1],['hoebok',{cs:'hoebok',n:1},500,3],['chiryo',{cs:'chiryo',n:1},1500,2],['haedok',{cs:'haedok',n:1},1000,2],['sohwan',{cs:'sohwan',n:1},3000,1],
     ['herb',{mat:'herb',n:10},1000,3],['ore',{mat:'ore',n:10},1000,3],['hy',{mat:'hy',n:1},3000,1],['sansam',{cs:'sansam',n:1},10000,1]]},
   gold:{n:'금자 상점',tab:'금자',cur:'geum',per:'day',L:[
     ['book',{cs:'book1',n:1},3,2],['calm',{cs:'calmdan',n:1},10,1],['hy',{mat:'hy',n:1},2,3],['sansam',{cs:'sansam',n:1},5,2],

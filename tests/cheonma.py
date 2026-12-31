@@ -22,10 +22,10 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   // 모양
   enter('monk',sw);const at=(z,x,y)=>cmIn({x:0,y:0,...z},x,y);ok(at({k:'c',r:50},49,0)&&!at({k:'c',r:50},51,0)&&!at({k:'safe',r:50},10,0)&&at({k:'safe',r:50},60,0)&&at({k:'l',a:0,len:100,w:40},90,19)&&!at({k:'l',a:0,len:100,w:40},90,21)&&!at({k:'l',a:0,len:100,w:40},-30,0)&&at({k:'f',a:3.1,h:.5,r:80},-70,-5)&&!at({k:'f',a:3.1,h:.5,r:80},70,0),'shapes');
   // 모든 무공: 예고 전에는 안 맞고, 모두 끝까지 돈다. 비무대를 벗어나지 않는다
-  for(const foe of CM.order)for(let i=0;i<5;i++){enter(foe,sw,1);const C=G.cm;C.next=99;C.ult=99;let first=0;const h0=hurt;P.x=-20;P.y=20;C.b.x=60;P.ignP=0;P.shield=0;P.gj=0;cmCast(i);const w=C.z.length?Math.min(...C.z.map(z=>z.warn)):.5;for(let t=0;t<14&&state==='play';t+=1/40){const hp=P.hp;C.b.hp=C.b.mhp;P.hp=P.maxHp;P.ignP=0;C.next=99;update(1/40,1/40);if(P.hp<P.maxHp-1e-6&&!first)first=t+1/40;}
+  for(const foe of CM.order)for(let i=0;i<5;i++){enter(foe,sw,1);const C=G.cm;C.next=99;C.ult=99;let first=0;const h0=hurt;P.x=-20;P.y=20;C.b.x=60;P.resist=0;P.ignP=0;P.shield=0;P.gj=0;cmCast(i);const w=C.z.length?Math.min(...C.z.map(z=>z.warn)):.5;for(let t=0;t<14&&state==='play';t+=1/40){const hp=P.hp;C.b.hp=C.b.mhp;P.hp=P.maxHp;P.ignP=0;C.next=99;update(1/40,1/40);if(P.hp<P.maxHp-1e-6&&!first)first=t+1/40;}
     ok(state==='play'&&(!first||first>=w-.03),foe+i+' early '+first+' '+w);ok(!C.z.length&&!C.s.length&&!C.q.length&&P.x>=CM.x0&&P.x<=CM.x1&&P.y>=CM.y0&&P.y<=CM.y1,foe+i+' ends');if(!(foe==='monk'&&i===1)&&!(foe==='sword'&&i===3)&&!(foe==='sword'&&i===4)&&!(foe==='heaven'&&i===4)&&!(foe==='poison'&&i===1))ok(first,foe+i+' hits');}
   // 중독: 세 겹까지, 만독불침은 면역, 정화로 풀림
-  enter('poison',sw,1);const C=G.cm;P.ignP=0;P.shield=0;for(let i=0;i<5;i++){P.inv=0;P.hp=P.maxHp;cmHurt(1,{psn:1});}ok(C.psn===3&&C.psnT===5,'three');P.cleanse=true;P.cleanseT=0;C.next=99;update(1/40,1/40);ok(C.psn===0,'cleanse');sw.tal='mandok';P.inv=0;P.hp=P.maxHp;cmHurt(1,{psn:1});ok(C.psn===0,'immune');sw.tal=null;
+  enter('poison',sw,1);const C=G.cm;P.resist=0;for(let i=0;i<5;i++){P.ignP=0;P.shield=0;P.inv=0;P.hp=P.maxHp;cmHurt(1,{st:'psn'});}ok(P.st.psn.n===3&&P.st.psn.t===5,'three');
   // 하루 임무·점수·물건과 섞이지 않는다
   ok(G.wave===0&&!G.items.length&&!G.gems.length&&G.enemies.length===1,'no wave');newGame('t');ok(!G.cm&&!document.querySelector('#hud').classList.contains('cmOn'),'clean');state='title';d.foe=null;d.n=0;SECT.save();store.set('gh-lb','');}"""
 

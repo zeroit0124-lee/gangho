@@ -6,8 +6,8 @@ const ITIC={jung:'assets/raid-orb.webp',hoebok:'assets/2dbddf7eab82.webp',haedok
   chiryo:'assets/f87c4b00e54a.webp',sohwan:'assets/64a2c0c9f1f6.webp',daehwan:'assets/322f05c056fb.webp',hy:'assets/e4035b7e20fd.webp'};   // 요상단·소환단·대환단·현철은 색만 바꾼 임시 그림
 /* 소모품. slot = 전투 칸에 넣을 수 있음. 수치는 PLAN §3-9, 극품은 ×1.5 */
 const CSM={hoebok:{n:'금창약',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
-  gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'피독단',slot:1,d:x=>'중독 시간 '+(x?75:50)+'% 감소'},
-  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'요상단',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'내공 +1년 (속성 없음) · 영단에 넣으면 영약이 나옴'}};
+  gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'피독단',slot:1,d:x=>stCureTxt('haedok',x)},
+  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'요상단',slot:1,d:x=>stCureTxt('chiryo',x)+' · 전투 밖에서는 부상을 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'내공 +1년 (속성 없음) · 영단에 넣으면 영약이 나옴'}};
 const EQ_GN=['하급','중급','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 /* 하급·중급은 만들 때 범위 안에서 수치(it.v)가 정해진다 (사용자 12/31). 무기 = 공격력(기본 100에 더함), 호신구 = 방어력, 장신구 = %.
