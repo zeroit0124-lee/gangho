@@ -202,4 +202,4 @@ U16 Claude ee44200 2026-12-31 대련 dev/js/49_duel(신규)·39·41·48·99, dev
 U16 Claude 1c8c175 2026-12-31 대련 순위 dev/js/49_duel·48_quest·99_test, dev/index.html, tests/duel.py 및 문서. 완료, 테스트 서버 반영.
 U16 Claude f3fb886 2026-12-31 유저 간 대련 서버 설계 docs/server 3개 및 문서. 설계 완료, gangho-dev 적용 완료.
 U16 Claude c22557b 2026-12-31 유저 간 대련 연결 dev/js/49_duelnet(신규)·49_duel·47_elder·48_quest·99_test, dev/index.html, tests/duel_net.py, docs/server 및 문서. 완료, 테스트 서버 반영.
-U16 Claude 05d6297 2026-12-31 개인전 이름 표시 dev/js/49_duel·49_duelnet, dev/index.html, tests/duel_net.py, docs/server 및 문서. 완료, 테스트 서버 반영 대기.
+U16 Claude 05d6297 2026-12-31 개인전 이름 표시 dev/js/49_duel·49_duelnet, dev/index.html, tests/duel_net.py, docs/server 및 문서. 완료, 테스트 서버 반영.
