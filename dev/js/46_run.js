@@ -10,7 +10,7 @@ function injMs(){const S=SECT.load(),L=S.lv.elix|0;
 /* 화면에 적는 부상 시간: 적용 함수 injMs() 그대로 */
 const injTxt=()=>durTxt(Math.round(injMs()/1000));
 function injure(q,why){if(!q)return;const S=SECT.load();q.inj=Math.max(q.inj||0,SNOW()+injMs());q.injWhy=why;
-  const i=S.trn.indexOf(q.id);if(i>=0){S.trn[i]=null;if(q.post==='train')q.post=null;}SECT.save();DISC.save();}
+  SECT.save();DISC.save();}   // 수련 칸은 남고 낫는 동안만 멈춘다
 const injList=()=>DISC.load().list.filter(q=>injLeft(q)>0).sort((a,b)=>b.inj-a.inj);
 /* 치료: 치료약이 있으면 치료약, 없으면 의약당에서 금자 1 (횟수 제한 없음) */
 const healHow=()=>bagCount('chiryo')>0?'cure':(SECT.load().lv.elix|0)&&ACC.geum>=HEAL_COST?'geum':'';
@@ -91,9 +91,10 @@ function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('
     P_.append(sz,el_('p','bdStat',d.n+' 연단 · '+durTxt(brewSec(brewSz))+(d.tier?' · 속성 무작위':' · 무작위 소모품')),el_('p','sd',d.tier?'의약당 Lv'+d.lv+(d.root?' · 백년삼왕 1개 필요':''):odds.join(' · ')),el_('p','sd',d.tier?'영약 1개':'1개 50% · 2개 35% · 3개 15% · 극품 5%'),
       el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)),go,el_('p','sd','행낭이 가득 차면 결과는 우편으로 갑니다'));}
 }
-/* 일꾼 칸: 전장·철광·약전만 건물 안에서 한 명 배치한다 */
-function workerRow(P_,k){const a={t:'wk',b:k,i:0},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id),g=el_('div','trnGrid');
-  g.append(cardSlot(a,'일꾼',q?[wkText(k,q)]:[]));P_.append(el_('div','sh','일꾼'),g);}
+/* 일꾼 칸: 전장·철광·약전만 건물 안에서 두 명 배치한다 */
+function workerRow(P_,k){const g=el_('div','trnGrid');
+  for(let i=0,n=slotsOf(k,'wk',SECT.load().lv[k]|0);i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(i+1),q?[wkText(k,q)]:[]));}
+  P_.append(el_('div','sh','일꾼'),g);}
 /* 일꾼 효과 한 줄 (cardSlot·후보 시트 공통) */
 const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +10% · 백년삼왕 5%':hasLife(q,'yakcho')?'일꾼 +30% (약초감별)':'일꾼 +10%',
   mine:q=>hasLife(q,'jeryeon')?'일꾼 +10% · 현철 +50%':'일꾼 +10%',

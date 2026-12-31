@@ -23,7 +23,7 @@
      else check(!root.querySelector('[data-slot^="dang-"]'),key+' chief only in main hall');
      if(key==='lib')check(root.querySelectorAll('[data-slot^="lib-lib-"]').length===(i===0?3:0),'researchers');
    }
-   check(root.querySelectorAll('[data-slot^="wk-"]').length===(['bank','mine','herb'].includes(key)?1:0),key+' worker');
+   check(root.querySelectorAll('[data-slot^="wk-"]').length===(['bank','mine','herb'].includes(key)?2:0),key+' worker');
    if(key==='main')tabs()[0].click();
  }
  t.uiTest('close');

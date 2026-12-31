@@ -24,7 +24,7 @@
  }
  if(t.study('sj',true)!==null)throw Error('cap');
  d.study.sj=prior;t.DISC.save();
- const old=S.lv.lib;S.lv.lib=20;
+ const old=S.lv.lib;S.lv.lib=30;
  const before=+t.store.get('gh-scroll');
  for(const k of ['nj','dwg','moon']){
    if(!t.study(k,false,()=>0))throw Error('shared scroll '+k);

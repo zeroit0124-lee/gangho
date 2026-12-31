@@ -83,9 +83,9 @@ function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
 /* 모두 다시 보내기: 호위(직전과 같은 계약·사람) → 협행 → 연단·제작(직전 투입을 재료가 있으면) */
 function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).slice()){const sl=pyoSlots();if(sl.used>=sl.run)break;
-    const D=DISC.load(),free=q=>!pyoWhy(q,last.k)&&!asgRole(q.id)&&q.post!=='lib',want=Math.min(last.qs.length,sl.team);
+    const D=DISC.load(),free=q=>!pyoWhy(q,last.k),want=Math.min(last.qs.length,sl.team);
     const team=last.qs.map(id=>D.list.find(q=>q.id===id)).filter(q=>q&&free(q)).slice(0,want);
-    if(team.length<want)team.push(...D.list.filter(q=>!team.includes(q)&&free(q)&&DISC.head()!==q&&!DISC.guardSlot(q)).sort((a,b)=>(a.post==='train')-(b.post==='train')||hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv).slice(0,want-team.length));
+    if(team.length<want)team.push(...D.list.filter(q=>!team.includes(q)&&free(q)).sort((a,b)=>hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv).slice(0,want-team.length));
     if(!team.length){skip.push('보낼 제자 없음');continue;}
     if(pyoStart(last.k,team.map(q=>q.id)))n++;}return n;}
 function elixRepeat(skip){let n=0;const E=elixData();for(let i=0;i<potN();i++){const sz=E.last[i];if(E.pots[i]||!sz)continue;const why=brewBlock(sz,i);if(why)skip.push(why);else if(brewStart(sz,i))n++;}return n;}

@@ -32,11 +32,11 @@ const caveHours=(h,q)=>h*(1-lvv('train','cut',caveLv()))/(1+roleSum('train',m=>s
 function caveCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);if(r)return roleName(r);
   return lifeLeft(q)<1?'폐관 0/'+lifeMax(q):'';}
 /* 자동 배치로 보낼 수 있는 사람: 출전 인물(장문인·호법)과 다른 일을 맡은 제자(당주·장로·일꾼·연구·수련·협행·호위)는 빼고, 부상자는 caveCan 이 거른다. 손으로 보내기는 caveCan 그대로 */
-const caveAutoCan=q=>!caveCan(q)&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(q.id)&&!libOf(q.id)&&!q.post&&!SECT.load().trn.includes(q.id);
+const caveAutoCan=q=>!caveCan(q)&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(q.id)&&!libOf(q.id)&&(!q.post||q.post==='train');
 /* 후보 순서: 보낼 수 있는 사람 → 돌파 막힌 사람 → 심성 */
 const caveRank=()=>DISC.load().list.slice().sort((a,b)=>(!!caveCan(a))-(!!caveCan(b))||canBreak(b)-canBreak(a)||jl(b).ss-jl(a).ss);
 function caveStart(id,h){sectTick();const S=SECT.load(),q=DISC.load().list.find(q=>q.id===id);if(!q||![8,24].includes(h)||caveCan(q)||caveUsed()>=caveSlots())return false;
-  asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h,q)*3600000)});SECT.save();DISC.save();return true;}
+  sendAway(q,S);cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h,q)*3600000)});SECT.save();DISC.save();return true;}
 function caveCancel(id){const L=cave2(),i=L.findIndex(c=>c.q===id);if(i<0||SNOW()>=L[i].until)return false;L.splice(i,1);SECT.save();return true;}
 /* 출관과 성공한 수동 돌파를 합산한다. 취소와 실패는 제외한다. */
 function caveClaim(id,rnd=Math.random){
@@ -107,7 +107,7 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=caveLv();if(!lv){P_.a
   for(const q of caveOld()){const done=now>=q.mis.until,x=card(q,done?el_('small','done','출관!'):tmEl('small',null,q.mis.until,'남은 '));
     if(!done)x.append(rushBtn(q.mis,q.n+' · 폐관','시간만 줄입니다. 보상은 그대로입니다'));
     if(done)x.append(btn_('svBtn red caveGet','깨달음 받기',()=>{const h=q.mis.h??((CAVE.find(c=>c.pt===q.mis.pts)||CAVE[0]).h*CAVEM[S.b.cave|0]);q.pt=(q.pt||0)+q.mis.pts;discGain(q,Math.round(CAVE_XPH*h));q.post=null;q.mis=null;DISC.save();SND.sfx('sfx_level_up');re();if(gkRoom(q))gkAsk(q,$('#sectM'),re);}));}
-  for(let i=caveUsed();i<3;i++){if(i>=n){const c=el_('div','caveSlot lock');c.append(el_('i',null,'🔒'),el_('small',null,'Lv'+TIER_START[i+1]+'에 열림'));c.firstChild.textContent='·';g.append(c);continue;}
+  for(let i=caveUsed();i<3;i++){if(i>=n){const c=el_('div','caveSlot lock');c.append(el_('i',null,'🔒'),el_('small',null,'Lv'+seatLv('train','run',i)+'에 열림'));c.firstChild.textContent='·';g.append(c);continue;}
     const q=i===caveUsed()&&cavePend!=null&&D.list.find(q=>q.id===cavePend),c=q?btn_('caveSlot empty pend',null,cavePick):el_('div','caveSlot empty');
     if(q)c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · 심성 '+jl(q).ss),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
     else c.append(btn_('svBtn caveNew','폐관 시작',cavePick));g.append(c);}

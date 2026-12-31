@@ -21,8 +21,8 @@ function elderSeats(P_){const S=SECT.load(),lv=S.lv.elder|0;P_.append(el_('p','s
   P_.append(el_('p','bdStat','자리 '+f.n+'/'+n+' · 배율 ×'+(+lvv('elder','mul',lv).toFixed(2))),el_('p','bdStat eldSum',eldTxt(f)));
   P_.append(btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'임명할 제자가 없습니다');sectRender();}));
   const g=el_('div','trnGrid');for(const a of list){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'장로 '+(a.i+1),q?['Lv'+q.lv]:[]));}
-  for(let i=n;i<3;i++)g.append(lockSlot('장로 '+(i+1),i));
-  P_.append(g,el_('p','sd','Lv'+ELD_LV+' 이상 제자를 임명합니다. 장로는 출전·협행·호위·폐관을 할 수 없고, 연무장 수련은 함께 할 수 있습니다. 기본 호법으로 하는 판에는 보너스가 없습니다.'));}
+  for(let i=n;i<3;i++)g.append(lockSlot('장로 '+(i+1),'Lv'+seatLv('elder','seat',i)));
+  P_.append(g,el_('p','sd','Lv'+ELD_LV+' 이상 제자를 임명합니다. 장로는 출전과 폐관을 할 수 없고, 연무장 수련과 협행·호위는 함께 할 수 있습니다. 기본 호법으로 하는 판에는 보너스가 없습니다.'));}
 
 const PROCEDURES={wash:{name:'벌모세수',hours:24,need:30,rank:4},calm:{name:'주화입마 치료',hours:8,need:20,rank:3}};
 const procedureList=()=>DISC.load().procedures||=[];
