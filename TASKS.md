@@ -188,3 +188,4 @@ U15 Claude 079b664 2026-12-31 철방 탭 정리 dev/js 43·47_arm, dev/index.htm
 U02/U13 Claude 55b7cc9 2026-12-31 임명 화면 통합, 장원 화면 dev/js 39·41·42·43·44·47_prod, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영 대기.
 U09/U15 Claude 9ccbce2 2026-12-31 실패 확률, 특수제작 개방 dev/js 42·43·46·47_arm·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U09/U15 Claude 완료. 임명·장원·철방 화면과 함께 테스트 서버 반영.
+U04/U02 Claude f95de8c 2026-12-31 전투 재능 설명, 당주 칸 정리 dev/js 42·43·44, dev/index.html, tests/talents.py 및 문서. 완료, 테스트 서버 반영 대기.

@@ -20,6 +20,8 @@ CASE = r"""async()=>{
    look:{robe:DYEK.robe[0],hair:'blk'},eq:newEq('sword'),qi:{years:40,at:SNOW(),lock:null,bonus:false},exp:0,pt:0,post:null,...o});
  const reset=(...list)=>{D.list=list;D.pos={head:null,elder:[]};S.dang={};S.wk={};S.elder=[null,null,null];S.trn=[];S.lib2=[null,null,null];S.cave2=[];S.pyo=[];
    for(const k of BKEYS)S.lv[k]=30;S.founded=1;S.wpn=null;};
+ // 전투 재능 설명은 전투가 쓰는 값과 같고 '임시'가 남지 않는다
+ for(const k of Object.keys(combatNames)){const t=LIFE_INFO[k][1],v=TAL_LINES[talFamily(k)]?COMBAT_CFG.weapon[TAL_LINES[talFamily(k)].indexOf(k)]:COMBAT_CFG[k];ok(!t.includes('임시')&&!t.includes('#')&&t.includes(String(+(v*100).toFixed(1))+'%'),'text '+k+' '+t);}
  // 선천 15종과 전투 재능 18종: 전투 상태 또는 실제 피해가 달라져야 한다.
  const enter=(o={},si=null,w='sword')=>{const q=person(1,{...o,eq:legacyMirror({v:2,cs:[w==='sword'?'sj':'bd',null,null,null,null],ex:null,si,mv:'csb',ult:null,bj:null,aura:null,secrets:[]})});reset(q);
    newGame('t');G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);state='test';WM.m=null;G.spawnLeft=0;G.waveT=99;return q;};
