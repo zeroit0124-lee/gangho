@@ -177,3 +177,4 @@ U16 신수별 그림은 50_raid의 raidIcon(로비 단추)·raidBg(전장, 볼 �
 U06 금분세수는 35_mig heroRetire(저장 pos.out[자리]). 은퇴한 자리는 비울 수 없다(seatHeld). U16 주간 순위는 docs/server/RAID_SERVER.md를 읽고 승인된 뒤 50_raid에 연결한다.
 U16 레이드 순위는 51_raidnet. 서버가 준 씨앗·배치로 raidPlay(rnd,s)를 계산하고 raid_end로 보낸다. 서버가 안 되거나 신수를 바꾼 테스트 상태면 순위 없이 진행한다.
 U17 로비 배치는 41_lobby lobbyBuild와 index.html 끝의 「로비 재정리」 CSS. 세로 왼쪽 줄은 .pzRail(임무·행낭·명인록). 이름표(lzWho·pzWho)는 숨겨 두고 초상 아래 이름으로 대신한다.
+U17 임무 보상은 48_quest msClaim에서만 준다(M.rdy = 이뤘지만 안 받은 스토리). 일일·주간의 안 받은 보상은 msLeft가 우편으로 보낸다. 공지는 52_notice NOTICE 맨 위에 새 id로 더한다. 로비 행낭은 45_bag bagRender(#bagM). ChatGPT 그림을 나눠 저장할 때는 화면 px과 zoom 좌표의 비율(1920/1568)을 확인한다.

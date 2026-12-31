@@ -39,7 +39,7 @@ def check(browser,url,size):
     assert page.evaluate("()=>{const d=document.querySelector('#duelM').getBoundingClientRect(),b=document.querySelector('.duelGo').getBoundingClientRect();return b.bottom<=d.bottom+1&&b.right<=d.right+1;}")
     # 신수마다 문장·전장이 다르고, 신수가 바뀌면 함께 바뀐다
     art=page.evaluate("()=>raidIcons.decode().then(()=>{const seen=[];for(let i=0;i<5;i++){const c=document.querySelector('.raidB canvas');seen.push([raidBeast(),c.toDataURL().length,c.toDataURL().slice(-400),document.querySelector('.raidTop').style.backgroundImage]);RAID.order.push(RAID.order.shift());raidRender();raidBadge();}return Promise.all(RAID_ART.map(b=>raidBg(b).decode().then(()=>raidBg(b).naturalWidth))).then(w=>({seen,w}));})")
-    assert art['w']==[1342]*5 and len({x[1] for x in art['seen']})==5 and all('raid-bg-'+x[0]+'.webp' in x[3] for x in art['seen']) and len({x[0] for x in art['seen']})==5,art
+    assert art['w']==[1342]*5 and len({x[1] for x in art['seen']})==5 and all('raid-bg-'+x[0]+'.webp?v=2' in x[3] for x in art['seen']) and len({x[0] for x in art['seen']})==5,art
     host.locator('.duelGo').click();page.wait_for_timeout(4200);assert int(host.locator('.raidNow').inner_text().replace(',',''))>0 and host.locator('.duelUnit').count()==5
     host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();txt=host.locator('.duelRes').inner_text();assert '단계' in txt and '신수의 정수 +' in txt and '이번 주 최고' in txt,txt
     host.get_by_text('배치로').click();assert '1/2' in host.locator('.duelLeft').inner_text();host.locator('.mwBack').click()
