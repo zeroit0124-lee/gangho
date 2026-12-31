@@ -198,4 +198,4 @@ U18/U03 Claude a15d8eb 2026-12-31 태극·만월영·뇌운진 이펙트 dev/js 
 U18/U03 Claude 360be3c 2026-12-31 암기 이펙트 dev/js 01·10·12·13·37_combat·37_fx, dev/assets 4장, dev/index.html 및 문서. 완료, 테스트 서버 반영.
 U18/U03 Claude 082dff8 2026-12-31 검 이펙트 진하기 dev/js/37_fx, dev/index.html 및 문서. 완료, 테스트 서버 반영.
 U16/U18 Claude 8f72584 2026-12-31 테스트 육성 도구 dev/js/99_test·47_lib, dev/index.html, tests/max_buildings.js 및 문서. 완료, 테스트 서버 반영.
-U16 Claude ee44200 2026-12-31 대련 dev/js/49_duel(신규)·39·41·48·99, dev/index.html, dev/assets/duel-arena.webp, tests/duel.py 및 문서. 완료, 테스트 서버 반영 대기.
+U16 Claude ee44200 2026-12-31 대련 dev/js/49_duel(신규)·39·41·48·99, dev/index.html, dev/assets/duel-arena.webp, tests/duel.py 및 문서. 완료, 테스트 서버 반영.
