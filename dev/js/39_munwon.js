@@ -221,11 +221,11 @@ function infoOpen(text){$('#infoT').textContent=text;show('#infoM',true);}
 const RC_G=['beom','su','gi','cheon','godk'],RC_DAY=5,RC_PAID=10,RC_PITY_N=30,RC_PITY_P=10;
 const RC_RATE={p:[0,60,33,7]};   // 금자 모집(천고기재 몫을 빼기 전). 실제 확률은 rcPaidRates, 일반 모집 확률은 42_bdef rcRates(초빙관 Lv)
 /* 하루 횟수(한국 날짜, 서버 시간)·보장 카운터는 문파 저장(gh-sect2)에 둔다 */
-function rcState(){const S=SECT.load(),c=S.rc||(S.rc={day:0,n:0,pn:0,pp:0,last:[]}),day=Math.floor((SNOW()+9*3600000)/86400000);if(day>c.day){c.day=day;c.n=0;}c.last=c.last||[];return c;}
+function rcState(){const S=SECT.load(),c=S.rc||(S.rc={day:0,n:0,pn:0,pp:0}),day=Math.floor((SNOW()+9*3600000)/86400000);if(day>c.day){c.day=day;c.n=0;}delete c.last;return c;}
 /* pn: 일반 모집에서 기재 미만이 이어진 횟수, pp: 금자 모집에서 천재 이상 없이 이어진 횟수 */
 function rcRoll(paid,lv,c,rnd=Math.random()){if(paid&&c.pp>=RC_PITY_P-1)return rnd*100<rcGodk(lv)?'godk':'cheon';let w=paid?rcPaidRates(lv):rcRates(lv);if(!paid&&c.pn>=RC_PITY_N)w=[0,0,w[2],w[3]];
   let x=rnd*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return RC_G[i];}return'cheon';}
-let rcFresh=null,rcBusy=false;
+let rcFresh=false,rcBusy=false;   // rcFresh: 방금 초빙한 후보의 등장 연출 한 번
 const rcFree=()=>!rcState().f&&!DISC.load().list.length;   // 첫 모집(일반) 무료, 한 번
 const rcInnLv=()=>Math.max(1,SECT.load().lv.inn|0);
 function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())return'정원 부족';if(!paid&&(SECT.load().free>0||rcFree()))return'';if(!paid&&c.n>=RC_DAY)return'오늘 모두 모집';
@@ -250,16 +250,16 @@ function rcDo(paid,count=1){
     const q=rcNew({list:[...D.list,...D.offers]},apt);
     rollDisc(q,paid);D.offers.push(q);c.f=1;
   }
-  DISC.save();SECT.save();rcRender();lobbyInfo();return D.offers[0];
+  DISC.save();SECT.save();rcFresh=true;rcRender();rcFresh=false;lobbyInfo();return D.offers[0];
 }
 function rcDecide(id,accept){
   const D=DISC.load(),S=SECT.load(),c=rcState(),i=rcPending().findIndex(q=>q.id===id);
   if(i<0||accept&&D.list.length>=SECT.cap())return false;
   const [q]=D.offers.splice(i,1);
   if(accept){
-    qiInit(q);D.list.push(q);c.last=[id];
+    qiInit(q);D.list.push(q);
     for(const k of q.eq.cs)if(CS_DEF[k]?.gr===0)D.own[k]=1;
-    rcFresh=id;msHit('rc');SND.sfx('sfx_reward');
+    devToast('',q.n+' 영입 완료');msHit('rc');SND.sfx('sfx_reward');
   }
   DISC.save();SECT.save();rcRender();lobbyInfo();return true;
 }
@@ -268,7 +268,10 @@ function offerCards(host){
   const note=el_('p',full?'rcWarn':'mwNote','후보 '+pending.length+'명 · 정원 '+DISC.load().list.length+'/'+SECT.cap()+
     (full?' · 정원이 가득 찼습니다. 제자원 승급 후 영입하세요.':' · 카드를 누르면 자질·성격·재능을 볼 수 있습니다.'));
   const deck=el_('div','offerDeck');host.append(note,deck);
-  for(const q of pending){
+  for(const q of pending)deck.append(offerRow(q,full));
+}
+/* 후보 카드 하나. 앞면 초상화, 뒷면 자질·성격·재능 */
+function offerRow(q,full){
     const row=el_('div','offerRow'),front=gradeCard({candidate:q},'rc',120,150,q.n);
     const back=el_('span','offerBack'),stats=el_('span','offerStats');
     for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' '+v));
@@ -278,8 +281,8 @@ function offerCards(host){
       el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));
     const caption=el_('small'),traits=traitRow(q)||el_('div','traitRow');
     const nature=btn_('mwChip','성격 · '+q.personality,()=>mwAsk(personalityText(q),null,$('#sectM')));traits.prepend(nature);
-    const card=btn_('rcCard main offerCard',null,()=>flip(back.hidden));
-    const face=el_('span','offerFace');face.append(front,back);card.append(face,caption);
+    const card=btn_('rcCard main offerCard '+gCls(q.apt)+(rcFresh?' fresh':''),null,()=>flip(back.hidden));
+    const face=el_('span','offerFace rcFlip');face.append(front,back);card.append(face,caption);
     function flip(detail){
       front.hidden=detail;back.hidden=!detail;
       if(traits)traits.hidden=!detail;
@@ -291,34 +294,35 @@ function offerCards(host){
     const join=btn_('svBtn red','영입',()=>rcDecide(q.id,true));join.disabled=full;
     const actions=el_('div','offerActions');
     actions.append(join,btn_('svBtn','파문',()=>mwAsk(q.n+' 후보를 보내시겠습니까?',()=>rcDecide(q.id,false),$('#sectM'))));
-    row.append(card,actions);if(traits)row.append(traits);deck.append(row);
-  }
+    row.append(card,actions);if(traits)row.append(traits);return row;
+}
+function emptyOffer(){
+  const row=el_('div','offerRow empty'),card=el_('div','rcCard main offerCard'),face=el_('span','offerFace'),actions=el_('div','offerActions');
+  face.append(el_('span','offerBlank','초빙하면\n후보가 나타납니다'));card.append(face,el_('small',null,'빈칸'));
+  for(const t of ['영입','파문']){const b=btn_('svBtn',t);b.disabled=true;actions.append(b);}
+  row.append(card,actions);return row;
 }
 /* 모집 화면 = 초빙관 건물 화면의 본문 */
-function rcOpen(){rcFresh=null;if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
+function rcOpen(){if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
 function rcRender(){if($('#sectM').classList.contains('on')&&sectSel==='inn')sectRender();}
-function rcStatus(id){show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='inn';sectRender();};mwSel={k:'q',id};mwOpen('st');}
-function rcCard(q){const b=btn_('rcCard main '+gCls(q.apt)+(q.id===rcFresh?' fresh':''),null,()=>rcStatus(q.id));b.setAttribute('aria-label',APT[q.apt]+' '+q.n+' 상태 보기');
-  const w=el_('span','rcFlip');w.append(gradeCard({k:'q',id:q.id},'rc',120,150,q.n));b.append(w,el_('small',null,APT[q.apt]));return b;}
 function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
   if(!(S.lv.inn|0)){host.append(el_('p','sd',BLD.inn.d));return;}
-  if(rcPending().length){offerCards(host);return;}
+  const [one]=rcPending();if(rcPending().length>1){offerCards(host);return;}
   const info=el_('div','rcInfo');info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,'남은 무료 모집 '+S.free));
-  const main=el_('div','rcMain'),stage=el_('div','rcStage'),row=el_('div','rcCards');
-  const last=c.last.map(id=>D.list.find(q=>q.id===id)).find(Boolean);
-  if(last){row.append(rcCard(last));stage.append(row);const traits=traitRow(last,last.n);if(traits)stage.append(traits);stage.append(el_('p','mwNote','카드를 누르면 상태창이 열립니다'));}
-  else stage.append(el_('p','mwNote','모집하면 제자 카드가 여기에 나타납니다'));
+  const main=el_('div','rcMain'),stage=el_('div','rcStage');
+  // 카드 자리는 늘 같은 크기다. 후보가 없으면 빈칸, 초빙하면 후보가 나온다.
+  if(one)stage.append(offerRow(one,full));else stage.append(emptyOffer());
   const ctl=el_('div','rcCtl'),btns=el_('div','rcBtns');
   if(full)ctl.append(el_('p','rcWarn','정원 부족 · 제자원을 승급하면 더 모집할 수 있습니다'));
-  for(const paid of [false,true]){const why=rcBlock(paid),b=btn_('rcBtn'+(paid?' paid':''),null,()=>rcDo(paid));b.disabled=!!why||rcBusy;
+  for(const paid of [false,true]){const why=rcBlock(paid),b=btn_('rcBtn'+(paid?' paid':''),null,()=>rcDo(paid));b.disabled=!!why||rcBusy||!!one;
     b.append(el_('b',null,paid?'금자 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':S.free>0?'무료 '+S.free:rcFree()?'첫 모집 무료':'은자 '+fmt(rcCost())+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
     if(why)b.append(el_('em',null,why));btns.append(b);}
   const ten=btn_('svBtn','금자 10명 · '+RC_PAID*10,()=>rcDo(true,10));
-  ten.disabled=full||ACC.geum<RC_PAID*10;ctl.append(ten);
+  ten.disabled=!!one||full||ACC.geum<RC_PAID*10;
   const pity=el_('div','rcBtns rcPity'),ln=Math.max(1,RC_PITY_N+1-c.pn),lp=Math.max(1,RC_PITY_P-c.pp);
   pity.append(el_('span',null,ln>1?'기재 이상 보장까지 '+ln+'회':'다음 일반 모집은 기재 이상'),el_('span',null,lp>1?'천재 이상 보장까지 '+lp+'회':'다음 금자 모집은 천재 이상'));
-  const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));w.forEach((v,i)=>d.append(el_('span',null,APT[RC_G[i]]+' '+(w.length>4?pct2(v):pct(v))+'%')));return d;};
-  ctl.append(btns,pity,el_('p','rcBase','기본 확률 · 보장이 걸리면 실제는 더 높습니다'),rate('일반',rcRates(lv)),rate('금자',rcPaidRates(lv)));
+  const rate=(t,w)=>{const d=el_('div','rcRate');d.append(el_('i',null,t));w.forEach((v,i)=>v>0&&d.append(el_('span',null,APT[RC_G[i]]+' '+(w.length>4?pct2(v):pct(v))+'%')));return d;};
+  ctl.append(btns,ten,pity,el_('p','rcBase','기본 확률 · 보장이 걸리면 실제는 더 높습니다'),rate('일반',rcRates(lv)),rate('금자',rcPaidRates(lv)));
   main.append(stage,ctl);host.append(info,main);}
 /* ---------- 호법 변경 ---------- */
 let gdSlot='hwasan';
