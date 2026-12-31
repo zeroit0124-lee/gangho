@@ -1,9 +1,11 @@
-/* ---------- 대련 (사용자 12/31): 개인전 1명 · 단체전 9칸에 5명. 서버 없이 이 기기에서 설정 문파와 자동으로 겨룬다 ----------
+/* ---------- 대련 (사용자 12/31): 개인전 1명 · 단체전 9칸에 5명. 서버 없이 이 기기에서 임의 문파 100곳과 순위를 다툰다 ----------
    결과는 시작할 때 같은 씨앗으로 먼저 계산해 저장하고, 화면은 그 전투를 그대로 다시 보여 준다(도중에 닫아도 결과가 같다). */
-const DUEL={open:4,day:5,sec:30,rage:.1,win:1500,lose:500,pt:10,base:1000,pf:[.25,.4],
+const DUEL={open:4,day:5,sec:30,rage:.1,win:1500,lose:500,pf:[.25,.4],
   row:[{n:'뒷줄',d:'공격 속도 +10%',spd:.1},{n:'가운데',d:'피해 +5%',dmg:.05},{n:'앞줄',d:'받는 피해 −10%',take:.1}],
-  // 상대 문파와 내 전투력에 대한 비율. 점수 20점마다 한 단계 센 문파를 만난다
-  foe:[['하오문',.8,'dagger'],['청성파',.86,'sword'],['해남파',.91,'sword'],['점창파',.95,'sword'],['아미파',1,''],['곤륜파',1.04,'sword'],['종남파',1.08,'sword'],['살막',1.14,'dagger'],['남궁세가',1.2,'sword']],
+  // 순위: 임의 문파 bots 곳과 나. 앞뒤 near 명 안에서 만나고, up = 앞 순위를 만날 확률 (사용자 12/31)
+  bots:100,near:10,up:.7,lv:[8,50],
+  // 주간 보상 [이 순위까지, 은자, 비급 조각]. 그 주에 한 번은 겨뤄야 하고 51위부터는 다섯 번
+  week:[[1,50000,30],[3,30000,20],[10,15000,10],[50,8000,5],[Infinity,3000,0]],weekMin:5,title:{solo:'천하제일인',team:'천하제일문'},
   // 전투 값: 그날의 기세(±), 기본 한 방, 레벨당 생명력, 초식 배율(범위·한 명)과 최소 대기
   luck:.12,hit:5.6,hpLv:.04,area:1.15,one:2.2,artCd:4,reach:42,far:190,r:78};
 /* 진법 (사용자 12/31): 같은 무공(1초식)을 쓰는 제자가 정해진 자리에 서면 저절로 발동해 우리 편 모두에게 걸린다.
@@ -22,8 +24,13 @@ const duelArt=q=>setOf(q.eq.cs[0]);
 const DUEL_MODE={solo:{n:'개인전',size:1},team:{n:'단체전',size:5}};
 const duelDay=()=>Math.floor((SNOW()+KST)/864e5);
 function duelData(S=SECT.load()){const d=S.duel||(S.duel={}),t=duelDay();
-  for(const m in DUEL_MODE)d[m]||={s:DUEL.base,w:0,l:0,at:[]};   // 같은 객체를 유지해야 점수가 저장된다
+  for(const m in DUEL_MODE){const x=d[m]||={w:0,l:0,at:[]};if(!x.rank){x.rank=DUEL.bots+1;x.wn=0;delete x.s;}}   // 같은 객체를 유지해야 순위가 저장된다
   if(d.day!==t){d.day=t;d.n=0;}return d;}
+/* 월요일 0시가 지나면 지난주 순위 보상을 우편으로 보낸다. 바뀌면 true (저장은 부른 쪽) */
+const duelPrize=rank=>DUEL.week.find(w=>rank<=w[0]);
+function duelWeek(S=SECT.load()){const d=duelData(S),wk=msDates().wk;if(!d.wk){d.wk=wk;return true;}if(wk<=d.wk)return false;d.wk=wk;
+  for(const m in DUEL_MODE){const x=d[m],n=x.wn|0;x.wn=0;if(!n||x.rank>50&&n<DUEL.weekMin)continue;const [,gold,scroll]=duelPrize(x.rank),r={gold};if(scroll)r.scroll=scroll;if(x.rank===1)r.titles=[DUEL.title[m]];
+    mailSend({src:'duel',title:'대련 주간 보상 · '+DUEL_MODE[m].n+' '+x.rank+'위',r});}return true;}
 const duelLeft=()=>Math.max(0,DUEL.day-(duelData().n|0));
 const duelLock=()=>!sectFounded()?'전투를 한 판 마치면 문파가 열립니다':(SECT.load().lv.main|0)<DUEL.open?'장문전 Lv'+DUEL.open+'에 열립니다':'';
 /* 대련에 나갈 수 없는 까닭. 직책과 수련은 겸할 수 있다 */
@@ -34,9 +41,9 @@ const duelRng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.im
 
 /* 제자의 전투 값. 판과 같은 계산(36_loadout)을 잠깐 빌려 쓰므로 자질·경지·재능·심법·장비·숙련이 모두 들어간다 */
 function duelStat(q,npc=false){
-  const keep={P,G:{...G},sect},D=DISC.load(),own=D.own;
+  const D=DISC.load(),S=SECT.load(),keep={P,G:{...G},sect,study:D.study,elder:S.elder,wpn:S.wpn,head:DISC.head},own=D.own;
   try{
-    sect=eqWeapon(q.eq)==='sword'?'hwasan':'dang';newGame('');if(npc)D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));
+    sect=eqWeapon(q.eq)==='sword'?'hwasan':'dang';newGame('');if(npc){D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));D.study={};S.elder=[null,null,null];S.wpn=null;DISC.head=()=>null;}   // 상대에게는 내 문파의 연구·장로·장문인 보정을 넣지 않는다
     P.dmgK=newbieK(q.lv);P.bonus+=.02*(q.lv-1)+.03*(q.st?.wu|0);
     const F={k:'head',q};hpInit(F);ldBuild(F);
     const L=P.ld,B=L.baseS,T=P.traits,w=L.w,mul=S=>[1,1.15,1.3][S.def.gr]*(1+S.out)*(1+S.inLv),
@@ -47,33 +54,41 @@ function duelStat(q,npc=false){
     const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps),iv:(w==='sword'?.9:1)*P.cdK,
       take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0),dodge:P.ignP||0,regen:P.regen||0,arts};
     return u;
-  }finally{D.own=own;P=keep.P;Object.assign(G,keep.G);sect=keep.sect;}}
+  }finally{D.own=own;D.study=keep.study;S.elder=keep.elder;S.wpn=keep.wpn;DISC.head=keep.head;P=keep.P;Object.assign(G,keep.G);sect=keep.sect;}}
 /* 전투력: 버티는 힘과 초당 피해의 곱을 제곱근으로 */
 const duelDps=u=>(u.dmg/u.iv+u.arts.reduce((n,a)=>n+a.dmg*(a.kind==='area'?1.4:1)/a.cd,0))*(1+u.crit*(u.critM-1));
 const duelPower=u=>Math.round(Math.sqrt(u.hp/u.take/(1-Math.min(.5,u.dodge))*duelDps(u))*4);
 const duelSum=L=>L.reduce((n,u)=>n+duelPower(u),0);
 
-/* 상대 문파. 오늘 몇 번째 대련인지로 정해 화면을 다시 열어도 같은 상대가 나온다 */
-const duelStep=m=>Math.max(0,Math.min(DUEL.foe.length-1,2+Math.floor((duelData()[m].s-DUEL.base)/20)));
+/* ---------- 순위표 ----------
+   임의 문파는 번호(1 = 가장 셈)만으로 늘 똑같이 만들어진다. 다른 유저가 들어올 때도 같은 모양 {name, lv, at:[제자 또는 null]} 이면 그대로 겨룬다. */
+const DUEL_TOP=['남궁세가','곤륜파','종남파','점창파','해남파','청성파','아미파','하오문','살막'],DUEL_PRE=['청운','백학','철검','한월','비룡','금사','흑풍','설산','적송','운무','천검','벽하','자하','명월','풍뢰','낙양','태행','현무','은하','옥룡'],DUEL_SUF=['문','방','파','장','회'];
+const DUEL_SUR=['남궁','제갈','사마','황보','독고','모용','단목','하후','백','진','위','설','곽','연'],DUEL_GIV=['휘','겸','무백','천','경','운','검성','묵','하진','상','비','청'];
+const duelBotName=i=>DUEL_TOP[i-1]||DUEL_PRE[(i*7)%20]+DUEL_SUF[Math.floor(i/20)%5];
+const duelBotLv=i=>Math.round(DUEL.lv[0]+(DUEL.lv[1]-DUEL.lv[0])*(DUEL.bots-i)/(DUEL.bots-1));
+/* 순위 r 에 누가 있는가: 내 앞은 번호 그대로, 내 뒤는 한 칸씩 밀려 있다. 나면 0 */
+const duelAtRank=(m,r)=>{const me=duelData()[m].rank;return r===me?0:r<me?r:r-1;};
 const DUEL_LAY=[[5,2,8,3,0],[5,8,4,1,6],[2,5,8,3,4],[5,4,0,3,6],[2,8,4,3,0]];   // 칸 = 줄(0~2) × 3 + 깊이(0 뒤 · 1 가운데 · 2 앞)
-function duelFoe(m,mine){
-  const d=duelData(),x=d[m],step=duelStep(m),[name,ratio,wp]=DUEL.foe[step],size=DUEL_MODE[m].size,rnd=duelRng(d.day*131+(x.w+x.l)*17+(m==='solo'?5:9)+step),pick=a=>a[Math.floor(rnd()*a.length)];
-  const lv=Math.max(1,Math.round(mine.reduce((n,u)=>n+u.lv,0)/Math.max(1,mine.length))),names=DNAMES.slice(),used=new Set(mine.map(u=>u.n)),team=[];
-  for(let i=0;i<size;i++){
-    const w=wp||pick(['sword','dagger']),W=size>1&&i>=3&&rnd()<.6?'dagger':size>1&&i<2?'sword':w,set=pick(MAIN_OF[W].filter(k=>CS_DEF[k].gr<=(lv<15?0:lv<30?1:2))),cs=SETS[set].slice(1);
-    const free=names.filter(n=>!used.has(n)),n=pick(free.length?free:names);used.add(n);
-    const q={id:-1-i,n,lv,apt:'gi',rlm:rlmOf({lv,rlm:undefined}),jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,6])),st:{},pf:{},tal:null,look:{robe:pick(DYEK.robe),hair:pick(DYEK.hair)},eq:{cs:[cs[0],cs[1],cs[2],null,null],ex:'cps',si:'tn',mv:'csb'}};
-    team.push(duelStat(q,true));}
-  // 센 문파(곤륜파부터)는 단체전에서 진법을 쓴다
-  let fk=null;if(size>1&&step>=5){const ks=Object.keys(DUEL_FORM).filter(k=>DUEL_FORM[k].c.length===3&&(!wp||CS_DEF[k].w===wp)&&CS_DEF[k].gr<=(lv<15?0:lv<30?1:2));fk=pick(ks);
-    for(let i=0;i<3;i++){const u=team[i],q={id:u.id,n:u.n,lv,apt:'gi',rlm:rlmOf({lv,rlm:undefined}),jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,6])),st:{},pf:{},tal:null,look:u.look,eq:{cs:[...SETS[fk].slice(1),null,null],ex:'cps',si:'tn',mv:'csb'}};team[i]=duelStat(q,true);}}
-  const want=duelSum(mine)*ratio/size;
-  for(const u of team){const k=(want||duelPower(u))*(.94+.12*rnd())/duelPower(u);u.hp*=k;u.dmg*=k;for(const a of u.arts)a.dmg*=k;}
-  const lay=size===1?[5]:pick(DUEL_LAY),at=Array(9).fill(null);
-  if(fk){DUEL_FORM[fk].c.forEach((c,i)=>at[c]=team[i]);for(const u of team.slice(3)){const free=(u.w==='sword'?[5,2,8,4,1,7,3,0,6]:[3,0,6,4,1,7,5,2,8]).find(c=>!at[c]);at[free]=u;}return{name,step,at,form:duelForm(at.map(u=>u&&u.base)),power:duelSum(team)};}
-  // 검은 앞, 암기는 뒤에 선다
-  const order=team.slice().sort((a,b)=>(a.w==='sword'?0:1)-(b.w==='sword'?0:1)),cells=lay.slice().sort((a,b)=>b%3-a%3);order.forEach((u,i)=>at[cells[i]]=u);
-  return{name,step,at,form:size>1?duelForm(at.map(u=>u&&u.base)):null,power:duelSum(team)};}
+const DUEL_FRONT=[5,2,8,4,1,7,3,0,6],DUEL_BACK=[3,0,6,4,1,7,5,2,8];
+function duelBot(m,i){
+  const rnd=duelRng(i*7919+(m==='solo'?5:9)),pick=a=>a[Math.floor(rnd()*a.length)],size=DUEL_MODE[m].size,lv=duelBotLv(i),top=(DUEL.bots-i)/(DUEL.bots-1),used=new Set(),ok=k=>CS_DEF[k].gr<=(lv<15?0:lv<30?1:2);
+  // 40위 안은 세 명 진, 5위 안은 다섯 명 진을 쓴다
+  const fk=size>1&&i<=40?pick(Object.keys(DUEL_FORM).filter(k=>ok(k)&&(DUEL_FORM[k].c.length===5)===(i<=5))):null;
+  const one=(w,art)=>{let n;do n=pick(DUEL_SUR)+pick(DUEL_GIV);while(used.has(n));used.add(n);const set=art||pick(MAIN_OF[w].filter(ok)),cs=SETS[set].slice(1),
+      q={id:-1-used.size,n,lv,apt:'gi',rlm:rlmOf({lv,rlm:undefined}),jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,Math.round(5+3*top)])),st:{},pf:{},tal:null,look:{robe:pick(DYEK.robe),hair:pick(DYEK.hair)},eq:{cs:[...cs,null,null],ex:'cps',si:'tn',mv:'csb'}};
+    for(const id of [...cs,'cps','tn'])q.pf[id]=PF_TIER.gi[Math.floor(top*4.6)-1]||0;return q;};
+  const at=Array(9).fill(null);
+  if(size===1)at[5]=one(pick(['sword','dagger']));
+  else if(fk){const w=CS_DEF[fk].w;for(const c of DUEL_FORM[fk].c)at[c]=one(w,fk);while(at.filter(Boolean).length<size){const v=rnd()<.5?'sword':'dagger';at[(v==='sword'?DUEL_FRONT:DUEL_BACK).find(c=>!at[c])]=one(v);}}
+  else for(const c of pick(DUEL_LAY))at[c]=one(c%3===2?'sword':c%3===0?'dagger':pick(['sword','dagger']));
+  return{name:duelBotName(i),lv,at};}
+/* 기록(이름·제자·자리)을 전투 값으로 바꾼다 */
+function duelTeam(rec,solo){const at=rec.at.map(q=>q&&duelStat(q,true));return{name:rec.name,lv:rec.lv,at,form:solo?null:duelForm(at.map(u=>u&&u.base)),power:duelSum(at.filter(Boolean))};}
+/* 이번 상대의 순위. 앞뒤 10명 중 하나이고, 겨루기 전에는 화면을 다시 열어도 바뀌지 않는다 */
+function duelNext(m){const x=duelData()[m],r=x.rank,rnd=duelRng((x.w+x.l+1)*7331+r*13+(m==='solo'?1:2)),last=DUEL.bots+1;
+  const up=Math.min(DUEL.near,r-1),down=Math.min(DUEL.near,last-r),go=up&&(!down||rnd()<DUEL.up);return go?r-1-Math.floor(rnd()*up):r+1+Math.floor(rnd()*down);}
+let duelMemo={};
+function duelFoe(m){const r=duelNext(m),i=duelAtRank(m,r),k=m+i;if(duelMemo.k!==k)duelMemo={k,t:duelTeam(duelBot(m,i),m==='solo')};return{...duelMemo.t,rank:r,at:duelMemo.t.at.slice()};}
 
 /* ---------- 전투 계산 (화면과 따로 돈다) ---------- */
 const DUEL_W=360,DUEL_H=250,DUEL_DT=1/30;
@@ -130,21 +145,21 @@ const duelRun=B=>{while(!B.done)duelStepB(B);return B;};
 
 /* 한 번 겨루기: 횟수를 쓰고 결과·보상을 바로 저장한다 */
 function duelPlay(m,rnd=Math.random){
-  const at=duelAt(m),qs=at.filter(Boolean),S=SECT.load(),d=duelData(S),x=d[m];
+  const S=SECT.load();duelWeek(S);const at=duelAt(m),qs=at.filter(Boolean),d=duelData(S),x=d[m];
   if(duelLock()||!duelLeft()||qs.length!==DUEL_MODE[m].size)return null;
-  const mine={at:at.map(q=>q&&duelStat(q)),form:m==='solo'?null:duelForm(at.map(q=>q&&duelArt(q)))},foe=duelFoe(m,mine.at.filter(Boolean));
-  const seed=Math.floor(rnd()*2**31),end=duelRun(duelNew(mine,foe,seed)),win=end.win,gold=win?DUEL.win:DUEL.lose,was=x.s;
-  d.n=(d.n|0)+1;x[win?'w':'l']++;x.s=Math.max(0,x.s+(win?DUEL.pt:-DUEL.pt));
+  const mine={at:at.map(q=>q&&duelStat(q)),form:m==='solo'?null:duelForm(at.map(q=>q&&duelArt(q)))},foe=duelFoe(m);
+  const seed=Math.floor(rnd()*2**31),end=duelRun(duelNew(mine,foe,seed)),win=end.win,gold=win?DUEL.win:DUEL.lose,was=x.rank;
+  d.n=(d.n|0)+1;x[win?'w':'l']++;x.wn=(x.wn|0)+1;if(win&&foe.rank<was)x.rank=foe.rank;   // 앞 순위를 이기면 그 자리를 차지한다
   store.set('gh-gold',String(ACC.gold+gold));rlGold('duel',gold);
   for(const q of qs)pfAdd(q,DUEL.pf[win?1:0]);
   DISC.save();SECT.save();msHit('arena');
-  return{m,mine,foe,seed,win,gold,pt:x.s-was,score:x.s,out:end.U.filter(u=>!u.side).map(u=>({n:u.n,id:u.id,out:Math.round(u.out),dead:u.dead}))};}
+  return{m,mine,foe,seed,win,gold,was,rank:x.rank,out:end.U.filter(u=>!u.side).map(u=>({n:u.n,id:u.id,out:Math.round(u.out),dead:u.dead}))};}
 
 /* ---------- 화면 ---------- */
 let duelTab='solo',duelSel=0,duelShow=null;
 const duelImg=new Image();duelImg.src='assets/duel-arena.webp';
 function duelHost(){let m=$('#duelM');if(!m){m=el_('section','screen modal');m.id='duelM';m.setAttribute('aria-label','대련');m.append(el_('div','mw'),el_('p','z-toast mwToast'));$('#stage').append(m);}return m;}
-function duelOpen(){const why=duelLock();if(why){devToast('',why);return;}SND.sfx('sfx_click');sectTick();show('#'+duelHost().id,true);duelRender();}
+function duelOpen(){const why=duelLock();if(why){devToast('',why);return;}SND.sfx('sfx_click');sectTick();if(duelWeek())SECT.save();show('#'+duelHost().id,true);duelRender();}
 function duelClose(){duelShow=null;show('#duelM',false);lobbyInfo();}
 /* 칸을 고르고 제자를 누르면 들어간다. 이미 들어간 제자를 누르면 자리를 옮긴다 */
 function duelPut(m,i,id){const x=duelData()[m],n=m==='solo'?1:9,at=Array.from({length:n},(_,k)=>x.at[k]??null);
@@ -164,10 +179,10 @@ function duelRender(){
   const head=el_('div','mwHead');head.append(btn_('mwBack','‹',duelClose),el_('h2',null,'대련'),el_('span','duelLeft','오늘 '+left+'/'+DUEL.day+'번'));head.firstChild.setAttribute('aria-label','로비로');box.append(head);
   const tabs=el_('div','mbTabs');for(const k in DUEL_MODE){const b=btn_('svBtn'+(k===m?' red':''),DUEL_MODE[k].n,()=>{duelTab=k;duelSel=0;SND.sfx('sfx_click');duelRender();});b.setAttribute('aria-pressed',String(k===m));tabs.append(b);}box.append(tabs);
   const body=el_('div','duelBody'),a=el_('div','mwCard'),c=el_('div','mwCard');
-  const fk=m==='team'?duelForm(at.map(q=>q&&duelArt(q))):null,st=qs.map(q=>duelStat(q)),power=duelSum(st),foe=qs.length===size?duelFoe(m,st):null;
+  const fk=m==='team'?duelForm(at.map(q=>q&&duelArt(q))):null,st=qs.map(q=>duelStat(q)),power=duelSum(st),foe=duelFoe(m);
   const vs=el_('div','duelVs'),side=(t,n,s,cls)=>{const e=el_('div',cls);e.append(el_('small',null,t),el_('b',null,n),el_('span',null,s));return e;};
-  vs.append(side(m==='solo'?SECT.load().name||'우리 문파':'우리 문파',m==='solo'?(at[0]?at[0].n:'—'):SECT.load().name||'우리 문파','전투력 '+(qs.length?fmt(power):'—')),el_('em',null,'VS'),side(m==='solo'?'상대 · '+DUEL.foe[duelStep(m)][0]:'이번 상대',m==='solo'&&foe?foe.at.find(Boolean).n:DUEL.foe[duelStep(m)][0],foe?'전투력 '+fmt(foe.power)+(foe.form?' · '+DUEL_FORM[foe.form].n:''):'배치하면 보입니다'));
-  a.append(vs,el_('p','duelScore','점수 '+fmt(x.s)+' · '+x.w+'승 '+x.l+'패'));
+  vs.append(side(x.rank+'위 · '+(m==='solo'?SECT.load().name||'우리 문파':'우리 문파'),m==='solo'?(at[0]?at[0].n:'—'):SECT.load().name||'우리 문파','전투력 '+(qs.length?fmt(power):'—')),el_('em',null,'VS'),side(foe.rank+'위'+(m==='solo'?' · '+foe.name:' · Lv'+foe.lv),m==='solo'?foe.at.find(Boolean).n:foe.name,'전투력 '+fmt(foe.power)+(foe.form?' · '+DUEL_FORM[foe.form].n:'')));
+  const sc=el_('div','duelScore');sc.append(el_('span',null,x.w+'승 '+x.l+'패 · 이번 주 '+(x.wn|0)+'번'),btn_('svBtn','순위표',()=>duelRanks(m)));a.append(vs,sc);
   if(m==='solo'){const g=el_('div','duelOne');g.append(duelCell(m,0,at[0],true));a.append(g);}
   else{const g=el_('div','duelGrid');for(const r of DUEL.row){const h=el_('div','duelRow');h.append(el_('b',null,r.n),el_('small',null,r.d));g.append(h);}for(let i=0;i<9;i++)g.append(duelCell(m,i,at[i],i===duelSel,fk));a.append(g);
     const f=btn_('duelJin'+(fk?' on':''),null,duelBook),near=fk?null:duelNear(at);f.append(el_('b',null,fk?DUEL_FORM[fk].n+' 발동':'진법 없음'),el_('small',null,fk?'모두 '+formTxt(DUEL_FORM[fk]):near||'같은 무공 제자를 정해진 자리에 세우면 발동합니다'),el_('em',null,'진법 보기 ›'));a.append(f);}
@@ -181,8 +196,18 @@ function duelRender(){
       SND.sfx('sfx_click');if(m==='team'){const nx=duelAt(m),e=[5,4,2,8,3,1,7,0,6].find(k=>!nx[k]);if(nx.filter(Boolean).length<5&&e!=null)duelSel=e;}duelRender();});
     b.disabled=!!why;b.append(gradeCard({k:'q',id:q.id},'duelFace',72,92),el_('b',null,q.n),el_('small',null,why||(eqWeapon(q.eq)==='sword'?'검':'암기')+' · Lv'+q.lv),el_('small',null,SETS[duelArt(q)]?.[0]||''));list.append(b);}
   if(!rows.length)list.append(el_('p','sd','제자가 없습니다. 객잔에서 모집하세요.'));c.append(list);body.append(a,c);box.append(body);
-  const foot=el_('div','duelFoot'),go=btn_('duelGo',!left?'오늘 대련을 모두 했습니다':qs.length<size?(size===1?'제자를 고르세요':'제자 '+(size-qs.length)+'명을 더 배치하세요'):'대련',()=>duelGo(m));go.disabled=!left||qs.length<size;foot.append(el_('small',null,'승리 은자 '+fmt(DUEL.win)+' · 점수 +'+DUEL.pt+' / 패배 은자 '+fmt(DUEL.lose)+' · 점수 −'+DUEL.pt),go);
+  const foot=el_('div','duelFoot'),go=btn_('duelGo',!left?'오늘 대련을 모두 했습니다':qs.length<size?(size===1?'제자를 고르세요':'제자 '+(size-qs.length)+'명을 더 배치하세요'):'대련',()=>duelGo(m));go.disabled=!left||qs.length<size;foot.append(el_('small',null,'승리 은자 '+fmt(DUEL.win)+(foe.rank<x.rank?' · '+foe.rank+'위 차지':' · 순위 유지')+' / 패배 은자 '+fmt(DUEL.lose)+' · 순위 유지'),go);
   if(GH_DEV&&!left)foot.append(btn_('svBtn','테스트 · 횟수 채우기',()=>{duelData().n=0;SECT.save();duelRender();}));box.append(foot);body.scrollTop=keep;}
+/* 순위표: 상위 10곳과 내 앞뒤 10곳, 이번 주 보상 */
+function duelRanks(m){SND.sfx('sfx_click');duelHost().querySelectorAll('.asgSheet').forEach(e=>e.remove());
+  const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead'),close=()=>o.remove(),x=duelData()[m],me=x.rank,last=DUEL.bots+1;o.addEventListener('click',e=>{if(e.target===o)close();});box.setAttribute('role','dialog');box.setAttribute('aria-label',DUEL_MODE[m].n+' 순위표');
+  head.append(el_('b',null,DUEL_MODE[m].n+' 순위표'),btn_('svBtn','닫기',close));box.append(head);
+  const [,g,f]=duelPrize(me),need=me>50?DUEL.weekMin:1,end=Date.parse(msDates().wk+'T00:00:00+09:00')+7*DAY_MS;
+  box.append(el_('p','sd','지금 '+me+'위 · 주간 보상 은자 '+fmt(g)+(f?' · 비급 조각 '+f:'')+((x.wn|0)<need?' (이번 주 '+need+'번 이상 참가하면 받습니다)':'')+' · 정산까지 '+durTxt(Math.max(60,Math.ceil((end-SNOW())/60000)*60))));
+  const w=el_('div','duelPrize');let a=1;for(const [r,gold,sc] of DUEL.week){w.append(el_('span',null,(r===Infinity?a+'위부터':a===r?r+'위':a+'~'+r+'위')),el_('b',null,'은자 '+fmt(gold)+(sc?' · 조각 '+sc:'')+(r===1?' · 칭호':'')));a=r+1;}box.append(w);
+  const list=el_('ol','duelRanks'),show=[];for(let r=1;r<=last;r++)if(r<=10||Math.abs(r-me)<=DUEL.near)show.push(r);let prev=0;
+  for(const r of show){if(r!==prev+1)list.append(el_('li','sep','⋯'));prev=r;const i=duelAtRank(m,r),li=el_('li',i?'':'me');li.append(el_('span','rk',r+'위'),el_('b',null,i?duelBotName(i):SECT.load().name||'우리 문파'),el_('small',null,i?'Lv'+duelBotLv(i):'나'));list.append(li);}
+  box.append(list);o.append(box);duelHost().append(o);list.querySelector('.me')?.scrollIntoView({block:'center'});}
 /* 자리를 옮기면 발동할 수 있는 진을 알려 준다 */
 function duelNear(at){const L=at.filter(Boolean).map(duelArt),k=Object.keys(DUEL_FORM).find(k=>L.filter(a=>a===k).length>=DUEL_FORM[k].c.length);return k?DUEL_FORM[k].n+'을 쓸 수 있습니다. 자리를 맞춰 보세요':'';}
 /* 진법책: 자리 그림과 효과. 제자가 충분하면 바로 그 진으로 세운다 */
@@ -258,6 +283,7 @@ function duelDraw(V){
     g.fillText(F||E?(F?DUEL_FORM[F].n+' 발동':'진법 없음')+(E?'  對  '+DUEL_FORM[E].n:''):DUEL_MODE[V.r.m].n,w/2,h*.4+30);g.font='400 12px "Noto Sans KR",sans-serif';g.fillStyle='#f6ead0';g.fillText(V.r.foe.name+'와의 대련',w/2,h*.4+51);g.globalAlpha=1;}}
 function duelEnd(V){const r=V.r,o=el_('div','duelRes'),c=el_('div');c.setAttribute('role','alertdialog');c.setAttribute('aria-label','대련 결과');SND.sfx(r.win?'sfx_level_up':'sfx_hurt');V.foot.querySelectorAll('button').forEach(b=>b.disabled=true);
   c.append(el_('h3',r.win?'win':'lose',r.win?'승리':'패배'),el_('p',null,r.foe.name+'와의 대련'));
+  c.append(el_('p','duelRank'+(r.rank<r.was?' up':''),r.rank<r.was?'순위 '+r.was+'위 → '+r.rank+'위':'순위 유지 · '+r.rank+'위'+(r.win?' (뒤 순위와의 대련)':'')));
   const top=Math.max(1,...r.out.map(u=>u.out));for(const u of r.out){const e=el_('div','duelOut'),t=el_('div'),i=el_('i');i.style.width=u.out/top*100+'%';t.append(i);e.append(el_('b',null,u.n),t,el_('span',null,fmt(u.out)));c.append(e);}
-  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 점수 '+(r.pt<0?'−':'+')+Math.abs(r.pt)+' ('+fmt(r.score)+') · 숙련 +'+DUEL.pf[r.win?1:0]+'판'));
+  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 숙련 +'+DUEL.pf[r.win?1:0]+'판'));
   const b=el_('div','asgBtns'),again=btn_('svBtn red','다시 대련 '+duelLeft()+'/'+DUEL.day,()=>{const m=r.m;duelShow=null;duelRender();duelGo(m);});again.disabled=!duelLeft();b.append(btn_('svBtn','배치로',()=>{duelShow=null;duelRender();}),again);c.append(b);o.append(c);V.box.append(o);}
