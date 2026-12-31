@@ -191,4 +191,4 @@ U09/U15 Claude 완료. 임명·장원·철방 화면과 함께 테스트 서버 
 U04/U02 Claude f95de8c 2026-12-31 전투 재능 설명, 당주 칸 정리 dev/js 42·43·44, dev/index.html, tests/talents.py 및 문서. 완료, 테스트 서버 반영.
 U03 Claude c6d55c3 2026-12-31 무공 선택 닫기 dev/js/38, dev/index.html, tests/form_picker.py 및 문서. 완료, 테스트 서버 반영.
 U02 Claude 6701ec4 2026-12-31 임명 칸 테두리 통일, 천고기재 카드 테두리 dev/js/44, dev/index.html, tests/hall.py 및 문서. 완료, 테스트 서버 반영.
-U18/U03 Claude 7679c38 2026-12-31 찌르기 삼각형, 소요검 발동형 dev/js 34·36·37_combat·37_fx, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영 대기.
+U18/U03 Claude 7679c38 2026-12-31 찌르기 삼각형, 소요검 발동형 dev/js 34·36·37_combat·37_fx, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영.
