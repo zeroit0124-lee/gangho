@@ -116,7 +116,7 @@ for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
     query(P.x,P.y,r,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=r+e.r)
       damage(e,hit,0,0,0,false,false,false,S);
-    skillBurst(id,P.x,P.y,r,id==='bud'?.64:.48);
+    skillBurst(id,P.x,P.y,r,id==='bud'?1:.48);
   }else{
     const a=aimAng(),form=EXTRA_CS[id][5];
     for(const delta of form==='fan'?[-.38,0,.38]:[0])

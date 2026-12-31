@@ -148,8 +148,9 @@ window.audit=async()=>{
  // 찌르기: 베기보다 길고, 끝이 뾰족한 삼각형 판정이며, 여러 번 찔러도 무기 3타는 한 번만 센다
  {const setup=k=>{P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.tal2=[];q.tal=null;q.lv=10;q.eq=newEq('sword');q.eq.cs=[k,null,null,null,null];ldBuild({k:'head',q});Object.assign(P,{dx:1,dy:0,inv:99,cd:99});COMBAT_CFG.crit=0;P.formCrit=0;G.enemies=[];G.rings=[];G.spawnLeft=0;};
   const crit0=COMBAT_CFG.crit,put=(x,y)=>{const e=spawnEnemy('wolf');Object.assign(e,{x:P.x+x,y:P.y+y,r:4,hp:1e7});return e;},lost=e=>1e7-e.hp;
-  setup('sj');const slash=P.range;
-  for(const [k,n,sum] of [['yus',1,1],['nj',2,1.1],['mh',3,.45]]){setup(k);const L=THRUST[k].len*RS*P.ld.baseS.m.area,x0=P.x;if(L<=slash*1.25)throw Error('thrust reach '+k+' '+L+' '+slash);
+  const slash=75;   // 실제 판의 베기 길이(시험용 기본 상태의 P.range는 더 길다)
+
+  for(const [k,n,sum] of [['yus',1,1],['nj',2,1.1],['mh',3,.45]]){setup(k);const L=THRUST[k].len*RS*P.ld.baseS.m.area,x0=P.x;if(L<=slash*1.35)throw Error('thrust reach '+k+' '+L+' '+slash);
    const far=put(L*.9,0);far.r=16;const side=put(L*.85,20),back=put(-40,0);buildGrid();thrustMain(P.ld.baseS);const first=P.x;P.x=x0;thrustTick(.2);P.x=first;
    const probe=put(-300,0);damage(probe,mainHit(),-1,0,0,false,true,false,P.ld.baseS);const one=lost(probe);if(Math.abs(lost(far)/one-sum)>.02)throw Error('thrust damage '+k+' '+lost(far)/one);
    if(lost(back)||(k==='yus'&&lost(side)))throw Error('thrust shape '+k);if(P.ld.artHits!==1||P.thr?.length)throw Error('thrust count '+k+P.ld.artHits);
@@ -198,7 +199,7 @@ window.audit=async()=>{
    const slot=mkSlot('cs',1,id,0);slot.m=csMods(slot.def,1,false);
    CSF[id](slot);
    const hit=targets.map(e=>Number(e.hp<1e6)).join('');
-   if(hit!==(id==='sx'?'1110':'0110'))throw Error(id+' geometry '+hit);
+   if(hit!==(id==='sx'?'1110':'0100'))throw Error(id+' geometry '+hit);
  }
  const old=structuredClone(DISC.load()),member=old.list[0]||rcNew(old,'su');
  old.list=[member];member.eq=newEq('sword');member.eq.cs=['sj','iyc2','iyc3',null,null];

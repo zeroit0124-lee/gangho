@@ -169,6 +169,16 @@ function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r
   for(let j=0;j<n;j++){const u=(j+.5)/n,s=j%2?1:-1,x=L*(.2+.8*u)+t*22,y=s*(f.shape.tri*(1.1-u)+4+t*(14+j%3*8)),z=(j%3+2)*out;
     ctx.fillStyle='#092963';ctx.fillRect(x-1,y-1,z+2,z+2);ctx.fillStyle=j%3?c:'#ffffff';ctx.fillRect(x,y,z,z);
     if(fam==='nj'){ctx.fillStyle='#ebe2ff';ctx.fillRect(x+4,y+s*3,z+3,1.5);ctx.fillRect(x+7,y+s*3,1.5,s*5);ctx.fillRect(x+7,y+s*8,z+4,1.5);}}}
+/* 매화산개: 원래 매화검법 그림(fx_mh 네 번째 장)에서 오린 꽃잎 [x,y,폭,높이]이 바람을 타고 돌며 판정 반경까지 날린다 */
+const PETALS=[[897,12,54,52],[815,52,54,34],[950,82,62,52],[800,138,60,60],[924,190,68,38],[846,208,42,40]];
+function petalStorm(r,k,t){const F=FXI.mh;ctx.save();ctx.rotate(t*.9);ctx.globalAlpha=.3*Math.min(1,k*3);const w=r*(.55+.45*Math.min(1,t*2.2));paintTrail('h_swirl','mh',t,-w,-w*.82,2*w,1.64*w);ctx.restore();
+  if(!(F?.complete&&F.naturalWidth)){plumDrift(r*(1-k**5),t,22);return;}
+  ctx.imageSmoothingEnabled=true;const n=50;
+  for(let i=0;i<n;i++){const q=(i*.618)%1,late=(i%5)*.05,u=Math.max(0,Math.min(1,(t-late)/(.98-late)));if(!u)continue;
+    const far=r*(.35+.65*Math.sqrt((i+.5)/n)),d=far*(1-(1-u)**2.2),a=i*2.4+u*(1.9+q*1.1),flutter=Math.sin(u*9+i*1.7);
+    const [x,y,pw,ph]=PETALS[i%PETALS.length],size=(.24+.24*q)*(1-.25*u);
+    ctx.save();ctx.translate(Math.cos(a)*d+u*r*.12,Math.sin(a)*d*.94-Math.sin(u*Math.PI)*8+flutter*4);ctx.rotate(a+flutter*.9+u*3);ctx.scale(size,size*(.55+.45*Math.abs(Math.cos(u*7+i))));
+    ctx.globalAlpha=Math.min(1,u*6)*Math.min(1,(1-u)*2.6);ctx.drawImage(F,x,y,pw,ph,-pw/2,-ph/2,pw,ph);ctx.restore();}}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
@@ -209,11 +219,7 @@ function drawSkillBurst(f){
       fxStroke(color,3*k+1);fxStroke('#fff3d0',k);
       fxKite(reach,0,10*k,4,color);fxKite(reach,0,6*k,2,'#fffde8');
     }
-  }else if(f.fx==='bud'){
-    const bloom=r*(1-k**5);
-    ctx.rotate(t*1.3);
-    paintTrail('h_swirl','mh',t,-bloom,-bloom*.82,2*bloom,1.64*bloom);
-    plumDrift(bloom,t,22);
+  }else if(f.fx==='bud'){petalStorm(r,k,t);
   }else if(f.fx==='byt'){
     paintTrail('h_burst','byt',t,-r,-r,2*r,1.6*r);
     for(let i=0;i<14;i++){
