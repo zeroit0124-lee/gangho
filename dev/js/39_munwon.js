@@ -174,7 +174,7 @@ function pfSrcOpen(q,id){const host=$('#mwM'),o=el_('div','pfSrc'),c=el_('div');
   if(r<4){sum.append(' · 다음 '+RANKN[r+1]+'까지 ',el_('em',null,Math.max(.01,+(t[r]-v).toFixed(2))+'판'));}else sum.append(' · 최고 등급');c.append(sum);
   const row=(n,d,val,off)=>{const x=el_('div','pfRow'+(off?' off':'')),a=el_('div');a.append(el_('b',null,n),el_('small',null,off?'아직 열리지 않았습니다':d));x.append(a,el_('span',null,val));c.append(x);};
   row('판','30파 이상 · 30파 미만은 비례','1판');row('연무장','12시간 1판 × Lv 배율 × 당주','1판 × n',!SECT.load().lv.train);
-  row('대련','','승 0.4 · 패 0.25',true);
+  row('대련','하루 5번 · 장착한 무공 모두','승 0.4 · 패 0.25',!!duelLock());
   const got=[],ap=APT_PF[q.apt||'beom'];if(ap)got.push(APT[q.apt]+' '+(ap>0?'+':'−')+Math.round(Math.abs(ap)*100)+'%');
   const tp=talFx(q,'pf')+pfWeapon(q,id);if(tp)got.push(TAL_DEF[q.tal].n+' +'+Math.round(tp*100)+'%');
   const m=el_('div','pfMul','이 제자 획득 배율');m.append(el_('b',null,got.join(' · ')||'추가 없음'));c.append(m);o.append(c);host.append(o);}
