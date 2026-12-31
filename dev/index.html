@@ -408,7 +408,7 @@ h1{margin:0;font:800 clamp(46px,8vw,78px)/1.05 "Nanum Myeongjo",serif;text-wrap:
 .lbItem{display:flex;align-items:center;justify-content:center}.lbItem.set{position:relative;border-style:solid}.lz>.lbItem.set{position:absolute}.lbItem img{width:78%;pointer-events:none}.lbItem small{position:absolute;right:1px;bottom:1px;font:700 11px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 .itm{overflow:hidden;touch-action:none}.itm img{width:36px;height:36px;pointer-events:none;display:block;margin:0 auto -4px}.itm small{display:block;font:700 10px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000}.itm.set{border-style:solid}.itm.used{opacity:.4}
 @container stage (orientation:landscape){.csBox{border-radius:14px 14px 0 0}#csM.on{flex-direction:row;justify-content:flex-end}.csBox{width:430px;max-width:100%;height:100%;max-height:100%;border-top:0;border-left:2px solid #b8913f;border-radius:14px 0 0 14px}}
-/* 2b 폐관동·돌파 (시안 S2_B6) */
+/* 폐관·돌파 (시안 S2_B6) */
 .caveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .caveSlot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:150px;box-sizing:border-box;padding:4px 2px;border:1px solid #6e5a35;border-radius:10px;background:#1a110c;color:#f6ead0;font:400 11px "Noto Sans KR",sans-serif;text-align:center}
 button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;color:#c9a24b}.caveSlot b{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.caveSlot small{font-size:10px;color:#d8c79c;word-break:keep-all}
@@ -461,18 +461,18 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .mbRow>button.mbName{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:#f6ead0;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;padding:0;text-align:left;white-space:nowrap}.mbName em{font-style:normal;color:#f3d98a;margin-left:4px}
 .mbRow .bdUp{margin-left:auto;justify-content:flex-end}.mbRow .bdUp .rush{margin-left:0}
 .mbInfo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:12px;color:#d8c79c}
-.dangLine{justify-content:space-between}.bdBody .sbtn{min-height:44px;min-width:44px}
+.dangLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}.bdBody .sbtn{min-height:44px;min-width:44px}
 .mbTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#d8c79c}
 .mbTabs,.mbGrps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}.mbGrps{grid-template-columns:repeat(4,minmax(0,1fr))}.mbGrps .svBtn{padding:0 2px;font-size:12px}
 .asgAutoB{display:block;margin:0 0 8px auto}
 .asgRow{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;border:1px solid #6e5a35;border-radius:10px;background:#24170f}
 .asgRow>b{flex:0 0 46px;font-size:13px}.asgCells{display:flex;gap:6px;overflow-x:auto;min-width:0}
-.asgSlot{flex:0 0 auto;width:80px;min-height:136px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:1px solid #6e5a35;border-radius:10px;background:#1a110c;color:#f6ead0;font-family:inherit;cursor:pointer}
-.asgSlot small{font-size:10px;color:#d8c79c;white-space:nowrap}.asgSlot i{font-style:normal;font-size:26px;color:#c9a24b;height:104px;display:flex;align-items:center}.asgSlot span:not(.gcard){font-size:11px;white-space:nowrap}
+.asgSlot{flex:0 0 auto;width:80px;min-height:136px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 2px;border:1px solid #6e5a35;border-radius:10px;background:#1a110c;color:#f6ead0;font-family:inherit;cursor:pointer}
+.asgSlot small{font-size:10px;color:#d8c79c;white-space:nowrap}.asgSlot i{font-style:normal;font-size:26px;color:#c9a24b;width:72px;height:104px;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px dashed #6e5a35;border-radius:6px}.asgSlot span:not(.gcard){font-size:11px;white-space:nowrap}
 .asgSlot.lock{cursor:default;opacity:.55}.asgSlot em{font-style:normal;font-size:10px;line-height:1.35;color:#f0c75a;text-align:center;word-break:keep-all}
 .kyoRow{padding-bottom:2px}.trnGrid{display:flex;flex-wrap:wrap;gap:6px}.prodBox{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px 0}.prodBar{position:relative;align-self:stretch;height:26px;border:1px solid #8a6d35;border-radius:13px;background:#120c08;overflow:hidden}.prodBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#b8913f,#7a5a22)}.prodBar span{position:relative;display:block;text-align:center;line-height:26px;font-size:13px;font-weight:800;color:#fff6dd;text-shadow:0 1px 2px #000}
-.armPick{display:flex;flex-wrap:wrap;gap:6px}.armPick .svBtn{flex:1;min-width:72px;min-height:44px}.armCost{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.armNeed{flex:1;min-width:92px;padding:7px 8px;border-radius:10px;background:#1d1912;border:1px solid #3d3322;display:flex;flex-direction:column}.armNeed small{color:#a8987a}.armNeed.short{border-color:#c0453a}.armNeed.short b,.armNeed.short small{color:#ff8a7a}.armRes{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:10px;border:1px solid #6e5a35;margin:8px 0}.armRes small{color:#a8987a}.armRes .armRate{color:#f3d98a;font-weight:800}.armGo,.armEnhGo{width:100%;min-height:48px}.armJob{min-height:44px}.armJob.lock{opacity:.6}.armList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.armList img{width:36px;height:36px;image-rendering:pixelated}@media (orientation:landscape){.armCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}.libRow{display:flex;gap:8px;align-items:stretch;margin:6px 0}.libRow>.asgSlot{flex:0 0 104px;width:104px}.libJob{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:8px;border-radius:10px;background:#1d1912;border:1px solid #3d3322}.libJob small{color:#a8987a}.libJob button{align-self:flex-start;min-height:44px}.libPfRow b{flex:1 0 100%}.libPfRow .svBtn{flex:1;min-height:44px}.libLock{color:#a8987a}.pyoCard.dim{opacity:.55}.asgCand.on{border:2px solid #7fd08a}.qbSum{font-weight:800;color:#f3d98a}.qbGo{flex:0 0 auto}.qbCard b small{display:block}
-.bdStat{margin:4px 0;font-size:13px;font-weight:700;color:#f3d98a}.asgSlot.fit,.asgCand.fit{border:2px solid #f0c75a}
+.armPick{display:flex;flex-wrap:wrap;gap:6px}.armPick .svBtn{flex:1;min-width:72px;min-height:44px}.armCost{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.armNeed{flex:1;min-width:92px;padding:7px 8px;border-radius:10px;background:#1d1912;border:1px solid #3d3322;display:flex;flex-direction:column}.armNeed small{color:#a8987a}.armNeed.short{border-color:#c0453a}.armNeed.short b,.armNeed.short small{color:#ff8a7a}.armRes{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:10px;border:1px solid #6e5a35;margin:8px 0}.armRes small{color:#a8987a}.armRes .armRate{color:#f3d98a;font-weight:800}.armGo,.armEnhGo{width:100%;min-height:48px}.armJob{min-height:44px}.armJob.lock{opacity:.6}.armList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.armList img{width:36px;height:36px;image-rendering:pixelated}@media (orientation:landscape){.armCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}.pyoCard.dim{opacity:.55}.asgCand.on{border:2px solid #7fd08a}.qbSum{font-weight:800;color:#f3d98a}.qbGo{flex:0 0 auto}.qbCard b small{display:block}
+.bdStat{margin:4px 0;font-size:13px;font-weight:700;color:#f3d98a}.asgSlot.fit,.asgCand.fit{border-color:#f0c75a;box-shadow:inset 0 0 0 1px #f0c75a}
 /* 장경각 및 임무 카드 */
 .studyFilters{display:flex;gap:5px;overflow-x:auto;position:sticky;top:0;z-index:2;background:#1c120d;padding:5px 0}
 .studyFilters .svBtn{flex:none;min-height:40px;padding:6px 10px}
@@ -495,12 +495,12 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .asgSheet>div{display:flex;flex-direction:column;gap:8px;max-height:72%;box-sizing:border-box;padding:10px 12px;border-top:2px solid #b8913f;border-radius:14px 14px 0 0;background:#1d150f;color:#f6ead0}
 .asgSheet .sd{margin:0;font-size:12px;line-height:1.5;color:#cdbf9f}
 .asgHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 15px "Nanum Myeongjo",serif;color:#f3d98a}
-.asgBtns,.asgChips{display:flex;gap:6px}.asgBtns .svBtn,.asgChips .svBtn{flex:1}
+.asgBtns{display:flex;gap:6px}.asgBtns .svBtn{flex:1}
 .asgList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 .asgCand{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:72px;padding:6px 10px;border:1px solid #6e5a35;border-radius:10px;background:#24170f;color:#f6ead0;font-family:inherit;text-align:left;cursor:pointer}
 .asgCand .tx{display:flex;flex-direction:column;gap:1px;min-width:0}.asgCand b{font-size:13px}.asgCand small{font-size:11px;color:#cdbf9f}.asgCand em{font-style:normal;font-size:11px;color:#ff9b8a}.asgCand.off{opacity:.55;cursor:default}
 @container stage (orientation:landscape){.asgSheet{flex-direction:row;justify-content:flex-end}.asgSheet>div{width:360px;max-height:100%;height:100%;border-top:0;border-left:2px solid #b8913f;border-radius:14px 0 0 14px}}
-@container stage (orientation:landscape) and (max-height:480px){.asgSlot{min-height:104px;width:76px}.asgSlot .gcard.seat{width:48px;height:69px}.asgSlot i{height:69px}.mbTabs,.mbGrps{margin:4px 0}.asgRow{padding:4px 8px}}
+@container stage (orientation:landscape) and (max-height:480px){.asgSlot{min-height:104px;width:76px}.asgSlot .gcard.seat{width:48px;height:69px}.asgSlot i{width:48px;height:69px}.mbTabs,.mbGrps{margin:4px 0}.asgRow{padding:4px 8px}}
 .bdBody.rcWrap{display:flex;flex-direction:column;gap:8px}.rcWrap .bdEff,.rcWrap .rcInfo{margin:0}.rcWrap .rcMain{flex:1 0 auto;overflow:visible}
 .dmOpen{display:block;margin:8px 0 0 auto}.dmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
 .dmCard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid #6e5a35;border-radius:10px;background:#24170f;color:#f6ead0;font-family:inherit;cursor:pointer}
@@ -643,14 +643,16 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .eqAct{flex:0 0 auto;max-width:130px;min-height:44px}.sbtn:disabled{opacity:.55}
 .mwSubHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mwSubHead b{font:800 16px "Nanum Myeongjo",serif;color:var(--gold)}.mwSubHead small{font-size:12px;color:var(--mute);margin-left:auto}
 /* 등급 카드 */
-.gcard{display:block;position:relative;flex:0 0 auto;background:center/100% 100% no-repeat;pointer-events:none}.gcard canvas{position:absolute;left:8%;top:12%;width:84%;height:62%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.gcard{display:block;position:relative;flex:0 0 auto;pointer-events:none}
+/* 카드 몸통은 모든 등급이 같은 크기다. 기재 매듭·천재 용머리는 카드 위로 나온다 */
+.gcard::before{content:"";position:absolute;inset:0;background:var(--frame) center/100% 100% no-repeat}.gcard.g-gi::before{top:-5.4%}.gcard.g-cheon::before{top:-12.6%}
+.gcard canvas{position:absolute;left:8%;top:12%;width:84%;height:62%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 .gcard.big{width:132px;height:190px}.gcard.big b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap;line-height:1}
-.gcard.big.g-cheon b{top:77.5%}.gcard.big.g-gi b{top:80.5%}
 .gcard.seat{width:72px;height:104px}.gcard.sm{width:40px;height:58px}
 .mwRec{position:relative;padding-left:60px!important;min-height:76px}.mwRec>.gcard{position:absolute;left:10px;top:8px}
 @container stage (orientation:landscape) and (max-height:560px){.gcard.seat{width:56px;height:81px}}
 /* 천고기재: 천재 틀의 금테 둘레에 무지개 테두리 */
-.gcard.g-godk::after{content:"";position:absolute;left:-1.5%;right:-1.5%;top:11%;bottom:-1%;padding:var(--rb,3px);border-radius:9% / 7%;background:conic-gradient(from 210deg,#ff5a5a,#ffb340,#f6f05a,#5fe08a,#4cb8ff,#a07bff,#ff6ec4,#ff5a5a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gcard.g-godk::after{content:"";position:absolute;left:-1.5%;right:-1.5%;top:-1%;bottom:-1%;padding:var(--rb,3px);border-radius:9% / 7%;background:conic-gradient(from 210deg,#ff5a5a,#ffb340,#f6f05a,#5fe08a,#4cb8ff,#a07bff,#ff6ec4,#ff5a5a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .gcard.sm.g-godk{--rb:2px}.gcard.big.g-godk,.gcard.rc.g-godk{--rb:4px}
 /* 모집 카드 */
 .rcInfo{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d8c79c}
@@ -661,7 +663,6 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .rcFlip{display:block;position:relative;border-radius:14px}
 .rcCard.main .gcard.rc{width:158px;height:232px}
 .gcard.rc b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;white-space:nowrap}
-.gcard.rc.g-cheon b{top:77.5%}.gcard.rc.g-gi b{top:80.5%}
 .rcCard.g-cheon .gcard.rc{filter:drop-shadow(0 0 10px rgba(255,207,74,.9))}.rcCard.g-cheon:not(.g-godk) small{color:#ffcf4a}
 .rcCard.fresh .rcFlip{animation:rcFlip .6s ease-out both}
 .rcCard.fresh.g-su .gcard.rc{animation:rcShine 1s .5s ease-out 1}
@@ -701,7 +702,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .hallSeats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hallSeats .mwSeat{width:100%;font-size:13px;overflow-wrap:anywhere}
 .hallSeats .mwSeat span:last-child{color:#edc174}
-.hallSeats .gcard.seat{width:60px;height:86px}
+.hallSeats .gcard.seat,.hallSeats .eqNone{width:60px;height:86px}
 .asgSheet .mwRecs{overflow:auto;min-height:0}
 .mwSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "h1 h2" "elder elder";gap:8px}
 .mwSeat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid #b8913f;border-radius:12px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer}
@@ -826,10 +827,14 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .pv2>.lbSys{top:calc(3cqw - 3px);width:44px;height:44px;display:flex;align-items:center;justify-content:center}.pv2>.lbSys img{width:34px}.pv2 .p2ic.sndT{min-width:44px;min-height:44px}
 @media (orientation:portrait){#rankM .lbtab{min-height:44px}}
 @container stage (orientation:landscape){#banner{top:max(26%,124px)}}
+/* 카드 위로 나온 용머리가 칸 이름·앞줄 단추를 가리지 않게 모든 등급에 같은 윗자리를 둔다 */
+.asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:9px}
+@container stage (orientation:portrait){.chiefGrid{width:256px;margin:0 auto}}
+.mwFace{margin-top:14px}.offerFace{margin-top:20px}.dmCard{padding-top:12px}
+.mwSeats .mwSeat>.eqNone{width:72px;height:104px}
+@container stage (orientation:landscape) and (max-height:560px){.asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:6px}.mwFace{margin-top:11px}.offerFace{margin-top:14px}.mwSeats .mwSeat>.eqNone{width:56px;height:81px}}
 /* ---------- 2b QA 화면 수정 ---------- */
-/* 화면-1 숙련 연구 단추: 시간 / +n판 두 줄 */
-.libPfRow .libPf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:normal;line-height:1.25;padding:3px 4px;min-width:0}.libPf span{white-space:nowrap}
-.srow .libUnlB,.srow .libFrag{flex:none}
+.srow .libUnlB{flex:none}
 /* 화면-2 건물 머리: 이름·Lv 는 줄지 않고, 재화가 안 들어가면 다음 줄 */
 .bdHead>.svLine{flex-wrap:wrap;row-gap:2px}.bdHead .svName{flex:0 0 auto}
 /* 화면-3 창 아래 단추 줄은 낮은 화면에서도 첫 화면에 */
@@ -1196,7 +1201,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/00_core.js?v=136"></script>
 <script src="js/01_assets.js?v=146"></script>
 <script src="js/02_defs.js?v=136"></script>
-<script src="js/03_env.js?v=178"></script>
+<script src="js/03_env.js?v=185"></script>
 <script src="js/10_battle.js?v=175"></script>
 <script src="js/11_world.js?v=146"></script>
 <script src="js/12_update.js?v=175"></script>
@@ -1206,31 +1211,31 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/21_input.js?v=165"></script>
 <script src="js/30_martial.js?v=155"></script>
 <script src="js/31_disc.js?v=173"></script>
-<script src="js/32_sect.js?v=147"></script>
+<script src="js/32_sect.js?v=185"></script>
 <script src="js/33_look.js?v=158"></script>
 <script src="js/34_csdef.js?v=175"></script>
-<script src="js/35_mig.js?v=176"></script>
-<script src="js/42_bdef.js?v=180"></script>
+<script src="js/35_mig.js?v=185"></script>
+<script src="js/42_bdef.js?v=185"></script>
 <script src="js/45_bag.js?v=147"></script>
-<script src="js/46_run.js?v=175"></script>
-<script src="js/47_cave.js?v=176"></script>
-<script src="js/47_lib.js?v=173"></script>
+<script src="js/46_run.js?v=185"></script>
+<script src="js/47_cave.js?v=185"></script>
+<script src="js/47_lib.js?v=185"></script>
 <script src="js/47_pyo.js?v=176"></script>
-<script src="js/47_prod.js?v=173"></script>
-<script src="js/47_arm.js?v=175"></script>
+<script src="js/47_prod.js?v=185"></script>
+<script src="js/47_arm.js?v=185"></script>
 <script src="js/47_elder.js?v=180"></script>
-<script src="js/47_ts.js?v=180"></script>
+<script src="js/47_ts.js?v=185"></script>
 <script src="js/36_loadout.js?v=180"></script>
 <script src="js/37_fx.js?v=171"></script>
 <script src="js/37_combat.js?v=175"></script>
 <script src="js/38_equipui.js?v=169"></script>
-<script src="js/39_munwon.js?v=180"></script>
+<script src="js/39_munwon.js?v=185"></script>
 <script src="js/40_ui.js?v=146"></script>
 <script src="js/41_lobby.js?v=161"></script>
-<script src="js/43_sectui.js?v=180"></script>
-<script src="js/44_blds.js?v=176"></script>
+<script src="js/43_sectui.js?v=185"></script>
+<script src="js/44_blds.js?v=185"></script>
 <script src="js/48_quest.js?v=136"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=180"></script>
+<script src="js/99_test.js?v=185"></script>
 </body>
 </html>

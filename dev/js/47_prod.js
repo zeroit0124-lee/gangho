@@ -3,7 +3,7 @@ const PROD_DEF={mine:{mats:['ore','hy'],desc:'철광석이 쌓입니다. 병기�
 const MAT_N={ore:'철광석',hy:'현철',herb:'약초'},PROD_H=12,SAN_P=.05;
 const prodData=(S=SECT.load())=>{const p=S.prod||(S.prod={});for(const k of ['ore','hy','herb','sh'])p[k]=p[k]||0;return p;};
 const wkN=(w,l)=>w.filter(q=>hasLife(q,l)).length;
-/* 시간당 생산량: 기본 × (1 + 직책별 운영 효과 + 일꾼 1명 10% + 생활 재능) */
+/* 시간당 생산량: 기본 × (1 + 직책별 운영 효과 + 일꾼 10% + 생활 재능) */
 function prodRate(m){const b=m==='herb'?'herb':'mine',L=SECT.load().lv[b]|0;if(!L)return 0;const w=wkList(b),special=m==='herb'?['yakcho',.2]:m==='hy'?['jeryeon',.5]:['',0];
   return lvv(b,m,L)*(prodMul(b)+w.reduce((v,q)=>v+workMul(q,b)*(.1+(hasLife(q,special[0])?special[1]:0)),0));}
 function prodTick(S,hr){const P_=prodData(S);
@@ -16,15 +16,11 @@ function prodHarvest(k,rnd=Math.random){sectTick();const S=SECT.load(),p=prodDat
   if(k==='herb'){const n=Math.floor(p.sh);p.sh-=n;for(let i=0;i<n;i++)if(rnd()<SAN_P){out.san++;if(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail')out.mail++;}}
   SECT.save();return out;}
 const prodTxt=o=>['ore','hy','herb'].filter(m=>o[m]).map(m=>MAT_N[m]+' +'+fmt(o[m])).concat(o.san?['백년삼왕 +'+o.san+(o.mail?' (행낭 가득 · 우편)':'')]:[]).join(' · ');
-function productionSummary(host,b){
-  const officer=dangQ(b),dep=deputyQ(b);
-  host.append(el_('p','bdStat','당주 '+(officer?.n||'없음')+' · 부관 '+(dep?.n||'없음')+' · 운영 +'+pct((prodMul(b)-1)*100)+'%'));
-}
 function bodyProd(P_,k){const S=SECT.load(),lv=S.lv[k]|0;P_.append(el_('p','sd',PROD_DEF[k].desc));if(!lv)return;
-  productionSummary(P_,k);const p=prodData(S),box=el_('div','prodBox');
+  const p=prodData(S),box=el_('div','prodBox');
   for(const m of PROD_DEF[k].mats){const rate=prodRate(m),max=rate*PROD_H;if(m==='hy'&&!rate&&p.hy<1){box.append(el_('p','bdStat','현철은 철광 Lv11부터 나옵니다'));continue;}
     const bar=el_('div','prodBar'),fill=el_('i');fill.style.width=Math.min(100,max?p[m]/max*100:0).toFixed(1)+'%';bar.append(fill,el_('span',null,MAT_N[m]+' '+fmt(Math.floor(p[m]))+' / '+fmt(Math.floor(max))));
     box.append(bar,el_('p','bdStat','시간당 '+pfTxt(rate)+' · 최대 '+fmt(Math.floor(max))+' (12시간분) · 보유 '+fmt(bagOf().mat[m])));}
   if(k==='herb'&&(p.sh>=1||wkN(wkList('herb'),'simmani')))box.append(el_('p','bdStat','백년삼왕 판정 '+Math.floor(p.sh)+'번 쌓임 (수확할 때 1번마다 5%)'));
-  const get=btn_('svBtn red','수확',()=>{const o=prodHarvest(k),t=prodTxt(o);SND.sfx('sfx_reward');devToast('',t||'백년삼왕은 나오지 않았습니다');sectRender();lobbyInfo();});get.id='prodGet';get.disabled=!prodReady(k);box.append(get);P_.append(box);
+  const get=btn_('svBtn red','수확',()=>{const o=prodHarvest(k),t=prodTxt(o);SND.sfx('sfx_reward');devToast('',t||'백년삼왕은 나오지 않았습니다');sectRender();lobbyInfo();});get.id='prodGet';get.disabled=!prodReady(k);box.append(get);P_.append(box);workerRow(P_,k);
 }

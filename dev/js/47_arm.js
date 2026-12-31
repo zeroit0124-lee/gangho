@@ -5,8 +5,7 @@ const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
 // 강화 개방 단계 확정 전까지 기존 제작·분해·판매만 허용한다.
 const ENH_ENABLED=false;
 const armCap=(L=SECT.load().lv.arm|0)=>L<1?0:Math.min(10,3+Math.floor((L-1)/4));
-const armWk=l=>wkList('arm').some(q=>hasLife(q,l));
-const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm')*(armWk('jeryeon')?.75:1));
+const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm')*(chiefHas('arm','jeryeon')?.75:1));
 const MAT_SHORT={ore:'철광석',hy:'현철'};
 /* 재료가 모자라면 그 까닭. '' = 낼 수 있음 */
 function costBlock(c){const B=bagOf();for(const m of ['ore','hy'])if((c[m]||0)>B.mat[m])return MAT_SHORT[m]+' 부족';return ACC.gold<c.silver?'은자 부족':'';}
@@ -15,9 +14,9 @@ function armBlock(p,g){const L=SECT.load().lv.arm|0;if(!ARM_PART[p]||L<ARM_PART[
   return armData().jobs.slice(0,armSlots()).every(Boolean)?'제작 칸이 찼습니다':costBlock(EQ_CRAFT[g]);}
 function armStart(p,g,w,slot){sectTick();if(armBlock(p,g)||(p==='w'&&!EQ_WN[w]))return false;const S=SECT.load(),A=armData(S),i=slot!=null?slot:A.jobs.findIndex((j,i)=>!j&&i<armSlots());if(i<0||i>=armSlots()||A.jobs[i])return false;
   costPay(EQ_CRAFT[g]);const job={p,g,w:p==='w'?w:null};A.jobs[i]={...job,until:SNOW()+armSec(g)*1000};A.last[i]=job;SECT.save();lobbyInfo();return true;}
-/* 받기: 신공귀장 일꾼 10% 한 등급 위. 장신구는 옵션 1개 무작위. 행낭 가득이면 우편 */
+/* 받기: 신공귀장 당주 10% 한 등급 위. 장신구는 옵션 1개 무작위. 행낭 가득이면 우편 */
 function armClaim(i,rnd=Math.random){const S=SECT.load(),A=armData(S),j=A.jobs[i];if(!j||SNOW()<j.until)return null;
-  const up=armWk('singong')&&j.g<3&&rnd()<ARM_UP,item={t:'eq',p:j.p,g:j.g+(up?1:0),en:0};if(j.p==='w')item.w=j.w;
+  const up=chiefHas('arm','singong')&&j.g<3&&rnd()<ARM_UP,item={t:'eq',p:j.p,g:j.g+(up?1:0),en:0};if(j.p==='w')item.w=j.w;
   if(j.p==='c'){const ks=Object.keys(OP_N);item.op={k:ks[(rnd()*ks.length)|0]};}
   A.jobs[i]=null;const to=bagGive(item,eqName(item));SECT.save();return{item,to,up};}
 /* 강화 대상: 장착 중 + 행낭 */
@@ -64,6 +63,6 @@ function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강�
 function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK_TXT.arm));if(!lv)return;
   P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
   (buildingView.arm==='enh'&&ENH_ENABLED?armEnh:armMake)(P_);
-  P_.append(el_('p','sd','제련기재 일꾼은 제작 시간 −25%, 신공귀장 일꾼은 10% 확률로 한 등급 높게 만듭니다. 당주(근력)는 강화 실패를 줄입니다.'));}
+  P_.append(el_('p','sd','제련기재 당주는 제작 시간 −25%, 신공귀장 당주는 10% 확률로 한 등급 높게 만듭니다. 당주의 근력은 강화 실패를 줄입니다.'));}
 /* 행낭 설명 창 › [강화(병기방으로)] */
 function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

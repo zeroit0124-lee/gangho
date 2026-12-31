@@ -9,7 +9,7 @@ if(GH_DEV){
   const mk=k=>typeof k==='string'&&k.startsWith('gh-')?'ghdev-'+k.slice(3):k;
   for(const f of ['get','set','del']){const o=store[f];store[f]=function(k,v){return o.call(store,mk(k),v);};}
   // 테스트 저장 세대. 값을 바꾸면 다음 접속 때 ghdev- 저장만 한 번 비운다. 운영 저장(gh-)은 건드리지 않는다.
-  const DEV_SAVE='v2-1';
+  const DEV_SAVE='v2-2';
   try{if(localStorage.getItem('ghdev-build')!==DEV_SAVE){
     for(const k of Object.keys(localStorage))if(k.startsWith('ghdev-'))localStorage.removeItem(k);
     localStorage.setItem('ghdev-build',DEV_SAVE);}}catch(_){}
