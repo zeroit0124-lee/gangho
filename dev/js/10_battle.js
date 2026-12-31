@@ -43,8 +43,10 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
     {let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI/4+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
   cand.sort((a,b)=>a[0]-b[0]);const lim=P.targets;const dmg=45*atkMul()*P.mdmg;
   for(let i=0;i<Math.min(lim,cand.length);i++){const e=cand[i][1];damage(e,dmg,e.x-P.x,e.y-P.y,540,false,true,false,(ex&&P.ld.iycS)||P.ld.baseS);}
-  if(!ex&&lim>0&&cand.length)weaponHit();
-  skillBurst('sj',P.x,P.y,Rr,.28,ang,{family:P.ld.baseS.id});
+  const landed=!ex&&lim>0&&cand.length>0;
+  if(landed)weaponHit();
+  if(!landed||P.ld.artHits!==0)
+    skillBurst('sj',P.x,P.y,Rr,.3,ang,{family:P.ld.baseS.id,flip:(P.combo+(ex?1:0))%2===0});
   if(Math.abs(Math.cos(ang))>.2)P.face=Math.cos(ang)<0?-1:1;
   if(P.fly)for(let i=0;i<P.fly;i++){const a=ang+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea*P.artReach,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}
