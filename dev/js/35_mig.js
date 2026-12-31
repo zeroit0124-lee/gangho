@@ -106,6 +106,7 @@ function appointLoss(q,to){const r=asgRole(q.id),s=DISC.guardSlot(q),L=[];
   if(to==='guard'&&DISC.head()===q)L.push('장문인 자리가 빕니다');return L.join('. ');}
 function appointAsk(q,to,go,host){const t=q?appointLoss(q,to):'';if(t)mwAsk(q.n+' · '+t+'. 임명할까요?',go,host);else go();}
 DISC.setHead=function(id){const d=this.load(),q=id==null?null:d.list.find(q=>q.id===id);
+  if(q&&seatHeld(q))return;
   if(q){seatLeave(q);const s=this.guardSlot(q);if(s){d.pos.gcd=d.pos.gcd||{};d.pos.gcd[gKey(s,q)]=SNOW();d.pos.guard[s]=null;}}
   d.pos.head=id;if(id==null)d.use=0;this.save();};
 /* 문파 해금(1단계의 창설) = 전투 1판 완료 또는 기존 건물 있음 */
@@ -117,10 +118,16 @@ function mainWpnAdj(w){const m=SECT.load().wpn;return m?(w===m?0.05:-0.03):0;}
 const GUARD_WAIT=6*3600000;
 DISC.guard=function(s){const d=this.load(),id=d.pos&&d.pos.guard&&d.pos.guard[s];return id==null?null:(d.list.find(q=>q.id===id)||null);};
 DISC.guardSlot=function(q){return q?['hwasan','dang'].find(s=>this.guard(s)===q)||null:null;};
+/* 금분세수 (사용자 12/31): 자리에서 내려온 기본 호법이 강호를 떠나며 상급 영약을 남긴다. 되돌릴 수 없고, 그 자리는 비울 수 없다(제자끼리 바꾸기만) */
+const heroOut=s=>!!DISC.load().pos?.out?.[s];
+const heroRetireBlock=s=>heroOut(s)?'이미 금분세수했습니다':DISC.guard(s)?'':'호법에서 해임하면 열립니다';
+const seatHeld=q=>{const s=DISC.guardSlot(q);return s&&heroOut(s)?'대신할 '+(s==='dang'?'당문':'무당')+' 호법을 먼저 임명하세요':'';};
+function heroRetire(s){if(heroRetireBlock(s))return null;const p=DISC.load().pos,M=MG.load(),back=M[s].reduce((n,l)=>n+MGCOST.slice(0,l).reduce((a,c)=>a+c,0),0);
+  p.out={...p.out,[s]:SNOW()};M[s]=M[s].map(()=>0);if(back)addScroll(back);MG.save();const to=bagGive({t:'cs',k:qiItem(3,'none'),x:0,n:1},'금분세수');DISC.save();SECT.save();return{to,back};}
 const gKey=(s,q)=>q?'q:'+q.id:'h:'+s;
 function guardWait(key){const d=DISC.load(),t=d.pos&&d.pos.gcd&&d.pos.gcd[key];return t?Math.max(0,Math.min(GUARD_WAIT,t+GUARD_WAIT-SNOW())):0;}
 /* 올릴 수 없는 까닭. q=null 은 그 자리의 기본 호법 */
-function guardBlock(s,q){if(DISC.guard(s)===q)return'현재 호법';if(q&&rlmOf(q)<1)return'이류 이상 필요';if(q&&appointBlock(q))return appointBlock(q);if(q&&DISC.guardSlot(q))return'다른 호법 자리';
+function guardBlock(s,q){if(!q&&heroOut(s))return'금분세수';if(DISC.guard(s)===q)return'현재 호법';if(q&&rlmOf(q)<1)return'이류 이상 필요';if(q&&appointBlock(q))return appointBlock(q);if(q&&DISC.guardSlot(q))return'다른 호법 자리';
   const w=guardWait(gKey(s,q));if(w){const m=Math.ceil(w/60000);return'대기 '+(m>=60?Math.floor(m/60)+'시간 '+m%60+'분':m+'분')+' 남음';}return'';}
 DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;if(q){seatLeave(q);if(this.head()===q)this.setHead(null);}const d=this.load(),p=d.pos;p.guard=p.guard||{hwasan:null,dang:null};p.gcd=p.gcd||{};
   p.gcd[gKey(s,this.guard(s))]=SNOW();delete p.gcd[gKey(s,q)];p.guard[s]=q?q.id:null;this.save();return true;};
