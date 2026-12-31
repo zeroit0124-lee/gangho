@@ -53,7 +53,7 @@ def check(browser,url,size):
       for(let i=0;i<1;i++){const q=t.rcNew(D,'beom');q.lv=25;q.personality='의협심';q.tal2=i?[]:['yakcho'];D.list.push(q);
         t.asgSet({t:'wk',b:'herb',i},q.id);}
       t.DISC.save();t.SECT.save();t.asgSet({t:'dang',b:'inn'},D.list.at(-1).id);}""")
-    for key,tab in [('main','roles'),('main','staff'),('lib','')]:
+    for key,tab in [('main','roles'),('main','staff')]:
         page.evaluate("([k,t])=>{mainTab=t;window.__t.uiTest(k)}",[key,tab])
         rows=page.evaluate("""()=>[...document.querySelectorAll('#svBody .hallSeats,#svBody .asgCells,#svBody .trnGrid')].map(g=>[...g.children].map(c=>{
           const r=c.getBoundingClientRect(),f=c.querySelector('.gcard,i').getBoundingClientRect();

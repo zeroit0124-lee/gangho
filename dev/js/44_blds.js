@@ -54,7 +54,7 @@ function bodyMain(P_){const S=SECT.load();
   const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
   P_.append(el_('p','sd',BLD.main.d),info,list);}
 /* 객잔 「정원」 탭: 정원 · 문원 목록 · 제자 카드(상태 띠) */
-const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':r?roleName(r):q.post==='train'?'연무장':q.post==='lib'?'장경각':'쉬는 중';};
+const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':r?roleName(r):q.post==='train'?'연무장':'쉬는 중';};
 function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.inn|0,cap=SECT.cap(),info=el_('div','mbInfo');
   info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,lv>=BMAX?'최대 레벨':'다음 Lv 정원 '+Math.max(dormCap(lv+1),S.capMin|0)));
   const open=btn_('svBtn dmOpen','제자목록 열기',()=>{const at=sectSel;show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel=null;mwOpen('list');});
@@ -91,10 +91,10 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
   const head=el_('div','sh','협행 게시판 · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
   for(const c of B.cards){const d=QB_DEF[c.k],row=el_('div','srow qbCard'),b=el_('b',null,d.n+' '),m=qbMul();
-    b.append(el_('small',null,durTxt(qbDur(c.k,1))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
+    b.append(el_('small',null,durTxt(qbDur(c.k,[]))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
     missionControls(row,'quest',c.k,c.id);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
-  P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·연구·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));escortCards(P_);}
+  P_.append(el_('p','sd','보낸 제자 중 신법이 가장 높은 사람이 협행 시간을 줄이고 호위 은자를 늘립니다. 인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));escortCards(P_);}
 // 자동 배치는 후보만 고른다. 실제 파견은 출발 단추에서 기존 검사를 다시 통과해야 한다.
 function missionTeam(kind,k){
   const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
@@ -125,8 +125,8 @@ function missionControls(row,kind,k,cid){
     for(const q of DISC.load().list){
       if(why(q)||ids.includes(q.id))continue;
       const button=btn_('asgCand',null,()=>pick(q.id));
-      const note=asgRole(q.id)?' · '+roleName(asgRole(q.id))+' 겸직':q.post==='lib'?' · 연구 겸직':q.post==='train'?' · 수련 겸직':'';
-      button.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+(escort&&hasLife(q,'pyosa')?' · 표사 +10%':'')+note));
+      const note=asgRole(q.id)?' · '+roleName(asgRole(q.id))+' 겸직':q.post==='train'?' · 수련 겸직':'';
+      button.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+' · 신법 '+jl(q).sb+(escort&&hasLife(q,'pyosa')?' · 표사 +10%':'')+note));
       list.append(button);
     }
     if(!list.children.length)list.append(el_('p','sd','배치 가능한 제자가 없습니다.'));
@@ -142,7 +142,7 @@ function missionControls(row,kind,k,cid){
     auto.disabled=sl.used>=sl.run;
     go.disabled=auto.disabled||!qs.length||qs.some(why)||!qs.some(q=>q.lv>=def.need);
     summary.textContent=auto.disabled?'진행 칸이 가득 찼습니다':!qs.length?'제자를 선택하세요':escort?
-      '은자 '+fmt(pyoGold(k,qs))+' · 성공 100%':durTxt(qbDur(k,qs.length))+' · 성공 '+Math.round(100*(1-qbFail(k,qs)))+'%';
+      '은자 '+fmt(pyoGold(k,qs))+' · 성공 100%':durTxt(qbDur(k,qs))+' · 성공 '+Math.round(100*(1-qbFail(k,qs)))+'%';
   }
   actions.append(auto,go);row.append(team,summary,actions);paint();
 }

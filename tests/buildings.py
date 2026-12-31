@@ -27,12 +27,13 @@ def check(browser,url,size):
       const [a,b,c,d]=D.list;
       D.pos.head=a.id;S.dang.lib=a.id;
       if(Math.abs(t.dangEff('lib')-.1)>1e-6)throw Error('duplicate head');
-      for(const k of ['lib','inn','arm','elix','quest','train']){
+      for(const k of ['lib','inn','arm','elix','train']){
         S.dang[k]=b.id;
         for(const q of [a,b,c])q.tal2=['myeongsa'];
         if(Math.abs(t.workFactor(k)-1/1.4)>1e-6)throw Error(k+' '+t.workFactor(k));
       }
-      if(Math.abs(t.libRate(d)-1.4*t.lvv('lib','frag',30))>.001)throw Error('lib');
+      if(Math.abs(t.libTotal()-3*1.4*t.lvv('lib','frag',30))>.001)throw Error('lib');
+      if(Math.abs(t.missionEff([])-.2)>1e-6||Math.abs(t.missionEff([b,c])-.4)>1e-6)throw Error('mission '+t.missionEff([b,c]));
       for(const q of [a,b,c]){q.tal2=['baekrak'];q.jl.ss=10}
       const w=t.rcRates(30);
       if(w.some(x=>x<0)||Math.abs(w.reduce((a,b)=>a+b)-100)>.001)throw Error('rates');
@@ -57,9 +58,6 @@ def check(browser,url,size):
     click('inn','.dmCard','cap')
     page.locator('#mwM .mwBack').click()
     run("t.store.set('gh-scroll','100');t.uiTest('lib')")
-    click('lib','[data-slot="lib-lib-0"]')
-    page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
-    assert run("return !!t.libData()[0]")
     page.locator('.studyFilters [data-type="sword"]').click()
     row=page.locator('.studyRow[data-skill="sj"]')
     assert row.locator('.locked').count()==2

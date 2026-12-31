@@ -4,8 +4,8 @@ const PYO_TEAM=[0,1,1.3,1.6],PYO_XPH=200;
 const pyoData=(S=SECT.load())=>S.pyo||(S.pyo=[]);
 const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));
 const pyoSlots=()=>qbSlots();
-/* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 협의당 직책 + 경세지재 10% + 표사 1명당 10%) · 성격(은자·협의당 보상) */
-const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('quest','rew',SECT.load().lv.quest|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('quest')+(gyeOn()?GYE_UP:0)+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold','quest'));
+/* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 보낸 제자의 신법·장문인(missionEff) + 경세지재 10% + 표사 1명당 10%) · 성격(은자·협의당 보상) */
+const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('quest','rew',SECT.load().lv.quest|0)*PYO_TEAM[Math.max(1,qs.length)]*(1+missionEff(qs)+(gyeOn()?GYE_UP:0)+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold','quest'));
 /* 계약마다: 보내는 제자 전원이 필요 Lv 이상이어야 한다 */
 const pyoWhy=(q,k)=>qbCan(q)||(q.lv<PYO_DEF[k].need?'Lv'+PYO_DEF[k].need+' 필요':'');
 function pyoStart(k,ids){sectTick();const S=SECT.load(),d=PYO_DEF[k],sl=pyoSlots(),D=DISC.load(),qs=ids.map(id=>D.list.find(q=>q.id===id));

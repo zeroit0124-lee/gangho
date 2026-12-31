@@ -1,6 +1,6 @@
 ()=>{
  const t=window.__t,S=t.SECT.load(),p=t.prodData(S);
- for(const k of ['bank','mine','herb'])for(const [level,n] of [[0,0],[1,2],[10,2],[30,2]])if(t.slotsOf(k,'wk',level)!==n)throw Error(k+' workers '+level);
+ for(const k of ['bank','mine','herb'])for(const [level,n] of [[0,0],[1,1],[10,1],[30,1]])if(t.slotsOf(k,'wk',level)!==n)throw Error(k+' workers '+level);
  S.lv.bank=12;
  t.sectTick2(S,t.DISC.load(),48);
  for(const k of ['ore','hy','herb'])if(Math.abs(p[k]-12*t.prodRate(k))>.001)throw Error('storage '+k);

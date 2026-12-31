@@ -144,3 +144,4 @@ U03/U04 1초식 분류는 34_csdef BASIC, 옮긴 효과는 MOVED(초식→원래
 U03/U04 어검술 비검은 37_combat flySwords와 FLY_HIT. 옛 ygs2·ygs3은 retiredBase가 ygs로 합친다. 기본 무당 호법도 어검술을 쓰므로 비검 피해가 줄었다. 난이도 조정 때 초반 세기를 확인한다.
 U06/U13 장원의 건물 키는 bank다. 생산 종류는 42_bdef WORK(bank 은자·herb 약초·mine 철광)이며 일꾼 S.wk와 생산량 표 LV_ANCH는 이 키를 그대로 쓴다. 레벨은 workLv, 소속 건물은 homeB로 읽는다. S.lv.herb·mine은 없다. 옛 저장 이전은 estateMerge, 화면과 수확은 47_prod bodyEstate·estateHarvest다. 약전·철광 그림은 쓰지 않지만 파일은 남겼다.
 U06/U10 객잔의 건물 키는 inn이다. S.lv.dorm은 없고 정원은 dormCap(S.lv.inn)으로 계산한다. 탭은 buildingView.inn(inn 모집, cap 정원), 옛 저장 이전은 42_bdef innMerge다.
+U06/U08 연구 칸(S.lib2, post=lib)은 없다. 옛 저장은 47_lib libRetire가 비우고 남은 숙련 연구를 완료한다. 조각은 libTotal, 동시 연구 수는 libN이다. 협행·호위의 직책 효과는 42_bdef missionEff(보낸 제자)로 계산한다. 일꾼 기본 효과는 WK_UP이다.

@@ -3,7 +3,7 @@ const TS_MAIN=20,TS_MU=2,TS_TAL=1;
 let tsM=null,tsP=null,tsMu=[],tsTal=[];
 const tsFind=id=>id==null?null:DISC.load().list.find(q=>q.id===id)||null;
 const tsOpen_=()=>(SECT.load().lv.main|0)>=TS_MAIN;
-/* 스승이 될 수 없는 까닭. 당주·일꾼·연구·연무장은 전수할 때 자동으로 풀린다 */
+/* 스승이 될 수 없는 까닭. 당주·일꾼·연무장은 전수할 때 자동으로 풀린다 */
 function tsMasterWhy(q){if(rlmOf(q)<3)return'절정 미만';if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(eldData().includes(q.id))return'장로';
   const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.post==='quest'&&q.mis)return'협행 중';if(q.post==='cave'&&q.mis)return'폐관수련 중';return'';}
 const tsPupilWhy=(m,q)=>procedureOf(q)?'시술 중':!m?'스승 먼저':q===m?'스승':q.lv>=m.lv?'스승보다 Lv 낮아야 함':'';

@@ -41,7 +41,7 @@ function fdForm(host){const back=btn_('fdBack','‹',()=>show('#fdM',false));bac
 window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdGot)fdRender();});
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
-const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'제자를 배치하면 비급 조각이 자동으로 생산됩니다. 조각으로 무공을 연구합니다.',
+const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
   elix:'다친 제자를 치료하고 단약을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'장로는 문원 전체의 전투를 돕습니다.',
 inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
@@ -106,7 +106,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
     return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st',dots(0,qbSlots().run));}
   if(k==='train'){const d=[...cave2(S).map(c=>c.until),...caveOld().map(q=>q.mis.until)].filter(t=>now>=t).length,n=caveLv()?D.list.filter(canBreak).length:0;
     return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st',dots(S.trn.filter(x=>x!=null).length,slotsOf(k,'trn',lv)));}
-  if(k==='lib')return el_('span','st',dots(libData(S).filter(Boolean).length,libN(S)));
+  if(k==='lib')return el_('span','st',dots(studyJobs(S).length,libN(S)));
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
   if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st',dots(0,armSlots()));}
@@ -168,7 +168,7 @@ function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return''
   if(k==='quest')return'다음 Lv · 보상 ×'+lvv(k,'rew',lv).toFixed(2)+' → ×'+lvv(k,'rew',lv+1).toFixed(2);
   if(k==='elder')return'다음 Lv · 장로 보너스 배율 ×'+[lv,lv+1].map(v=>+lvv(k,'mul',v).toFixed(3)).join(' → ×');
   if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −');
-  if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+lvv(k,'frag',v).toFixed(2)).join(' → ')+'개/시간';
+  if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+(lvv(k,'frag',v)*slotsOf(k,'job',v)).toFixed(2)).join(' → ')+'개/시간';
   if(k==='bank'){const up=(w,m)=>MAT_N[m]+' '+[lv,lv+1].map(v=>+lvv(w,m,v).toFixed(2)).join(' → '),op=WORKS.find(w=>WORK[w].open===lv+1);
     return'다음 Lv · 시간당 기본 은자 '+nx('gold')+(workLv('herb')?' · '+up('herb','herb'):'')+(workLv('mine')?' · '+up('mine','ore')+' · '+up('mine','hy'):'')+(op?' · '+WORK[op].n+' 생산 열림':'');}
   if(k==='train')return'다음 Lv · 경험치 '+nx('xp')+'/시간 · 숙련 ×'+(+lvv(k,'pf',lv).toFixed(3))+' → ×'+(+lvv(k,'pf',lv+1).toFixed(3))+' (배치 효과 제외)'+(lv+1===CAVE_OPEN?' · 돌파·폐관 열림':'');
@@ -197,18 +197,17 @@ const lifeTxt=q=>talents(q).map(k=>LIFE_DEF[k]).join('·');
 function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q);
   if(a.t==='trn'){const left=pfLeft(q),B=trainBonus(q);return[left===null?'숙련 모두 S':'다음 숙련까지 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B),[tal,life].filter(Boolean).join(' · ')];}
   if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],'심성 '+jl(q).ss,[tal,life].filter(Boolean).join(' · ')];
-  if(a.t==='lib')return['Lv'+q.lv+(hasLife(q,'muhak')?' · 연구 시간 −33%':'')+(hasLife(q,'hakjae')?' · 조각 +'+HAK_ME*100+'%':''),[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
   if(a.b==='bank')return[chiefAb('bank').map(x=>JLN[x]+' '+jl(q)[x]).join(' · '),'효율 '+openWorks().map(w=>WORK[w].n+' +'+Math.round(officerEff(q,w)*100)+'%').join(' · '),[tal,life].filter(Boolean).join(' · ')];
   const top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
-  return[JLN[BDEF[a.b].ab]+' '+abOf(q,a.b)+' · 효율 +'+Math.round(officerEff(q,a.b)*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_ALL*100+'%':'')+(a.b==='train'?' · 심성 '+jl(q).ss+' · 체질 '+jl(q).ch:''),[tal,life].filter(Boolean).join(' · '),a.b==='train'?top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음':''];}
+  return[JLN[BDEF[a.b].ab]+' '+abOf(q,a.b)+' · 효율 +'+Math.round(officerEff(q,a.b)*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_UP*100+'%':'')+(a.b==='train'?' · 심성 '+jl(q).ss+' · 체질 '+jl(q).ch:''),[tal,life].filter(Boolean).join(' · '),a.b==='train'?top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음':''];}
 function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);
   const b=btn_('asgSlot'+(q&&lifeFit(q,a)?' fit':''),null,()=>{SND.sfx('sfx_click');if(tap)tap();else if(q)slotMenu(a,q);else candSheet(a);});b.dataset.slot=a.t+'-'+a.b+(a.t==='dang'?'':'-'+a.i);
   b.append(el_('small',null,label));
   if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));
   for(const t of extra||[])if(t)b.append(el_('em',null,t));
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
-const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='lib'?'연구':a.t==='elder'?'장로':'수련생');
+const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?'장로':'수련생');
 const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
   box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);$('#sectM').append(o);return box;}

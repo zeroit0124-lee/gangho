@@ -18,11 +18,11 @@
      const content=root.querySelector('.bdBody');
      check(content.scrollWidth<=content.clientWidth+2,key+' overflow');
      if(key==='main'&&i===2)for(const role of ['장문인','무당 호법','당문 호법','장로'])check(content.textContent.includes(role),role);
-     if(key==='main'&&i===1)check(root.querySelectorAll('.chiefGrid>*').length===7,'chief board');
+     if(key==='main'&&i===1)check(root.querySelectorAll('.chiefGrid>*').length===6,'chief board');
      else check(!root.querySelector('[data-slot^="dang-"]'),key+' chief only in main hall');
-     if(key==='lib')check(root.querySelectorAll('[data-slot^="lib-lib-"]').length===(i===0?3:0),'researchers');
+     if(key==='lib')check(root.querySelectorAll('[data-slot^="lib-lib-"]').length===0,'no researchers');
    }
-   check(root.querySelectorAll('[data-slot^="wk-"]').length===(key==='bank'?6:0),key+' worker');
+   check(root.querySelectorAll('[data-slot^="wk-"]').length===(key==='bank'?3:0),key+' worker');
    if(key==='main')tabs()[0].click();
  }
  t.uiTest('close');

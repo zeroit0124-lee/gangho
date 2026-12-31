@@ -36,9 +36,9 @@ CASE = r"""async()=>{
  near(work('의협심','인덕'),1.1,'aid');near(work('의협심','인덕','인덕'),1.1,'aid once');near(work('인덕'),1,'no self aid');near(work('인덕','인덕'),1.1,'mutual aid');
  ok(workMul(null,'lib')===1&&studyHours('sj')>0,'research without a disciple');
  reset(person(1,'의협심'));const empty=bankRate();S.wk.bank=[1];const normal=bankRate();D.list[0].personality='근면';near(bankRate()-empty,(normal-empty)*1.2,'bank worker');
- S.wk={};S.wk.herb=[1];const herb=prodRate('herb');D.list[0].personality='의협심';near((herb-prodRate('herb'))/lvv('herb','herb',30),.02,'herb worker');
- S.wk={};S.dang.quest=1;const eff=dangEff('quest');D.list[0].personality='게으름';near(dangEff('quest'),eff*.8,'officer');
- reset(person(1,'의협심'));S.lib2[0]={q:1,job:'frag'};const lib=libRate(D.list[0]);D.list[0].personality='탐욕';near(libRate(D.list[0]),lib*.8,'greed study');D.list[0].personality='근면';near(libRate(D.list[0]),lib*1.2,'diligent study');
+ S.wk={};S.wk.herb=[1];const herb=prodRate('herb');D.list[0].personality='의협심';near((herb-prodRate('herb'))/lvv('herb','herb',30),.04,'herb worker');
+ S.wk={};S.dang.arm=1;const eff=dangEff('arm');D.list[0].personality='게으름';near(dangEff('arm'),eff*.8,'officer');
+ reset(person(1,'의협심'));S.dang.lib=1;const lib=libTotal();D.list[0].personality='탐욕';near(libTotal(),lib*.8,'greed chief');D.list[0].personality='근면';ok(libTotal()>lib,'diligent chief');
  // 수련·교관
  const train=name=>{const q=person(1,name,{lv:41,exp:0}),k=person(2,'의협심',{pf:{sj:99}});reset(q,k);S.trn=[1];q.post='train';S.dang.train=2;S.t=SNOW();const B=trainBonus(q);sectTick2(S,D,.001);return{of:B.of('sj'),exp:q.exp,pf:q.pf.sj};};
  const t0=train('의협심'),t1=train('근면'),t2=train('야심가'),t3=train('오만함'),t4=train('냉철함');
@@ -50,7 +50,7 @@ CASE = r"""async()=>{
  reset(person(1,'의협심'),person(2,'탐욕'),person(3,'무욕'),person(4,'근면'));
  const claim=qs=>{const run={k:'bandit',qs,until:0,fail:0,rew:1};qbData(S).run.push(run);return qbClaim(run,()=>.5).gold;};
  const g0=claim([4]);near(claim([1]),g0*1.2,'quest');near(claim([2]),g0*1.2,'greed quest');near(claim([3]),g0*.8,'desire');near(claim([1,4]),g0*1.1,'team average');
- const p0=pyoGold('near',[D.list[3]]);near(pyoGold('near',[D.list[1]])/p0,1.2,'escort');ok(pyoGold('near',[])===p0,'empty escort');
+ const p0=pyoGold('near',[D.list[3]]);const m=q=>1+missionEff([q]);near(missionEff([D.list[3]])/missionEff([D.list[1]]),1.2,'diligent mission');ok(Math.abs(pyoGold('near',[D.list[1]])/p0-1.2*m(D.list[1])/m(D.list[3]))<.002,'escort');ok(pyoGold('near',[])<p0,'empty escort');
  // 장로
  reset(person(1,'야심가',{lv:25,rlm:2}),person(2,'의협심',{lv:25,rlm:2}));const seat={t:'elder',b:'elder',i:0};
  ok(asgCan(D.list[0],seat).includes('절정')&&!asgCan(D.list[1],seat),'elder');D.list[0].lv=35;D.list[0].rlm=3;ok(!asgCan(D.list[0],seat),'peak elder');

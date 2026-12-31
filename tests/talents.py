@@ -53,16 +53,16 @@ CASE = r"""async()=>{
  const diff=(k,place,read,test)=>{const [a,c]=seat(k,place,read);ok(test(a,c),k+' '+a+' '+c);};
  const wk=b=>q=>{S.wk[b]=[q.id];},chief=b=>q=>{S.dang[b]=q.id;},head=q=>{D.pos.head=q.id;};
  diff('baekrak',chief('inn'),()=>rcRates(10)[3],(a,c)=>c>a);diff('myeongsa',chief('bank'),()=>prodMul('bank'),(a,c)=>Math.abs(c-a-.1)<1e-9);
- diff('muhak',q=>{S.lib2[0]={q:q.id,job:'frag'};},q=>libRate(q),(a,c)=>Math.abs(c/a-1/.67)<1e-6);diff('hakjae',q=>{S.lib2[0]={q:q.id,job:'frag'};},q=>libRate(q),(a,c)=>Math.abs(c/a-1.3)<1e-6);
+ diff('muhak',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1/.67)<1e-6);diff('hakjae',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1.3)<1e-6);
  diff('sangjae',wk('bank'),bankRate,(a,c)=>c>a);diff('geosang',chief('bank'),bankRate,(a,c)=>c>a);diff('pyosa',()=>{},q=>pyoGold('near',[q]),(a,c)=>c>a);
- diff('yakcho',wk('herb'),()=>prodRate('herb'),(a,c)=>c>a);diff('simmani',wk('herb'),()=>{prodData(S).sh=0;prodTick(S,1);return prodData(S).sh;},(a,c)=>a===0&&c===1);
+ diff('yakcho',wk('herb'),()=>prodRate('herb'),(a,c)=>c>a);diff('simmani',wk('herb'),()=>{prodData(S).sh=0;prodTick(S,1);return prodData(S).sh;},(a,c)=>a===0&&c===2);
  const brew=r=>()=>{elixData(S).pots[0]={sz:'s',until:1};const o=brewClaim(0,()=>r).item;return o;};
  {const [a,c]=seat('yeondan',chief('elix'),()=>brew(.1)().x);ok(a===0&&c===1,'yeondan');}
  {const [a,c]=seat('yakseon',chief('elix'),()=>brew(.1)().n);ok(c===a+1,'yakseon chief');const [d,e]=seat('yakseon',head,()=>brew(.1)().n);ok(e===d+1,'yakseon leader');}
  diff('sinui',chief('elix'),injMs,(a,c)=>Math.abs(c/a-.5)<.001);diff('jeryeon',chief('arm'),()=>armSec(1),(a,c)=>c<a);diff('jeryeon',wk('mine'),()=>prodRate('hy'),(a,c)=>c>a);
  {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',g:0,w:'sword',until:1};return armClaim(0,()=>.05).item.g;});ok(a===0&&c===1,'singong');}
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);
- {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',chief('quest'),pick,(a,c)=>c>a);}
+ {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',head,pick,(a,c)=>c>a);}
  const miss=Object.keys(LIFE_DEF).filter(k=>!tested.has(k));ok(!miss.length,'coverage '+miss);
  // 무기 체질의 숙련과 공통 초식
  {const sword=person(1,{tal:'geomche'}),dag=person(2,{tal:'cheonsu',eq:newEq('dagger')}),none=person(3),nd=person(4,{eq:newEq('dagger')}),r=(q,b,id)=>pfMul(q,id)/pfMul(b,id);
@@ -77,7 +77,7 @@ CASE = r"""async()=>{
   for(let i=0;i<2000;i++)ok(mythTal(Math.random,'sword')!=='cheonsu'&&mythTal(Math.random,'dagger')!=='geomche','treatment');}
  // 자질 18까지 반영, 시간은 0 아래로 가지 않음, 판 밖 합 상한
  {const q=k=>person(k,{jl:{gn:18,ch:18,sb:18,ng:18,os:18,ss:18},tal2:['myeongsa']});reset(q(1),q(2),q(3));near(officerEff(D.list[0],'bank'),.36,'stat 18');D.pos.head=1;
-  for(const k of ['inn','lib','elix','arm','train','quest','bank']){S.dang[k]=2;near(dangEff(k),.72,'officers');ok(workFactor(k)>.4&&workFactor(k)<1,'time '+k);}
+  for(const k of ['inn','lib','elix','arm','train','bank']){S.dang[k]=2;near(dangEff(k),.72,'officers');ok(workFactor(k)>.4&&workFactor(k)<1,'time '+k);}
   ok(rcCost()>0&&enhRate({en:9,p:'w',g:0})<1&&rcRates(30).every(v=>v>=0),'bounds');}
  {const jl={gn:18,ch:5,sb:5,ng:5,os:5,ss:5};const q=enter({jl,tal:'cheonmu',personality:'호전적',pf:{sj:99},eqp:{w:{t:'eq',p:'w',g:3,en:10,w:'sword'},a:null,c:null}},'tg');near(P.ld.cs[0].out,OUT_CAP,'cap');near(ultSrc(SRC_UH).out,OUT_CAP,'ultimate cap');}
  {enter();const a=P.cdK;enter({jl:{gn:5,ch:5,sb:15,ng:5,os:5,ss:5}});near(a/P.cdK,1.225/1.075,'agility attack speed');}

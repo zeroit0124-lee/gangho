@@ -30,7 +30,7 @@ RULES = r"""o=>{
  const r=S.pyo[0];r.until=1;const g=ACC.gold,p=pyoClaim(r);ok(p.gold===1234&&ACC.gold===g+1234&&!pyoClaim(r),'old escort paid once');
  const q=D.list[0];q.tal2=[];const base=pyoGold('near',[q]);q.tal2=['pyosa'];ok(pyoGold('near',[q])>base,'pyosa');q.tal2=[];
  D.pos.head=D.list[1].id;const h0=pyoGold('near',[q]);D.list[1].tal2=['gyeongse'];ok(pyoGold('near',[q])>h0,'gyeongse');D.pos.head=null;
- const n=Math.round(1000*lvv('quest','rew',15)*1.3*(prodMul('quest')));q.personality='인덕';D.list[2].personality='인덕';ok(pyoGold('near',[q,D.list[2]])===n,'reward unchanged');
+ const n=Math.round(1000*lvv('quest','rew',15)*1.3*(1+missionEff([q,D.list[2]])));q.personality='인덕';D.list[2].personality='인덕';ok(pyoGold('near',[q,D.list[2]])===n,'reward unchanged');
  S.pyo[0].until=1;S.qb.run[0].until=1;const out=svCollect();ok(out.pyo===1&&out.quest===1,'collect all');ok(svCanResend(),'resend available');
  S.qb.cards=[];ok(svResend()>=1&&S.pyo.length>=1,'resend escort');
 }"""

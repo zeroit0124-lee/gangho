@@ -1,5 +1,5 @@
 /* ---------- 2b 부상·치료·연단·소모품 (PLAN §2-6·§3-10, ANSWERS 08:10) ---------- */
-/* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·장로·일꾼·연구는 유지 */
+/* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·장로·일꾼은 유지 */
 const INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
 const injLeft=q=>q?Math.max(0,(q.inj||0)-SNOW()):0;
 const injWhy=q=>injLeft(q)>0?'부상 중':'';
@@ -91,14 +91,14 @@ function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('
     P_.append(sz,el_('p','bdStat',d.n+' 연단 · '+durTxt(brewSec(brewSz))+(d.tier?' · 속성 무작위':' · 무작위 소모품')),el_('p','sd',d.tier?'의약당 Lv'+d.lv+(d.root?' · 백년삼왕 1개 필요':''):odds.join(' · ')),el_('p','sd',d.tier?'영약 1개':'1개 50% · 2개 35% · 3개 15% · 극품 5%'),
       el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)),go,el_('p','sd','행낭이 가득 차면 결과는 우편으로 갑니다'));}
 }
-/* 일꾼 칸: 장원의 은자·약초·철광마다 건물 안에서 두 명 배치한다 */
+/* 일꾼 칸: 장원의 은자·약초·철광마다 건물 안에서 한 명 배치한다 */
 function workerRow(P_,k){const g=el_('div','trnGrid');
-  for(let i=0,n=slotsOf(k,'wk',workLv(k));i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'일꾼 '+(i+1),q?[wkText(k,q)]:[]));}
+  for(let i=0,n=slotsOf(k,'wk',workLv(k));i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,n>1?'일꾼 '+(i+1):'일꾼',q?[wkText(k,q)]:[]));}
   P_.append(g);}
 /* 일꾼 효과 한 줄 (cardSlot·후보 시트 공통) */
-const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +10% · 백년삼왕 5%':hasLife(q,'yakcho')?'일꾼 +30% (약초감별)':'일꾼 +10%',
-  mine:q=>hasLife(q,'jeryeon')?'일꾼 +10% · 현철 +50%':'일꾼 +10%',
-  bank:q=>hasLife(q,'sangjae')?'일꾼 +35% (상재)':'일꾼 +10%'};
+const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +20% · 백년삼왕 5% ×2':hasLife(q,'yakcho')?'일꾼 +60% (약초감별)':'일꾼 +20%',
+  mine:q=>hasLife(q,'jeryeon')?'일꾼 +20% · 현철 +120%':'일꾼 +20%',
+  bank:q=>hasLife(q,'sangjae')?'일꾼 +70% (상재)':'일꾼 +20%'};
 const wkText=(b,q)=>{const m=workMul(q,b);return WK_TXT[b](q)+(m!==1?' · 성격 ×'+(+m.toFixed(2)):'');};
 
 /* 다친 제자에게 치료약 (행낭) */
