@@ -6,14 +6,11 @@ const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));
 const pyoSlots=()=>qbSlots();
 /* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 협의당 직책 + 경세지재 10% + 표사 1명당 10%) · 성격(은자·협의당 보상) */
 const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('quest','rew',SECT.load().lv.quest|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('quest')+(gyeOn()?GYE_UP:0)+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold','quest'));
-/* 보낼 수 없는 까닭. 수련생·일꾼·연구생은 갈 수 있고 그 자리에서 빠진다 */
-function pyoCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);return r?roleName(r):'';}
 /* 계약마다: 보내는 제자 전원이 필요 Lv 이상이어야 한다 */
-const pyoWhy=(q,k)=>pyoCan(q)||(q.lv<PYO_DEF[k].need?'Lv'+PYO_DEF[k].need+' 필요':'');
+const pyoWhy=(q,k)=>qbCan(q)||(q.lv<PYO_DEF[k].need?'Lv'+PYO_DEF[k].need+' 필요':'');
 function pyoStart(k,ids){sectTick();const S=SECT.load(),d=PYO_DEF[k],sl=pyoSlots(),D=DISC.load(),qs=ids.map(id=>D.list.find(q=>q.id===id));
   if(!d||sl.used>=sl.run||!qs.length||qs.length>sl.team||new Set(ids).size!==ids.length||qs.some(q=>!q||pyoWhy(q,k)))return false;
   const run={k,qs:ids.slice(),until:SNOW()+d.h*3600000,rew:pyoGold(k,qs)};
-  for(const q of qs){asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;}
   const i=(S.pyoLast||[]).findIndex(x=>x.k===k);if(i>=0)S.pyoLast.splice(i,1);
   pyoData(S).push(run);SECT.save();DISC.save();return true;}
 function pyoClaim(run){const S=SECT.load(),L=pyoData(S),i=L.indexOf(run);if(i<0||SNOW()<run.until)return null;const D=DISC.load(),d=PYO_DEF[run.k],xp=PYO_XPH*d.h;

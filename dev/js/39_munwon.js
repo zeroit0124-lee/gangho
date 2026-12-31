@@ -10,7 +10,7 @@ function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.ma
 const mwQ=p=>p?.candidate|| (p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null);
 const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
-function mwState(q){if(q.deviation)return '주화입마 · 출전 불가';if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
+function mwState(q){if(q.deviation)return '주화입마 · 출전 불가';if(injLeft(q))return'부상 '+mmss2(injLeft(q))+' · 출전 불가';const r=asgRole(q.id);if(r)return roleName(r)+(NOFIGHT[postOf(q)]?' · '+NOFIGHT[postOf(q)]:'')+' · 출전 불가';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)]+' · 출전 불가';if(eldWait(q))return'장로 해임 · '+durTxt(Math.ceil(eldWait(q)/60000)*60)+' 출전 불가';if(!q.post)return'출전 가능';return (q.post==='train'?'연무장 수련 중':BLD[q.post].n+' 배치')+' · 출전 가능';}
 let mwSub='mg';
 function mwOpen(tab){mwTab=tab||mwTab;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
@@ -99,7 +99,7 @@ function mwElders(face){const lv=SECT.load().lv.elder|0;
   if(!lv){const e=el_('div','mwSeat elder lock');e.append(el_('small',null,'장로'),el_('b',null,'장로원 필요'),el_('span',null,bdLock('elder')||'문파에서 건설'));return e;}
   const w=el_('div','mwElders'),n=eldN();
   for(let i=0;i<3;i++){const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);
-    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,'장로'),el_('i','eqNone','🔒'),el_('span',null,'Lv'+TIER_START[i+1]));w.append(e);continue;}
+    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,'장로'),el_('i','eqNone','🔒'),el_('span',null,'Lv'+seatLv('elder','seat',i)));w.append(e);continue;}
     const b=btn_('mwSeat eld'+(mwPick&&mwPick.e===i?' sel':''),null,()=>{mwPick={e:i};SND.sfx('sfx_click');mwRender();});b.dataset.i=i;b.append(el_('small',null,'장로 '+(i+1)));
     if(q)b.append(face({k:'q',id:q.id}),el_('b',null,q.n),el_('span',null,'Lv '+q.lv));else b.append(el_('i','eqNone','+'),el_('b',null,'임명'));w.append(b);}
   w.append(el_('p','mwNote eldSum',eldTxt(elderFx())));return w;}

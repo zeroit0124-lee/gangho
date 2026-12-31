@@ -11,7 +11,7 @@ function chiefBoard(P_){
   const bar=el_('div','dangLine'),g=el_('div','trnGrid chiefGrid');
   bar.append(el_('span','bdStat','당주 '+list.filter(a=>asgGet(a)!=null).length+' / '+open.length),btn_('svBtn','⚡ 자동 배치',()=>{const n=asgAuto(list);SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
   for(const k of keys){
-    if(!(S.lv[k]|0)){const c=lockSlot(BDEF[k].n,0);c.lastChild.textContent=bdLock(k)||'건설 전';g.append(c);continue;}
+    if(!(S.lv[k]|0)){g.append(lockSlot(BDEF[k].n,bdLock(k)||'건설 전'));continue;}
     const q=dangQ(k);g.append(cardSlot({t:'dang',b:k},BDEF[k].n,q?['효율 +'+Math.round(officerEff(q,k)*100)+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]));}
   P_.append(bar,g);}
 function hallHeadSheet(){
@@ -54,7 +54,7 @@ function bodyMain(P_){const S=SECT.load();
   const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
   P_.append(el_('p','sd',BLD.main.d),info,list);}
 /* 제자원: 정원 · 문원 목록 · 제자 카드(상태 띠) */
-const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':r?roleName(r):postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':q.post==='train'?'연무장':q.post==='lib'?'장경각':'쉬는 중';};
+const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':r?roleName(r):q.post==='train'?'연무장':q.post==='lib'?'장경각':'쉬는 중';};
 function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.cap(),info=el_('div','mbInfo');
   info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,lv>=BMAX?'최대 레벨':'다음 Lv 정원 '+Math.max(dormCap(lv+1),S.capMin|0)));
   const open=btn_('svBtn dmOpen','제자목록 열기',()=>{const at=sectSel;show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel=null;mwOpen('list');});
@@ -63,19 +63,18 @@ function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.
   if(!D.list.length)g.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
   P_.append(el_('p','sd','숙소 · '+BLD.dorm.d),info,open,g);}
 /* 연무장: 수련생 칸 */
-const TRN_LV=[1,1,10,20,30];
 function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd',BLD.train.d));if(!lv)return;
   P_.append(el_('p','bdStat','경험치 '+fmt(xgain(Math.round(lvv('train','xp',lv)*prodMul('train'))))+'/시간 · 숙련 12시간 = '+(+xgain(lvv('train','pf',lv)*prodMul('train')).toFixed(2))+'판'));
   const m=slotsOf('train','trn',lv),list=[];for(let i=0;i<m;i++)list.push({t:'trn',b:'train',i});
   P_.append(el_('div','sh','수련생 '+list.filter(a=>asgGet(a)!=null).length+' / '+m),btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
   const g=el_('div','trnGrid');
   for(const a of list){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);let ex=[];
-    if(q){const left=pfLeft(q),B=trainBonus(q);ex=[left===null?'숙련 모두 S':'다음 숙련 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B)];}
+    if(q&&trnOff(q))ex=[trnOff(q),'돌아오면 이어서'];else if(q){const left=pfLeft(q),B=trainBonus(q);ex=[left===null?'숙련 모두 S':'다음 숙련 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B)];}
     g.append(cardSlot(a,'수련생 '+(a.i+1),ex));}
-  for(let i=m;i<TRN_LV.length;i++){const c=lockSlot('수련생 '+(i+1),0);c.lastChild.textContent='Lv'+TRN_LV[i];g.append(c);}
-  P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 수련 중에도 출전할 수 있습니다.'));}
+  for(let i=m;i<5;i++)g.append(lockSlot('수련생 '+(i+1),'Lv'+seatLv('train','trn',i)));
+  P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 다른 직책과 겸할 수 있고, 수련 중에도 출전할 수 있습니다.'));}
 /* 잠긴 칸 (구간에서 열림) */
-const lockSlot=(label,i)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,'Lv'+TIER_START[i+1]));return d;};
+const lockSlot=(label,t)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,t));return d;};
 /* 전장: 쌓임 막대 + 수확 + 일꾼 칸 (PLAN §3-8) */
 function bodyBank(P_){const S=SECT.load(),lv=S.lv.bank|0;P_.append(el_('p','sd','시간이 지나면 은자가 쌓입니다. 12시간분까지.'));if(!lv)return;
   const rate=bankRate(),max=rate*PROD_H,v=Math.floor(S.cash),box=el_('div','prodBox'),bar=el_('div','prodBar'),fill=el_('i');
@@ -102,11 +101,11 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
     b.append(el_('small',null,durTxt(qbDur(c.k,1))+' · 필요 Lv '+d.need+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
     missionControls(row,'quest',c.k,c.id);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
-  P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다.'));escortCards(P_);}
+  P_.append(el_('p','sd','인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 80%·실패 −5%p, 3명 65%·−10%p). 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·연구·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));escortCards(P_);}
 // 자동 배치는 후보만 고른다. 실제 파견은 출발 단추에서 기존 검사를 다시 통과해야 한다.
 function missionTeam(kind,k){
   const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
-  const list=DISC.load().list.filter(q=>!(escort?pyoWhy(q,k):qbCan(q))&&!asgRole(q.id)&&!q.post&&DISC.head()!==q&&!DISC.guardSlot(q));
+  const list=DISC.load().list.filter(q=>!(escort?pyoWhy(q,k):qbCan(q)));
   list.sort((a,b)=>(escort?Number(hasLife(b,'pyosa'))-Number(hasLife(a,'pyosa')):0)||b.lv-a.lv||jl(b).sb-jl(a).sb);
   if(!escort&&(!list.length||list[0].lv<QB_DEF[k].need))return [];
   return list.slice(0,sl.team).map(q=>q.id);
@@ -133,7 +132,7 @@ function missionControls(row,kind,k,cid){
     for(const q of DISC.load().list){
       if(why(q)||ids.includes(q.id))continue;
       const button=btn_('asgCand',null,()=>pick(q.id));
-      const note=DISC.head()===q||DISC.guardSlot(q)?' · 파견 중 출전 불가':asgRole(q.id)||q.post?' · 기존 배치 해제':'';
+      const note=asgRole(q.id)?' · '+roleName(asgRole(q.id))+' 겸직':q.post==='lib'?' · 연구 겸직':q.post==='train'?' · 수련 겸직':'';
       button.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+(escort&&hasLife(q,'pyosa')?' · 표사 +10%':'')+note));
       list.append(button);
     }

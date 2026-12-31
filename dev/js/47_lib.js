@@ -49,7 +49,7 @@ function bodyLib(P_){
     P_.append(el_('p','bdStat libAuto',rate?'비급 조각 자동 생산 · 시간당 '+rate.toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'
       :'연구 제자를 배치하면 비급 조각이 자동으로 생산됩니다'));
     const g=el_('div','trnGrid');
-    for(let i=0;i<3;i++){const a={t:'lib',b:'lib',i},q=i<n&&libQ(asgGet(a));g.append(i<n?cardSlot(a,'연구 제자 '+(i+1),q?['조각 시간당 '+libRate(q).toFixed(2)]:[]):lockSlot('연구 제자 '+(i+1),i));}
+    for(let i=0;i<3;i++){const a={t:'lib',b:'lib',i},q=i<n&&libQ(asgGet(a));g.append(i<n?cardSlot(a,'연구 제자 '+(i+1),q?['조각 시간당 '+libRate(q).toFixed(2)]:[]):lockSlot('연구 제자 '+(i+1),'Lv'+seatLv('lib','job',i)));}
     P_.append(g,el_('div','sh','무공 연구'));
   }
   studyPanel(P_,upgrade);
