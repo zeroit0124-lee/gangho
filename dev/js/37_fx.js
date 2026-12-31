@@ -26,23 +26,54 @@ function fxBlade(length,width,tint){
   fxKite(-length,0,2,width*1.7,'#fffee1');
   fxKite(-length-9,0,10,2,'#ffce75');
 }
+// 끝으로 갈수록 밝아지는 유성 꼬리. 진행 방향은 호출부의 회전을 따른다.
+function meteor(length,size,phase){
+  ctx.save();ctx.scale(length,size);
+  for(const [w,c] of [[1,'#3449bb86'],[.68,'#509fff'],[.38,'#98faff'],[.17,'#ffffff']]){
+    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-1,0);
+    ctx.quadraticCurveTo(-.3,-w*.24,-.09,-w*.79);
+    ctx.bezierCurveTo(.045,-w,.045,w,-.09,w*.79);
+    ctx.quadraticCurveTo(-.3,w*.16,-1,0);ctx.fill();
+  }
+  ctx.restore();
+  for(let i=0;i<8;i++){
+    const u=(i*.381+phase)%1;
+    fxKite(-u*length,Math.sin(i*9+phase*4)*size*(.4+u),size*.32*(1-u),1.3,i%2?'#fffada':'#8eeaff');
+  }
+  fxKite(-size*.56,0,size*.14,size*1.24,'#fffce8');
+}
+function plumDrift(r,t,count){
+  for(let i=0;i<count;i++){
+    const a=i*2.4+t*(1+i%3*.32),d=r*(.45+.54*((i*7)%13)/12);
+    const s=(7+i%5)*(1-.37*t);
+    fxPetal(Math.cos(a)*d,Math.sin(a)*d,a+1.8+t*5+i,s,i%3? '#ff719d':'#ffdae2');
+  }
+}
 function drawSkillBolt(p){
   const id=p.src?.id,base=p.artKey||setOf(id);
   if(!ART_BOOK[base]&&base!=='chh')return false;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));
   const unit=p.r/(id==='dwg'?14:12);ctx.scale(unit,unit);
+  if(base==='yus'||base==='mh'){
+    if(base==='yus')meteor(94,11,G.t*3);
+    else{
+      paintTrail('h_swirl','mh',.5+.35*Math.sin(G.t*20),-40,-15,52,30);
+      plumDrift(17,G.t%1,6);
+      for(let i=1;i<=7;i++)fxPetal(-i*11,Math.sin(i+G.t*11)*i*1.5,i+G.t*6,13-i,'#ffb5ce');
+    }
+    ctx.restore();return true;
+  }
   const wave=p.form==='wave'||base==='dwg'||base==='moon';
   const dart=p.psn||p.src?.w==='dagger';
   if(dart&&!wave)paintTrail('h_fsword',base,.35,-92,-10,95,20);
   const w=wave?83:dart?93:88,h=wave?58:dart?21:25;
   paintTrail(wave?'h_cres':dart?'d_dart':'h_fsword',base,.5+.15*Math.sin(G.t*23),10-w,-h/2,w,h);
-  if(base==='ny'||base==='mh'){
-    const petal=base==='mh';
+  if(base==='ny'){
     ctx.beginPath();ctx.moveTo(8,0);ctx.quadraticCurveTo(-35,-28,-95,4);
     fxStroke('#103a23',5);fxStroke(artColor(base),2);
     for(let i=0;i<6;i++){
       const a=G.t*12+i*2.45;
-      fxPetal(-i*14,Math.sin(a)*i*3,a,12-i,petal?(i%2?'#ff6396':'#ffd3dc'):(i%2?'#ffb73b':'#b4ed48'));
+      fxPetal(-i*14,Math.sin(a)*i*3,a,12-i,(i%2?'#ffb73b':'#b4ed48'));
     }
     fxKite(0,0,17,7,'#215b27');fxKite(0,0,15,5,artColor(base));
   }else if(base==='nj'){
@@ -128,7 +159,18 @@ function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);ctx.translate(f.x,f.y);ctx.rotate(f.angle);
   const base=setOf(f.fx);
-  if(f.fx==='sj'||f.fx==='weaponSword'||f.shape?.width){
+  if(f.fx==='yus'){
+    const d=r*(1-k**5);
+    ctx.translate(d,0);meteor(d,f.shape.width*(.42+.39*k),t);
+  }else if(f.fx==='yus3'){
+    const reach=r*(1-k**4);
+    paintTrail('h_burst','yus',t,-reach,-reach*.85,2*reach,1.55*reach);
+    for(let i=0;i<7;i++){
+      const a=i*2.4,d=reach*(.52+.47*(i%3)/2);
+      ctx.save();ctx.translate(Math.cos(a)*d,Math.sin(a)*d);
+      ctx.rotate(1.95);meteor(r*k*(.62+i%3*.15),7*k+1,t+i);ctx.restore();
+    }
+  }else if(f.fx==='sj'||f.fx==='weaponSword'||f.shape?.width){
     drawBlade(f,k,t);
   }else if(f.fx==='weaponDarts'){
     paintTrail('d_spin','bd',t,-r,-r*.65,2*r,1.3*r);
@@ -150,21 +192,16 @@ function drawSkillBurst(f){
       }else if(base==='mist'){
         ctx.beginPath();ctx.arc(reach*.68,0,reach*.35,0,Math.PI*2);ctx.fillStyle=color+'64';ctx.fill();
       }else if(base==='shb')fxKite(reach*.7,0,reach*.26,4,color);
-      else if(base==='tjh'||base==='yus'){ctx.save();ctx.translate(reach,0);fxBlade(reach*.7,4,color);ctx.restore();}
+      else if(base==='tjh'){ctx.save();ctx.translate(reach,0);fxBlade(reach*.7,4,color);ctx.restore();}
       ctx.beginPath();ctx.arc(0,0,reach,0,.69);
       fxStroke(color,3*k+1);fxStroke('#fff3d0',k);
       fxKite(reach,0,10*k,4,color);fxKite(reach,0,6*k,2,'#fffde8');
     }
   }else if(f.fx==='bud'){
-    const bloom=1-k**4;
-    paintTrail('h_swirl','mh',t,-r,-r*.8,2*r,1.6*r);
-    ctx.rotate(t*.9);ctx.globalAlpha*=.88;
-    for(let i=0;i<5;i++){
-      ctx.rotate(Math.PI*2/5);
-      fxPetal(r*.16,0,0,r*.79*bloom,'rgba(255,100,158,.78)');
-      fxPetal(r*.88*bloom,0,t*6,12,'#ffd0da');
-      fxKite(r*.53*bloom,r*.4*bloom,3,3,'#ffeda0');
-    }
+    const bloom=r*(1-k**5);
+    ctx.rotate(t*1.3);
+    paintTrail('h_swirl','mh',t,-bloom,-bloom*.82,2*bloom,1.64*bloom);
+    plumDrift(bloom,t,22);
   }else if(f.fx==='byt'){
     paintTrail('h_burst','byt',t,-r,-r,2*r,1.6*r);
     for(let i=0;i<14;i++){

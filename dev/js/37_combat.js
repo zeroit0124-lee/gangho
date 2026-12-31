@@ -32,7 +32,7 @@ const MAINF={
     query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);const hit=tmp.slice();
     for(const e of hit){if(e.dead)continue;const ex=e.x-P.x,ey=e.y-P.y,t=Math.max(0,Math.min(L,ex*dx+ey*dy));if(Math.hypot(ex-dx*t,ey-dy*t)>HW+e.r*0.8)continue;landed=true;damage(e,CS_DEF.yus.dmg*atkMul(),dx,dy,0,false,true,false,S);}
     if(landed&&!hookLock)weaponHit();
-    sfx({k:'h_fsword',x:P.x+dx*L*.5,y:P.y+dy*L*.5-6,ang:a,sc:L/80,dur:0.2,fl:Math.cos(a)<0});bfx('slash',P.x+dx*L*.55,P.y+dy*L*.55-8,L*.9,.25,a);
+    skillBurst('yus',P.x,P.y-6,L,.29,a,{from:0,width:HW});
     P.x+=dx*32*RS;P.y+=dy*32*RS;pushObs(P,P.r);clampArena(P);if(Math.abs(dx)>0.2)P.face=dx<0?-1:1;mainHitHook(S);},
   tlm(S,extra=false){const volley=extra?null:{hit:false},n=12+4*S.m.cnt+P.artCount;SND.sfx('sfx_dart',{vol:.6,rate:.8});P.atkT=P.atkMax=0.3;
     for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,volley,pierce:P.pierce,bounce:0,hits:[],dmg:CS_DEF.tlm.dmg*atkMul()*P.ddm,src:extra?P.ld.iycS:S});}}};
