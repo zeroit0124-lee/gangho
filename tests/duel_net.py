@@ -27,7 +27,7 @@ def check(browser,url,size):
         if fn=='put':
             if a['p_name']=='검운':j=dict(status='badkey')
             else:j['rank']=S['rank'];S[a['p_mode']]=a['p_at']
-        if fn=='board':j=dict(rank=S['rank'] if S.get(a['p_mode']) else None,total=100,rows=[dict(rank=1,bot=1),dict(rank=2,user='다른이',name='<b>방</b>',lv=40),dict(rank=S['rank'],user=a['p_name'],name='청운문',lv=30)])
+        if fn=='board':j=dict(rank=S['rank'] if S.get(a['p_mode']) else None,total=100,rows=[dict(rank=1,bot=1),dict(rank=2,user='다른이',name='<b>방</b>',lv=40,who='무백' if a['p_mode']=='solo' else None),dict(rank=S['rank'],user=a['p_name'],name='청운문',lv=30)])
         if fn=='start':j.update(id='00000000-0000-0000-0000-000000000001',seed=11,rank=S['rank'],left=40,mine=S[a['p_mode']],foe=dict(rank=95,user='다른이',name='백운방',lv=30,at=S[a['p_mode']]))
         if fn=='end':
             if S['end_fail']:return route.abort()
@@ -46,6 +46,10 @@ def check(browser,url,size):
     host.locator('.duelRes').get_by_text('닫기').click();host.locator('.asgSheet').get_by_text('닫기').click();assert page.evaluate("()=>__t.duelLeft()")==5
     host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();assert '상대 유저' in host.locator('.duelBar').nth(1).inner_text();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for()
     win=[a for f,a in calls if f=='end'][0]['p_win'];txt=host.locator('.duelRes').inner_text();assert ('100위 → 95위' in txt) if win else '순위 유지 · 100위' in txt,txt
+    # 개인전은 문파 이름 옆에 제자 이름
+    host.get_by_text('배치로').click();host.locator('.mbTabs button').nth(0).click();mine=page.evaluate("()=>__t.duelAt('solo')[0].n");assert '청운문'+mine in host.locator('.duelVs').inner_text();host.get_by_text('순위표').click();assert '<b>방</b>무백' in host.locator('.duelRanks .user').inner_text() and '청운문'+mine in host.locator('.duelRanks .me').inner_text();host.get_by_text('닫기').click()
+    host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();t=host.locator('.duelBar b').all_inner_texts();assert t[0]=='청운문'+mine and t[1].startswith('백운방') and len(t[1])>3,t;host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '상대 · 백운방 ' in host.locator('.duelRes').inner_text()
+    host.get_by_text('배치로').click();host.locator('.mbTabs button').nth(1).click();host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for()
     # 결과를 못 보내면 남겨 두었다가 다음에 보낸다
     host.get_by_text('배치로').click();S['end_fail']=True;host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '다시 연결되면' in host.locator('.duelRes').inner_text() and page.evaluate("()=>!!__t.duelData().pend")
     S['end_fail']=False;n=len(calls);host.get_by_text('배치로').click();page.evaluate("()=>__t.netSync()");page.wait_for_function("__t.NET.st==='ok'");assert any(f=='end' for f,_ in calls[n:]) and page.evaluate("()=>!__t.duelData().pend")

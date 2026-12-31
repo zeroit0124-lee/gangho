@@ -32,7 +32,7 @@ await db.exec("update dev_duel_team set lv=50 where name='갑' and mode='solo'")
 await db.exec("update dev_duel_state set wk=wk-7; update dev_duel_match set created_at=created_at-interval '7 days'");
 let c=await one('select dev_duel_claim($1,$2)',['갑',K('갑')]);ok(c.prizes.length===1&&c.prizes[0].mode==='solo'&&c.prizes[0].rank===1&&c.prizes[0].n>=1,'claim '+JSON.stringify(c));ok((await one('select dev_duel_claim($1,$2)',['갑',K('갑')])).prizes.length===0,'claim once');
 await db.exec("insert into dev_duel_week values('2026-01-05','team','을',80,4),('2026-01-12','team','을',80,5)");c=await one('select dev_duel_claim($1,$2)',['을',K('을')]);ok(c.prizes.filter(p=>p.mode==='team').length===1,'five times');
-const b=await one('select dev_duel_board($1,$2)',['갑','team']);ok(b.rank===100&&b.total===100&&b.rows.length===21&&b.rows.at(-1).user==='갑','board '+[b.rank,b.total,b.rows.length]);ok((await one('select dev_duel_board($1,$2)',['없음','team'])).rows.length===10,'guest board');
+const b=await one('select dev_duel_board($1,$2)',['갑','team']);ok(b.rank===100&&b.total===100&&b.rows.length===21&&b.rows.at(-1).user==='갑','board '+[b.rank,b.total,b.rows.length]);ok((await one('select dev_duel_board($1,$2)',['없음','team'])).rows.length===10,'guest board');ok((await one('select dev_duel_board($1,$2)',['갑','solo'])).rows.find(x=>x.user==='갑').who==='가','who');
 // 지우기 블록
 const sql=fs.readFileSync(new URL('./duel_dev.sql',import.meta.url),'utf8').split('-- 지우기')[1].split('\n').slice(1).map(l=>l.replace(/^-- /,'')).join('\n');await db.exec(sql);ok(await one("select count(*)::int from pg_class where relname like '%dev_duel%'")===0,'clean drop');
 console.log('ok',n);

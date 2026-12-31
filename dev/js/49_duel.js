@@ -159,6 +159,9 @@ function duelPlay(m,rnd=Math.random){
   return{m,mine,foe,seed,win,gold,was,rank:x.rank,out:duelOut(end)};}
 
 /* ---------- 화면 ---------- */
+/* 개인전은 「문파 이름 + 제자 이름」으로 보인다 (사용자 12/31) */
+const duelOne=t=>t.at.find(Boolean)?.n||'',duelVsName=(m,t)=>t.name+(m==='solo'?' '+duelOne(t):'');
+function duelTitle(sect,who){const b=el_('b');if(who)b.append(el_('span','dSect',sect),who);else b.textContent=sect;return b;}
 let duelTab='solo',duelSel=0,duelShow=null;
 const duelImg=new Image();duelImg.src='assets/duel-arena.webp';
 function duelHost(){let m=$('#duelM');if(!m){m=el_('section','screen modal');m.id='duelM';m.setAttribute('aria-label','대련');m.append(el_('div','mw'),el_('p','z-toast mwToast'));$('#stage').append(m);}return m;}
@@ -183,8 +186,8 @@ function duelRender(){
   const tabs=el_('div','mbTabs');for(const k in DUEL_MODE){const b=btn_('svBtn'+(k===m?' red':''),DUEL_MODE[k].n,()=>{duelTab=k;duelSel=0;SND.sfx('sfx_click');duelRender();});b.setAttribute('aria-pressed',String(k===m));tabs.append(b);}box.append(tabs);
   const body=el_('div','duelBody'),a=el_('div','mwCard'),c=el_('div','mwCard');
   const fk=m==='team'?duelForm(at.map(q=>q&&duelArt(q))):null,st=qs.map(q=>duelStat(q)),power=duelSum(st),net=netUse(),wait=NET.st==='load',foe=net||wait?null:duelFoe(m),myRank=net?netRank(m):x.rank;
-  const vs=el_('div','duelVs'),side=(t,n,s,cls)=>{const e=el_('div',cls);e.append(el_('small',null,t),el_('b',null,n),el_('span',null,s));return e;};
-  vs.append(side((wait?'순위 확인 중':myRank?myRank+'위':'미등록')+' · '+(m==='solo'?SECT.load().name||'우리 문파':'우리 문파'),m==='solo'?(at[0]?at[0].n:'—'):SECT.load().name||'우리 문파','전투력 '+(qs.length?fmt(power):'—')),el_('em',null,'VS'),!foe?side(net?'앞뒤 10명 중':'상대','무작위','대련을 누르면 정해집니다'):side(foe.rank+'위'+(m==='solo'?' · '+foe.name:' · Lv'+foe.lv),m==='solo'?foe.at.find(Boolean).n:foe.name,'전투력 '+fmt(foe.power)+(foe.form?' · '+DUEL_FORM[foe.form].n:'')));
+  const vs=el_('div','duelVs'),side=(t,n,s,who)=>{const e=el_('div');e.append(el_('small',null,t),duelTitle(n,who),el_('span',null,s));return e;};
+  vs.append(side((wait?'순위 확인 중':myRank?myRank+'위':'미등록')+' · 우리 문파',SECT.load().name||'우리 문파','전투력 '+(qs.length?fmt(power):'—'),m==='solo'&&at[0]?at[0].n:''),el_('em',null,'VS'),!foe?side(net?'앞뒤 10명 중':'상대','무작위','대련을 누르면 정해집니다'):side(foe.rank+'위 · Lv'+foe.lv,foe.name,'전투력 '+fmt(foe.power)+(foe.form?' · '+DUEL_FORM[foe.form].n:''),m==='solo'?duelOne(foe):''));
   const sc=el_('div','duelScore');sc.append(el_('span',null,x.w+'승 '+x.l+'패 · 이번 주 '+(x.wn|0)+'번'));if(net)sc.append(btn_('svBtn'+(netNew()?' red':''),'방어 기록'+(netNew()?' '+netNew():''),duelLog));const rk=btn_('svBtn','순위표',()=>duelRanks(m));rk.disabled=wait;sc.append(rk);a.append(vs,sc);
   if(NET.st==='err')a.append(el_('p','duelOff','서버에 연결되지 않아 이 기기의 순위로 겨룹니다'));else if(net&&!myRank)a.append(el_('p','duelOff','배치를 마치면 방어 팀으로 등록되고 맨 아래 순위에서 시작합니다'));netLater(m);
   if(m==='solo'){const g=el_('div','duelOne');g.append(duelCell(m,0,at[0],true));a.append(g);}
@@ -209,10 +212,10 @@ function duelRanks(m){SND.sfx('sfx_click');duelHost().querySelectorAll('.asgShee
   const [,g,f]=duelPrize(me||999),need=me>50?DUEL.weekMin:1,end=Date.parse(msDates().wk+'T00:00:00+09:00')+7*DAY_MS;
   box.append(el_('p','sd',(me?'지금 '+me+'위':'아직 등록 전')+' · 주간 보상 은자 '+fmt(g)+(f?' · 비급 조각 '+f:'')+((x.wn|0)<need?' (이번 주 '+need+'번 이상 참가하면 받습니다)':'')+' · 정산까지 '+durTxt(Math.max(60,Math.ceil((end-SNOW())/60000)*60))));
   const w=el_('div','duelPrize');let a=1;for(const [r,gold,sc] of DUEL.week){w.append(el_('span',null,(r===Infinity?a+'위부터':a===r?r+'위':a+'~'+r+'위')),el_('b',null,'은자 '+fmt(gold)+(sc?' · 조각 '+sc:'')+(r===1?' · 칭호':'')));a=r+1;}box.append(w);
-  const list=el_('ol','duelRanks'),rows=[],bot=i=>({name:duelBotName(i),tx:'Lv'+duelBotLv(i)});let prev=0;
-  if(net)for(const w of NET.b[m]?.rows||[])rows.push({r:w.rank,...(w.user?{name:netCut(w.name,12),tx:w.user===netName()?'나':'유저 · Lv'+(w.lv|0),me:w.user===netName(),user:1}:bot(w.bot))});
-  else for(let r=1;r<=last;r++)if(r<=10||Math.abs(r-me)<=DUEL.near){const i=duelAtRank(m,r);rows.push({r,...(i?bot(i):{name:SECT.load().name||'우리 문파',tx:'나',me:1})});}
-  for(const w of rows){if(w.r!==prev+1)list.append(el_('li','sep','⋯'));prev=w.r;const li=el_('li',w.me?'me':w.user?'user':'');li.append(el_('span','rk',w.r+'위'),el_('b',null,w.name),el_('small',null,w.tx));list.append(li);}
+  const list=el_('ol','duelRanks'),rows=[],bot=i=>({name:duelBotName(i),who:m==='solo'?duelOne(duelBot(m,i)):'',tx:'Lv'+duelBotLv(i)});let prev=0;
+  if(net)for(const w of NET.b[m]?.rows||[])rows.push({r:w.rank,...(w.user?{name:netCut(w.name,12),who:m!=='solo'?'':w.user===netName()?duelAt(m)[0]?.n||netCut(w.who||'',10):netCut(w.who||'',10),tx:w.user===netName()?'나':'유저 · Lv'+(w.lv|0),me:w.user===netName(),user:1}:bot(w.bot))});
+  else for(let r=1;r<=last;r++)if(r<=10||Math.abs(r-me)<=DUEL.near){const i=duelAtRank(m,r);rows.push({r,...(i?bot(i):{name:SECT.load().name||'우리 문파',who:m==='solo'?duelAt(m)[0]?.n||'':'',tx:'나',me:1})});}
+  for(const w of rows){if(w.r!==prev+1)list.append(el_('li','sep','⋯'));prev=w.r;const li=el_('li',w.me?'me':w.user?'user':'');li.append(el_('span','rk',w.r+'위'),duelTitle(w.name,w.who),el_('small',null,w.tx));list.append(li);}
   box.append(list);o.append(box);duelHost().append(o);list.querySelector('.me')?.scrollIntoView({block:'center'});}
 /* 자리를 옮기면 발동할 수 있는 진을 알려 준다 */
 function duelNear(at){const L=at.filter(Boolean).map(duelArt),k=Object.keys(DUEL_FORM).find(k=>L.filter(a=>a===k).length>=DUEL_FORM[k].c.length);return k?DUEL_FORM[k].n+'을 쓸 수 있습니다. 자리를 맞춰 보세요':'';}
@@ -237,7 +240,7 @@ function duelFight(r){
   duelHost().querySelectorAll('.asgSheet').forEach(e=>e.remove());
   const box=duelHost().firstChild,V=duelShow={r,box,B:duelNew(r.mine,r.foe,r.seed),spd:+store.get('gh-duelspd')===2?2:1,intro:1.3,acc:0,last:performance.now(),end:0};
   box.className='mw duelPlay';box.textContent='';
-  const top=el_('div','duelTop'),one=s=>V.B.U.find(u=>u.side===s),bar=(n,s)=>{const e=el_('div','duelBar'+(s?' foe':'')),t=el_('div'),i=el_('i');t.append(i);e.append(el_('small',null,r.replay?(s?'방어 · 나':'도전')+(r.m==='solo'?' · '+n:''):(s?r.foe.user?'상대 유저':'상대':'나')+(r.m==='solo'?' · '+n:s?'':' · '+(ACC.id||'무명객'))),el_('b',null,r.m==='solo'?one(s).n:n),t);V['bar'+s]=i;return e;};
+  const top=el_('div','duelTop'),one=s=>V.B.U.find(u=>u.side===s),bar=(n,s)=>{const e=el_('div','duelBar'+(s?' foe':'')),t=el_('div'),i=el_('i');t.append(i);e.append(el_('small',null,r.replay?s?'방어 · 나':'도전':s?r.foe.user?'상대 유저':'상대':'나 · '+(ACC.id||'무명객')),duelTitle(n,r.m==='solo'?one(s).n:''),t);V['bar'+s]=i;return e;};
   V.clock=el_('span','duelClock','VS');top.append(bar(r.replay?r.mine.name:SECT.load().name||'우리 문파',0),V.clock,bar(r.foe.name,1));
   const view=el_('div','duelView'),cvs=el_('canvas');cvs.setAttribute('aria-label','대련 전투 화면');view.append(cvs);V.cv=cvs;V.view=view;
   const foot=el_('div','duelCtl'),jin=k=>k?DUEL_FORM[k].n+' · '+formTxt(DUEL_FORM[k]):'',sp=btn_('svBtn',V.spd+'×',()=>{V.spd=V.spd===1?2:1;store.set('gh-duelspd',String(V.spd));sp.textContent=V.spd+'×';});sp.setAttribute('aria-label','대련 배속 바꾸기');
@@ -287,10 +290,10 @@ function duelDraw(V){
   for(const f of B.fx)if(f.k!=='area'&&f.k!=='name')duelFx(g,f,Y);
   for(const f of B.fx)if(f.k==='name')duelFx(g,f,Y);   // 초식 이름은 맨 위에
   if(V.intro>0){g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=Math.min(1,V.intro*2);g.fillStyle='rgba(12,8,5,.72)';g.fillRect(0,h*.4,w,64);g.textAlign='center';g.fillStyle='#ffe2a0';g.font='800 22px "Nanum Myeongjo",serif';const F=V.r.mine.form,E=V.r.foe.form;
-    g.fillText(F||E?(F?DUEL_FORM[F].n+' 발동':'진법 없음')+(E?'  對  '+DUEL_FORM[E].n:''):DUEL_MODE[V.r.m].n,w/2,h*.4+30);g.font='400 12px "Noto Sans KR",sans-serif';g.fillStyle='#f6ead0';g.fillText(V.r.replay?V.r.mine.name+' 도전':'상대 · '+V.r.foe.name,w/2,h*.4+51);g.globalAlpha=1;}}
+    g.fillText(F||E?(F?DUEL_FORM[F].n+' 발동':'진법 없음')+(E?'  對  '+DUEL_FORM[E].n:''):DUEL_MODE[V.r.m].n,w/2,h*.4+30);g.font='400 12px "Noto Sans KR",sans-serif';g.fillStyle='#f6ead0';g.fillText(V.r.replay?duelVsName(V.r.m,V.r.mine)+' 도전':'상대 · '+duelVsName(V.r.m,V.r.foe),w/2,h*.4+51);g.globalAlpha=1;}}
 function duelEnd(V){const r=V.r,o=el_('div','duelRes'),c=el_('div');c.setAttribute('role','alertdialog');c.setAttribute('aria-label','대련 결과');SND.sfx(r.win?'sfx_level_up':'sfx_hurt');V.foot.querySelectorAll('button').forEach(b=>b.disabled=true);
-  if(r.replay){c.append(el_('h3',r.win?'win':'lose',r.win?'방어 성공':'방어 실패'),el_('p',null,'도전자 · '+r.mine.name),btn_('svBtn red','닫기',()=>{duelShow=null;duelRender();duelLog();}));o.append(c);V.box.append(o);return;}
-  c.append(el_('h3',r.win?'win':'lose',r.win?'승리':'패배'),el_('p',null,'상대 · '+r.foe.name));
+  if(r.replay){c.append(el_('h3',r.win?'win':'lose',r.win?'방어 성공':'방어 실패'),el_('p',null,'도전자 · '+duelVsName(r.m,r.mine)),btn_('svBtn red','닫기',()=>{duelShow=null;duelRender();duelLog();}));o.append(c);V.box.append(o);return;}
+  c.append(el_('h3',r.win?'win':'lose',r.win?'승리':'패배'),el_('p',null,'상대 · '+duelVsName(r.m,r.foe)));
   c.append(el_('p','duelRank'+(r.rank<r.was?' up':''),r.rank<r.was?'순위 '+r.was+'위 → '+r.rank+'위':r.wait?'순위는 다시 연결되면 반영됩니다':'순위 유지 · '+r.rank+'위'+(r.win&&r.foe.rank>r.was?' (뒤 순위와의 대련)':'')));
   const top=Math.max(1,...r.out.map(u=>u.out));for(const u of r.out){const e=el_('div','duelOut'),t=el_('div'),i=el_('i');i.style.width=u.out/top*100+'%';t.append(i);e.append(el_('b',null,u.n),t,el_('span',null,fmt(u.out)));c.append(e);}
   c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 숙련 +'+DUEL.pf[r.win?1:0]+'판'));

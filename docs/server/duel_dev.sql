@@ -195,7 +195,8 @@ end $$;
 create function public.dev_duel_board(p_name text, p_mode text) returns jsonb language sql stable security definer set search_path = '' as $$
   with me as (select rank from public.dev_duel_rank where mode = p_mode and name = p_name)
   select jsonb_build_object('rank', (select rank from me), 'total', (select max(rank) from public.dev_duel_rank where mode = p_mode),
-    'rows', coalesce(jsonb_agg(jsonb_build_object('rank', r.rank, 'bot', r.bot, 'user', r.name, 'name', coalesce(nullif(u.sect, ''), r.name), 'lv', t.lv) order by r.rank), '[]'::jsonb))
+    'rows', coalesce(jsonb_agg(jsonb_build_object('rank', r.rank, 'bot', r.bot, 'user', r.name, 'name', coalesce(nullif(u.sect, ''), r.name), 'lv', t.lv,
+      'who', case when p_mode = 'solo' then (select e->>'n' from jsonb_array_elements(t.at) e where jsonb_typeof(e) = 'object' limit 1) end) order by r.rank), '[]'::jsonb))
   from public.dev_duel_rank r left join public.dev_duel_user u on u.name = r.name left join public.dev_duel_team t on t.name = r.name and t.mode = r.mode
   where r.mode = p_mode and (r.rank <= 10 or abs(r.rank - (select rank from me)) <= 10) $$;
 
