@@ -124,7 +124,7 @@ function tdBuild(id,k,n){if(!bShown(k))return null;const t=bState(k);
   return t.st==='gold'?tdGold(id):null;}
 /* 일반 모집(무료·은자). 금자 모집은 권하지 않는다. guide = 은자를 모으는 길까지 안내 */
 function tdRecruit(id,n,guide){if(!sectFounded()||!(SECT.load().lv.inn|0))return null;const w=rcBlock(false);
-  if(!w)return todo(id,n,()=>goSect('inn'));
+  if(!w)return todo(id,n,()=>{buildingView.inn='inn';goSect('inn');});
   if(w!=='은자 부족')return null;return guide?tdGold(id):mailHas('gold')?todo(id,'우편 받기',mailOpen):null;}
 function tdSend(id,n){if(!(SECT.load().lv.quest|0))return null;const sl=qbSlots(),B=qbData(),L=DISC.load().list;
   if(sl.used<sl.run&&B.cards.some(c=>L.some(q=>!qbCan(q)&&q.lv>=QB_DEF[c.k].need)))return todo(id,n,()=>goSect('quest'));

@@ -3,13 +3,12 @@
  const check=(v,msg)=>{if(!v)throw Error(msg)};
  const tabs=()=>[...root.querySelectorAll('.mbTabs button')];
  const expected={
-  main:'문파 현황/배치/직위',dorm:'',train:'수련/돌파/폐관',lib:'연구/강화',
-  elix:'치료/연단',arm:'제작/강화 잠김',elder:'전수/벌모세수',quest:'',inn:'',bank:''
+  main:'문파 현황/배치/직위',train:'수련/돌파/폐관',lib:'연구/강화',
+  elix:'치료/연단',arm:'제작/강화 잠김',elder:'전수/벌모세수',quest:'',inn:'모집/정원',bank:''
  };
  for(const [key,labels] of Object.entries(expected)){
    t.uiTest(key);
    check(tabs().map(b=>b.textContent).join('/')===labels,key+' tabs');
-   if(key==='dorm')check(!root.querySelector('.asgSlot'),'dorm');
    for(let i=0;i<tabs().length;i++){
      const b=tabs()[i];if(b.disabled)continue;
      const header=root.querySelector('.bdHead');

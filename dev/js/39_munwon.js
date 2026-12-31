@@ -57,7 +57,7 @@ function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on
 const heroState=s=>DISC.guard(s)?'자리에서 내려옴':'출전 가능';
 function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().list.length+' / '+SECT.cap()+'명 · 기본 호법 2명은 정원 밖'));
   const h=DISC.head();
-  if(!DISC.load().list.length)body.append(el_('p','mwNote','초빙관에서 제자를 영입하세요.'));
+  if(!DISC.load().list.length)body.append(el_('p','mwNote','객잔에서 제자를 영입하세요.'));
   for(const p of mwPeople().filter(p=>p.k==='q')){const q=mwQ(p),r=btn_('mwRow'+(mwSame(p,mwSel)?' sel':''),null,()=>{mwSel=p;$('#mwBody .mwBody').scrollTop=0;mwTab='st';eqSlot=null;mwRender();});
     const cv=gradeCard(p,'sm',44,60);const t=el_('span');t.append(el_('b',null,mwName(p)),el_('small',null,q?'Lv '+q.lv+' · '+(q===h?'장문인':DISC.guardSlot(q)?'호법':'직위 없음')+' · '+mwState(q):'호법 · '+heroState(p.s)));r.append(cv,t);
     const w=el_('div','mwRowW');w.append(r);if(q){const x=btn_('mwBtn mwExpelB','파문',()=>mwExpel(q));x.setAttribute('aria-label',q.n+' 파문');w.append(x);}body.append(w);}}
@@ -219,7 +219,7 @@ function mwDye(q){const host=$('#mwM'),o=el_('div','mwAsk'),c=el_('div');const d
 function infoOpen(text){$('#infoT').textContent=text;show('#infoM',true);}
 /* ---------- 모집 (객잔) · 등급 카드 ---------- */
 const RC_G=['beom','su','gi','cheon','godk'],RC_DAY=5,RC_PAID=10,RC_PITY_N=30,RC_PITY_P=10;
-const RC_RATE={p:[0,60,33,7]};   // 금자 모집(천고기재 몫을 빼기 전). 실제 확률은 rcPaidRates, 일반 모집 확률은 42_bdef rcRates(초빙관 Lv)
+const RC_RATE={p:[0,60,33,7]};   // 금자 모집(천고기재 몫을 빼기 전). 실제 확률은 rcPaidRates, 일반 모집 확률은 42_bdef rcRates(객잔 Lv)
 /* 하루 횟수(한국 날짜, 서버 시간)·보장 카운터는 문파 저장(gh-sect2)에 둔다 */
 function rcState(){const S=SECT.load(),c=S.rc||(S.rc={day:0,n:0,pn:0,pp:0}),day=Math.floor((SNOW()+9*3600000)/86400000);if(day>c.day){c.day=day;c.n=0;}delete c.last;return c;}
 /* pn: 일반 모집에서 기재 미만이 이어진 횟수, pp: 금자 모집에서 천재 이상 없이 이어진 횟수 */
@@ -266,7 +266,7 @@ function rcDecide(id,accept){
 function offerCards(host){
   const pending=rcPending(),full=DISC.load().list.length>=SECT.cap();
   const note=el_('p',full?'rcWarn':'mwNote','후보 '+pending.length+'명 · 정원 '+DISC.load().list.length+'/'+SECT.cap()+
-    (full?' · 정원이 가득 찼습니다. 제자원 승급 후 영입하세요.':' · 카드를 누르면 자질·성격·재능을 볼 수 있습니다.'));
+    (full?' · 정원이 가득 찼습니다. 객잔 승급 후 영입하세요.':' · 카드를 누르면 자질·성격·재능을 볼 수 있습니다.'));
   const deck=el_('div','offerDeck');host.append(note,deck);
   for(const q of pending)deck.append(offerRow(q,full));
 }
@@ -298,12 +298,12 @@ function offerRow(q,full){
 }
 function emptyOffer(){
   const row=el_('div','offerRow empty'),card=el_('div','rcCard main offerCard'),face=el_('span','offerFace'),actions=el_('div','offerActions');
-  face.append(el_('span','offerBlank','초빙하면\n후보가 나타납니다'));card.append(face,el_('small',null,'빈칸'));
+  face.append(el_('span','offerBlank','모집하면\n후보가 나타납니다'));card.append(face,el_('small',null,'빈칸'));
   for(const t of ['영입','파문']){const b=btn_('svBtn',t);b.disabled=true;actions.append(b);}
   row.append(card,actions);return row;
 }
-/* 모집 화면 = 초빙관 건물 화면의 본문 */
-function rcOpen(){if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';sectRender();}
+/* 모집 화면 = 객잔 건물 화면의 본문 */
+function rcOpen(){if(!$('#sectM').classList.contains('on'))sectOpen();sectSel='inn';buildingView.inn='inn';sectRender();}
 function rcRender(){if($('#sectM').classList.contains('on')&&sectSel==='inn')sectRender();}
 function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(),cap=SECT.cap(),full=D.list.length>=cap;
   if(!(S.lv.inn|0)){host.append(el_('p','sd',BLD.inn.d));return;}
@@ -313,7 +313,7 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
   // 카드 자리는 늘 같은 크기다. 후보가 없으면 빈칸, 초빙하면 후보가 나온다.
   if(one)stage.append(offerRow(one,full));else stage.append(emptyOffer());
   const ctl=el_('div','rcCtl'),btns=el_('div','rcBtns');
-  if(full)ctl.append(el_('p','rcWarn','정원 부족 · 제자원을 승급하면 더 모집할 수 있습니다'));
+  if(full)ctl.append(el_('p','rcWarn','정원 부족 · 객잔을 승급하면 더 모집할 수 있습니다'));
   for(const paid of [false,true]){const why=rcBlock(paid),b=btn_('rcBtn'+(paid?' paid':''),null,()=>rcDo(paid));b.disabled=!!why||rcBusy||!!one;
     b.append(el_('b',null,paid?'금자 모집':'일반 모집'),el_('span',null,paid?'금자 '+RC_PAID+' · 범재 없음':S.free>0?'무료 '+S.free:rcFree()?'첫 모집 무료':'은자 '+fmt(rcCost())+' · 남음 '+Math.max(0,RC_DAY-c.n)+'/'+RC_DAY));
     if(why)b.append(el_('em',null,why));btns.append(b);}

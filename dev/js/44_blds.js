@@ -24,7 +24,7 @@ function hallHeadSheet(){
     const card=mwRecCard(q,refresh);
     card.disabled=q===h||!!headBlock(q);list.append(withTraits(card,q));
   }
-  if(!list.childElementCount)list.append(el_('p','sd','초빙관에서 제자를 영입하세요.'));
+  if(!list.childElementCount)list.append(el_('p','sd','객잔에서 제자를 영입하세요.'));
   box.append(list);
 }
 function bodyMain(P_){const S=SECT.load();
@@ -53,15 +53,15 @@ function bodyMain(P_){const S=SECT.load();
   info.append(el_('span',null,'동시 공사 '+S.ups.length+'/'+BUILD_PAR(S.lv.main)+'곳'),el_('span',null,nx?'다음 열림: '+BDEF.main.n+' Lv'+unlockLv(nx)+' · '+BDEF[nx].n:'모든 건물이 열렸습니다'));
   const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
   P_.append(el_('p','sd',BLD.main.d),info,list);}
-/* 제자원: 정원 · 문원 목록 · 제자 카드(상태 띠) */
+/* 객잔 「정원」 탭: 정원 · 문원 목록 · 제자 카드(상태 띠) */
 const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':r?roleName(r):q.post==='train'?'연무장':q.post==='lib'?'장경각':'쉬는 중';};
-function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.dorm|0,cap=SECT.cap(),info=el_('div','mbInfo');
+function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.inn|0,cap=SECT.cap(),info=el_('div','mbInfo');
   info.append(el_('span',null,'정원 '+D.list.length+'/'+cap),el_('span',null,lv>=BMAX?'최대 레벨':'다음 Lv 정원 '+Math.max(dormCap(lv+1),S.capMin|0)));
   const open=btn_('svBtn dmOpen','제자목록 열기',()=>{const at=sectSel;show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel=null;mwOpen('list');});
-  const g=el_('div','dmGrid');for(const q of D.list){const b=btn_('dmCard',null,()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='dorm';sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');});
+  const g=el_('div','dmGrid');for(const q of D.list){const b=btn_('dmCard',null,()=>{show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel='inn';sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');});
     b.setAttribute('aria-label',q.n+' · '+qStrip(q)+' · 상태 보기');b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),el_('small',null,qStrip(q)));g.append(b);}
-  if(!D.list.length)g.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));
-  P_.append(el_('p','sd','숙소 · '+BLD.dorm.d),info,open,g);}
+  if(!D.list.length)g.append(el_('p','sd','제자가 없습니다. 「모집」에서 새 제자를 맞이하세요.'));
+  P_.append(info,open,g);}
 /* 연무장: 수련생 칸 */
 function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd',BLD.train.d));if(!lv)return;
   P_.append(el_('p','bdStat','경험치 '+fmt(xgain(Math.round(lvv('train','xp',lv)*prodMul('train'))))+'/시간 · 숙련 12시간 = '+(+xgain(lvv('train','pf',lv)*prodMul('train')).toFixed(2))+'판'));

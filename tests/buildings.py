@@ -19,7 +19,7 @@ def check(browser,url,size):
         page.locator('#svBody '+selector).first.click()
     run("""
       S.founded=true;
-      for(const k of 'main inn lib train bank elix arm quest elder dorm'.split(' '))S.lv[k]=30;
+      for(const k of 'main inn lib train bank elix arm quest elder'.split(' '))S.lv[k]=30;
       for(let i=0;i<12;i++){
         const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.personality='의협심';q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
         q.eq=t.newEq('sword');q.pf={};D.list.push(q);
@@ -54,7 +54,7 @@ def check(browser,url,size):
         assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
         card.locator('.qbGo').click()
     # Additional building controls
-    click('dorm','.dmCard')
+    click('inn','.dmCard','cap')
     page.locator('#mwM .mwBack').click()
     run("t.store.set('gh-scroll','100');t.uiTest('lib')")
     click('lib','[data-slot="lib-lib-0"]')

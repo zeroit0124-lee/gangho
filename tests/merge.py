@@ -22,7 +22,7 @@ RULES=r"""()=>{
  ok(caveStart(a.id,8)&&postOf(a)==='cave'&&S.trn.filter(x=>x!=null).length===5,'separate');
  // 모든 건물이 장문전 레벨일 때 정원으로 모든 자리를 채운다(수련은 겸직)
  for(let m=1;m<=30;m++){for(const k of BKEYS)S.lv[k]=k==='main'||unlockLv(k)<=m?m:0;const L=S.lv;
-  const need=3+DANG_B.filter(k=>L[k]).length+2*openWorks().length+libN()+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;ok(go<=dormCap(L.dorm)-3-2*openWorks().length-caveSlots(),'mission pool '+m);ok(need<=dormCap(L.dorm),'enough at '+m+' '+need);if(m===30)ok(need===25,'full');}
+  const need=3+DANG_B.filter(k=>L[k]).length+2*openWorks().length+libN()+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;ok(go<=dormCap(L.inn)-3-2*openWorks().length-caveSlots(),'mission pool '+m);ok(need<=dormCap(L.inn),'enough at '+m+' '+need);if(m===30)ok(need===25,'full');}
  for(const k of BKEYS)S.lv[k]=30;ok(seatLv('lib','job',2)===30&&seatLv('train','trn',3)===20,'open level');
  // 수련 겸직: 협행·폐관·부상 동안 칸은 남고 수련만 멈춘다
  {S.cave2=[];const c=D.list[5],xp=()=>{const v=c.exp,l=c.lv;sectTick2(S,D,.01);return c.exp!==v||c.lv!==l;};ok(S.trn[0]===c.id&&xp(),'training');
@@ -45,7 +45,7 @@ RULES=r"""()=>{
   ok([c1,e1,l1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
   S.qb.run[0].until=1;const o=qbClaim(S.qb.run[0],()=>0);ok(o&&S.dang.inn===c1.id,'returned');S.pyo=[];S.qb.run=[];S.dang={};S.wk={};S.elder=[null,null,null];S.lib2=[null,null,null];DISC.setHead(null);D.pos.guard=null;for(const q of D.list)q.post=null;}
  // 장원: 생산은 Lv1·6·12에 열리고, 옛 세 건물 저장은 가장 높은 레벨·당주·일꾼·재료를 이어받는다
- {ok(BKEYS.length===10&&!BDEF.herb&&!BDEF.mine,'ten buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
+ {ok(BKEYS.length===9&&!BDEF.herb&&!BDEF.mine&&!BDEF.dorm,'nine buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
   S.lv.bank=5;S.b.bank=1;ok(prodRate('herb')===0&&!asgSet({t:'wk',b:'herb',i:0},a.id),'herb locked');S.lv.bank=12;ok(prodRate('hy')>0&&near(prodRate('ore'),lvv('mine','ore',12),'ore')===undefined,'mine open');
   near(bdCost('bank',1),4000,'cost');S.dang={bank:a.id};a.jl={gn:18,ch:9,sb:5,ng:5,os:5,ss:5};near(dangEff('bank'),.1,'os');near(dangEff('herb'),.18,'ch');near(dangEff('mine'),.36,'gn');
   const o=JSON.parse(JSON.stringify(S));o.lv.bank=8;o.lv.herb=14;o.lv.mine=3;o.dang={mine:b.id};o.ups=[{k:'mine',to:15,until:9e15},{k:'bank',to:9,until:9e15},{k:'inn',to:9,until:9e15}];o.wk={herb:[a.id,null],mine:[null,b.id]};o.prod={ore:7,hy:1,herb:9,sh:0};o.cash=55;
@@ -53,6 +53,11 @@ RULES=r"""()=>{
   S.wk={mine:[b.id,null]};S.lv.bank=11;asgClean();ok(S.wk.mine[0]===null,'closed seat cleared');
   S.lv.bank=30;S.wk={};S.dang={};S.cash=100.5;S.prod={ore:5.5,hy:2,herb:3,sh:0};const g=ACC.gold,B=bagOf(S).mat,h=B.herb,r=B.ore;const c=svCollect();ok(ACC.gold===g+c.gold&&c.gold>=100&&B.herb===h+c.mat.herb&&B.ore===r+c.mat.ore&&!estateReady(),'collect all');
   a.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};S.wk={};}
+ // 객잔: 정원과 모집이 한 레벨을 쓰고, 옛 초빙관·제자원 저장은 높은 레벨과 정원 하한을 이어받는다
+ {S.lv.inn=10;S.b.inn=1;ok(SECT.cap()===20,'cap by inn');near(bdCost('inn',1),2000,'inn cost');S.lv.inn=30;
+  const o=JSON.parse(JSON.stringify(S));o.lv.inn=4;o.lv.dorm=11;o.capMin=16;o.free=2;o.dang={inn:a.id};o.ups=[{k:'dorm',to:12,until:9e15},{k:'inn',to:5,until:9e15},{k:'train',to:9,until:9e15}];
+  sectDefaults(o);ok(o.lv.inn===12&&o.lv.dorm===undefined&&o.ups.length===1&&o.capMin===16&&o.free===2&&o.dang.inn===a.id&&o.b.inn===2,'old inn save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'inn once');
+  const v={b:{main:2,inn:1,dorm:2,lib:0,train:1,bank:0,quest:0},cash:0,up:{k:'dorm',until:9e15},t:SNOW()};sectMig3(v);ok(v.lv.inn===20&&!v.ups.length&&v.ver===3&&Math.max(dormCap(v.lv.inn),v.capMin)>=16,'first version save '+JSON.stringify(v.lv));SECT.save();}
  S.cave2=[];S.trn=[null,null,null,null,null];for(const q of D.list)q.post=null;S.lv.arm=0;S.lv.elix=0;SECT.save();DISC.save();}"""
 
 def check(browser,url,size):

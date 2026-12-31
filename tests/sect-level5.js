@@ -1,7 +1,7 @@
 ()=>{
  const t=window.__t,S=t.SECT.load(),root=document.querySelector('#svBody');
  t.uiTest('main');
- for(const key in S.lv)S.lv[key]=['inn','dorm','train'].includes(key)?1:0;
+ for(const key in S.lv)S.lv[key]=['inn','train'].includes(key)?1:0;
  S.lv.main=5;S.name='검문';S.ups=[];
  t.store.set('gh-gold','9999999');
  root.querySelector('.mbTabs button').click();

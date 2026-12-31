@@ -92,7 +92,7 @@ function cavePick(){const box=sheetBox('폐관할 제자'),list=el_('div','asgLi
   for(const q of caveRank()){const why=caveCan(q),b=btn_('asgCand'+(why?' off':''),null,()=>{cavePend=q.id;sheetClose();sectRender();});b.disabled=!!why;b.dataset.q=q.id;
     const tx=el_('span','tx');tx.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+RLM_N[rlmOf(q)]+' · 심성 '+jl(q).ss+(canBreak(q)?' · 돌파 가능':'')),el_('small',null,[q.tal?'◆ '+TAL_DEF[q.tal].n:'',lifeTxt(q)].filter(Boolean).join(' · ')),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
     if(why)tx.append(el_('em',null,why));b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
-  if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));box.append(list);}
+  if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 객잔에서 모집하세요.'));box.append(list);}
 function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=caveLv();if(!lv){P_.append(el_('p','sd','연무장 Lv'+CAVE_OPEN+'부터 할 수 있습니다. 그 전에는 문원의 제자 상태에서 돌파할 수 있습니다.'));return;}
   const now=SNOW(),n=caveSlots(),brk=D.list.filter(canBreak),pts=D.list.filter(q=>q.pt>0),re=()=>sectRender();
   if(cavePend!=null){const q=D.list.find(q=>q.id===cavePend);if(!q||caveCan(q)||caveUsed()>=n)cavePend=null;}

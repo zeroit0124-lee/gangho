@@ -164,3 +164,5 @@ U03/U04 Claude d95aa55 2026-12-31 어검술 공통 초식 전환 dev/js 02·10·
 U03/U04 Claude 완료. 테스트 서버 반영.
 U06/U13 Claude ac68828 2026-12-31 전장·약전·철광을 장원으로 통합 dev/js 32·42·43·44·46·47_prod·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U06/U13 Claude 완료. 테스트 서버 반영.
+U06/U10 Claude bee18f0 2026-12-31 초빙관·제자원을 객잔으로 통합 dev/js 32·39·42·43·44·47_cave·48, dev/index.html, tests 및 문서. 열린 PR 없음.
+U06/U10 Claude 완료. 테스트 서버 반영.

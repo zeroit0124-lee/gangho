@@ -32,15 +32,18 @@ def check(browser, url, size, failed=False):
     def reject(row,confirm):
         row.get_by_text('파문',exact=True).click()
         page.get_by_role('alertdialog').get_by_text('확인' if confirm else '취소',exact=True).click()
+    # 화면 스크롤을 뺀, 본문 안에서의 위치
+    def place():
+        return page.locator('.rcBtn:not(.paid)').evaluate("e=>{const r=e.getBoundingClientRect(),b=e.closest('.bdBody');return [r.x,r.y+b.scrollTop,r.width,r.height].map(Math.round)}")
     def blank():
         assert page.locator('.rcStage .offerRow.empty').count()==1 and page.locator('#svBody canvas').count()==0
         assert page.locator('.rcBtn:not(.paid)').is_enabled()
-        return page.locator('.rcBtn:not(.paid)').bounding_box()
+        return place()
     at=blank()
     page.locator('.rcBtn:not(.paid)').click()
     portraits(1)
     assert page.locator('.rcBtn:not(.paid)').is_disabled() and page.locator('.rcBtn.paid').is_disabled()
-    assert page.locator('.rcBtn:not(.paid)').bounding_box()==at
+    assert place()==at
     flip(rows.first)
     reject(rows.first,False)
     portraits(1)
