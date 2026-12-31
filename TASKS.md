@@ -184,3 +184,4 @@ U15 Claude 0f2bdd6 2026-12-31 철방 일반·특수 제작 dev/js 42·43·45·47
 U15 Claude 완료. 테스트 서버 반영.
 U15 Claude f75ccb4 2026-12-31 장비 이름·수치 범위, 특수제작 잠금 dev/js 10·36·43·45·47_arm·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U15 Claude 완료. 테스트 서버 반영.
+U15 Claude 079b664 2026-12-31 철방 탭 정리 dev/js 43·47_arm, dev/index.html, tests/sect.js 및 문서. 완료, 테스트 서버 반영 대기.

@@ -37,20 +37,21 @@ function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=
   SECT.save();DISC.save();lobbyInfo();return{ok,it:x.it};}
 
 /* ---------- 화면 ---------- */
-let armP='w',armW=null,armSel=null;
+let armK='n',armP='w',armW=null,armSel=null;
 const armLab=(t,lv)=>lv>(SECT.load().lv.arm|0)?t+' Lv'+lv:t;
 function armPick(items,cur,set){const r=el_('div','armPick');for(const [k,t,off] of items){const b=btn_('svBtn'+(cur===k?' red':''),t,()=>{set(k);SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(cur===k));b.disabled=!!off;b.dataset.k=k;r.append(b);}return r;}
 function costRows(c){const B=bagOf(),r=el_('div','armCost'),row=(n,need,have)=>{const e=el_('div','armNeed'+(have<need?' short':''));e.append(el_('b',null,n+' '+fmt(need)),el_('small',null,'보유 '+fmt(have)));r.append(e);};
   if(c.ore)row('철광석',c.ore,B.mat.ore);if(c.hy)row('현철',c.hy,B.mat.hy);row('은자',c.silver,ACC.gold);return r;}
 const armThing=(p,w)=>p==='w'?EQ_WN[w]:EQ_PN[p];
 function armMake(host,k){const cols=el_('div','armCols'),P_=el_('div'),R=el_('div');cols.append(P_,R);host.append(cols);const L=SECT.load().lv.arm|0,A=armData(),K=ARM_KIND[k];if(L<ARM_PART[armP])armP='w';if(!armW){const q=fighter().q;armW=q&&q.eq&&eqWeapon(q.eq)==='dagger'?'dagger':'sword';}
+  P_.append(el_('div','sh','제작 종류'),armPick(Object.keys(ARM_KIND).map(x=>[x,ARM_KIND[x].n+(x==='s'&&!SPEC_ENABLED?' 잠김':''),x==='s'&&!SPEC_ENABLED]),k,v=>armK=v));
   P_.append(el_('div','sh','부위'),armPick(Object.keys(ARM_PART).map(p=>[p,armLab(EQ_PN[p],ARM_PART[p]),L<ARM_PART[p]]),armP,v=>armP=v));
   if(armP==='w')P_.append(el_('div','sh','종류'),armPick(Object.keys(EQ_WN).map(k=>[k,EQ_WN[k]]),armW,v=>armW=v));
   const hi=Math.round(armHi()*100),val=g=>(armP==='a'?'방어력 +':armP==='w'?'공격력 +':'옵션 +')+(eqRange(armP,g)||EQ_BASE[armP][g])+(armP==='c'?'%':''),res=el_('div','armRes armOdds');
   for(const [g,p] of [[K.lo,100-hi],[K.hi,hi]])res.append(el_('b',null,EQ_GN[g]+' '+eqThing(armP,g,armW).replace(EQ_GN[g]+' ','')+' '+p+'% · '+val(g)));
   res.append(el_('small',null,durTxt(armSec(k))+(armP==='w'?' · 주초식 무기와 다르면 효과 절반':armP==='c'?' · 피해·경공 재사용·이동 속도·기세 충전 중 하나':'')));
   if(k==='s')res.append(el_('small','armPity','신병 확정까지 '+(ARM_PITY-(A.miss|0))+'회'));
-  const why=armBlock(armP,k),go=btn_('svBtn red armGo',why||K.n,()=>{if(!armStart(armP,k,armW)){devToast('','만들 수 없습니다');return;}SND.sfx('sfx_click');devToast('','제작 시작');sectRender();});go.disabled=!!why;
+  const why=armBlock(armP,k),go=btn_('svBtn red armGo',why||'제작 시작',()=>{if(!armStart(armP,k,armW)){devToast('','만들 수 없습니다');return;}SND.sfx('sfx_click');devToast('','제작 시작');sectRender();});go.disabled=!!why;
   P_.append(el_('div','sh','결과 (등급과 수치는 무작위)'),res);R.append(costRows(K.cost),go);
   const n=armSlots();for(let i=0;i<3;i++){const j=A.jobs[i],r=el_('div','srow armJob'),b=el_('b',null,'제작 칸 '+(i+1)+' ');if(i>=n&&!j){b.append(el_('small',null,'🔒 Lv'+TIER_START[i+1]));r.classList.add('lock');}
     else if(!j)b.append(el_('small',null,'비어 있음'));
@@ -70,7 +71,7 @@ function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강�
   Z.append(g);}
 function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK_TXT.arm));if(!lv)return;
   P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
-  if(buildingView.arm==='enh'&&ENH_ENABLED)armEnh(P_);else armMake(P_,buildingView.arm==='spec'?'s':'n');
+  if(buildingView.arm==='enh'&&ENH_ENABLED)armEnh(P_);else armMake(P_,SPEC_ENABLED?armK:'n');
   P_.append(el_('p','sd','제련기재 당주는 제작 시간 −25%, 신공귀장 당주는 높은 등급 확률 +10%p입니다 (철방 Lv10부터). 당주의 근력은 강화 실패를 줄입니다.'));}
 /* 행낭 설명 창 › [강화(철방으로)] */
 function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

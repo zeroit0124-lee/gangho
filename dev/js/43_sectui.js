@@ -241,7 +241,7 @@ function dangLine(k){const q=dangQ(k),r=el_('div','dangLine');
 const BUILD_VIEWS={
   train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','모집'],['cap','정원']],
   lib:[['study','연구'],['upgrade','강화']],
-  elix:[['heal','치료'],['make','제약'],['brew','영단']],arm:[['make','일반제작'],['spec','특수제작'],['enh','강화']],
+  elix:[['heal','치료'],['make','제약'],['brew','영단']],arm:[['make','제작'],['enh','강화']],
   quest:[['quest','임무']],
   elder:[['transfer','전수'],['wash','벌모세수']]
 };
@@ -266,7 +266,6 @@ function buildingTabs(body,k){
     });
     b.dataset.view=id;b.setAttribute('aria-pressed',String(current===id));
     if(id==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 잠김';}
-    if(id==='spec'&&!SPEC_ENABLED){b.disabled=true;b.textContent='특수제작 잠김';}
     tabs.append(b);
   }
   body.append(tabs);
