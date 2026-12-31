@@ -129,3 +129,4 @@
 | ![첫 초식](docs/v2-ui/primary.png) | ![무공별 선택](docs/v2-ui/choose.png) |
 
 아이콘은 dev/assets/forms-1.webp부터 forms-3.webp까지 한 장에 3열 6행이다. formSheets의 순서를 기준으로 불러온다.
+2026-12-31 변경: 찌르기 1초식 3종과 태산압정은 삼각형 판정, 무극유영(소요검 3초식)은 3초 발동 후 5초 휴식.

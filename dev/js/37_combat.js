@@ -26,13 +26,17 @@ function mainHitHook(B){if(B.w!=='sword')return;
   flySwords(Math.atan2(P.dy,P.dx));
   if(P.dbl&&!hookLock&&B.def.basic==='thrust'){hookLock=1;thrustMain(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:P.ld.iycS.inLv}));hookLock=0;}
 }
-/* 찌르기 1초식(유성검법·매화검법·뇌전일섬). 유성검법만 앞으로 파고든다 */
-function thrustMain(S){let landed=false;const L=140*RS*S.m.area,HW=40*RS/2,dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx),hit=mainHit();P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});
+/* 찌르기 1초식(유성검법·매화검법·뇌전일섬). 모양과 횟수는 34_csdef THRUST. 여러 번 찔러도 무기 3타는 공격 한 번에 한 번만 센다. 유성검법만 앞으로 파고든다 */
+const triHit=(e,dx,dy,L,HW)=>{const x=e.x-P.x,y=e.y-P.y,t=Math.max(0,Math.min(L,x*dx+y*dy));return Math.hypot(x-dx*t,y-dy*t)<=HW*(1-.8*t/L)+e.r*.8;};
+function thrustOne(S,key,a,hit,shot){const T=THRUST[key],L=T.len*RS*S.m.area,HW=T.w*RS*Math.sqrt(S.m.area),dx=Math.cos(a),dy=Math.sin(a);let landed=false;
   query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);
-  for(const e of tmp.slice()){if(e.dead)continue;const ex=e.x-P.x,ey=e.y-P.y,t=Math.max(0,Math.min(L,ex*dx+ey*dy));if(Math.hypot(ex-dx*t,ey-dy*t)>HW+e.r*0.8)continue;landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
-  if(landed&&!hookLock)weaponHit();
-  skillBurst('yus',P.x,P.y-6,L,.29,a,{from:0,width:HW,family:P.ld.baseS.id});
-  if(P.ld.baseS.id==='yus'){P.x+=dx*32*RS;P.y+=dy*32*RS;pushObs(P,P.r);clampArena(P);}if(Math.abs(dx)>0.2)P.face=dx<0?-1:1;mainHitHook(S);}
+  for(const e of tmp.slice())if(!e.dead&&triHit(e,dx,dy,L,HW)){landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
+  skillBurst('thrust',P.x,P.y-6,L,.34,a,{tri:HW,family:setOf(key)});
+  if(landed&&shot&&!shot.done){shot.done=true;if(!shot.hook)weaponHit();}}
+function thrustTick(dt){const q=P.thr;if(!q)return;let j=0;for(const o of q){o.t-=dt;if(o.t<=0){thrustOne(o.S,o.key,o.a,o.hit,o.shot);SND.sfx('sfx_sword_slash',{vol:.5,rate:1.45});}else q[j++]=o;}q.length=j;}
+function thrustMain(S){const key=P.ld.baseS.id,T=THRUST[key],dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx),hit=mainHit(),shot={hook:hookLock};P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});
+  for(const [t,da,m] of T.hits)if(t)(P.thr||(P.thr=[])).push({t,S,key,a:a+da,hit:hit*m,shot});else thrustOne(S,key,a+da,hit*m,shot);
+  if(key==='yus'){P.x+=dx*32*RS;P.y+=dy*32*RS;pushObs(P,P.r);clampArena(P);}if(Math.abs(dx)>0.2)P.face=dx<0?-1:1;mainHitHook(S);}
 
 /* ---------- 보조 초식(재사용 대기) ---------- */
 const aimAng=()=>{const t=nearest(RNG_D);return t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.dy,P.dx);};
@@ -95,10 +99,11 @@ function artBolt(S,a,form,hit,key){
 }
 for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
   const d=S.def,hit=d.dmg*atkMul(),r=95*RS*S.m.area;
-  if(id==='sx'||id==='tsap'){
+  if(id==='tsap'){thrustOne(S,id,Math.atan2(P.dy,P.dx),hit);SND.sfx('sfx_sword_slash',{vol:.45,rate:1.35});return;}
+  if(id==='sx'){
     // Both collision and trail use this same oriented capsule.
     const a=Math.atan2(P.dy,P.dx),dx=Math.cos(a),dy=Math.sin(a),scale=S.m.area;
-    const from=id==='sx'?-74*scale:0,to=(id==='sx'?158:119)*scale,width=(id==='sx'?19:12)*scale;
+    const from=-74*scale,to=158*scale,width=19*scale;
     query(P.x,P.y,to+width,tmp);
     for(const e of tmp.slice()){
       const x=e.x-P.x,y=e.y-P.y,t=Math.max(from,Math.min(to,x*dx+y*dy));
@@ -106,7 +111,7 @@ for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
         damage(e,hit,dx,dy,0,false,true,false,S);
     }
     skillBurst(id,P.x,P.y,to,.32,a,{from,width});
-    SND.sfx('sfx_sword_slash',{vol:.45,rate:id==='sx'?1.1:1.35});
+    SND.sfx('sfx_sword_slash',{vol:.45,rate:1.1});
   }else if(d.mot==='quake'){
     query(P.x,P.y,r,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=r+e.r)

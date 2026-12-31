@@ -159,14 +159,35 @@ function drawBlade(f,k,t){
     ctx.fillStyle=artColor(family);ctx.fillRect(x,y,size,size);
   }
 }
+/* 찌르기 검광: 손 쪽이 넓고 끝이 뾰족한 삼각형. 판정(37_combat triHit)과 같은 길이·폭으로 그린다 */
+function fxTri(x0,x1,w,notch,color){ctx.beginPath();ctx.moveTo(x0,-w);ctx.lineTo(x1,0);ctx.lineTo(x0,w);ctx.lineTo(x0+(x1-x0)*notch,0);ctx.closePath();if(color){ctx.fillStyle=color;ctx.fill();}}
+function drawThrust(f,k,t){const L=f.r1,W=f.shape.tri,fam=f.shape.family,c=artColor(fam),grow=1-(1-Math.min(1,t/.32))**3,tail=Math.max(0,(t-.42)/.58),x0=15+(L*.8-15)*tail**1.5,x1=L*(.3+.7*grow),w=W*(1.25-.35*tail)*(.55+.45*grow);
+  ctx.globalAlpha=Math.min(1,k*2.2);
+  // 바깥 기운: 겹친 큰 삼각형
+  ctx.save();ctx.globalCompositeOperation='lighter';fxTri(x0-8,x1+14,w*1.55,.3,c+'30');fxTri(x0-4,x1+7,w*1.25,.26,c+'4a');ctx.restore();
+  // 옆 칼바람 두 장
+  for(const s of [-1,1]){ctx.save();ctx.translate(x0,s*w*.62);ctx.rotate(s*.07);fxTri(-10,(x1-x0)*.72,w*.3,.35,'#16223c');fxTri(-8,(x1-x0)*.69,w*.2,.35,c);ctx.restore();}
+  // 몸통: 어두운 테 → 계열색 → 밝은 속 → 흰 심
+  fxTri(x0-3,x1+4,w+2.5,.2,'#131d36');fxTri(x0,x1,w,.22,c);
+  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,c);g.addColorStop(.55,'#eef8ff');g.addColorStop(1,'#ffffff');
+  fxTri(x0+(x1-x0)*.08,x1-2,w*.66,.2,g);fxTri(x0+(x1-x0)*.26,x1-1,w*.3,.12,'#ffffff');
+  // 앞으로 밀려 나가는 삼각 물결
+  for(let i=0;i<3;i++){const u=(t*2.1+i/3)%1,x=x0+(x1-x0)*(.12+.72*u),h=w*(1-.8*(x/L))*1.18;ctx.beginPath();ctx.moveTo(x-9,-h);ctx.lineTo(x+7,0);ctx.lineTo(x-9,h);ctx.globalAlpha=Math.min(1,k*2)*(1-u)*.9;fxStroke('#ffffff',1.8);}
+  ctx.globalAlpha=Math.min(1,k*2.2);
+  // 흩어지는 삼각 파편
+  for(let i=0;i<9;i++){const s=i%2?1:-1,u=((i*.37)%1),x=x0+(x1-x0)*(.2+.75*u)+t*26,y=s*(w*(1-.7*u)+6+t*(16+i%3*9)),z=(5+i%3*2)*k;ctx.save();ctx.translate(x,y);ctx.rotate(s*.35);fxTri(-z,z*1.7,z*.6,.3,i%3?c:'#ffffff');ctx.restore();}
+  // 계열 장식
+  if(fam==='mh')for(let i=0;i<7;i++)fxPetal(x1*(.25+i*.12),Math.sin(i*2.4+t*5)*(w*.7+16*t),i+t*6,(10-i*.6)*Math.min(1,k*2),i%2?'#ff84ad':'#ffe4ad');
+  else if(fam==='nj')for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(x0,s*w);for(let i=1;i<=7;i++){const u=i/7;ctx.lineTo(x0+(x1-x0)*u,s*(w*(1-u)+(i<7?(i%2?8:-3):0)));}fxStroke('#5746b8',4);fxStroke('#f3ecff',1.6);}
+  else if(fam==='yus')for(let i=0;i<6;i++){const x=x0+(x1-x0)*(.1+i*.15),y=(i%2?1:-1)*(w*.8+t*18);fxKite(x,y,5*k,1.3,'#fffbd5');fxKite(x,y,1.3,5*k,'#fffbd5');}
+  else for(let i=0;i<4;i++)fxKite(x1*(.4+i*.16),(i%2?1:-1)*w*.5,8*k,2,'#ffbe48');
+  // 끝 섬광
+  const z=Math.sin(Math.min(1,t/.55)*Math.PI);if(z>0){fxKite(x1,0,24*z,3.2,'#ffffff');fxKite(x1,0,3.2,19*z,'#ffffff');fxKite(x1,0,11*z,7*z,c);fxKite(x1,0,6*z,4*z,'#ffffff');}}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
-  ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
+  ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
   const base=setOf(f.fx);
-  if(f.fx==='yus'){
-    const d=r*(1-k**5);
-    ctx.translate(d,0);meteor(d,f.shape.width*(.42+.39*k),t,f.shape.family&&f.shape.family!=='yus'?artColor(f.shape.family):null);
-    if(f.shape.family==='mh')for(let i=0;i<8;i++)fxPetal(-d*(.08+i*.11),Math.sin(i*2.4+t*5)*(8+16*t),i+t*6,(11-i*.6)*Math.min(1,k*2),i%2?'#ff84ad':'#ffe4ad');
+  if(f.fx==='thrust'){drawThrust(f,k,t);
   }else if(f.fx==='yus3'){
     const reach=r*(1-k**4);
     paintTrail('h_burst','yus',t,-reach,-reach*.85,2*reach,1.55*reach);

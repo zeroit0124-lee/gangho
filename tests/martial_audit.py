@@ -145,6 +145,21 @@ window.audit=async()=>{
   for(const [cs,want] of [[['ygs','ygs2','ygs3',null,null],'sj,ygs,,,'],[['sj','ygs3','iyc',null,null],'sj,ygs,iyc,,'],[['ygs','iyc','sx',null,null],'sj,iyc,sx,ygs,']]){
    q.eq.cs=cs;q.pf={ygs:1,ygs3:7};delete D.own.ygs;D.own.ygs2=1;discMigrate(D);if(q.eq.cs.join()!==want||q.pf.ygs!==7||!D.own.ygs)throw Error('common flying sword '+q.eq.cs);}
   D.list.pop();}
+ // 찌르기: 베기보다 길고, 끝이 뾰족한 삼각형 판정이며, 여러 번 찔러도 무기 3타는 한 번만 센다
+ {const setup=k=>{P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.tal2=[];q.tal=null;q.lv=10;q.eq=newEq('sword');q.eq.cs=[k,null,null,null,null];ldBuild({k:'head',q});Object.assign(P,{dx:1,dy:0,inv:99,cd:99});COMBAT_CFG.crit=0;P.formCrit=0;G.enemies=[];G.rings=[];G.spawnLeft=0;};
+  const crit0=COMBAT_CFG.crit,put=(x,y)=>{const e=spawnEnemy('wolf');Object.assign(e,{x:P.x+x,y:P.y+y,r:4,hp:1e7});return e;},lost=e=>1e7-e.hp;
+  setup('sj');const slash=P.range;
+  for(const [k,n,sum] of [['yus',1,1],['nj',2,1.1],['mh',3,.45]]){setup(k);const L=THRUST[k].len*RS*P.ld.baseS.m.area,x0=P.x;if(L<=slash*1.25)throw Error('thrust reach '+k+' '+L+' '+slash);
+   const far=put(L*.9,0);far.r=16;const side=put(L*.85,20),back=put(-40,0);buildGrid();thrustMain(P.ld.baseS);const first=P.x;P.x=x0;thrustTick(.2);P.x=first;
+   const probe=put(-300,0);damage(probe,mainHit(),-1,0,0,false,true,false,P.ld.baseS);const one=lost(probe);if(Math.abs(lost(far)/one-sum)>.02)throw Error('thrust damage '+k+' '+lost(far)/one);
+   if(lost(back)||(k==='yus'&&lost(side)))throw Error('thrust shape '+k);if(P.ld.artHits!==1||P.thr?.length)throw Error('thrust count '+k+P.ld.artHits);
+   if(G.rings.filter(f=>f.fx==='thrust').length!==n)throw Error('thrust effect '+k);if((P.x!==x0)!==(k==='yus'))throw Error('lunge '+k);}
+  COMBAT_CFG.crit=crit0;}
+ // 소요검 3초식: 적이 있을 때만 켜져 3초 돌고 5초 쉰다
+ {P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=30;q.eq=newEq('sword');q.eq.cs=['syg','syg2','syg3',null,null];for(const i of q.eq.cs)if(i)DISC.load().own[i]=1;ldBuild({k:'head',q});P.ld.cs[2].lv=1;ldRecalc();P.cd=99;const S=P.ld.cs[2];P.ld.cs[1].lv=0;
+  let n=0;const f=CSF.syg3;CSF.syg3=s=>{n++;f(s);};G.enemies=[];buildGrid();const run=t=>{n=0;for(let i=0;i<Math.round(t*60);i++){P.cd=99;csUpdate(1/60);}return n;};
+  if(run(2))throw Error('pulse without enemy');const e=spawnEnemy('wolf');Object.assign(e,{x:P.x+30,y:P.y,hp:1e9});buildGrid();const on=run(3.05),off=run(PULSE.syg3.cd*S.m.cd*cdMul()-.2),again=run(.5);CSF.syg3=f;
+  if(on!==12&&on!==13||off||!again)throw Error('pulse '+[on,off,again]);}
  // 어검술은 공통 초식이라 검·암기 기본 공격 모두에서 비검이 나간다
  for(const w of ['sj','yus','bd']){P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');q.lv=50;q.eq=newEq(CS_DEF[w].w);q.eq.cs=[w,'ygs',null,null,null];DISC.load().own.ygs=1;ldBuild({k:'head',q});P.ld.cs[1].lv=2;ldRecalc();
   Object.assign(P,{dx:1,dy:0,inv:99,cd:0});G.enemies=[];G.proj=[];G.spawnLeft=0;buildGrid();csUpdate(.01);if(G.proj.filter(p=>p.fs).length!==P.fly||P.fly<2)throw Error('flying sword '+w);}
@@ -183,7 +198,7 @@ window.audit=async()=>{
    const slot=mkSlot('cs',1,id,0);slot.m=csMods(slot.def,1,false);
    CSF[id](slot);
    const hit=targets.map(e=>Number(e.hp<1e6)).join('');
-   if(hit!==(id==='sx'?'1110':'0100'))throw Error(id+' geometry '+hit);
+   if(hit!==(id==='sx'?'1110':'0110'))throw Error(id+' geometry '+hit);
  }
  const old=structuredClone(DISC.load()),member=old.list[0]||rcNew(old,'su');
  old.list=[member];member.eq=newEq('sword');member.eq.cs=['sj','iyc2','iyc3',null,null];
