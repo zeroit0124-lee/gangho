@@ -7,7 +7,7 @@ async function raidBoard(){RNET.b=await netRpc('raid_board',{p_name:raidWho()});
 /* 보내지 못한 결과를 다시 보낸다(10분이 지나면 서버가 닫는다) */
 async function raidPend(){const d=raidData();if(!d.pend)return;await netCall('raid_end',{p_id:d.pend.id,p_score:d.pend.score});delete d.pend;SECT.save();}
 async function raidClaim(){const j=await netCall('raid_claim');if(j.status!=='ok'||!j.prizes?.length)return;
-  for(const p of j.prizes){if(!(p.rank>=1)||!Object.hasOwn(RAID_B,p.beast))continue;const [,gold,jung]=raidPrize(p.rank),r={gold,jung};if(p.rank===1)r.titles=[RAID.title];mailSend({src:'raid',title:'신수레이드 주간 보상 · '+RAID_B[p.beast].n+' '+p.rank+'위',r});}
+  for(const p of j.prizes){if(!(p.rank>=1)||!Object.hasOwn(RAID_B,p.beast))continue;const [,gold,jung]=raidPrize(p.rank),r={gold,jung,craid:coinWeek('raid',p.rank)};if(p.rank===1)r.titles=[RAID.title];mailSend({src:'raid',title:'신수레이드 주간 보상 · '+RAID_B[p.beast].n+' '+p.rank+'위',r});}
   SECT.save();lobbyInfo();devToast('','신수레이드 주간 보상이 우편으로 도착했습니다');}
 async function raidSync(){if(!duelNetOn()||RNET.st==='load')return;RNET.st='load';
   try{await raidPend();await raidBoard();if(raidData().net)await raidClaim();RNET.st='ok';}catch(e){console.warn('raid server',e);RNET.st='err';}
@@ -32,7 +32,7 @@ function raidRanks(){SND.sfx('sfx_click');const H=duelHost();H.querySelectorAll(
   head.append(el_('b',null,'신수레이드 순위 · '+D.n),btn_('svBtn','닫기',close));box.append(head);
   const end=Date.parse(msDates().wk+'T00:00:00+09:00')+7*DAY_MS;
   box.append(el_('p','sd',(me?'지금 '+me+'위':'아직 기록 없음')+' · 그 주 최고 피해량으로 겨룹니다 · 정산까지 '+durTxt(Math.max(60,Math.ceil((end-SNOW())/60000)*60))));
-  const w=el_('div','duelPrize');let a=1;for(const [r,g,j] of RAID.week){w.append(el_('span',me>=a&&me<=r?'on':'',r===Infinity?a+'위부터 (주 '+RAID.weekMin+'번)':a===r?r+'위':a+'~'+r+'위'),el_('b',null,'은자 '+fmt(g)+' · 정수 '+j+(r===1?' · 칭호':'')));a=r+1;}w.classList.add('raidPrize');box.append(w);
+  const w=el_('div','duelPrize');let a=1;for(const [r,g,j] of RAID.week){w.append(el_('span',me>=a&&me<=r?'on':'',r===Infinity?a+'위부터 (주 '+RAID.weekMin+'번)':a===r?r+'위':a+'~'+r+'위'),el_('b',null,'은자 '+fmt(g)+' · 정수 '+j+' · 코인 '+coinWeek('raid',r)+(r===1?' · 칭호':'')));a=r+1;}w.classList.add('raidPrize');box.append(w);
   const list=el_('ol','duelRanks raidRanks');let prev=0;
   for(const x of B.rows||[]){if(x.rank!==prev+1)list.append(el_('li','sep','⋯'));prev=x.rank;const mine=!!x.user&&x.user===raidWho(),li=el_('li',mine?'me':x.user?'user':'');
     li.append(el_('span','rk',(x.rank|0)+'위'),el_('b',null,x.user?netCut(x.name,12):duelBotName(x.bot|0)),el_('small',null,(mine?'나':'Lv'+(x.user?x.lv|0:duelBotLv(x.bot|0)))+' · '+fmt(x.score|0)));

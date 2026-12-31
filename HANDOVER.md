@@ -178,3 +178,4 @@ U06 금분세수는 35_mig heroRetire(저장 pos.out[자리]). 은퇴한 자리�
 U16 레이드 순위는 51_raidnet. 서버가 준 씨앗·배치로 raidPlay(rnd,s)를 계산하고 raid_end로 보낸다. 서버가 안 되거나 신수를 바꾼 테스트 상태면 순위 없이 진행한다.
 U17 로비 배치는 41_lobby lobbyBuild와 index.html 끝의 「로비 재정리」 CSS. 세로 왼쪽 줄은 .pzRail(임무·행낭·명인록). 이름표(lzWho·pzWho)는 숨겨 두고 초상 아래 이름으로 대신한다.
 U17 임무 보상은 48_quest msClaim에서만 준다(M.rdy = 이뤘지만 안 받은 스토리). 일일·주간의 안 받은 보상은 msLeft가 우편으로 보낸다. 공지는 52_notice NOTICE 맨 위에 새 id로 더한다. 로비 행낭은 45_bag bagRender(#bagM). ChatGPT 그림을 나눠 저장할 때는 화면 px과 zoom 좌표의 비율(1920/1568)을 확인한다.
+U16 상점은 53_shop SHOP 표 한 곳(구매 기록 S.shop.b, 코인 S.coin). U17 명인록은 54_rank이고 테스트 서버에서만 옛 20_net 화면을 대신한다. 운영에 올릴 때는 계정 확인을 바꾼 SQL이 따로 필요하다. 다음은 천마레이드(신승·검황·천마·혈마·독마, 무공 5개씩, 직접 조종, 비무대).

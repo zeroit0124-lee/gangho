@@ -10,7 +10,9 @@ def check(browser,url,size):
         H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Content-Type':'application/json'};r=route.request
         if S['off']:return route.abort()
         if r.method=='OPTIONS':return route.fulfill(status=200,headers=H)
-        fn=r.url.split('/rpc/')[1];a=json.loads(r.post_data);calls.append((fn,a));j=dict(status='ok')
+        fn=r.url.split('/rpc/')[1];a=json.loads(r.post_data)
+        if not fn.startswith('dev_raid_'):return route.fulfill(status=200,headers=H,body='{"status":"ok"}')   # 명인록 등 다른 함수
+        calls.append((fn,a));j=dict(status='ok')
         if fn=='dev_raid_start':S['at']=a['p_at'];j.update(id='00000000-0000-0000-0000-000000000001',seed=77,beast=S['beast'],wk='2026-12-28',at=a['p_at'])
         if fn=='dev_raid_end':
             if S['end_fail']:return route.abort()

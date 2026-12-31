@@ -22,6 +22,7 @@ def check(browser,url,size):
         H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Content-Type':'application/json'};r=route.request
         if S['off']:return route.abort()
         if r.method=='OPTIONS':return route.fulfill(status=200,headers=H)
+        if 'dev_duel_' not in r.url:return route.fulfill(status=200,headers=H,body='{"status":"ok"}')   # 명인록 등 다른 함수
         fn=r.url.split('dev_duel_')[1];a=json.loads(r.post_data);calls.append((fn,a));j=dict(status='ok')
         assert r.headers['apikey'].startswith('sb_publishable_')
         if fn=='put':

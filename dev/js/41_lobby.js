@@ -8,12 +8,12 @@ const huntId=()=>{const v=store.get('gh-hunt');return HUNT.includes(v)?v:'plain'
 const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],['Duel','대련',()=>LBIC.arena],['Shop','상점',()=>PV2.m_shop],['Union','연맹',()=>PV2.m_union]];
 const lbSoon=what=>devToast('',what+' · 준비 중 · 다음 단계에 열립니다');
 function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}sectOpen();}
-  else if(k==='Mw'){mwSel=null;mwOpen('st');}else if(k==='Duel')duelOpen();else lbSoon(k==='Shop'?'상점':'연맹');}
+  else if(k==='Mw'){mwSel=null;mwOpen('st');}else if(k==='Duel')duelOpen();else if(k==='Shop')shopOpen();else lbSoon('연맹');}
 function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
   else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
 function lbMake(pre,k){
   if(k==='menu'){return LBMENU.map(([id,n,src])=>{const b=btn_('lbMenu',null,()=>lbMenuGo(id));b.id=pre+'m'+id;b.setAttribute('aria-label',n);const im=el_('img');im.src=src();im.alt='';b.append(im);
-    if(id==='Shop'||id==='Union')b.append(el_('i','chip','준비 중'));if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
+    if(id==='Union')b.append(el_('i','chip','준비 중'));if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
   if(k==='pick'){const box=el_('div','lbPick');box.id=pre==='l'?'pick3':'pzPick3';for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const b=btn_('lbSlot'+(pk==='head'?' mid':''),null,()=>lbPick(pk));b.dataset.pk=pk;b.setAttribute('aria-label',n);
       const im=el_('img','fr');im.src=UIA[pk==='hwasan'?'rf_blue':pk==='dang'?'rf_purple':'rf_gold'];im.alt='';const cv=el_('canvas');cv.width=96;cv.height=96;b.append(cv,im,el_('b',null,pk==='head'?'장문인':pk==='hwasan'?'무당':'당문'));box.append(b);}return box;}
   if(k==='hunt'){const b=btn_('lbHunt',null,huntOpen);b.id=pre+'zHunt';return b;}
