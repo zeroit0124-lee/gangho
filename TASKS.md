@@ -157,4 +157,4 @@ U06 Claude 완료. 테스트 서버 반영.
 U02/U07 Claude d6b8bad 2026-12-31 폐관 내공 2배 dev/js/47_cave.js, dev/index.html, tests/merge.py 및 문서. 열린 PR 없음.
 U02/U07 Claude 완료. 테스트 서버 반영.
 U04 Claude 0a4fd44 2026-12-31 횡소천군 검광 위치 dev/js/37_fx.js, 13_render.js, dev/index.html 및 문서. 열린 PR 없음.
-U04 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
+U04 Claude 완료. 테스트 서버 반영.
