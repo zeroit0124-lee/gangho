@@ -31,7 +31,7 @@ function cdMul(){return (G.buffs.aspd>0?1/1.4:1)*(P.cdK||1);}
 function fireDang(extra=false){
   const volley=!extra?{hit:false}:null;
   P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(RNG_D);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;
-  for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,volley,pierce:P.pierce,bounce:P.bounce,hits:[],src:extra?P.ld.iycS:P.ld.baseS});}
+  for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,volley,pierce:P.pierce,bounce:P.bounce,hits:[],dmg:mainHit(),src:extra?P.ld.iycS:P.ld.baseS});}
   if(Math.abs(Math.cos(base))>0.2)P.face=Math.cos(base)<0?-1:1;sfx({k:'d_fan',follow:1,ox:Math.cos(base)*16,oy:Math.sin(base)*16-6,ang:base,sc:0.32+0.03*Math.min(n,6),dur:0.22,fl:Math.cos(base)<0});}
 function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   if(!ex&&P.dbl)P.pend=.15;
@@ -40,8 +40,8 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   const ang=Math.atan2(P.dy,P.dx),Rr=P.range;
   query(P.x,P.y,Rr,tmp);const cand=[];
   for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>Rr+e.r)continue;
-    {let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI/4+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
-  cand.sort((a,b)=>a[0]-b[0]);const lim=P.targets;const dmg=45*atkMul()*P.mdmg;
+    {let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>SLASH.half+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
+  cand.sort((a,b)=>a[0]-b[0]);const lim=P.targets;const dmg=mainHit();
   for(let i=0;i<Math.min(lim,cand.length);i++){const e=cand[i][1];damage(e,dmg,e.x-P.x,e.y-P.y,540,false,true,false,(ex&&P.ld.iycS)||P.ld.baseS);}
   const landed=!ex&&lim>0&&cand.length>0;
   if(landed)weaponHit();

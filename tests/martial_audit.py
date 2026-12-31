@@ -50,21 +50,22 @@ window.audit=async()=>{
    const enemy=spawnEnemy('wolf');
    Object.assign(enemy,{hp:1e7,r:18});
    Object.assign(P,{cd:independent?99:0,atkT:0,dx:1,dy:0,inv:99});
-   const second=['gt','yb'].includes(id)?spawnEnemy('wolf'):null;
+   const second=['gt','yb2'].includes(id)?spawnEnemy('wolf'):null;
    if(second)Object.assign(second,{hp:1e7,r:18});
    if(d.role==='ult'){L.ultLock=0;G.ult=100;ultimate();}
    hits=[];
    let motion=false,poison=false;
    for(let j=0;j<620;j++){
      enemy.x=P.x+50;enemy.y=P.y;
-     if(second){second.x=P.x+105;second.y=P.y+(id==='yb'?60:0);}
+     if(second){second.x=P.x+105;second.y=P.y+(id==='yb2'?60:0);}
      update(1/60,1/60);
      if([0,5,12,30,100,240,420].includes(j))render();
      motion ||= P.atkT>0;
      poison ||= enemy.pT>0;
    }
    const ok=second?second.hp<1e7:id==='md'?poison&&hits.includes('dot'):hits.includes(d.role==='ult'?'ultw':id);
-   if(!ok||independent&&motion||d.role==='main'&&(id!=='syg')!==motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
+   if(id==='yb2'&&enemy.hp>=1e7)throw Error('bounce source');
+   if(!ok||independent&&motion||d.role==='main'&&!motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
    results[id]=[...new Set(hits)].join(',')+' '+(motion?'atk':'-')+(poison?' poison':'');
  }
  for(const ids of [['sj'],['bd']]){
@@ -121,10 +122,9 @@ window.audit=async()=>{
    const enemy=spawnEnemy('wolf');
    for(let n=1;n<=3;n++){
      Object.assign(enemy,{hp:1e7,x:P.x+42,y:P.y,r:15});buildGrid();
-     if(B.id==='sj')swingHwasan();
-     else if(B.id==='syg')sygHit(B);
-     else if(B.id==='bd'||B.id==='yb')fireDang();
-     else MAINF[B.id](B);
+     if(B.def.basic==='slash')swingHwasan();
+     else if(B.def.basic==='throw')fireDang();
+     else thrustMain(B);
      if(!sword)for(let j=0;j<5;j++)update(1/60,1/60);
      if(L.artHits!==n%3)throw Error('count '+key+' '+n);
      const fx=G.rings.some(f=>f.fx===(sword?'weaponSword':'weaponDarts'));
@@ -132,6 +132,21 @@ window.audit=async()=>{
    }
    render();results[label+'Triple']='PASS';
  }
+ // 1초식은 모두 기본 공격이고 특수 효과는 2·3초식에만 있다
+ for(const [base,[,one,two,three]] of Object.entries(SETS)){
+   const d=CS_DEF[one],k=[1,1.15,1.3][d.gr];
+   if(!d.basic||d.role!=='main'||d.pf||d.impl!=='base'||CSF[one])throw Error('plain first '+one);
+   if(Math.abs(d.dmg/BASIC_DMG[d.basic]-k)>.005)throw Error('grade damage '+one);
+   if([two,three].some(id=>CS_DEF[id].basic||CS_DEF[id].role==='main'))throw Error('second forms '+base);
+ }
+ if(Object.keys(MOVED).length!==12||Object.entries(MOVED).some(([id,[from]])=>setOf(id)!==from))throw Error('moved effects');
+ {const D=DISC.load(),q=rcNew(D,'su');q.lv=50;q.eq=newEq('sword');q.eq.cs=['sj','mh','iyc','tjh','tjh3'];D.list.push(q);discMigrate(D);
+  if(q.eq.cs.join()!=='sj,,iyc,,tjh3')throw Error('first form in support slot '+q.eq.cs);D.list.pop();}
+ // 베기 반경 안 120도는 맞고 뒤와 밖은 안 맞는다. 원형 베기 반경도 같다
+ {P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.tal2=[];q.lv=1;q.eq=newEq('sword');ldBuild({k:'head',q});
+  Object.assign(P,{dx:1,dy:0,inv:99,cd:99,targets:9});const hit=(deg,d)=>{G.enemies=[];G.rings=[];P.ld.artHits=0;const e=spawnEnemy('wolf');Object.assign(e,{hp:1e7,r:1,x:P.x+Math.cos(deg*Math.PI/180)*d,y:P.y+Math.sin(deg*Math.PI/180)*d});buildGrid();swingHwasan();return e.hp<1e7;};
+  const r=P.range;if(!hit(0,r-2)||!hit(57,r-2)||!hit(-57,r-2)||hit(66,r-2)||hit(180,20)||hit(0,r+4))throw Error('slash area');
+  G.enemies=[];P.ld.artHits=2;weaponHit();if(Math.abs(G.rings.at(-1).r1-r)>.01)throw Error('spin radius');}
  for(const key of Object.keys(SETS)){
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
    const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;
@@ -145,7 +160,6 @@ window.audit=async()=>{
    for(let n=1;n<=3;n++){
      Object.assign(e,{hp:1e7,x:P.x+42,y:P.y,r:15});buildGrid();
      P.cd=0;
-     if(key==='syg')P.ld.baseS.tk=0;
      csUpdate(.01);
      if(P.ld.w==='dagger')for(let j=0;j<6;j++)update(1/60,1/60);
      if(P.ld.artHits!==n%3||e.hp>=1e7)throw Error('primary hit '+key+' '+n);

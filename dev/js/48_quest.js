@@ -49,7 +49,7 @@ const msVisible=p=>MS_DEF[p].filter(x=>!x.open||x.open());
 /* 스토리 */
 const anyQ=f=>DISC.load().list.some(f),maxPf=()=>DISC.load().list.reduce((n,q)=>Object.keys(q.pf||{}).reduce((m,id)=>MUG[id]?Math.max(m,pfRank(q,id)):m,n),0);
 const ownList=()=>Object.keys(MUG).filter(k=>MUG[k].g>0&&DISC.own(k));
-const mainSet=w=>Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&CS_DEF[k].role==='main'&&MUG[k]).every(k=>DISC.own(k));
+const mainSet=w=>({sword:['sj','yus','syg'],dagger:['bd','yb','tlm']})[w].every(k=>DISC.own(k));
 const step=(id,n,r,ok)=>({id,n,r,ok});
 const STORY=[
   {k:'g',n:'첫날 안내',steps:[

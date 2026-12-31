@@ -3,8 +3,8 @@ const ALL_OPEN={cs:[1,1,1,1,1],ex:1,sim:1,mv:1,ult:1};
 function slotOpen(lv){return{cs:SLOT_LV.cs.map(l=>lv>=l?1:0),ex:lv>=SLOT_LV.ex?1:0,sim:lv>=SLOT_LV.sim?1:0,mv:1,ult:lv>=SLOT_LV.ult?1:0};}
 /* 호법 고정 구성(저장 안 함) */
 function heroLoadout(s){
-  if(s==='dang')return{cs:['bd','md','gt',MG.unl('mist')?'mist':'cj'],ex:null,si:null,mv:'csb',ult:'w'};
-  return{cs:['sj','iyc','ygs',MG.unl('tjh')?'tjh':MG.unl('moon')?'moon':null],ex:null,si:null,mv:'csb',ult:'w'};}
+  if(s==='dang')return{cs:['bd','md','gt',MG.unl('mist')?'mist3':'cj'],ex:null,si:null,mv:'csb',ult:'w'};
+  return{cs:['sj','iyc','ygs3',MG.unl('tjh')?'tjh3':MG.unl('moon')?'moon3':null],ex:null,si:null,mv:'csb',ult:'w'};}
 const SD_DEF={atk:{n:'심득·공격',hz:'攻',d:'판 안 공격 +6%'},qk:{n:'심득·쾌',hz:'快',d:'공격 간격 -5%'},spd:{n:'심득·보법',hz:'步',d:'이동 속도 +5%'},mag:{n:'심득·흡기',hz:'吸',d:'구슬 끌어당김 +20%'}};
 const sdLv=k=>(P&&P.ld&&P.ld.sd[k])||0;
 function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.buffs.atk>0?0.5:0);}   // 판 안 공통 합
@@ -69,20 +69,17 @@ function ldRecalc(){const L=P.ld,b=L.base;
     m.area*=P.natureArea;
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
-    // 보조로도 쓰이는 첫 초식은 기본 무기 공격과 원래 발동 주기를 함께 유지한다.
-    if(S.i===0&&d.role!=='main'){
-      L.baseS={...S,rh:0,key:'primary-'+S.id,mot:L.w==='sword'?'slash':'throw'};
-      if(L.w==='sword')P.range=b.range*P.natureArea;
-    }
-    if(S.id==='sj'){P.range=b.range*m.area;P.swing=b.swing*m.cd;L.baseS=S;}
-    else if(S.id==='bd'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;L.baseS=S;if(m.sp)P.pierce++;}
-    else if(d.role==='main'){L.baseS=S;if(S.id==='yb')P.bounce=1+(m.cnt?1:0);if(m.sp&&d.w==='dagger')P.pierce++;}
-    else if(S.id==='ny')P.ny=S.lv+x;
+    const fx=d.fx||S.id;if(d.fx)L.byId[fx]=S;   // 옮긴 효과는 원래 효과 이름으로 찾는다
+    if(d.basic){L.baseS=S;
+      if(d.basic==='throw'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;if(m.sp)P.pierce++;}
+      else{P.range=b.range*SLASH.reach*m.area;P.swing=b.swing*m.cd;}}
+    else if(fx==='ny')P.ny=S.lv+x;
+    else if(fx==='yb')P.bounce=S.lv+x;
     else if(S.id==='iyc'){P.dbl=S.lv;S.inLv=.1*(S.lv-1);L.iycS=S;}
-    else if(S.id==='ygs'){P.fly=S.lv+x;L.ygsS=S;}
+    else if(fx==='ygs'){P.fly=S.lv+x;L.ygsS=S;}
     else if(S.id==='gt'){P.pierce+=S.lv+x;P.targets+=S.lv+x;}
     else if(S.id==='md')P.poison=S.lv+x;
-    else if(d.impl==='legacy'){P[d.pf]=S.lv;if(x)P.sx[S.id]=1;}
+    else if(d.impl==='legacy'){P[d.pf]=S.lv;if(x)P.sx[fx]=1;}
     else if(m.sp&&d.w==='dagger')sp=true;}
   if(sp)P.pierce++;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
@@ -125,8 +122,9 @@ function upText(S){const n=S.lv+1;
   if(S.k==='cs'){const d=S.def;
     if(S.id==='iyc')return '1초식 추가타 피해 +10%';
     if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
-    if(d.impl==='legacy'){if(UPSREF[S.id])return UPS[UPSREF[S.id][0]][UPSREF[S.id][1]].d();if(NUPS[S.id])return NUPS[S.id].d();}
-    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='yb'?'튕김 +1':S.id==='tlm'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
+    const fx=d.fx||S.id;if(fx==='yb'&&d.fx)return '튕김 +1';
+    if(d.impl==='legacy'){if(UPSREF[fx])return UPS[UPSREF[fx][0]][UPSREF[fx][1]].d();if(NUPS[fx])return NUPS[fx].d();}
+    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(['tn','hw','tc'].includes(S.id)?' · 효과 ×'+LVM[n-1]:'');
   if(S.k==='mv')return '재사용 ×'+MV_CDM[n-1]+(S.id==='nwb'?' · 바람 자국':S.id==='ggb'?' · 땅울림':'');
   return '효과 ×'+LVM[n-1];}
@@ -144,9 +142,8 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj'||B.def.role!=='main'&&L.w==='sword')swingHwasan();else if(B.id==='bd'||B.id==='yb'||B.def.role!=='main'){fireDang();if(P.dbl)fireDang(true);}else if(typeof MAINF!=='undefined'){MAINF[B.id](B);if(P.dbl&&B.id==='tlm')MAINF.tlm(B,true);}
-      P.cd=iv*(B.id==='tlm'?2.5:1);}
-    if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
+      if(B.def.basic==='slash')swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
+      P.cd=iv;}}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
 
 /* ---------- 판 끝 성장: 장문인·호법으로 세운 제자만 경험치·숙련 (기본 호법은 협객 경험치만) ---------- */
