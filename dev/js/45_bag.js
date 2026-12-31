@@ -3,11 +3,11 @@
 const BAG={cap:30,step:10,max:100,price:10,stack:99};
 const ITIC={hoebok:'assets/2dbddf7eab82.webp',haedok:'assets/593956233bd4.webp',gongryeok:'assets/93c35a5c1a62.webp',sansam:'assets/82f7bc0cd62c.webp',herb:'assets/d55f6fa3a495.webp',ore:'assets/95b5b6f8d7ba.webp',
   a:'assets/e9bf9b9f33f1.webp',c:'assets/eb2eee2fb35c.webp',frag:'assets/01c32431254f.webp',map:'assets/191d84f4295b.webp',danro:'assets/d6c770dfeff8.webp',
-  chiryo:'assets/f87c4b00e54a.webp',sohwan:'assets/64a2c0c9f1f6.webp',daehwan:'assets/322f05c056fb.webp',hy:'assets/e4035b7e20fd.webp'};   // 치료약·소환단·대환단·현철은 색만 바꾼 임시 그림
+  chiryo:'assets/f87c4b00e54a.webp',sohwan:'assets/64a2c0c9f1f6.webp',daehwan:'assets/322f05c056fb.webp',hy:'assets/e4035b7e20fd.webp'};   // 요상단·소환단·대환단·현철은 색만 바꾼 임시 그림
 /* 소모품. slot = 전투 칸에 넣을 수 있음. 수치는 PLAN §3-9, 극품은 ×1.5 */
-const CSM={hoebok:{n:'회복단',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
-  gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'해독단',slot:1,d:x=>'중독 시간 '+(x?75:50)+'% 감소'},
-  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'치료약',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'의약당 Lv30 중급 영약 재료'}};
+const CSM={hoebok:{n:'금창약',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
+  gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'피독단',slot:1,d:x=>'중독 시간 '+(x?75:50)+'% 감소'},
+  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'요상단',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'내공 +1년 (속성 없음) · 영단에 넣으면 영약이 나옴'}};
 const EQ_GN=['일반','정련','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 const EQ_BASE={w:[.05,.10,.18,.30],a:[.03,.06,.09,.13],c:[.03,.05,.08,.12]},EQ_STEP={w:.015,a:.005,c:.005};
@@ -20,7 +20,7 @@ const eqEffText=it=>it.p==='w'?'무기 피해 +'+bagPct(eqVal(it))+' (주초식 
 const itName=it=>it.t==='eq'?eqName(it):(it.x?'극품 ':'')+CSM[it.k].n;
 const itIcon=it=>it.t==='cs'?ITIC[it.k]:it.p==='w'?SKI[icOf(MAIN_OF[it.w||'sword'][0])]:ITIC[it.p];
 
-/* 행낭 준비. 2a 에서 우편으로 받아 S.mat 에 쌓아 둔 것은 옮긴다(약초·철광석 = 재료, hy = 회복단, cure = 치료약). 여러 번 불러도 같다 */
+/* 행낭 준비. 2a 에서 우편으로 받아 S.mat 에 쌓아 둔 것은 옮긴다(약초·철광석 = 재료, hy = 금창약, cure = 요상단). 여러 번 불러도 같다 */
 function bagInit(S){const B=S.bag||(S.bag={it:[],mat:{},map:{n:0,h:0,N:0,H:0},ld:[null,null],cap:BAG.cap,seq:0});
   B.mat.herb=B.mat.herb|0;B.mat.ore=B.mat.ore|0;B.mat.hy=B.mat.hy|0;
   const m=S.mat;if(m){B.mat.herb+=m.herb|0;B.mat.ore+=m.ore|0;
@@ -121,7 +121,7 @@ function itemPopup(it,q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfS
   if(it.t==='eq'){
     if(q)r.append(btn_('sbtn gold','장착',()=>{eqpSet(q,it.u);bagPart=null;SND.sfx('sfx_upgrade');done(eqName(it)+' 장착');}));
     const s=eqScrap(it),got=[s.ore?'철광석 '+s.ore:'',s.hy?'현철 '+s.hy:''].filter(Boolean).join(' · ')||'남는 것 없음';
-    if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(병기방으로)',()=>{close();armGo(it.u);}));
+    if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(철방으로)',()=>{close();armGo(it.u);}));
     r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);})));
     r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));})));}
   else for(const a of itemActions(it,q))r.append(btn_('sbtn gold',a.n,()=>done(a.run())));
@@ -148,6 +148,7 @@ for(const [idx,years] of [1,10,30].entries()){
       d:()=>'내공 +'+years+'년 (최대 60년)'+(tier===3?' · 첫 복용 시 자질 +1':'')};
   }
 }
+qiItems.sansam={tier:1,el:'none',years:1};   // 백년삼왕은 그냥 먹으면 하급 영약과 같다 (사용자 12/28)
 function qiUse(q,k,x=0,rnd=Math.random){
   const d=qiItems[k];
   if(!d||!q||!DISC.load().list.includes(q)||!bagCount(k,x))return '사용할 수 없습니다';

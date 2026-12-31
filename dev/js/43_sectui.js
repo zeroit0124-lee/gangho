@@ -42,7 +42,7 @@ window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdG
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
 const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
-  elix:'다친 제자를 치료하고 단약을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'대장로는 전투, 내전 장로는 생산과 제작, 외전 장로는 협행을 돕습니다. 전수와 벌모세수도 합니다.',
+  elix:'다친 제자를 치료하고 약과 영단을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'대장로는 전투, 내전 장로는 생산과 제작, 외전 장로는 협행을 돕습니다. 전수와 벌모세수도 합니다.',
 inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
 function sectOpen(){svRes=null;{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});
@@ -76,7 +76,7 @@ function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out
   if(estateReady()){const o=estateHarvest();out.gold+=o.gold;mat(o);}
   for(let i=0;i<3;i++){const b=brewClaim(i);if(b){out.elix++;if(b.to==='mail')out.mail++;}const a=armClaim(i);if(a){out.arm++;if(a.to==='mail')out.mail++;}}
   const lines=[[out.gold&&'은자 +'+fmt(out.gold),out.geum&&'금자 +'+out.geum,out.frag&&'비급 조각 +'+out.frag,prodTxt(out.mat)].filter(Boolean).join(' · '),
-    [['협행',out.quest],['호위',out.pyo],['연단',out.elix],['제작',out.arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
+    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
     out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
@@ -87,12 +87,12 @@ function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).sli
     if(team.length<want)team.push(...D.list.filter(q=>!team.includes(q)&&free(q)).sort((a,b)=>hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv).slice(0,want-team.length));
     if(!team.length){skip.push('보낼 제자 없음');continue;}
     if(pyoStart(last.k,team.map(q=>q.id)))n++;}return n;}
-function elixRepeat(skip){let n=0;const E=elixData();for(let i=0;i<potN();i++){const sz=E.last[i];if(E.pots[i]||!sz)continue;const why=brewBlock(sz,i);if(why)skip.push(why);else if(brewStart(sz,i))n++;}return n;}
+function elixRepeat(skip){let n=0;const E=elixData();for(let i=0;i<potN();i++){const l=E.last[i];if(E.pots[i]||!l)continue;const root=!!l.root&&bagCount('sansam')>0,why=brewBlock(i,root);if(why)skip.push(why);else if(brewStart(i,root))n++;}return n;}
 function armRepeat(skip){let n=0;const A=armData();for(let i=0;i<armSlots();i++){const j=A.last[i];if(A.jobs[i]||!j)continue;const why=armBlock(j.p,j.g);if(why)skip.push(why);else if(armStart(j.p,j.g,j.w,i))n++;}return n;}
 function svCanResend(){const S=SECT.load(),sl=qbSlots(),p=pyoSlots(),E=elixData(),A=armData(S);
   return!!((S.lv.quest|0)&&sl.used<sl.run&&qbData(S).cards.some(c=>QB_DEF[c.k]))||(p.used<p.run&&(S.pyoLast||[]).some(x=>qbData(S).cards.some(c=>c.k===x.k)))||E.last.some((v,i)=>i<potN()&&v&&!E.pots[i])||A.last.some((v,i)=>i<armSlots()&&v&&!A.jobs[i]);}
 function svResend(){sectTick();const skip=[],pyo=pyoRepeat(skip),quest=qbAutoSend(),elix=elixRepeat(skip),arm=armRepeat(skip);SND.sfx('sfx_click');
-  const sent=[['협행',quest],['호위',pyo],['연단',elix],['제작',arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
+  const sent=[['협행',quest],['호위',pyo],['영단',elix],['제작',arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
   const why={};for(const w of skip)why[w]=(why[w]||0)+1;const sk=skip.length?'건너뜀 '+skip.length+': '+Object.keys(why).join(' · '):'';
   if(sent||sk)svRes={got:svRes?svRes.got:null,sent:[sent||'보낸 것 없음',sk].filter(Boolean)};else devToast('','보낼 수 있는 임무·제자가 없습니다');sectRender();lobbyInfo();return quest+pyo+elix+arm;}
 function svResCard(){const c=el_('div','svRes');c.setAttribute('role','status');for(const [k,t] of [['got','받음'],['sent','다시 보냄']])if(svRes[k]){c.append(el_('b',null,t));for(const l of svRes[k])c.append(el_('p',l.startsWith('협행 실패')?'svBad':null,l));}
@@ -241,7 +241,7 @@ function dangLine(k){const q=dangQ(k),r=el_('div','dangLine');
 const BUILD_VIEWS={
   train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','모집'],['cap','정원']],
   lib:[['study','연구'],['upgrade','강화']],
-  elix:[['heal','치료'],['brew','연단']],arm:[['make','제작'],['enh','강화']],
+  elix:[['heal','치료'],['make','제약'],['brew','영단']],arm:[['make','제작'],['enh','강화']],
   quest:[['quest','임무']],
   elder:[['transfer','전수'],['wash','벌모세수']]
 };

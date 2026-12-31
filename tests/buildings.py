@@ -109,7 +109,10 @@ def check(browser,url,size):
     assert run('return gold()')<before
     before=run('return [gold(),bag.mat.herb]')
     click('elix','.brewGo','brew')
-    assert run('return [gold(),bag.mat.herb]')==[before[0]-300,before[1]-3]
+    assert run('return [gold(),bag.mat.herb]')==[before[0]-3000,before[1]-20]
+    before=run('return [gold(),bag.mat.herb,t.bagCount("hoebok")]')
+    click('elix','.pillRow[data-k="hoebok"] [data-n="5"]','make')
+    assert run('return [gold(),bag.mat.herb,t.bagCount("hoebok")]')==[before[0]-1500,before[1]-15,before[2]+5] and page.locator('#svBody .pillRow.off button').count()==0
     run("""
       const [c,q,p]=jobs();
       if(t.caveClaim(c.q)||t.qbClaim(q)||t.pyoClaim(p)||t.armClaim(0)||t.brewClaim(0))throw Error('early');

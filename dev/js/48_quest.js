@@ -2,7 +2,7 @@
    모두 gh-sect2(SECT.d) 안: mail·mseq·ms·mat(재료, 2b 건물에서 씀)·titles. 새 저장 키 없음 */
 const MAIL={keep:30,got:7,max:100,warn:3},DAY_MS=86400000;
 const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail'],bag:['행낭','mail']};
-const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['hy','회복단','#ffb070'],['cure','치료약','#ff9ac0']];
+const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['hy','금창약','#ffb070'],['cure','요상단','#ff9ac0']];
 const MSIC={mission:'assets/ui_mission.webp',attendance:'assets/ui_attendance.webp',mail:'assets/ui_mail.webp'};
 
 /* ===== 우편 ===== */
@@ -21,7 +21,7 @@ function mailSend(o){const S=SECT.load(),now=SNOW();mailSweep();const L=mailList
   while(L.length>=MAIL.max){let i=L.findIndex(m=>m.got);if(i<0){i=L.findIndex(m=>!mailKeep(m));if(i<0)break;devToast('','우편함이 가득 차 오래된 우편이 사라졌습니다');}L.splice(i,1);}
   L.push({id:'m'+S.mseq,src:o.src,title:o.title,r:o.r,at:now,exp:now+MAIL.keep*DAY_MS,got:0});}
 const mailUnread=()=>mailList().filter(m=>mailLive(m)).length;
-/* 우편의 행낭 물건: 장비·소모품 1개 + 회복단(hy)·치료약(cure) 보상 */
+/* 우편의 행낭 물건: 장비·소모품 1개 + 금창약(hy)·요상단(cure) 보상 */
 const mailItems=r=>[r.item,r.hy&&{t:'cs',k:'hoebok',x:0,n:r.hy},r.cure&&{t:'cs',k:'chiryo',x:0,n:r.cure}].filter(Boolean);
 const mailBlocked=m=>{const L=mailItems(m.r);return L.length&&!bagFits(L)?'행낭 가득':'';};
 function mailGive(m){const r=m.r,S=SECT.load();

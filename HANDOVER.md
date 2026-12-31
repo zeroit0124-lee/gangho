@@ -150,3 +150,4 @@ U14 게시판 카드 S.qb.cards에는 협행(QB_DEF)과 호위(PYO_DEF) 키가 �
 U13 장원 은자 표는 42_bdef LV_ANCH.bank.gold다. 난이도·경제 재측정 때 협의당 수입과 함께 본다.
 U12 장로 자리 순서는 S.elder=[대장로, 내전, 외전]이고 정의는 47_elder ELD_SEAT, 값은 eldVal(i)다. 임명 규칙은 35_mig appointBlock·seatLeave·appointAsk, 장문전 칸은 44_blds chiefBoard다. 의사당의 건물 키는 quest다.
 U02/U06 문파 맵의 그림과 터 좌표는 43_sectui SV_MAP(그림 픽셀 기준)이고 배치는 svLayout이다. 그림을 바꾸면 src·w·h·safe·at만 고친다.
+U09 제약은 46_run PILLS·pillMake, 영단은 DAN·danMid·brewStart(칸, 삼왕)·brewClaim이다. 단로 저장은 {sz:"dan",root,until}이고 옛 low·mid는 영약으로 처리한다. 철방의 건물 키는 arm이다.

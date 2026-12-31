@@ -56,9 +56,8 @@ CASE = r"""async()=>{
  diff('muhak',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1/.67)<1e-6);diff('hakjae',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1.3)<1e-6);
  diff('sangjae',wk('bank'),bankRate,(a,c)=>c>a);diff('geosang',chief('bank'),bankRate,(a,c)=>c>a);diff('pyosa',()=>{},q=>pyoGold('near',[q]),(a,c)=>c>a);
  diff('yakcho',wk('herb'),()=>prodRate('herb'),(a,c)=>c>a);diff('simmani',wk('herb'),()=>{prodData(S).sh=0;prodTick(S,1);return prodData(S).sh;},(a,c)=>a===0&&c===2);
- const brew=r=>()=>{elixData(S).pots[0]={sz:'s',until:1};const o=brewClaim(0,()=>r).item;return o;};
- {const [a,c]=seat('yeondan',chief('elix'),()=>brew(.1)().x);ok(a===0&&c===1,'yeondan');}
- {const [a,c]=seat('yakseon',chief('elix'),()=>brew(.1)().n);ok(c===a+1,'yakseon chief');const [d,e]=seat('yakseon',head,()=>brew(.1)().n);ok(e===d+1,'yakseon leader');}
+ diff('yeondan',chief('elix'),()=>danMid(false,30)+danMid(true,10)*10,(a,c)=>Math.abs(a-5.3)<1e-9&&Math.abs(c-6.4)<1e-9);
+ {const make=()=>{bagOf(S).mat.herb=1000;store.set('gh-gold','99999');return pillMake('hoebok',5,()=>.19).item.n;};diff('yakseon',chief('elix'),make,(a,c)=>a===5&&c===10);diff('yakseon',head,make,(a,c)=>a===5&&c===10);}
  diff('sinui',chief('elix'),injMs,(a,c)=>Math.abs(c/a-.5)<.001);diff('jeryeon',chief('arm'),()=>armSec(1),(a,c)=>c<a);diff('jeryeon',wk('mine'),()=>prodRate('hy'),(a,c)=>c>a);
  {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',g:0,w:'sword',until:1};return armClaim(0,()=>.05).item.g;});ok(a===0&&c===1,'singong');}
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);

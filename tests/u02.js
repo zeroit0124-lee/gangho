@@ -48,18 +48,24 @@
   const fire=use(1,'fire');
   check(v.years===12&&t.bagCount(fire)===1,'blocked pill');
   v.years=60;
-  const S=t.SECT.load();S.lv.elix=9;
-  t.bagOf().mat.herb=100;t.store.set('gh-gold','50000');
-  check(!t.brewStart('low',0),'low gate');
-  S.lv.elix=10;
-  check(t.brewStart('low',0)&&!t.brewStart('mid',1),'low recipe');
-  t.elixData().pots[0].until=1;
-  check(t.brewClaim(0,()=>0).item.k==='qi_1_none','low claim');
-  S.lv.elix=30;
-  check(!t.brewStart('mid',0),'missing root');
-  t.bagAdd({t:'cs',k:'sansam',x:0,n:1});
-  check(t.brewStart('mid',0)&&!t.bagCount('sansam'),'root spent');
-  t.elixData().pots[0].until=1;
-  check(t.brewClaim(0,()=>.99).item.k==='qi_2_yang'&&!t.brewClaim(0),'mid claim');
+  const S=t.SECT.load(),mat=t.bagOf().mat,gold=()=>+t.store.get('gh-gold');S.lv.elix=9;S.dang={};t.DISC.load().pos.head=null;
+  mat.herb=1000;t.store.set('gh-gold','500000');
+  const claim=r=>{t.elixData().pots[0].until=1;let i=0;return t.brewClaim(0,()=>r[Math.min(i++,r.length-1)]).item.k;};
+  // 제약: 바로 만들어지고 재료만큼 빠지며, 피독단은 아직 못 만든다
+  const n0=t.bagCount('hoebok');check(t.pillMake('hoebok',5,()=>0).item.n===5&&t.bagCount('hoebok')===n0+5&&mat.herb===985&&gold()===498500,'instant pill');
+  check(t.pillMake('chiryo').item.k==='chiryo'&&mat.herb===980&&gold()===498000&&t.pillMake('haedok')===null&&t.pillMake('hoebok',0)===null,'pill rules');
+  mat.herb=2;check(t.pillBlock('hoebok')==='약초 부족'&&t.pillMake('hoebok')===null&&mat.herb===2,'no herb');mat.herb=1000;
+  // 영단: 확률표, 백년삼왕 관문과 소모, 결과 종류
+  t.bagAdd({t:'cs',k:'sansam',x:0,n:4});
+  check([1,9,10,20,30].map(l=>[t.danMid(false,l),t.danMid(true,l)].join('/')).join()==='0/0,0/0,0.1/0.5,0.2/0.6,0.3/0.7','odds');
+  check(!t.brewStart(0,true)&&t.bagCount('sansam')===4&&t.brewStart(0)&&mat.herb===980&&gold()===495000&&!t.brewStart(0)&&!t.brewStart(1)&&t.brewSec()>18000&&t.brewSec()<=21600,'start gate');
+  check(t.brewClaim(0)===null&&claim([0,0])==='qi_1_none','level 9 has only low');
+  S.lv.elix=30;const run=(root,r)=>{check(t.brewStart(0,root),'start');return claim(r);};
+  check(run(false,[.29,0])==='daehwan'&&run(false,[.29,.99,0])==='qi_2_none'&&run(false,[.3,.6])==='sohwan'&&run(false,[.3,.99])==='gongryeok','plain results');
+  check(run(true,[.69,0])==='qi_2_none'&&run(true,[.7,0])==='qi_1_none'&&t.bagCount('sansam')===2&&!t.brewClaim(0),'root always gives elixir');
+  for(const [sz,k] of [['low','qi_1_none'],['mid','qi_2_none']]){t.elixData().pots[0]={sz,until:1};check(claim([0])===k,'old pot '+sz);}
+  t.elixData().pots[0]={sz:'s',until:1};check(!!claim([.5]),'old small pot');
+  // 백년삼왕을 그냥 먹으면 하급 영약과 같다. 상극이 없다
+  v.years=10;v.lock='water';check(t.qiUse(q,'sansam').includes('+1년')&&v.years===11&&t.bagCount('sansam')===1,'eat root');v.lock=null;v.years=60;t.bagTake('sansam');while(t.bagCount('chiryo'))t.bagTake('chiryo');
   t.DISC.save();
 }
