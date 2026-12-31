@@ -91,6 +91,17 @@ def check(browser,url,size):
     page.evaluate("()=>{const S=SECT.load();S.lv.train=3;S.b.train=1;sectSel='train';sectRender()}");assert '연무장 Lv5부터' in body.inner_text()
     page.evaluate("window.__t.uiTest('lib')");page.screenshot(path=f'/tmp/merge-lib-{size[0]}.png')
     page.evaluate("()=>{sectSel=null;sectRender()}");assert '폐관동' not in body.inner_text();page.screenshot(path=f'/tmp/merge-map-{size[0]}.png')
+    # 문파 맵: 건물 9곳이 겹치지 않는 터에 있고, 눌러서 들어가며, 못 짓는 곳은 잠긴다
+    page.evaluate("()=>{const S=SECT.load();for(const k of BKEYS)S.lv[k]=0;for(const k in S.b)S.b[k]=0;S.ups=[];S.lv.main=5;S.lv.inn=3;for(const k of BKEYS)S.seen[k]=1;S.seen.par=9;sectSel=null;sectRender();}")
+    cells=body.locator('.svMap .svCell');assert cells.count()==9 and body.locator('.svMap .lock').count()==4
+    assert '장문전 Lv8' in body.locator('.svMap [data-k="quest"]').inner_text() and '장경각 건설' in body.locator('.svMap [data-k="lib"]').inner_text()
+    box=page.evaluate("()=>{const G=document.querySelector('.svMap').getBoundingClientRect();return [...document.querySelectorAll('.svMap .svCell')].map(c=>{const n=c.querySelector('.nm').getBoundingClientRect(),s=c.querySelector('.st').getBoundingClientRect();return [Math.min(n.left,s.left)-G.left,n.top-G.top,G.right-Math.max(n.right,s.right),G.bottom-s.bottom]})}")
+    assert all(min(b)>=-1 for b in box),box
+    hit=page.evaluate("()=>['main','inn','train','bank','lib'].map(k=>{const r=document.querySelector('.svMap [data-k='+k+'] .nm').getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.closest('.svCell')?.dataset.k===k})")
+    assert all(hit),hit
+    for k,n in [('inn','객잔'),('main','장문전')]:
+        body.locator('.svMap [data-k="'+k+'"]').click();assert n in body.locator('.bdHead').inner_text();body.locator('.bdBack').click()
+    page.set_viewport_size(dict(width=size[1],height=size[0]));page.wait_for_timeout(500);assert ('64d777bea303' if size[1]>size[0] else '1ae9e7b373bf') in body.locator('.svLand').evaluate('e=>e.style.backgroundImage');page.set_viewport_size(dict(width=size[0],height=size[1]))
     assert not errors,errors
     print(size,'PASS');page.close()
 

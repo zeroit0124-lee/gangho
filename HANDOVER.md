@@ -149,3 +149,4 @@ U14 협의당 일괄 파견은 44_blds missionSendAll, 게시판 장수는 42_bd
 U14 게시판 카드 S.qb.cards에는 협행(QB_DEF)과 호위(PYO_DEF) 키가 함께 들어간다. 공통 정의는 msDef, 경지 검사는 qbFit이다. pyoStart도 게시판 카드가 있어야 하고 카드를 쓴다.
 U13 장원 은자 표는 42_bdef LV_ANCH.bank.gold다. 난이도·경제 재측정 때 협의당 수입과 함께 본다.
 U12 장로 자리 순서는 S.elder=[대장로, 내전, 외전]이고 정의는 47_elder ELD_SEAT, 값은 eldVal(i)다. 임명 규칙은 35_mig appointBlock·seatLeave·appointAsk, 장문전 칸은 44_blds chiefBoard다. 의사당의 건물 키는 quest다.
+U02/U06 문파 맵의 그림과 터 좌표는 43_sectui SV_MAP(그림 픽셀 기준)이고 배치는 svLayout이다. 그림을 바꾸면 src·w·h·safe·at만 고친다.

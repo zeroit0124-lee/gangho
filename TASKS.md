@@ -176,3 +176,5 @@ U13 Claude 39eec2d 2026-12-31 장원 은자 상향 dev/js/42, dev/index.html, te
 U13 Claude 완료. 테스트 서버 반영.
 U06/U12 Claude 14ea380 2026-12-31 장문전 배치 통합, 장로 역할, 임명 규칙, 의사당 명칭 dev/js 32·35·39·42·43·44·46·47·48·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U06/U12 Claude 완료. 테스트 서버 반영.
+U02/U06 Claude e9b3b0d 2026-12-31 문파 맵 배치 dev/js/43, dev/index.html, dev/assets 2장, tests/merge.py 및 문서. 열린 PR 없음.
+U02/U06 Claude 완료. 테스트 서버 반영.
