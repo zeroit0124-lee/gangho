@@ -138,3 +138,5 @@ U01/U04/U06 Claude 완료. 난이도 배율은 사용자 결정 대기.
 U00 Claude 테스트 서버 V2 교체 완료 main c2e166c dev 폴더 한정.
 U14 Claude cebccb3 2026-12-31 표국 폐지·협의당 호위 통합, 테스트 저장 초기화 dev/js 03·35·42·43·44·47_cave·47_elder·47_pyo·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U14 Claude 완료. 테스트 서버 반영.
+U10 Claude bb7aad2 2026-12-31 초빙관 빈칸 카드 자리 dev/js 39·43, dev/index.html, tests/recruit.py 및 문서. 열린 PR 없음.
+U10 Claude 완료. 테스트 서버 반영.

@@ -16,7 +16,7 @@ def check(browser, url, size, failed=False):
         assert page.evaluate('window.__t.PSPR.hwasan.failed && window.__t.PSPR.dang.failed')
     rows = page.locator('.offerRow')
     def portraits(n):
-        assert rows.count()==n
+        assert rows.count()==n and page.locator('.offerRow.empty').count()==0
         assert page.locator('.offerDeck canvas').evaluate_all("""els=>els.every(cv=>{
           const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
           return cv.clientWidth>60&&cv.clientHeight>60&&data.filter((v,i)=>i%4===3&&v>0).length>600;
@@ -32,16 +32,25 @@ def check(browser, url, size, failed=False):
     def reject(row,confirm):
         row.get_by_text('파문',exact=True).click()
         page.get_by_role('alertdialog').get_by_text('확인' if confirm else '취소',exact=True).click()
+    def blank():
+        assert page.locator('.rcStage .offerRow.empty').count()==1 and page.locator('#svBody canvas').count()==0
+        assert page.locator('.rcBtn:not(.paid)').is_enabled()
+        return page.locator('.rcBtn:not(.paid)').bounding_box()
+    at=blank()
     page.locator('.rcBtn:not(.paid)').click()
     portraits(1)
+    assert page.locator('.rcBtn:not(.paid)').is_disabled() and page.locator('.rcBtn.paid').is_disabled()
+    assert page.locator('.rcBtn:not(.paid)').bounding_box()==at
     flip(rows.first)
     reject(rows.first,False)
     portraits(1)
     reject(rows.first,True)
+    assert blank()==at
     page.locator('.rcBtn.paid').click()
     portraits(1)
     rows.first.get_by_text('영입',exact=True).click()
     assert page.evaluate('window.__t.DISC.load().list.length===1')
+    assert blank()==at
     page.get_by_text('금자 10명',exact=False).first.click()
     portraits(10)
     ids=page.evaluate('window.__t.rcPending().map(q=>q.id)')
@@ -64,13 +73,11 @@ def check(browser, url, size, failed=False):
     for _ in range(7):
         reject(rows.first,True)
     rows.first.get_by_text('영입',exact=True).click()
-    recent=page.locator('.rcStage .rcCard')
-    assert recent.count()==1
-    assert page.evaluate('window.__t.rcState().last')==[ids[-1]]
-    page.evaluate("""ids=>{const t=window.__t;t.rcState().last=ids;t.SECT.save()}""",[ids[-1],ids[0]])
+    # 영입이나 파문이 끝나면 빈칸이고, 다시 들어와도 이전 제자가 남지 않는다.
+    blank()
     page.reload(timeout=90000)
     page.evaluate("window.__t.uiTest('inn')")
-    assert recent.count()==1
+    blank()
     assert page.evaluate('window.__t.DISC.load().list.length')==3
     assert not errors, errors[:3]
     print(size,'fallback' if failed else 'normal','PASS',flush=True)

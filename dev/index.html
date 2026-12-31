@@ -659,7 +659,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .rcCards{display:flex;gap:14px;align-items:flex-end;justify-content:center;perspective:900px}
 .rcCard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:#d8c79c;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
 .rcFlip{display:block;position:relative;border-radius:14px}
-.rcCard.main .gcard.rc{width:158px;height:232px}.rcCard.prev .gcard.rc{width:132px;height:194px}
+.rcCard.main .gcard.rc{width:158px;height:232px}
 .gcard.rc b{position:absolute;left:6%;right:6%;top:82%;height:14%;display:flex;align-items:center;justify-content:center;font-family:"Nanum Myeongjo",serif;font-weight:800;color:#fff4d8;white-space:nowrap}
 .gcard.rc.g-cheon b{top:77.5%}.gcard.rc.g-gi b{top:80.5%}
 .rcCard.g-cheon .gcard.rc{filter:drop-shadow(0 0 10px rgba(255,207,74,.9))}.rcCard.g-cheon:not(.g-godk) small{color:#ffcf4a}
@@ -677,10 +677,10 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .rcBtn.paid{border:2px solid #f0c75a;background:#9b1f1a;color:#fff4d8}.rcBtn:disabled{filter:grayscale(.7) brightness(.75);cursor:default}
 .rcBtn b{font:800 17px "Nanum Myeongjo",serif}.rcBtn span{font-size:12px;color:#ffe39a}.rcBtn em{font-style:normal;font-size:12px;font-weight:700;color:#fff}
 .rcPity{font-size:11px;color:#d8c79c;text-align:center}
-.rcRate{word-break:keep-all;letter-spacing:-.04em;display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:2px;font-size:11px;color:#a89a7c;text-align:center}.rcRate i{font-style:normal;color:#d8c79c}
+.rcRate{white-space:nowrap;letter-spacing:-.04em;display:flex;justify-content:space-between;gap:4px;font-size:11px;color:#a89a7c;text-align:center}.rcRate i{font-style:normal;color:#d8c79c}
 .rcWarn{margin:0;font-size:13px;color:#ff9a8a;text-align:center}
 @container stage (orientation:landscape){.rcMain{flex-direction:row}.rcStage{flex:1 1 0;min-width:0;overflow:auto;justify-content:safe center}.rcCtl{flex:0 0 min(360px,46%);align-self:center;max-height:100%;overflow:auto}}
-@container stage (orientation:landscape) and (max-height:560px){.rcStage{gap:4px}.rcCard.main .gcard.rc{width:128px;height:188px}.rcCard.prev .gcard.rc{width:106px;height:156px}.rcBtn{min-height:60px}.rcCtl{gap:6px;padding:8px}}
+@container stage (orientation:landscape) and (max-height:560px){.rcStage{gap:4px}.rcCard.main .gcard.rc{width:128px;height:188px}.rcBtn{min-height:60px}.rcCtl{gap:6px;padding:8px}}
 /* 호법 변경 */
 #gdM.on{padding:8px;z-index:57;background:rgba(8,6,4,.86);display:flex;align-items:center;justify-content:center}
 #gdBody{width:100%;max-width:640px;max-height:100%;overflow:auto}#gdBody>*{flex:0 0 auto}
@@ -902,7 +902,8 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .offerBack b,.offerCard small{color:#ffdc91}
 .offerStats,.offerActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .offerStats{border-block:1px solid #76552e;padding:6px 0}
-.offerActions{margin-top:6px}
+.offerActions{margin-top:6px}.rcStage>.offerRow{flex:none;width:190px}.offerBlank{display:grid;place-items:center;height:100%;border:2px dashed #6e5a35;border-radius:12px;background:#140e09;color:#a89a7c;font-size:12px;line-height:1.6;text-align:center;white-space:pre-line}.offerRow.empty .offerCard{cursor:default}.offerRow.empty small{color:#a89a7c}
+@container stage (orientation:landscape) and (max-height:560px){.rcMain{align-items:flex-start}.rcMain>.rcCtl{align-self:flex-start}.rcMain>.rcStage{align-self:flex-start;overflow:visible}.rcStage>.offerRow{width:min(100%,300px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}.rcStage>.offerRow .offerFace{width:122px}.rcStage>.offerRow .offerBack{font-size:10px;line-height:1.25;padding:3px}.rcStage>.offerRow .offerActions{grid-template-columns:1fr;gap:10px;margin:0}.rcStage>.offerRow .traitRow{grid-column:1/-1;margin:0}}
 .offerActions .svBtn{min-width:0;padding:4px;min-height:44px}
 .offerRow .traitRow{justify-content:center;margin-top:6px;flex-wrap:wrap}
 @keyframes offerTurn{from{transform:rotateY(-80deg)}to{transform:rotateY(0)}}
@@ -1223,10 +1224,10 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/37_fx.js?v=171"></script>
 <script src="js/37_combat.js?v=175"></script>
 <script src="js/38_equipui.js?v=169"></script>
-<script src="js/39_munwon.js?v=173"></script>
+<script src="js/39_munwon.js?v=179"></script>
 <script src="js/40_ui.js?v=146"></script>
 <script src="js/41_lobby.js?v=161"></script>
-<script src="js/43_sectui.js?v=178"></script>
+<script src="js/43_sectui.js?v=179"></script>
 <script src="js/44_blds.js?v=176"></script>
 <script src="js/48_quest.js?v=136"></script>
 <script src="js/90_main.js?v=136"></script>
