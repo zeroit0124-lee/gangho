@@ -77,11 +77,11 @@ function discUpdate(dt){const am=atkMul();
     while(d>=W.gap||(end&&d>0)){const q=Math.min(1,W.gap/d);P.wx+=(P.x-P.wx)*q;P.wy+=(P.y-P.wy)*q;G.dz.push({x:P.wx,y:P.wy+6,r:W.r,t:W.life,k:0,kind:'wind',a:Math.atan2(P.dvy,P.dvx)});d=Math.hypot(P.x-P.wx,P.y-P.wy);}
     if(end)P.windOn=0;}
   let j=0;for(const z of G.dz){z.t-=dt;z.k-=dt;
-    if(z.kind==='wind'){if(z.k<=0){z.k=MVFX.wind.tick;query(z.x,z.y,z.r,tmp);for(const e of tmp){if(e.dead||e.reaper||Math.hypot(e.x-z.x,e.y-z.y)>z.r+e.r)continue;e.wsT=MVFX.wind.dur;}}if(z.t>0)G.dz[j++]=z;continue;}
+    if(z.kind==='wind'){if(z.k<=0){z.k=MVFX.wind.tick;query(z.x,z.y,z.r,tmp);for(const e of tmp){if(e.dead||e.reaper||Math.hypot(e.x-z.x,e.y-z.y)>z.r+e.r)continue;e.wsT=MVFX.wind.dur*P.dotK;}}if(z.t>0)G.dz[j++]=z;continue;}
     if(z.kind==='byt'&&z.t<=0){query(z.x,z.y,z.r,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-z.x,e.y-z.y)>z.r+e.r)continue;damage(e,z.dmg,e.x-z.x,e.y-z.y,200,true,false,true,z.src);}ring(z.x,z.y,10,z.r,0.4,'#ffa04d');skillBurst('byt',z.x,z.y,z.r,.32);SND.sfx('sfx_poison_burst',{vol:.6});}if(z.k<=0){z.k=z.kind==='hy'?1e9:.5;const zs=z.kind==='burn'?SRC_BURN:SRC_HY;query(z.x,z.y,z.r,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-z.x,e.y-z.y)>z.r+e.r)continue;if(z.set){if(z.set.has(e.id))continue;z.set.add(e.id);}
-      if(z.kind==='cj'){damage(e,(6+4*P.cj)*am,0,0,0,false,false,true,P.ld.byId.cj);e.slT=.6;}else damage(e,z.dmg,0,0,0,false,false,true,zs);}}if(z.t>0)G.dz[j++]=z;}G.dz.length=j;
+      if(z.kind==='cj'){damage(e,(6+4*P.cj)*am,0,0,0,false,false,true,P.ld.byId.cj);e.slT=.6*P.dotK;}else damage(e,z.dmg,0,0,0,false,false,true,zs);}}if(z.t>0)G.dz[j++]=z;}G.dz.length=j;
   j=0;for(const p of G.np){p.life-=dt;if(p.home){const t=G.enemies.length?nearFrom(p.x,p.y,260,p.hits):null;if(t){const cur=Math.atan2(p.vy,p.vx);let df=Math.atan2(t.y-p.y,t.x-p.x)-cur;df=Math.atan2(Math.sin(df),Math.cos(df));const a=cur+Math.max(-6*dt,Math.min(6*dt,df)),sp=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;}}p.x+=p.vx*dt;p.y+=p.vy*dt;let alive=p.life>0;if(alive&&!p.deco){query(p.x,p.y,p.r+4,tmp);for(const e of tmp){if(e.dead||p.hits.includes(e.id))continue;
-      if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+p.r)**2){damage(e,p.dmg,p.vx,p.vy,50,false,false,true,p.src||null);if(p.psn&&!e.dead){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;}p.hits.push(e.id);if(--p.pierce<=0){alive=false;break;}}}}if(alive)G.np[j++]=p;}G.np.length=j;
+      if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+p.r)**2){damage(e,p.dmg,p.vx,p.vy,50,false,false,true,p.src||null);if(p.psn&&!e.dead){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}p.hits.push(e.id);if(--p.pierce<=0){alive=false;break;}}}}if(alive)G.np[j++]=p;}G.np.length=j;
   j=0;for(const b of G.bolts){b.t-=dt;if(b.t>0)G.bolts[j++]=b;}G.bolts.length=j;
   if(P.shield)P.gjA=(P.gjA||0)+dt;
   if(G.bfx){j=0;for(const f of G.bfx){f.t+=dt;if(f.t<f.dur)G.bfx[j++]=f;}G.bfx.length=j;}}

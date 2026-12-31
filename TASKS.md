@@ -129,3 +129,5 @@ U04 Codex 매화·유성 검기 표현 개선 dev/js/37_fx.js, 37_combat.js, ind
 U04 v171 매화산개·매향추혼 및 유성검법 3초식 연출 완료.
 U00 Codex v171 Claude 인수인계 문서 및 테스트 배포 ZIP 등록
 U00 v171 Claude 진입 문서와 releases 테스트 ZIP 등록 완료.
+U02/U04 Claude d165b8b 2026-12-31 심법 속성 특징·강기 연결 dev/js 10·12·14·31·34·36·37_combat·42, dev/index.html, tests/inner_traits.py 및 문서. 열린 PR 없음.
+U02/U04 Claude 심법 속성 특징·강기·혈마지체 연결 완료.

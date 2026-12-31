@@ -94,3 +94,4 @@ U03/U04 tests/u00.py, tests/form_picker.py 390×844 및 1280×720 통과. 공통
 v170 tests/martial_audit.py 통과. tests/u00.py 1280×720 및 390×844 통과. 도감 390px 너비 이미지 74개 로드 실패 0건.
 v171 martial_audit.py 통과. u00.py 1280×720, 390×844 통과. 매화·유성 5개 전투 연출 캡처 확인.
 v171 배포 ZIP 무결성 및 dev 대조 통과. .nojekyll 추가, GH_DEV=true 고정, looks.html 제외. 이번 문서 등록 시 게임 테스트는 재실행하지 않음.
+U02/U04 2026-12-31 Claude. 수정 전 측정에서 속성 심법 9종의 속성 효과와 강기 추가 효과가 모두 0임을 확인. 수정 후 tests/inner_traits.py(속성별 수치, 강기, 혼원·혈마지체, 숙련, 반복 계산, 음 피해·출혈·중독 지속, 둔화 해소, 회복, 기본 호법 무영향, 설명 문구) 통과. u00·logic·buildings·hall·recruit·form_picker·martial_audit 통과. 390×844에서 심법 장착·재접속 유지, 390×844·844×390 심법 선택 화면 가로 넘침 0, 실시간 25초 전투 오류 0건. 장기 밸런스, 100파 실시간 완주, 실기기 미검증.

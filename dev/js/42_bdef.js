@@ -20,7 +20,7 @@ const tl=(n,r,d,fx)=>({n,r,d,fx});
 const TAL_DEF={sunyang:tl('순양지체',0,'양 무공 피해 +15%',{yang:.15}),hyeoneum:tl('현음지체',0,'음 무공 피해 +15%',{yin:.15}),
   geumgang:tl('금강지체',1,'받는 피해 −15%',{take:.85}),mandok:tl('만독불침',1,'중독 면역 · 중독 피해 +20%',{psn:.2}),noeryeong:tl('뇌령지체',1,'금(金) 속성 초식 피해 +25%',{metal:.25}),
   guyang:tl('구양지체',2,'양 무공 피해 +30% · 기세 충전 +50%',{yang:.3,ult:.5}),gueum:tl('구음지체',2,'음 무공 피해 +30%',{yin:.3}),geomche:tl('선천검체',2,'검 초식 피해 +30% · 검 숙련 획득 +50%',{sword:.3,pfSword:.5}),
-  ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 회복 2배',{wood:2}),
+  ohaeng:tl('오행지체',2,'오행 무공 피해 +15%',{oheng:.15}),cheondok:tl('천독지체',2,'중독 피해 +30% · 중독된 적 처치 시 생명력 1% 회복',{psn:.3,psnHeal:.01}),hyeolma:tl('혈마지체',2,'목 속성 심법 회복 2배',{wood:2}),
   cheonmu:tl('천무지체',3,'모든 무공 피해 +20% · 숙련 획득 +50%',{all:.2,pf:.5}),docheche:tl('선천도체',3,'돌파 성공률 +20%p',{}),honwon:tl('혼원지체',3,'심법 속성 보너스 +50%',{sim:.5})};
 /* 천고기재의 선천 특성 확률·희귀도는 천재와 같다(사용자 확정 12/27 16:20) */
 const TAL_P={beom:.03,su:.08,gi:.2,cheon:.5,godk:.5},TAL_RW={beom:[100,0,0,0],su:[70,30,0,0],gi:[0,70,30,0],cheon:[0,0,90,10],godk:[0,0,90,10]};
@@ -74,7 +74,7 @@ function traitRow(q,label){const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born'
   if(!born.length&&!life.length)return null;const r=el_('div','traitRow');if(label)r.append(el_('small',null,label));r.append(...born,...life);return r;}
 const withTraits=(card,q)=>{const r=traitRow(q);if(!r)return card;const w=el_('div','candW');w.append(card,r);return w;};
 /* 효과가 아직 없는(일부만 있는) 특성: 효과가 생기는 단계 전까지 모집에 나오지 않음. 이미 가진 제자에게는 안내 */
-const TAL_OFF=['hyeolma'];   // 혈마지체: 회복하던 절초가 없어져 목 심법이 들어올 때(2c)까지 쉰다
+const TAL_OFF=[];   // 혈마지체는 목 심법 회복(SIM_TRAIT.wood)과 함께 다시 적용
 const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r&&!TAL_OFF.includes(k));
 function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];for(;r<3;r++){x-=w[r];if(x<0)break;}const L=talPool(r);return L[Math.floor(rnd()*L.length)];}
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;

@@ -5,7 +5,7 @@ const SRC_UH={id:'ultw',w:'sword',mot:'slash',po:1,ult:1,rh:.24},SRC_UD={id:'ult
 function hitFx(e,d,kx,ky,src){
   if(e.reaper)return;
   if(P.poison&&P.ld.w==='sword'&&src===P.ld.baseS){
-    e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3;
+    e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;
   }
   if(EXTRA_CS[src.id]||src.id==='iyc'||src.id==='ygs')
     skillBurst("spark:"+src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
@@ -13,7 +13,7 @@ function hitFx(e,d,kx,ky,src){
   if(e.pom&&!(e.brk>0)&&src.po){e.po-=src.po*(src.ult?3:1);if(e.po<=0){e.po=0;e.brk=BRK_T;e.stun=Math.max(e.stun||0,BRK_T);}}
   if(!(e.brk>0)){if(M.st&&!boss)e.stun=Math.max(e.stun||0,M.st*(el?.5:1));
     if(!boss&&!(e.frz>0)&&M.kb){const l=Math.hypot(kx,ky)||1,v=M.kb*KB_RS*(el?.3:1)*9;e.kx=kx/l*v;e.ky=ky/l*v;}}
-  if((src.w==='sword'&&!src.dot)||src.bl){e.blD=d;e.bl=e.blT>0?Math.min((P.ld&&P.ld.blMax)||3,e.bl+1):1;e.blT=BLEED_T;if(e.bl===1){e.blk=0.5;bfx('bleed',e.x,e.y-10,48,.35);}}}
+  if((src.w==='sword'&&!src.dot)||src.bl){e.blD=d;e.bl=e.blT>0?Math.min((P.ld&&P.ld.blMax)||3,e.bl+1):1;e.blT=BLEED_T*P.dotK;if(e.bl===1){e.blk=0.5;bfx('bleed',e.x,e.y-10,48,.35);}}}
 
 /* ---------- 주초식(기본 공격) ---------- */
 let hookLock=0;

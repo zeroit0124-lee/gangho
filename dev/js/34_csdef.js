@@ -159,7 +159,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
 (()=>{
   const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
   MUG.sj.n='횡소천군';MUG.ny.n='낙엽검기';MUG.mh.n='매화검기';
-  add('aura','aura',0,'강기','罡','#ffe27a','내공 속성의 심법 효과를 강화한다','mi_IN01');
+  add('aura','aura',0,'강기','罡','#ffe27a','심법 속성 특징을 1.3배로 강화한다','mi_IN01');
   MUG.aura.g=0;
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
@@ -239,6 +239,28 @@ function simBonus(sim,simLv,simPwE,cs){
   else if(cs.el&&GEN[sim.el]===cs.el)b=0.05;
   return b*SIM_LVM[(simLv||1)-1]*(simPwE==null?1:simPwE);}
 
+/* 심법 속성 특징 (사용자 승인 12/27 12:23). 입문 기준값이며 상승 ×1.5, 절세 ×2.5.
+   dmg = 판 밖 합, speed = 공격·이동 속도, guard = 받는 피해 감소, weak = 때린 적이 받는 피해, dot = 둔화·중독·출혈 지속,
+   art = 외공·경공·필살기 효과, regen = 초당 회복. 무속성은 기존 simBonus(모든 초식 피해)를 그대로 쓴다. */
+const SIM_TRAIT={yang:{dmg:.04,speed:.04,guard:.02},yin:{weak:.06,dot:.2},fire:{dmg:.1},water:{art:.1},wood:{regen:.003},metal:{speed:.06},earth:{guard:.08}};
+const SIM_TRAIT_GR=[1,1.5,2.5],YIN_T=3,CLEANSE_T=15;
+/* power = 판 안 심법 레벨 · 숙련 · 혼원지체 · 강기를 곱한 값 */
+function simTrait(sim,power=1){
+  const out={dmg:0,speed:0,guard:0,weak:0,dot:0,art:0,regen:0},base=sim&&SIM_TRAIT[sim.yy||sim.el];
+  if(base)for(const k in base)out[k]=base[k]*SIM_TRAIT_GR[sim.gr]*power;
+  return out;
+}
+function simTraitText(sim){
+  const t=simTrait(sim),pc=v=>+(v*100).toFixed(2)+'%';
+  return [t.dmg&&'피해 +'+pc(t.dmg),t.speed&&'공격·이동 속도 +'+pc(t.speed),t.guard&&'받는 피해 -'+pc(t.guard),
+    t.weak&&'때린 적이 '+YIN_T+'초간 받는 피해 +'+pc(t.weak),t.dot&&'둔화·중독·출혈 지속 +'+pc(t.dot),
+    t.art&&'외공·경공·필살기 효과 +'+pc(t.art)+' · '+CLEANSE_T+'초마다 둔화 해소',t.regen&&'초당 생명력 '+pc(t.regen)+' 회복'].filter(Boolean).join(' · ');
+}
+for(const [id,sim] of Object.entries(SIM_DEF)){
+  const text=simTraitText(sim);
+  if(text)MUG[id].d=(['hw','tc'].includes(id)?MUG[id].d+' · ':'')+text;
+}
+
 /* 숙련: 저장은 「판 수」, 등급은 자질 표로 계산 */
 const APT={beom:'범재',su:'수재',gi:'기재',cheon:'천재',godk:'천고기재',dun:'둔재'};
 /* 천고기재의 판 수는 천재와 같다(사용자 확정 12/27 16:20). 획득 +100% 는 APT_PF */
@@ -252,7 +274,7 @@ const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.p
 const GRADE_REWARD=[0,1,1.3,1.7,2.2,3];
 const COMBAT_CFG={permanentHpLoss:.05,weapon:[.05,.1,.15],instinct:.05,sharp:.05,vital:.15,swift:.08,light:.05,
   stout:.1,iron:.1,resolve:.1,spirit:.15,veteran:.1,fury:.1,calm:.05,
-  crit:.05,critMul:1.5,pair:.1,aura:.2,reflect:.2};
+  crit:.05,critMul:1.5,pair:.1,aura:.3,reflect:.2};
 function combatProfile(q,w){
   const c=COMBAT_CFG,out={},keys=talents(q);
   for(const k of keys)if(combatNames[k])out[k]=c[k]||0;
