@@ -136,3 +136,5 @@ U01 Claude 성격 13종 효과·설명 창 완료.
 U01/U04/U06 Claude 217c8d9 2026-12-31 재능 효과 점검·속성 체질·승인 밸런스 3건 dev/js 10·12·14·34·36·37_combat·42·43·46·47_arm, dev/index.html, tests 및 문서. 열린 PR 없음.
 U01/U04/U06 Claude 완료. 난이도 배율은 사용자 결정 대기.
 U00 Claude 테스트 서버 V2 교체 완료 main c2e166c dev 폴더 한정.
+U14 Claude cebccb3 2026-12-31 표국 폐지·협의당 호위 통합, 테스트 저장 초기화 dev/js 03·35·42·43·44·47_cave·47_elder·47_pyo·99, dev/index.html, tests 및 문서. 열린 PR 없음.
+U14 Claude 완료. 테스트 서버 반영.

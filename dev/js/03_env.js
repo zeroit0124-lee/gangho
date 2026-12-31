@@ -8,6 +8,11 @@ const DROP_X=GH_DEV?100:1,dropN=(p,rnd=Math.random)=>{const e=p*DROP_X,n=Math.fl
 if(GH_DEV){
   const mk=k=>typeof k==='string'&&k.startsWith('gh-')?'ghdev-'+k.slice(3):k;
   for(const f of ['get','set','del']){const o=store[f];store[f]=function(k,v){return o.call(store,mk(k),v);};}
+  // 테스트 저장 세대. 값을 바꾸면 다음 접속 때 ghdev- 저장만 한 번 비운다. 운영 저장(gh-)은 건드리지 않는다.
+  const DEV_SAVE='v2-1';
+  try{if(localStorage.getItem('ghdev-build')!==DEV_SAVE){
+    for(const k of Object.keys(localStorage))if(k.startsWith('ghdev-'))localStorage.removeItem(k);
+    localStorage.setItem('ghdev-build',DEV_SAVE);}}catch(_){}
   document.body.insertAdjacentHTML('beforeend','<div id="devBadge" style="position:fixed;right:0;top:50%;transform:translateY(-50%);white-space:nowrap;writing-mode:vertical-rl;z-index:2147483647;pointer-events:none;padding:5px 0;border-radius:3px 0 0 3px;background:rgba(200,30,40,.75);color:#fff;font:bold 8px/9px sans-serif">테스트 서버 · 경험치·숙련·드랍 ×'+DEV_X+' · 서버 저장 안 됨</div>');
   document.title='[테스트] '+document.title;
 }

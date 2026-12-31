@@ -19,7 +19,7 @@ def check(browser,url,size):
         page.locator('#svBody '+selector).first.click()
     run("""
       S.founded=true;
-      for(const k of 'main inn lib train bank mine herb elix arm cave pyo quest elder dorm'.split(' '))S.lv[k]=30;
+      for(const k of 'main inn lib train bank mine herb elix arm cave quest elder dorm'.split(' '))S.lv[k]=30;
       for(let i=0;i<12;i++){
         const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.personality='의협심';q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
         q.eq=t.newEq('sword');q.pf={};D.list.push(q);
@@ -45,8 +45,8 @@ def check(browser,url,size):
       for(const q of D.list.slice(-4))q.lv=31;
     """)
     for k in ['quest','pyo']:
-        run("t.uiTest('"+k+"')")
-        card=page.locator('.qbCard').first
+        run("t.uiTest('quest')")
+        card=page.locator('.pyoCard' if k=='pyo' else '.qbCard:not(.pyoCard)').first
         assert card.locator('.qbGo').is_disabled()
         card.locator('.missionTeam button').first.click()
         page.locator('.asgSheet .asgCand').first.click()
@@ -129,7 +129,7 @@ def check(browser,url,size):
       for(const j of jobs())j.until=1;
       window.oldJobs=jobs();
     """)
-    for k,sel,tab in [('cave','.caveGet','cave'),('quest','.qbGet',None),('pyo','.pyoGet',None),('arm','.armGet',None),('elix','.pot.done','brew')]:
+    for k,sel,tab in [('cave','.caveGet','cave'),('quest','.qbGet',None),('quest','.pyoGet',None),('arm','.armGet',None),('elix','.pot.done','brew')]:
         click(k,sel,tab)
         page.evaluate("document.querySelector('.asgSheet button:last-child')?.click()")
     assert run("""const [c,q,p]=window.oldJobs;
@@ -185,7 +185,7 @@ def check(browser,url,size):
             run("""
               const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
               if(!t.pyoStart('near',[q.id]))throw Error('escort setup');
-              t.pyoData()[0].until=1;t.uiTest('pyo');
+              t.pyoData()[0].until=1;t.uiTest('quest');
             """)
         page.locator('#svBody').get_by_text('받고 재출발',exact=True).click()
         assert run("const jobsNow="+("t.pyoData()" if k=='pyo' else "t.qbData().run")+";return jobsNow.length===1&&jobsNow[0].until>1&&jobsNow[0].qs[0]===D.list.at(-1).id")

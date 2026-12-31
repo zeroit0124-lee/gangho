@@ -1,11 +1,11 @@
-/* ---------- 표국 (PLAN §3-9). 진짜 값은 SECT.d.pyo = [{k,qs,until,rew}], 보낸 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
+/* ---------- 협의당 호위 (옛 표국, 사용자 12/31 통합). 진행 칸과 인원은 협의당과 함께 쓴다. 진짜 값은 SECT.d.pyo = [{k,qs,until,rew}], 보낸 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 const PYO_DEF={near:{n:'근거리 호위',h:1,need:1,gold:1000},mid:{n:'중거리 호위',h:4,need:10,gold:4500},far:{n:'원거리 호위',h:12,need:20,gold:15000}};
 const PYO_TEAM=[0,1,1.3,1.6],PYO_XPH=200;
 const pyoData=(S=SECT.load())=>S.pyo||(S.pyo=[]);
 const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));
-const pyoSlots=()=>{const L=SECT.load().lv.pyo|0;return{run:slotsOf('pyo','run',L),team:slotsOf('pyo','team',L),used:pyoData().length};};
-/* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 당주 + 장문인 5% + 표사 1명당 10%) */
-const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('pyo','rew',SECT.load().lv.pyo|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('pyo')+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold'));
+const pyoSlots=()=>qbSlots();
+/* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 협의당 직책 + 경세지재 10% + 표사 1명당 10%) · 성격(은자·협의당 보상) */
+const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('quest','rew',SECT.load().lv.quest|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('quest')+(gyeOn()?GYE_UP:0)+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold','quest'));
 /* 보낼 수 없는 까닭. 수련생·일꾼·연구생은 갈 수 있고 그 자리에서 빠진다 */
 function pyoCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);return r?roleName(r):'';}
 /* 계약마다: 보내는 제자 전원이 필요 Lv 이상이어야 한다 */
@@ -21,14 +21,13 @@ function pyoClaim(run){const S=SECT.load(),L=pyoData(S),i=L.indexOf(run);if(i<0|
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}S.fame=(S.fame|0)+1;
   S.pyoLast=[{k:run.k,qs:run.qs.slice()},...(S.pyoLast||[])].slice(0,3);SECT.save();DISC.save();
   return{gold:run.rew,xp:xgain(xp),msg:d.n+' 완료 · 은자 +'+fmt(run.rew)+' · 경험치 +'+fmt(xgain(xp))};}
-function bodyPyo(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.pyo|0;P_.append(el_('p','sd',UNLOCK_TXT.pyo));if(!lv)return;
-  const sl=pyoSlots(),now=SNOW();P_.append(el_('div','sh','진행 중 '+sl.used+' / '+sl.run));
+/* 협의당 임무 탭에 들어가는 진행 중인 호위와 늘 받을 수 있는 계약 */
+function escortRuns(P_){const S=SECT.load(),D=DISC.load(),now=SNOW();
   for(const r of pyoData(S)){const end=now>=r.until,names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),row=el_('div','srow pyoRun'),b=el_('b',null,PYO_DEF[r.k].n+' '),sm=el_('small',null,(end?'귀환! ':'')+names+' · 은자 '+fmt(r.rew));
     if(!end){sm.append(' · ');sm.append(tmEl('span',null,r.until,'남은 '));}b.append(sm);row.append(b);
-    if(end)row.append(missionReturn(btn_('svBtn red pyoGet','받기',()=>{const o=pyoClaim(r);if(!o)return;SND.sfx('sfx_reward');devToast('',o.msg);sectRender();lobbyInfo();}),r,true));P_.append(row);}
-  if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
-  P_.append(el_('div','sh','호위 계약'));
+    if(end)row.append(missionReturn(btn_('svBtn red pyoGet','받기',()=>{const o=pyoClaim(r);if(!o)return;SND.sfx('sfx_reward');devToast('',o.msg);sectRender();lobbyInfo();}),r,true));P_.append(row);}}
+function escortCards(P_){const D=DISC.load();P_.append(el_('div','sh','호위 · 늘 받을 수 있음'));
   for(const k in PYO_DEF){const d=PYO_DEF[k],row=el_('div','srow qbCard pyoCard'),b=el_('b',null,d.n+' '),ok=D.list.some(q=>q.lv>=d.need);if(!ok)b.append(el_('small',null,'Lv'+d.need+' 필요'));row.dataset.k=k;if(!ok)row.classList.add('dim');
     b.append(el_('small',null,durTxt(d.h*3600)+' · 필요 Lv '+d.need+' · 은자 '+fmt(pyoGold(k,[]))+' (1명) · 실패 없음'));
     row.append(b);missionControls(row,'pyo',k);P_.append(row);}
-  P_.append(el_('p','sd','인원이 많으면 은자가 늘어납니다 (2명 ×1.3 · 3명 ×1.6). 표사 1명당 +10%. 보낸 제자는 출전할 수 없습니다.'));}
+  P_.append(el_('p','sd','호위는 실패하지 않습니다. 인원이 많으면 은자가 늘어납니다 (2명 ×1.3 · 3명 ×1.6). 표사 1명당 +10%. 협행과 진행 칸을 함께 씁니다.'));}
