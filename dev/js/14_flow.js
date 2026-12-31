@@ -59,7 +59,7 @@ function updateUlt(dt,rdt){
   ultGain(0.5*rdt);
   if(G.ultH){const u=G.ultH;u.t-=dt;u.tick-=dt;P.inv=Math.max(P.inv,0.2);const R=150;
     if(u.tick<=0){u.tick=0.25;SND.sfx('sfx_sword_slash',{vol:.45,rate:1.15+Math.random()*0.2});const src=ultSrc(SRC_UH);query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,42*atkMul(),e.x-P.x,e.y-P.y,160,false,true,true,src);}
-      for(let i=0;i<3;i++){const a=Math.random()*6.283,rr=rand(40,R*0.8);sfx({k:'h_cres2',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,ang:a+1.57*(Math.random()<.5?1:-1),sc:rand(0.9,1.2),dur:0.3,fl:Math.random()<.5});}
+      for(let i=0;i<3;i++){const a=Math.random()*6.283,rr=rand(40,R*0.8);sfx({k:'h_cres',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,ang:a+1.57*(Math.random()<.5?1:-1),sc:rand(0.9,1.2),dur:0.3,fl:Math.random()<.5});}
       for(let i=0;i<2;i++){const a=Math.random()*6.283,rr=rand(30,R);sfx({k:'h_burst',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr*0.7+10,sc:rand(0.7,1),dur:0.4,g:1});}
       for(let i=0;i<4;i++){const a=Math.random()*6.283;sfx({k:'h_fsword',x:P.x,y:P.y-6,vx:Math.cos(a)*480,vy:Math.sin(a)*480,ang:a,sc:0.6,dur:0.32,fl:Math.cos(a)<0});}
       for(let i=0;i<26;i++){const a=Math.random()*6.283,rr=Math.random()*R;part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr-30,rand(-30,30),rand(20,70),rand(.6,1.1),Math.random()<.7?'#7fc0ff':'#e6f3ff',3);}}

@@ -41,7 +41,7 @@ function thrustMain(S){const key=P.ld.baseS.id,T=THRUST[key],dx=P.dx,dy=P.dy,a=M
 /* ---------- 보조 초식(재사용 대기) ---------- */
 const aimAng=()=>{const t=nearest(RNG_D);return t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.dy,P.dx);};
 const CSF={
-  syg3(S){const R=110*RS*S.m.area;sfx({k:'h_swirl',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.55});query(P.x,P.y,R,tmp);
+  syg3(S){const R=110*RS*S.m.area;sfx({k:'h_swirl',fam:'syg',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.8});query(P.x,P.y,R,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=R+e.r)damage(e,S.def.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,S);},
   tlm3(S){const n=12+4*S.m.cnt+(P.ld.art==='tlm'?P.artCount:0);SND.sfx('sfx_dart',{vol:.6,rate:.8});
     for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,pierce:P.pierce,bounce:0,hits:[],dmg:S.def.dmg*atkMul()*P.ddm,src:S});}},
@@ -90,12 +90,12 @@ function dashFx(when){
   if(when==='end'&&P.dsm){const R=100*RS;query(P.x,P.y,R,tmp);for(const e of tmp){if(e.dead||e.reaper||ET[e.t].boss||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;e.stun=Math.max(e.stun||0,0.5*P.dsm*(ET[e.t].elite?.5:1));}ring(P.x,P.y,10,R,.35,'#e6f3ff');}}
 
 // 기존 검기 투사체와 땅울림 범위 판정을 사용한다.
-function artBolt(S,a,form,hit,key){
+function artBolt(S,a,form,hit,key,tone){
   const home=form==='hunt'||form==='venom',speed=home?420:620;
   G.np.push({x:P.x,y:P.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
     life:(home?1.4:.65)*P.natureArea,r:(form==='wave'?21:form==='fan'?8:12)*S.m.area,
     pierce:home||form==='poison'?1:form==='fan'?2:999,dmg:hit,hits:[],sh:'qi',
-    home,psn:form==='venom'||form==='poison',src:S,artKey:key,form});
+    home,psn:form==='venom'||form==='poison',src:S,artKey:key,form,tone});
 }
 for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
   const d=S.def,hit=d.dmg*atkMul(),r=95*RS*S.m.area;
@@ -120,6 +120,6 @@ for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
   }else{
     const a=aimAng(),form=EXTRA_CS[id][5];
     for(const delta of form==='fan'?[-.38,0,.38]:[0])
-      artBolt(S,a+delta,form,hit,setOf(id));
+      artBolt(S,a+delta,form,hit,setOf(id),id==='tjh2'?delta<0?'tjA':delta>0?'tjB':'sj':null);
   }
 };

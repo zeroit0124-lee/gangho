@@ -67,7 +67,7 @@ function drawSkillBolt(p){
   const dart=p.psn||p.src?.w==='dagger';
   if(dart&&!wave)paintTrail('h_fsword',base,.35,-92,-10,95,20);
   const w=wave?83:dart?93:88,h=wave?58:dart?21:25;
-  paintTrail(wave?'h_cres':dart?'d_dart':'h_fsword',base,.5+.15*Math.sin(G.t*23),10-w,-h/2,w,h);
+  paintTrail(wave?'h_cres':dart?'d_dart':'h_fsword',p.tone||base,.5+.15*Math.sin(G.t*23),10-w,-h/2,w,h);
   if(base==='ny'){
     ctx.beginPath();ctx.moveTo(8,0);ctx.quadraticCurveTo(-35,-28,-95,4);
     fxStroke('#103a23',5);fxStroke(artColor(base),2);
@@ -89,7 +89,9 @@ function drawSkillBolt(p){
 }
 // 원본 검광의 명암과 흰 칼날은 유지하고 계열마다 푸른 부분만 채색한다.
 const bladeTints=new WeakMap();
-function bladeFrame(frame,family,color=artColor(family)){
+/* 그림에 입히는 색. 무공 표시색이 옅어 검광이 흐려 보이는 계열만 진한 색을 따로 둔다 */
+const BLADE_TINT={moon:'#7a86ff',nj:'#8d5cff'};
+function bladeFrame(frame,family,color=BLADE_TINT[family]||artColor(family)){
   if(!family||family==='sj')return frame;
   let cache=bladeTints.get(frame);
   if(!cache){cache=new Map();bladeTints.set(frame,cache);}
@@ -113,6 +115,7 @@ function paintTrail(key,family,t,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(bladeFrame(frame,family),x,y,w,h);ctx.restore();
 }
+const underFx=f=>f.fx==='bud'||f.fx==='nj3';   // 몸을 가리지 않게 발밑에 그리는 범위 이펙트
 const BLADE_EDGE=[76,87,95,105,108];
 // 기본 베기는 몸을 가리지 않게 위로 벨 때 캐릭터 뒤에 그린다
 const bladeBehind=f=>f.fx==='sj'&&!f.shape?.width&&Math.sin(f.angle)<-.38;
@@ -122,7 +125,7 @@ function drawBlade(f,k,t){
   if(!sheet)return;
   const r=f.r1,phase=Math.min(1,t*1.5);
   const frame=sheet.fr[Math.min(sheet.fr.length-1,Math.floor(phase*sheet.fr.length))];
-  const family=f.shape?.family||'sj';
+  const family=f.shape?.family==='tjh'?f.shape.flip?'tjB':'tjA':f.shape?.family||'sj';   // 태극혜검은 붉은 검과 푸른 검이 번갈아 나간다
   ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=Math.min(1,k*4);
   if(spin){
@@ -179,6 +182,9 @@ function petalStorm(r,k,t){const F=FXI.mh;ctx.save();ctx.rotate(t*.9);ctx.global
     const [x,y,pw,ph]=PETALS[i%PETALS.length],size=(.24+.24*q)*(1-.25*u);
     ctx.save();ctx.translate(Math.cos(a)*d+u*r*.12,Math.sin(a)*d*.94-Math.sin(u*Math.PI)*8+flutter*4);ctx.rotate(a+flutter*.9+u*3);ctx.scale(size,size*(.55+.45*Math.abs(Math.cos(u*7+i))));
     ctx.globalAlpha=Math.min(1,u*6)*Math.min(1,(1-u)*2.6);ctx.drawImage(F,x,y,pw,ph,-pw/2,-ph/2,pw,ph);ctx.restore();}}
+/* 태극회류: 붉고 푸른 태극 그림(h_taegeuk 6장)이 피어나 돌다가 조각으로 풀린다. 칼날 끝을 판정 반경에 맞춘다 */
+function drawTaegeuk(){const S=FXS.h_taegeuk;if(!S||!P.tjh)return;const el=(G.tjD||2.5)-G.tjT,left=G.tjT,i=el<.08?0:el<.18?1:left<.14?5:left<.3?4:2+((el*4|0)%2),R=tjR(),k=R*2.12/S.cw;
+  ctx.save();ctx.translate(P.x,P.y+4);ctx.scale(1,.88);ctx.rotate((P.tjA||0)*.8);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(.9,left*6);ctx.drawImage(S.fr[i],-S.cw*k/2,-S.ch*k/2,S.cw*k,S.ch*k);ctx.restore();}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
@@ -202,6 +208,10 @@ function drawSkillBurst(f){
       fxKite(d,0,10*k,2,'#fff9d7');
       ctx.beginPath();ctx.moveTo(d,0);ctx.quadraticCurveTo(d*.6,-12*k,d*.2,0);fxStroke('#ffcb66',2*k);
     }
+  }else if(f.fx==='nj3'&&FXS.h_storm){
+    // 뇌운진: 먹구름 고리와 번개가 판정 반경까지 터지는 그림 4장
+    const S=FXS.h_storm,i=t<.1?0:t<.26?1:t<.68?2:3,w=r*2.3;
+    ctx.rotate(t*.5);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*4);ctx.drawImage(S.fr[i],-w/2,-w/2,w,w);
   }else if(EXTRA_CS[f.fx]?.[5]==='quake'&&base!=='mh'){
     const color=artColor(base),reach=r*(1-k**4);
     const sheet=base==='mist'?'d_cloud':base==='shb'?'d_spin':base==='nj'?'h_burst':'h_swirl';

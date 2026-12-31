@@ -162,3 +162,4 @@ U18 난이도 측정은 tests/balance_levels.py. 소요검·태극혜검 3초식
 U18/U03 찌르기 모양과 횟수는 34_csdef THRUST, 판정은 37_combat triHit·thrustOne, 그림은 37_fx drawThrust다. 켜졌다 쉬는 초식은 PULSE에 넣으면 csUpdate가 처리한다. 매화검법은 3등급에서 다른 찌르기보다 강하므로 무공 편차 조정에서 먼저 본다.
 U18/U03 찌르기 그림은 01_assets FXA.h_thrust, 그리기는 37_fx drawThrust, 색은 THR_TINT다. 그림을 바꾸면 THR_TIP(끝 위치)과 THR_HALF(손 쪽 반폭)를 맞춘다.
 U18/U03 매화산개 꽃잎은 37_fx petalStorm·PETALS(32_sect SIMG.fx_mh에서 오린 좌표)다. 다음 무공 조정은 태극혜검(3초식)이 우선이다.
+U18/U03 태극회류 수치는 34_csdef TJ·tjR, 그림은 37_fx drawTaegeuk. 계열 색은 BLADE_TINT. sfx의 at은 장마다 시작 비율이다. martial_audit이 sfx에 쓰인 그림 이름이 실제로 있는지 검사한다.

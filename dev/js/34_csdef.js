@@ -84,7 +84,9 @@ const COMMON_CS={
  md:'1초식에 중독을 부여한다.',
  chh:'주변 적을 추적하는 독침을 발사한다.'
 };
-const COMMON_COLOR={ygs:'#87eeff',iyc:'#ffda69',cj:'#b3caff',gt:'#ffdb92',md:'#9bff76',chh:'#83efcd',byt:'#ff8453'};
+/* 태극회류(태극혜검 3초식). r = 반경 기본 + 단계마다 10, dmg = 0.25초마다 (사용자 12/31) */
+const TJ={r:90,dmg:15},tjR=()=>(TJ.r+10*P.tjh)*(P.sx.tjh?1.15:1)*P.natureArea;
+const COMMON_COLOR={tjA:'#ff3b46',tjB:'#2f8bff',ygs:'#87eeff',iyc:'#ffda69',cj:'#b3caff',gt:'#ffdb92',md:'#9bff76',chh:'#83efcd',byt:'#ff8453'};
 const retiredBase=id=>typeof id==='string'&&/^[a-z]+[23]$/.test(id)&&COMMON_CS[id.slice(0,-1)]?id.slice(0,-1):id;
 const ART_BOOK={
   sj:['삼재검법','선인지로','태산압정','sweep','stab',{atk:.15},'#95e6ff'],
@@ -140,7 +142,7 @@ const BASIC_TXT={slash:'전방을 부채꼴로 벤다',thrust:'이동 방향으�
 /* 예전 1초식의 특수 효과를 맡은 2·3초식 {초식: [원래 효과, 설명]}. 매화산개는 이미 원형 꽃잎이라 그대로 쓴다 */
 const MOVED={
   leaf:['ny','벨 때마다 잎사귀 검기가 여러 갈래로 날아간다'],moon3:['moon','달빛 검기가 적 위로 내리꽂힌다'],
-  tjh3:['tjh','검 여덟 자루의 검진이 주위를 돌며 연속으로 벤다'],dwg2:['dwg','앞으로 꿰뚫는 큰 검기를 날린다 (5초)'],
+  tjh3:['tjh','붉고 푸른 태극 검기가 주위를 돌며 연속으로 벤다'],dwg2:['dwg','앞으로 꿰뚫는 큰 검기를 날린다 (5초)'],
   syg3:['syg','적이 다가오면 3초 동안 검기가 내 주위를 돌고 5초 쉰다'],
   nj2:['nj','번개 검기가 적 사이를 튀며 연쇄 피해를 준다'],yb2:['yb','던진 비도가 다음 적에게 튕긴다'],
   shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],

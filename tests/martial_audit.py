@@ -145,6 +145,7 @@ window.audit=async()=>{
   for(const [cs,want] of [[['ygs','ygs2','ygs3',null,null],'sj,ygs,,,'],[['sj','ygs3','iyc',null,null],'sj,ygs,iyc,,'],[['ygs','iyc','sx',null,null],'sj,iyc,sx,ygs,']]){
    q.eq.cs=cs;q.pf={ygs:1,ygs3:7};delete D.own.ygs;D.own.ygs2=1;discMigrate(D);if(q.eq.cs.join()!==want||q.pf.ygs!==7||!D.own.ygs)throw Error('common flying sword '+q.eq.cs);}
   D.list.pop();}
+ {const src=await Promise.all([...document.scripts].filter(x=>x.src.includes('/js/')).map(x=>fetch(x.src).then(r=>r.text())));const miss=src.join(' ').split("sfx({k:'").slice(1).map(x=>x.split("'")[0]).filter(k=>/^[a-z_0-9]+$/.test(k)&&!FXS[k]);if(miss.length)throw Error('missing effect sprite '+[...new Set(miss)]);}
  // 찌르기: 베기보다 길고, 끝이 뾰족한 삼각형 판정이며, 여러 번 찔러도 무기 3타는 한 번만 센다
  {const setup=k=>{P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.tal2=[];q.tal=null;q.lv=10;q.eq=newEq('sword');q.eq.cs=[k,null,null,null,null];ldBuild({k:'head',q});Object.assign(P,{dx:1,dy:0,inv:99,cd:99});COMBAT_CFG.crit=0;P.formCrit=0;G.enemies=[];G.rings=[];G.spawnLeft=0;};
   const crit0=COMBAT_CFG.crit,put=(x,y)=>{const e=spawnEnemy('wolf');Object.assign(e,{x:P.x+x,y:P.y+y,r:4,hp:1e7});return e;},lost=e=>1e7-e.hp;
