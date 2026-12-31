@@ -15,7 +15,7 @@ function lvSkip(){if(state!=='lvup')return;G.skipN++;lvNext();}
 function lvAuto(){if(state!=='lvup'||(!G.auto&&!allMax()))return;G.auto=G.auto?0:1;lvRender();if(G.auto){autoPick();lvNext();if(state==='lvup'){show('#lvup',false);state='play';}}}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i);});
 $('#lvRe').addEventListener('click',lvReroll);$('#lvSkip').addEventListener('click',lvSkip);$('#lvAutoSw').addEventListener('click',lvAuto);
-function dash(){if(state!=='play'||P.dashCh<=0)return;P.dashCh--;if(P.dashCd<=0)P.dashCd=DASHCD*P.dashCdM;SND.sfx('sfx_dash',{vol:.7});
+function dash(){if(state!=='play'||P.dashCh<=0||stBar('slow','seal'))return;P.dashCh--;if(P.dashCd<=0)P.dashCd=DASHCD*P.dashCdM;SND.sfx('sfx_dash',{vol:.7});
   P.dashT=DASH_T*P.dashD;P.dashOn=1;P.hySet=new Set();P.inv=Math.max(P.inv,P.dashT+P.dashPost);P.dvx=P.dx;P.dvy=P.dy;G.gt=0;bfx('after',P.x,P.y-12,110,.3,Math.atan2(P.dy,P.dx));
   {const a=Math.atan2(P.dy,P.dx);if(P.sect==='hwasan')sfx({k:'h_wave',x:P.x+P.dx*70,y:P.y+P.dy*70+6,ang:a,sc:0.5,dur:0.38,fl:Math.cos(a)<0,alpha:0.85});else sfx({k:'d_spin',x:P.x,y:P.y,sc:0.45,dur:0.3,alpha:0.8});}
   for(let i=0;i<12;i++){const a=Math.random()*6.283;part(P.x,P.y+14,Math.cos(a)*rand(20,80),Math.sin(a)*rand(10,40),rand(.25,.5),'#cfd8c8',3);}
@@ -50,7 +50,7 @@ function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK|
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
 /* 필살기의 판 밖 합: 제자는 주공격과 같은 값(숙련·장비·특성·장로), 기본 호법은 없음 */
 const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:Math.min(OUT_CAP,(1+P.ld.cs[0].out)*(1+P.ultPow)-1)}):S;
-function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv.'+SLOT_LV.ult+'에 열립니다','#ffd36b',1.6);return;}
+function ultimate(){if(state!=='play'||G.ult<100||ultBusy()||stBar('seal'))return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv.'+SLOT_LV.ult+'에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
   ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
   const n=ULTN[P.sect];banner(n[0],n[1]);

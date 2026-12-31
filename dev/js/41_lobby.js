@@ -73,7 +73,7 @@ function huntRender(){const box=$('#huntBody');box.textContent='';
     b.setAttribute('aria-pressed',String(g===gradeChoice));gr.append(b);
   }
   const mul=el_('div','huntMul');
-  for(const t of ['적 체력 ×'+GRADE_REWARD[gradeChoice],'적 공격 ×'+GRADE_ATK[gradeChoice],'보상 ×'+GRADE_REWARD[gradeChoice]])mul.append(el_('span',null,t));
+  for(const t of ['적 체력 ×'+GRADE_REWARD[gradeChoice],'적 공격 ×'+GRADE_ATK[gradeChoice],'보상 ×'+GRADE_REWARD[gradeChoice],'상태이상 '+(ST_GRADE[gradeChoice]?Math.round(ST_GRADE[gradeChoice]*100)+'%':'없음')])mul.append(el_('span',null,t));
   det.append(el_('h4','eqTitle',MAPS4[huntSel].name+' · 강호 등급'),gr,mul,btn_('huntOk',MAPS4[huntSel].name+' · 강호 '+gradeChoice+'등급으로 정하기',()=>{store.set('gh-grade',String(gradeChoice));store.set('gh-hunt',huntSel);SND.sfx('sfx_click');show('#huntM',false);lobbyInfo();}));
   d.append(list,det);box.append(d);}
 function huntOpen(){gradeChoice=huntGrade();huntSel=huntId();huntRender();show('#huntM',true);}

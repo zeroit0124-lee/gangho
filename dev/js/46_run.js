@@ -29,7 +29,7 @@ function injPopup(q){let m=$('#injM');if(!m){m=el_('section','screen modal');m.i
   r.append(btn_('sbtn sub','닫기',close));c.append(r);m.textContent='';m.append(c);show('#injM',true);}
 
 /* ---------- 의약당: 제약(바로 만드는 약) · 영단 조제(단로 최대 3개, 시간이 걸림) (사용자 12/31) ---------- */
-const PILLS={hoebok:{herb:3,silver:300},chiryo:{herb:5,silver:500},haedok:{off:'준비 중 · 독을 쓰는 적이 나오면 열립니다'}},PILL_EXTRA=.2;
+const PILLS={hoebok:{herb:3,silver:300},chiryo:{herb:5,silver:500},haedok:{herb:3,silver:300}},PILL_EXTRA=.2;
 /* 만들 수 없는 까닭 ('' = 가능) */
 function pillBlock(k,n=1){const d=PILLS[k];if(!d||d.off)return'준비 중';if(!(SECT.load().lv.elix|0))return'의약당 필요';if(bagOf().mat.herb<d.herb*n)return'약초 부족';return ACC.gold<d.silver*n?'은자 부족':'';}
 /* 약선(장문인·당주)이면 1개마다 20% 확률로 하나 더 */
@@ -110,7 +110,7 @@ ITEM_ACTS.push((it,q)=>it.k==='chiryo'&&q&&injLeft(q)>0?{n:q.n+' 치료',run:()=
 
 /* ---------- 소모품 2칸: 로비 지정 ---------- */
 const ldGet=()=>bagOf().ld;
-/* 칸 i 에 k 넣기(null = 빼기). 같은 종류는 두 칸에 못 넣고, 요상단·백년삼왕은 못 넣는다 */
+/* 칸 i 에 k 넣기(null = 빼기). 같은 종류는 두 칸에 못 넣고, 백년삼왕처럼 slot 이 0인 것은 못 넣는다 */
 function ldSet(i,k){const L=ldGet();if(k!=null&&(!CSM[k]||!CSM[k].slot||L[1-i]===k))return false;L[i]=k;SECT.save();return true;}
 function ldPaint(){const L=ldGet();for(const pre of ['l','p'])for(const i of [0,1]){const b=$('#'+pre+'zItem'+(i+1));if(!b)continue;const k=L[i];b.textContent='';b.classList.toggle('set',!!k);
     if(k){const n=bagCount(k);b.append(itImg(ITIC[k]),el_('small',null,'×'+n));b.setAttribute('aria-label','소모품 칸 '+(i+1)+' '+CSM[k].n+' '+n+'개');}else{b.textContent='+';b.setAttribute('aria-label','소모품 칸 '+(i+1)+' 비어 있음');}}}
@@ -157,7 +157,7 @@ ITEM_ACTS.push(it=>CSM[it.k].slot?{n:'전투 칸에 넣기',run:()=>{const L=ldG
 /* ---------- 전투 ---------- */
 /* 들고 나간 것은 bag.hold 에도 적는다(판 도중에 창을 닫아도 다음에 돌려줌) */
 function consReturn(){const B=bagOf(),h=B.hold;if(!h||!h.length)return 0;B.hold=[];for(const c of h)bagGive({t:'cs',k:c.k,x:c.x,n:1});SECT.save();return h.length;}
-function consStart(){consReturn();const B=bagOf();G.quit=0;G.cons=[null,null];G.haedok=1;
+function consStart(){consReturn();const B=bagOf();G.quit=0;G.cons=[null,null];
   for(const i of [0,1]){const k=B.ld[i];if(!k)continue;const x=bagTake(k);G.cons[i]={k,x:x|0,used:x==null?1:0,none:x==null?1:0};}
   B.hold=G.cons.filter(c=>c&&!c.used).map(c=>({k:c.k,x:c.x}));
   const s=G.cons.find(c=>c&&!c.used&&c.k==='sohwan');
@@ -167,7 +167,7 @@ function consUsed(c){c.used=1;const B=bagOf(),i=(B.hold||[]).findIndex(h=>h.k===
 function useCons(i){if(state!=='play')return false;const c=G.cons&&G.cons[i];if(!c||c.used)return false;const m=c.x?1.5:1,say=(t,col)=>text(P.x,P.y-56,t,col||'#9fffb0',1.4);
   if(c.k==='hoebok'||c.k==='daehwan'){if(P.hp>=P.maxHp){say('생명력이 가득합니다','#ffd36b');return false;}heal(P.maxHp*(c.k==='hoebok'?.3:.5)*m);}
   else if(c.k==='gongryeok'){if(G.ult>=100){say('기세가 가득합니다','#ffd36b');return false;}G.ult=100;say('기세 가득','#ffd36b');}
-  else if(c.k==='haedok'){G.haedok=c.x?.25:.5;say('해독');}
+  else if(ST_CURE[c.k]){const why=stCure(c.k,c.x);if(why){say(why,'#ffd36b');return false;}say(c.k==='haedok'?'해독':'치료');}
   else return false;
   SND.sfx('sfx_upgrade',{vol:.7});ring(P.x,P.y,10,70,.4,'#9fffb0');consUsed(c);hudT=0;consHud();return true;}
 function consHud(){for(const i of [0,1]){const b=$('#item'+(i+1)),c=G.cons&&G.cons[i];b.textContent='';b.classList.toggle('set',!!(c&&!c.used));b.classList.toggle('used',!!(c&&c.used));
