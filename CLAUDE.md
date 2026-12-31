@@ -1,3 +1,5 @@
+**V2 개발 시작** · [Claude 인수인계 및 테스트 배포 안내](00_START_HERE.md)
+
 # Claude 공동 개발 지침
 
 @AGENTS.md

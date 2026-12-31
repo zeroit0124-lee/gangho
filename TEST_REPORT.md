@@ -93,3 +93,4 @@ U03/U04 tests/martial_audit.py 54초식 및 양쪽 필살기·주무공 16조합
 U03/U04 tests/u00.py, tests/form_picker.py 390×844 및 1280×720 통과. 공통 이연참과 첫 칸 매화검법 장착 후 재접속 확인. tests/martial_audit.py 54개 아이콘 구분, 16종 첫 초식 적중과 무기 3타, 기존 판정 회귀 통과. 신규 조합의 장기 밸런스는 미검증.
 v170 tests/martial_audit.py 통과. tests/u00.py 1280×720 및 390×844 통과. 도감 390px 너비 이미지 74개 로드 실패 0건.
 v171 martial_audit.py 통과. u00.py 1280×720, 390×844 통과. 매화·유성 5개 전투 연출 캡처 확인.
+v171 배포 ZIP 무결성 및 dev 대조 통과. .nojekyll 추가, GH_DEV=true 고정, looks.html 제외. 이번 문서 등록 시 게임 테스트는 재실행하지 않음.

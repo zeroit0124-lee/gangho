@@ -1,3 +1,5 @@
+**V2 개발 시작** · [Claude 인수인계 및 테스트 배포 안내](00_START_HERE.md)
+
 # 인수인계
 
 2026-12-29 / U00 / ChatGPT
@@ -115,3 +117,4 @@ U03/U04 최신 기준. 검 10·암기 6 묶음, 독립 공통 6개로 54초식. 
 U03/U04 초식1 전 무공 16종 허용. 공통 6개 및 장경각형 보조 초식 선택. 새 아이콘 54개와 검광·투척 연출. 기존 범위·판정 유지. MARTIAL_CATALOG_V2.md 참고.
 U04 v170 dev/js/37_fx.js의 bladeFrame은 계열별 채색을 캐시한다. 10_battle에서 3타 적중 시 기본 잔상을 생략한다. 테스트 사이트 /preview/arts170.html에서 20개 장면 비교 가능.
 U04 v171 37_fx.js의 plumDrift와 meteor 사용. /preview/arts171.html 전투 장면 5개 반복 재생.
+v171 개발 인수인계는 00_START_HERE.md에서 시작한다. releases ZIP은 테스트 전용이다.

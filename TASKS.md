@@ -127,3 +127,5 @@ U04 Codex 검 휘두름·3타 검기 스프라이트 개선 dev/js/37_fx.js, ind
 U04 v170 원본 픽셀 검광, 회전 베기, 계열별 투사체 및 범위 연출 보강 완료.
 U04 Codex 매화·유성 검기 표현 개선 dev/js/37_fx.js, 37_combat.js, index.html
 U04 v171 매화산개·매향추혼 및 유성검법 3초식 연출 완료.
+U00 Codex v171 Claude 인수인계 문서 및 테스트 배포 ZIP 등록
+U00 v171 Claude 진입 문서와 releases 테스트 ZIP 등록 완료.
