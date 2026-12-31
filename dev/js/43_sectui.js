@@ -266,6 +266,7 @@ function buildingTabs(body,k){
     });
     b.dataset.view=id;b.setAttribute('aria-pressed',String(current===id));
     if(id==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 잠김';}
+    if(id==='spec'&&!SPEC_ENABLED){b.disabled=true;b.textContent='특수제작 잠김';}
     tabs.append(b);
   }
   body.append(tabs);

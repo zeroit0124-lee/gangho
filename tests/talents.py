@@ -78,7 +78,12 @@ CASE = r"""async()=>{
  {const q=k=>person(k,{jl:{gn:18,ch:18,sb:18,ng:18,os:18,ss:18},tal2:['myeongsa']});reset(q(1),q(2),q(3));near(officerEff(D.list[0],'bank'),.36,'stat 18');D.pos.head=1;
   for(const k of ['inn','lib','elix','arm','train','bank']){S.dang[k]=2;near(dangEff(k),.72,'officers');ok(workFactor(k)>.4&&workFactor(k)<1,'time '+k);}
   ok(rcCost()>0&&enhRate({en:9,p:'w',g:0})<1&&rcRates(30).every(v=>v>=0),'bounds');}
- {const jl={gn:18,ch:5,sb:5,ng:5,os:5,ss:5};const q=enter({jl,tal:'cheonmu',personality:'호전적',pf:{sj:99},eqp:{w:{t:'eq',p:'w',g:3,en:10,w:'sword'},a:null,c:null}},'tg');near(P.ld.cs[0].out,OUT_CAP,'cap');near(ultSrc(SRC_UH).out,OUT_CAP,'ultimate cap');}
+ {const jl={gn:18,ch:5,sb:5,ng:5,os:5,ss:5};const q=enter({jl,tal:'cheonmu',personality:'호전적',pf:{sj:99},eqp:{w:null,a:null,c:{t:'eq',p:'c',g:3,en:200,op:{k:'dmg'}}}},'tg');near(P.ld.cs[0].out,OUT_CAP,'cap');near(ultSrc(SRC_UH).out,OUT_CAP,'ultimate cap');}
+ // 장비: 공격력은 상한 밖에서 곱하고(검·암기 같은 비율, 다른 무기는 절반), 방어력 d 는 받는 피해 d/(100+d) 감소, 장신구는 %
+ {COMBAT_CFG.crit=0;const W=(v,w='sword',g=0)=>({eqp:{w:{t:'eq',p:'w',g,en:0,w,v},a:null,c:null}}),jl={gn:18,ch:5,sb:5,ng:5,os:5,ss:5},big={t:'eq',p:'c',g:3,en:300,op:{k:'dmg'}},cap={jl,eqp:{w:null,a:null,c:big}},capW={jl,eqp:{...W(18,'sword',1).eqp,c:big}};
+  near(hit(W(9))/hit(),1.09,'attack');near(hit(W(9,'dagger'))/hit(),1.045,'half');near(hit(capW)/hit(cap),1.18,'over cap');near(hit(W(undefined))/hit(),1.07,'old weapon');
+  enter(W(10,'dagger'),null,'dagger');near(P.eqAtk,1.1,'dagger same');enter();const t=P.dmgTake;enter({eqp:{w:null,a:{t:'eq',p:'a',g:1,en:0,v:12},c:null}});near(P.dmgTake/t,100/112,'armor');near(P.eqAtk,1,'no weapon');
+  const s0=(enter(),P.spdM),o0=P.ld.cs[0].out,C=k=>({eqp:{w:null,a:null,c:{t:'eq',p:'c',g:1,en:0,v:8,op:{k}}}});enter(C('spd'));near(P.spdM-s0,.084,'speed');enter(C('dmg'));near(P.ld.cs[0].out-o0,.08,'jewel damage');}
  {enter();const a=P.cdK;enter({jl:{gn:5,ch:5,sb:15,ng:5,os:5,ss:5}});near(a/P.cdK,1.225/1.075,'agility attack speed');}
  // 근력은 합산에 한 번만 들어간다.
  {const j=v=>({jl:{gn:v,ch:5,sb:5,ng:5,os:5,ss:5}});COMBAT_CFG.crit=0;near(hit(j(15))/hit(j(5)),1.3/1.1,'strength');

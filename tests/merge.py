@@ -62,13 +62,19 @@ RULES=r"""()=>{
   const o=JSON.parse(JSON.stringify(S));o.lv.inn=4;o.lv.dorm=11;o.capMin=16;o.free=2;o.dang={inn:a.id};o.ups=[{k:'dorm',to:12,until:9e15},{k:'inn',to:5,until:9e15},{k:'train',to:9,until:9e15}];
   sectDefaults(o);ok(o.lv.inn===12&&o.lv.dorm===undefined&&o.ups.length===1&&o.capMin===16&&o.free===2&&o.dang.inn===a.id&&o.b.inn===2,'old inn save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'inn once');
   const v={b:{main:2,inn:1,dorm:2,lib:0,train:1,bank:0,quest:0},cash:0,up:{k:'dorm',until:9e15},t:SNOW()};sectMig3(v);ok(v.lv.inn===20&&!v.ups.length&&v.ver===3&&Math.max(dormCap(v.lv.inn),v.capMin)>=16,'first version save '+JSON.stringify(v.lv));SECT.save();}
- // 철방: 일반제작(일반·정련)과 특수제작(명품·신병), 영단과 같은 확률, 신병 10회 확정, 옛 저장
- {const B=bagOf(S).mat,A=armData(S),set=(o,h,g)=>{B.ore=o;B.hy=h;store.set('gh-gold',String(g));},fin=r=>{A.jobs[0].until=1;return armClaim(0,()=>r).item.g;};S.dang={};A.jobs=[null,null,null];A.miss=0;
+ // 철방: 일반제작(하급·중급)은 수치 범위, 특수제작은 잠금(만들던 것은 받음), 옛 저장
+ {const B=bagOf(S).mat,A=armData(S),set=(o,h,g)=>{B.ore=o;B.hy=h;store.set('gh-gold',String(g));},fin=r=>{A.jobs[0].until=1;return armClaim(0,()=>r).item;};S.dang={};A.jobs=[null,null,null];A.miss=0;
   ok([1,9,10,20,30].map(l=>{return armHi(l)===danMid(false,l)?armHi(l):'x';}).join()==='0,0,0.1,0.2,0.3','same odds');
-  S.lv.arm=9;set(100,20,99999);ok(armBlock('w','s')==='철방 Lv10 필요'&&!armStart('w','s','sword')&&armStart('w','n','sword')&&B.ore===80&&ACC.gold===98499&&B.hy===20&&fin(0)===0,'normal');
-  S.lv.arm=30;ok(armStart('a','s',null,0)&&B.ore===0&&B.hy===10&&ACC.gold===83499&&armSec('s')<43200&&armClaim(0)===null&&fin(.29)===3&&A.miss===0,'special up');
-  set(9999,999,9999999);const g=[];for(let i=0;i<11;i++){ok(armStart('w','s','dagger',0),'start');g.push(fin(.99));}ok(g.join('')==='22222222232'&&A.miss===1,'pity '+g);
-  ok(armStart('w','n','sword',0)&&fin(.29)===1&&A.miss===1&&armStart('w','n','sword',0)&&fin(.3)===0,'normal odds');
+  S.lv.arm=9;set(100,20,99999);ok(armStart('w','n','sword')&&B.ore===80&&ACC.gold===98499&&B.hy===20&&fin(0).g===0,'normal');
+  S.lv.arm=30;set(9999,999,9999999);ok(armBlock('w','s')==='특수제작 준비 중'&&!armStart('a','s',null,0)&&B.hy===999,'special locked');
+  const g=[];for(let i=0;i<11;i++){A.jobs[0]={p:'w',k:'s',w:'dagger'};const it=fin(.99);ok(it.v===undefined&&eqVal(it)===[18,30][it.g-2],'special value');g.push(it.g);}ok(g.join('')==='22222222232'&&A.miss===1,'pity '+g);
+  ok(armStart('w','n','sword',0)&&fin(.29).g===1&&A.miss===1&&armStart('w','n','sword',0)&&fin(.3).g===0,'normal odds');
+  const nm={w:['철검','강철검'],a:['철갑','강철갑'],c:['청옥패','백옥패']},rg={w:[[5,9],[11,18]],a:[[4,7],[9,14]],c:[[3,5],[6,9]]};
+  for(const p of ['w','a','c'])for(const x of [0,1]){const got=new Set();for(let i=0;i<400;i++)got.add(eqRoll(p,x));const [a,b]=rg[p][x];ok(Math.min(...got)===a&&Math.max(...got)===b&&got.size===b-a+1,'range '+p+x);
+   ok(eqName({t:'eq',p,g:x,w:'sword',en:0})===nm[p][x],'name '+p+x);}
+  ok(eqName({t:'eq',p:'w',g:1,w:'dagger',en:0})==='강철비도'&&eqName({t:'eq',p:'w',g:3,w:'sword',en:0})==='신병 검','names');
+  bagOf(S).it=[];for(const it of [{p:'w',g:0,w:'sword',v:9},{p:'a',g:0},{p:'c',g:0,op:{k:'spd'},en:1},{p:'w',g:1,w:'sword',v:12}])bagPut(bagOf(S),{t:'eq',en:0,...it});bagPut(bagOf(S),{t:'cs',k:'hoebok',x:0,n:2});const o0=B.ore;
+  ok(eqDismantleLow()===6&&B.ore===o0+6&&bagOf(S).it.length===3&&!eqDismantleLow(),'dismantle low');
   for(let x=0;x<4;x++){A.jobs[0]={p:'w',g:x,w:'sword',until:1};ok(armClaim(0,()=>0).item.g===x&&A.miss===1,'old job '+x);}
   ok(armKind({g:0})==='n'&&armKind({g:3})==='s'&&armKind({k:'s'})==='s'&&eqScrap({t:'eq',g:3,en:0}).hy===3,'old last and scrap');
   const n=eqPrice({g:3,en:0});ok(n<=15000&&eqPrice({g:1,en:0})<1500,'no resale profit');bagOf(S).it=[];A.miss=0;A.last=[null,null,null];S.lv.arm=30;}

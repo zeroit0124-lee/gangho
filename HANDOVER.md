@@ -152,3 +152,4 @@ U12 장로 자리 순서는 S.elder=[대장로, 내전, 외전]이고 정의는 
 U02/U06 문파 맵의 그림과 터 좌표는 43_sectui SV_MAP(그림 픽셀 기준)이고 배치는 svLayout이다. 그림을 바꾸면 src·w·h·safe·at만 고친다.
 U09 제약은 46_run PILLS·pillMake, 영단은 DAN·danMid·brewStart(칸, 삼왕)·brewClaim이다. 단로 저장은 {sz:"dan",root,until}이고 옛 low·mid는 영약으로 처리한다. 철방의 건물 키는 arm이다.
 U15 제작 종류는 47_arm ARM_KIND(n 일반, s 특수), 확률은 armHi(46_run DAN.mid 공용), 확정 횟수는 S.arm.miss다. 45_bag EQ_CRAFT는 분해·팔기 기준값으로만 쓴다.
+U15 장비 수치는 45_bag EQ_ROLL(범위)·EQ_BASE(it.v 없는 장비)·EQ_NAME이고 굴린 값은 it.v다. 전투는 eqpFx → 36_loadout P.eqAtk·dmgTake → 10_battle damage. 특수제작 잠금은 47_arm SPEC_ENABLED다. 무기 보너스가 상한 밖으로 나갔으므로 난이도 재측정에 포함한다.

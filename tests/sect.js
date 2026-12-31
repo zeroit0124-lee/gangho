@@ -4,7 +4,7 @@
  const tabs=()=>[...root.querySelectorAll('.mbTabs button')];
  const expected={
   main:'문파 현황/배치',train:'수련/돌파/폐관',lib:'연구/강화',
-  elix:'치료/제약/영단',arm:'일반제작/특수제작/강화 잠김',elder:'전수/벌모세수',quest:'',inn:'모집/정원',bank:''
+  elix:'치료/제약/영단',arm:'일반제작/특수제작 잠김/강화 잠김',elder:'전수/벌모세수',quest:'',inn:'모집/정원',bank:''
  };
  for(const [key,labels] of Object.entries(expected)){
    t.uiTest(key);
