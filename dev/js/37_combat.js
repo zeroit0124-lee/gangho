@@ -43,7 +43,7 @@ const aimAng=()=>{const t=nearest(RNG_D);return t?Math.atan2(t.y-P.y,t.x-P.x):Ma
 const CSF={
   syg3(S){const R=110*RS*S.m.area;sfx({k:'h_swirl',fam:'syg',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.8});query(P.x,P.y,R,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=R+e.r)damage(e,S.def.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,S);},
-  tlm3(S){const n=12+4*S.m.cnt+(P.ld.art==='tlm'?P.artCount:0);SND.sfx('sfx_dart',{vol:.6,rate:.8});
+  tlm3(S){skillBurst('tlmnet',P.x,P.y,92,.5);const n=12+4*S.m.cnt+(P.ld.art==='tlm'?P.artCount:0);SND.sfx('sfx_dart',{vol:.6,rate:.8});
     for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,pierce:P.pierce,bounce:0,hits:[],dmg:S.def.dmg*atkMul()*P.ddm,src:S});}},
   dwg2(S){const a=Math.atan2(P.dy,P.dx);SND.sfx('sfx_sword_energy',{vol:.6});
     G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*700,vy:Math.sin(a)*700,life:400*RS_R/700,r:14*S.m.area,pierce:999,dmg:S.def.dmg*atkMul(),hits:[],sh:'qi',src:S});},

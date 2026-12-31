@@ -70,13 +70,7 @@ function render(){
   discRender(vis);
   for(const p of G.proj){if(!vis(p.x,p.y))continue;
     if(p.weaponDart||p.src?.w==='dagger'&&!p.fs&&!p.src.ult){
-      const color=p.weaponDart?'#ffbf48':P.poison&&!p.src.nofx?'#a3f367':artColor(p.src.id);
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));
-      for(const sign of [-1,1]){
-        ctx.beginPath();ctx.moveTo(-5,0);ctx.quadraticCurveTo(-18,sign*6,-34,sign*2);
-        fxStroke(color+'9f',1.6);
-      }
-      paintTrail('d_dart',p.weaponDart?'bd':P.poison&&!p.src.nofx?'mist':setOf(p.src.id),.8, -57,-8,64,16);ctx.restore();continue;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));artDart(p.weaponDart?'bd':setOf(p.src.id),.66,p);ctx.restore();continue;
     }
     ctx.beginPath();ctx.moveTo(p.x-p.vx*0.05,p.y-p.vy*0.05);ctx.lineTo(p.x,p.y);ctx.strokeStyle='rgba(12,16,30,.6)';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle=p.fs?'#7beaff':p.src?.id==='tlm3'?'#ffb758':p.src?.id==='shb2'?'#e4acff':P.poison&&!p.src?.nofx?'#93ff70':p.bounce?'#6ffff1':P.ld.byId.gt?.lv?'#ffe68c':'#e1eeff';ctx.lineWidth=p.fs?4:2.5;ctx.stroke();   // 어두운 테두리: 밝은 바닥에서도 보이게
     const c=Math.cos(p.a)*DZ,s=Math.sin(p.a)*DZ;ctx.setTransform(c,s,-s,c,(p.x-cx)*DZ,(p.y-cy)*DZ);const HF=FXS.h_fsword;if(p.fs&&HF){const fr=HF.fr[Math.min(HF.fr.length-1,Math.max(0,((0.7-p.life)*14)|0))],k=0.5;ctx.drawImage(fr,-HF.cw*k*0.75,-HF.ch*k/2,HF.cw*k,HF.ch*k);}else{const DF=FXS.d_dart;if(DF){const fr=DF.fr[Math.min(DF.fr.length-1,(Math.max(0,(1.3-p.life)*14)|0))],k=p.m?0.5:0.42;ctx.drawImage(fr,-DF.cw*k+6,-DF.ch*k/2,DF.cw*k,DF.ch*k);}else ctx.drawImage(DART,-18,-5);}ctx.setTransform(DZ,0,0,DZ,-cx*DZ,-cy*DZ);}
