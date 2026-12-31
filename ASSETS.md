@@ -27,3 +27,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2026-12-31 암기 그림: d_arts(27aae86ccc10, 150×31, 무공마다 2장씩 12장), d_petal(568a6baf1c56), d_fog(55eb2786d2a2), d_net(6b0e9335f9bc) 각 160×160 4장. ChatGPT 생성 원본을 게임 크기로 줄여 사용.
 2026-12-31 대련 배경 duel-arena.webp(1342×896). ChatGPT 생성 원본을 저장해 사용.
 2026-12-31 신수 그림 raid-beasts.webp(256×256 다섯 장: 청룡·주작·기린·백호·현무), raid-orb.webp(신수의 정수 96×96). ChatGPT 생성 원본의 초록 배경을 지우고 줄여 사용.
+2026-12-31 신수 문장 raid-icons.webp(192×192 다섯 장), 신수별 전장 raid-bg-dragon·bird·kirin·tiger·turtle.webp(1342×896). ChatGPT 생성 원본을 저장·가공해 사용.

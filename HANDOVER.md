@@ -173,3 +173,4 @@ U16 다음은 게임 연결이다. 주소 https://renvllubxbrgznnwvpmn.supabase.
 U16 dev/js/49_duelnet.js: netSync(열 때 맞춤)·netPut(배치)·duelPlayNet(대련)·netClaim(보상)·duelSnap/duelClean(기록). 로컬 주소에서는 ?duelnet=1일 때만 연결한다. 전투 계산을 바꾸면 옛 방어 기록의 다시 보기는 결과가 달라질 수 있어 저장된 승패를 표시한다.
 U06/U16 신수레이드는 dev/js/50_raid.js. 전투는 49_duel의 duelStepB가 B.raid일 때 raidStep·raidState를 부른다. 배치 판은 duelPlace를 대련과 함께 쓰고 배치는 S.duel.raid에 둔다. 다음은 명품 제작 열기(47_arm, 정수 20개 제안), 그다음 주간 피해량 순위(서버 승인 필요).
 U15/U16 명품제작은 47_arm ARM_KIND.m(g가 있으면 등급 고정·실패 없음). 다음은 신수레이드 주간 피해량 순위이며 서버 SQL 승인이 필요하다.
+U16 신수별 그림은 50_raid의 raidIcon(로비 단추)·raidBg(전장, 볼 때 받음). 전장 바닥이 37%부터라 49_duel duelDraw에서 1.17배로 키워 맞춘다.

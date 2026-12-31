@@ -282,7 +282,8 @@ function duelDraw(V){
   const c=V.cv,w=V.view.clientWidth,h=V.view.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!w||!h)return;
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
   const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.fillStyle='#2b2a2c';g.fillRect(0,0,w,h);
-  if(duelImg.naturalWidth){const k=Math.max(w/duelImg.naturalWidth,h/duelImg.naturalHeight),iw=duelImg.naturalWidth*k,ih=duelImg.naturalHeight*k;g.imageSmoothingEnabled=true;g.drawImage(duelImg,(w-iw)/2,(h-ih)/2,iw,ih);}
+  const own=V.r.raid?raidBg(V.r.beast):null,bg=own?.naturalWidth?own:duelImg,z=bg===own?1.17:1;   // 신수 전장은 바닥이 37%부터라 조금 키워 위로 올린다
+  if(bg.naturalWidth){const k=Math.max(w/bg.naturalWidth,h/bg.naturalHeight),iw=bg.naturalWidth*k,ih=bg.naturalHeight*k;g.imageSmoothingEnabled=true;g.drawImage(bg,(w-iw*z)/2,(h-ih)/2-(z>1?ih*.133:0),iw*z,ih*z);}
   // 전투 좌표를 그림의 돌바닥(위에서 28~80%)에 맞춘다. 세로로 긴 화면에서는 위아래로 더 벌린다
   const ih=Math.max(h,w*896/1342),k=Math.min(w/DUEL_W,ih*.52/190),ys=Math.max(1,Math.min(1.55,ih*.46/(190*k))),Y=y=>150+(y-150)*ys;
   g.translate(w/2,h/2+ih*.055);g.scale(k,k);g.translate(-DUEL_W/2,-150);
