@@ -1,5 +1,4 @@
-/* ---------- 장경각 (PLAN §3-6). 진짜 값은 SECT.d.lib2 = [{q,job:'frag'|'pf',id,h?,until?}|null]×3, post='lib' 은 옛 화면용 거울 ---------- */
-const PF_JOB={12:{n:1,tier:2},24:{n:2.5,tier:3}};
+/* ---------- 장경각 (PLAN §3-6). 진짜 값은 SECT.d.lib2 = [{q,job:'frag',id}|null]×3, 배치하면 바로 비급 조각을 만든다, post='lib' 은 옛 화면용 거울 ---------- */
 const libData=(S=SECT.load())=>S.lib2||(S.lib2=[null,null,null]);
 const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
 const libOf=id=>libData().find(e=>e&&e.q===id)||null;
@@ -15,9 +14,6 @@ const HAK_ME=.3,HAK_ALL=.1;
 const hakMul=q=>{return(hasLife(q,'hakjae')?1+HAK_ME:1)*(1+HAK_ALL*roleSum('lib',m=>m!==q&&hasLife(m,'hakjae')?1:0));};
 function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q)*(1+perOf(q,'frag')):0;}
 const libPick=()=>'scroll';
-/* 숙련 연구를 할 수 있는 무공: 장착 + 익힌 것 중 S 가 아닌 것 */
-const libPfList=q=>[...new Set([...eqOpenIds(q),...Object.keys(q.pf||{})])].filter(id=>MUG[id]&&pfRank(q,id)<4);
-const pfGain=(q,id,h)=>PF_JOB[h].n*pfMul(q,id);
 const pfTxt=v=>+v.toFixed(2);
 /* lib2 와 post='lib' 맞추기. 옛 화면·변환 전 저장에서 바꾼 것도 여기서 흡수한다 */
 function libSync(){const S=SECT.load(),D=DISC.load(),L=libData(S),n=libN(S),seen=new Set();let ch=false,dch=false;
@@ -29,15 +25,10 @@ function libSet(i,id){const S=SECT.load(),L=libData(S),old=L[i],q=id==null?null:
   if(old&&old.q!==id){const o=libQ(old.q);if(o&&o.post==='lib')o.post=S.trn.includes(o.id)?'train':null;L[i]=null;}
   if(q){const j=L.findIndex(e=>e&&e.q===id);if(j!==i){L[i]=j>=0?L[j]:{q:id,job:'frag',id:libPick(S)};if(j>=0)L[j]=null;}q.post='lib';}
   DISC.save();SECT.save();}
-/* 할 일 바꾸기. 진행 중인 숙련 연구는 버려진다(보상 없음) */
-function libFragJob(i){sectTick();const e=libData()[i];if(!e)return false;
-  libData()[i]={q:e.q,job:'frag',id:libPick()};SECT.save();return true;}
-function libPfStart(i,mid,h){sectTick();const S=SECT.load(),e=libData(S)[i],q=e&&libQ(e.q),J=PF_JOB[h];
-  if(!q||!J||tierOf(S.lv.lib)<J.tier||!libPfList(q).includes(mid))return false;
-  libData(S)[i]={q:e.q,job:'pf',id:mid,h,until:SNOW()+Math.round(h*3600000*libCut(q))};SECT.save();return true;}
-/* 끝난 숙련 연구 반영 (접속하지 않은 동안 끝난 것 포함) */
-function libDone(S,D){let n=0;for(const e of libData(S)){if(!e||e.job!=='pf'||!e.until||SNOW()<e.until)continue;const q=D.list.find(q=>q.id===e.q);if(!q)continue;
-    const v=pfGain(q,e.id,e.h);q.pf=q.pf||{};q.pf[e.id]=(q.pf[e.id]||0)+v;e.until=0;e.got=v;n++;}
+/* 없앤 숙련 연구가 저장에 남아 있으면 그 자리에서 완료해 주고 조각 생산으로 돌린다 */
+function libDone(S,D){let n=0;libData(S).forEach((e,i)=>{if(e?.job!=='pf')return;const q=D.list.find(q=>q.id===e.q);
+    if(q&&e.until){q.pf=q.pf||{};q.pf[e.id]=(q.pf[e.id]||0)+(e.h===24?2.5:1)*pfMul(q,e.id);}
+    S.lib2[i]={q:e.q,job:'frag',id:libPick()};n++;});
   if(n){SECT.save();DISC.save();}return n;}
 // 기존 대상별 소수 진행도도 일반 조각 진행도에 한 번 합산한다.
 function libTick(S,D,hr){
@@ -51,37 +42,13 @@ function libTick(S,D,hr){
   if(count)addScroll(count);
   S.rp2={scroll:progress-count};S.rt='';S.rp=0;
 }
-function libJobTxt(e,q){
-  if(e.job==='frag')return ['비급 조각 생산','시간당 '+libRate(q).toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'];
-  if(e.until)return['숙련 연구 · '+MUG[e.id].n,e.h+'시간 과정 · +'+pfTxt(pfGain(q,e.id,e.h))+'판'];
-  return['숙련 연구 끝 · '+MUG[e.id].n,'+'+pfTxt(e.got||0)+'판 올랐습니다. 다음 할 일을 고르세요'];}
-function libJobSheet(i){const S=SECT.load(),e=libData(S)[i],q=libQ(e.q),box=sheetBox(q.n+' · 할 일 고르기'),list=el_('div','asgList');
-  const done=ok=>{if(!ok){devToast('','할 수 없습니다');return;}SND.sfx('sfx_click');sheetClose();sectRender();};
-  const pick=f=>{if(e.job==='pf'&&e.until){const d=dlgBox($('#sectM'),'진행 중인 숙련 연구를 그만둘까요?');d.c.append(el_('p',null,'지금까지의 시간은 사라집니다'));d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','그만두기',()=>{d.close();done(f());}));}else done(f());};
-  const frag=btn_('svBtn libFrag',e.job==='frag'?'비급 조각 생산 중':'비급 조각 생산',()=>pick(()=>libFragJob(i)));
-  frag.disabled=e.job==='frag';list.append(frag);
-  list.append(el_('div','sh','숙련 연구'));
-  if(tierOf(S.lv.lib)<2)list.append(el_('p','sd','장경각 Lv10부터 할 수 있습니다.'));
-  else{const ids=libPfList(q);if(!ids.length)list.append(el_('p','sd','연구할 무공이 없습니다. 익힌 무공이 모두 S 입니다.'));
-    for(const id of ids){const r=el_('div','srow libPfRow'),b=el_('b',null,MUG[id].n+' ');b.append(el_('small',null,'숙련 '+RANKN[pfRank(q,id)]));r.append(b);
-      for(const h of [12,24]){if(tierOf(S.lv.lib)<PF_JOB[h].tier){r.append(el_('small','libLock',h+'시간 과정 Lv20'));continue;}
-        const bt=btn_('svBtn libPf',null,()=>pick(()=>libPfStart(i,id,h)));bt.append(el_('span',null,durTxt(h*3600*libCut(q))),el_('span',null,'+'+pfTxt(pfGain(q,id,h))+'판'));bt.dataset.m=id;bt.dataset.h=h;r.append(bt);}
-      list.append(r);}}
-  box.append(list);}
+/* 배치한 제자 전체의 시간당 조각 */
+const libTotal=()=>libData().reduce((sum,e)=>{const q=e&&libQ(e.q);return sum+(q?libRate(q):0);},0);
 function bodyLib(P_){
-  const S=SECT.load(),upgrade=buildingView.lib==='upgrade';
-  studyPanel(P_,upgrade);if(upgrade)return;
-  const jobs=libData(S).slice(0,libN(S));
-  P_.append(el_('div','sh','제자별 조각·숙련 연구'));
-  if(!jobs.some(Boolean))P_.append(el_('p','sd','배치 탭에서 연구 제자를 지정하세요.'));
-  jobs.forEach((e,i)=>{
-    const q=e&&libQ(e.q);if(!q)return;
-    const tx=el_('div','libJob'),[title,desc]=libJobTxt(e,q);
-    tx.append(el_('b',null,q.n+' · '+title),el_('small',null,desc));
-    if(e.job==='pf'&&e.until)tx.append(tmEl('small','libTm',e.until,'남은 '));
-    const btn=btn_('svBtn libJobB','연구 대상 변경',()=>libJobSheet(i));
-    btn.dataset.i=i;tx.append(btn);P_.append(tx);
-  });
+  const upgrade=buildingView.lib==='upgrade',rate=libTotal();
+  if(!upgrade)P_.append(el_('p','bdStat libAuto',rate?'비급 조각 자동 생산 · 시간당 '+rate.toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'
+    :'배치 탭에서 제자를 배치하면 비급 조각이 자동으로 생산됩니다'));
+  studyPanel(P_,upgrade);
 }
 
 // 행낭과 장경각은 같은 비급 조각 잔액을 쓴다.

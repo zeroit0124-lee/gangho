@@ -41,7 +41,7 @@ function fdForm(host){const back=btn_('fdBack','‹',()=>show('#fdM',false));bac
 window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdGot)fdRender();});
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
-const UNLOCK_TXT={bank:'시간이 지나면 은자가 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',cave:'제자가 틀어박혀 깨달음을 얻고, 경지를 돌파합니다.',lib:'비급 조각을 연구하고, 무공 숙련을 연구합니다.',
+const UNLOCK_TXT={bank:'시간이 지나면 은자가 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',cave:'제자가 틀어박혀 깨달음을 얻고, 경지를 돌파합니다.',lib:'제자를 배치하면 비급 조각이 자동으로 생산됩니다. 조각으로 무공을 연구합니다.',
   elix:'다친 제자를 치료하고 단약을 만듭니다.',herb:'약초가 자랍니다. 의약당에서 단약을 만듭니다.',mine:'철광석이 쌓입니다. 병기방에서 장비를 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'장로는 문원 전체의 전투를 돕습니다.',
 inn:'새 제자를 모집합니다.',dorm:'거느릴 수 있는 제자가 늘어납니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
@@ -273,12 +273,13 @@ function buildingStaff(body,k,lv){
   if(k==='lib'){
     const n=libN(),researchers=el_('div','asgCells');
     body.append(el_('div','sh','연구 제자'),researchers);
-    const rate=libData().reduce((sum,e)=>sum+(e?.job==='frag'&&libQ(e.q)?libRate(libQ(e.q)):0),0);
-    body.append(el_('p','sd','비급 조각 시간당 '+rate.toFixed(2)+'개 · 연구 시간 단축 '+Math.round((1-studyHours('sj')/LIB_TUNE.hours[0])*100)+'%'));
+    body.append(el_('p','sd','배치하면 비급 조각을 자동으로 생산합니다. 무학종사는 무공 연구 시간도 줄입니다.'),
+      el_('p','bdStat','비급 조각 시간당 '+libTotal().toFixed(2)+'개 · 연구 시간 단축 '+Math.round((1-studyHours('sj')/LIB_TUNE.hours[0])*100)+'%'));
     for(let i=0;i<3;i++){
       if(i>=n){researchers.append(lockSlot('연구 제자 '+(i+1),i));continue;}
       const a={t:'lib',b:k,i};slots.push(a);
-      researchers.append(cardSlot(a,'연구 제자 '+(i+1)));
+      const q=libQ(asgGet(a));
+      researchers.append(cardSlot(a,'연구 제자 '+(i+1),q?['조각 시간당 '+libRate(q).toFixed(2)]:[]));
     }
   }
   if(SLOTS[k]?.wk){
