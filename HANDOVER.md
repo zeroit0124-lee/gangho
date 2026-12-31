@@ -154,3 +154,4 @@ U09 제약은 46_run PILLS·pillMake, 영단은 DAN·danMid·brewStart(칸, 삼�
 U15 제작 종류는 47_arm ARM_KIND(n 일반, s 특수), 확률은 armHi(46_run DAN.mid 공용), 확정 횟수는 S.arm.miss다. 45_bag EQ_CRAFT는 분해·팔기 기준값으로만 쓴다.
 U15 장비 수치는 45_bag EQ_ROLL(범위)·EQ_BASE(it.v 없는 장비)·EQ_NAME이고 굴린 값은 it.v다. 전투는 eqpFx → 36_loadout P.eqAtk·dmgTake → 10_battle damage. 특수제작 잠금은 47_arm SPEC_ENABLED다. 무기 보너스가 상한 밖으로 나갔으므로 난이도 재측정에 포함한다.
 U02 임명 판은 44_blds chiefBoard·chiefSec 하나를 장문전과 문원(39_munwon mwPosition)이 함께 쓴다. 배치 시트는 43_sectui asgHost·asgRefresh가 열린 화면에 맞춰 붙고 다시 그린다.
+U09/U15 확률은 42_bdef LV_ANCH.craft·craftOdds·craftRoll 하나를 철방(armOdds)과 의약당(danOdds)이 함께 쓴다. 새 규칙으로 시작한 것은 f:1, 연속 실패 횟수는 S.arm.bad·S.elix.bad다. brewClaim·armClaim은 실패 때 {fail,back}을 돌려준다.

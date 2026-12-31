@@ -67,16 +67,16 @@ function svCount(){const S=SECT.load(),D=DISC.load(),now=SNOW();let run=S.ups.le
 function svCanCollect(){return svCount().got>0||estateReady();}
 /* 모두 받기: 장원 · 협행 · 호위 · 연단 · 제작 (폐관은 제외). 결과는 화면 아래 카드 하나에 */
 let svRes=null;
-function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out={gold:0,geum:0,frag:0,quest:0,pyo:0,elix:0,arm:0,mail:0,fail:0,hurt:[],mat:{}};
+function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out={gold:0,geum:0,frag:0,quest:0,pyo:0,elix:0,arm:0,broke:0,mail:0,fail:0,hurt:[],mat:{}};
   const bad=(o,ids)=>{if(o.ok)return;out.fail++;for(const id of ids){const q=D.list.find(q=>q.id===id);if(q&&injLeft(q)&&q.injWhy==='quest'&&!out.hurt.includes(q.n))out.hurt.push(q.n);}};
   for(const q of D.list)if(q.post==='quest'&&q.mis&&now>=q.mis.until){const r=qClaim(q);bad(r,[q.id]);out.quest++;out.gold+=r.gold;out.geum+=r.geum;out.frag+=r.frag;}
   const mat=o=>{for(const m of ['herb','ore','hy','san','mail'])if(o[m])out.mat[m]=(out.mat[m]||0)+o[m];};
   for(const r of qbData(S).run.slice()){const o=qbClaim(r);if(o){bad(o,r.qs);out.quest++;out.gold+=o.gold;out.frag+=o.frag;mat({hy:o.hy,san:o.san});}}
   for(const r of pyoData(S).slice()){const o=pyoClaim(r);if(o){out.pyo++;out.gold+=o.gold;}}
   if(estateReady()){const o=estateHarvest();out.gold+=o.gold;mat(o);}
-  for(let i=0;i<3;i++){const b=brewClaim(i);if(b){out.elix++;if(b.to==='mail')out.mail++;}const a=armClaim(i);if(a){out.arm++;if(a.to==='mail')out.mail++;}}
+  for(let i=0;i<3;i++){const b=brewClaim(i),a=armClaim(i);for(const [o,k] of [[b,'elix'],[a,'arm']])if(o){if(o.fail){out.broke++;mat(o.back);}else{out[k]++;if(o.to==='mail')out.mail++;}}}
   const lines=[[out.gold&&'은자 +'+fmt(out.gold),out.geum&&'금자 +'+out.geum,out.frag&&'비급 조각 +'+out.frag,prodTxt(out.mat)].filter(Boolean).join(' · '),
-    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
+    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm],['제작·조제 실패',out.broke]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
     out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
@@ -177,11 +177,13 @@ function rushBtn(o,name,note){const g=rushCost(o),b=btn_('svBtn red rush wkRush'
     d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','금자 '+g+' · 끝내기',()=>{d.close();done();}));});
   b.dataset.until=o.until;b.dataset.rush='1';b.disabled=ACC.geum<g;return b;}
 /* 다음 Lv 효과 비교. 본문이 새 레벨 수치를 쓰는 건물부터 적는다 */
+const craftNext=lv=>' · 실패 '+[lv,lv+1].map(v=>+(lvv('craft','fail',v)*100).toFixed(1)+'%').join(' → ');
 function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return'';
   const nx=(n)=>[lvv(k,n,lv),lvv(k,n,lv+1)].map(v=>+v.toFixed(2)).map(fmt).join(' → ');
   if(k==='quest')return'다음 Lv · 보상 ×'+lvv(k,'rew',lv).toFixed(2)+' → ×'+lvv(k,'rew',lv+1).toFixed(2);
   if(k==='elder')return'다음 Lv · 장로 보너스 기본 +'+[lv,lv+1].map(v=>+(v*.2).toFixed(1)+'%').join(' → +')+(slotsOf(k,'seat',lv+1)>slotsOf(k,'seat',lv)?' · '+ELD_SEAT[slotsOf(k,'seat',lv)].n+' 자리 열림':'');
-  if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −');
+  if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
+  if(k==='elix')return'다음 Lv · 조제 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
   if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+(lvv(k,'frag',v)*slotsOf(k,'job',v)).toFixed(2)).join(' → ')+'개/시간';
   if(k==='bank'){const up=(w,m)=>MAT_N[m]+' '+[lv,lv+1].map(v=>+lvv(w,m,v).toFixed(2)).join(' → '),op=WORKS.find(w=>WORK[w].open===lv+1);
     return'다음 Lv · 시간당 기본 은자 '+nx('gold')+(workLv('herb')?' · '+up('herb','herb'):'')+(workLv('mine')?' · '+up('mine','ore')+' · '+up('mine','hy'):'')+(op?' · '+WORK[op].n+' 생산 열림':'');}

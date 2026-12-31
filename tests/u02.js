@@ -57,12 +57,16 @@
   mat.herb=2;check(t.pillBlock('hoebok')==='약초 부족'&&t.pillMake('hoebok')===null&&mat.herb===2,'no herb');mat.herb=1000;
   // 영단: 확률표, 백년삼왕 관문과 소모, 결과 종류
   t.bagAdd({t:'cs',k:'sansam',x:0,n:4});
-  check([1,9,10,20,30].map(l=>[t.danMid(false,l),t.danMid(true,l)].join('/')).join()==='0/0,0/0,0.1/0.5,0.2/0.6,0.3/0.7','odds');
+  check([1,9,10,20,30].map(l=>[['fail','low','mid'].map(k=>Math.round(t.danOdds(false,l)[k]*1e3)).join('/'),t.danOdds(true,l).fail,Math.round(t.danOdds(true,l).mid*1e3)].join('/')).join()==='300/700/0/0/400,211/700/89/0/489,200/700/100/0/500,100/700/200/0/600,0/700/300/0/700','odds');
   check(!t.brewStart(0,true)&&t.bagCount('sansam')===4&&t.brewStart(0)&&mat.herb===980&&gold()===495000&&!t.brewStart(0)&&!t.brewStart(1)&&t.brewSec()>18000&&t.brewSec()<=21600,'start gate');
-  check(t.brewClaim(0)===null&&claim([0,0])==='qi_1_none','level 9 has only low');
+  check(t.brewClaim(0)===null&&claim([.99,0])==='qi_1_none'&&!t.elixData().bad,'level 9');
   S.lv.elix=30;const run=(root,r)=>{check(t.brewStart(0,root),'start');return claim(r);};
   check(run(false,[.29,0])==='daehwan'&&run(false,[.29,.99,0])==='qi_2_none'&&run(false,[.3,.6])==='sohwan'&&run(false,[.3,.99])==='gongryeok','plain results');
   check(run(true,[.69,0])==='qi_2_none'&&run(true,[.7,0])==='qi_1_none'&&t.bagCount('sansam')===2&&!t.brewClaim(0),'root always gives elixir');
+  // 실패: 약초 절반, 두 번 연속이면 다음은 반드시 성공, 백년삼왕과 옛 단로는 실패하지 않는다
+  S.lv.elix=1;const bad=()=>{const h=mat.herb;check(t.brewStart(0),'fail start');t.elixData().pots[0].until=1;const o=t.brewClaim(0,()=>0);return[!!o.fail,mat.herb-h].join();};
+  check([bad(),bad()].join('|')==='true,-10|true,-10'&&t.elixData().bad===2&&bad()==='false,-20'&&t.elixData().bad===0&&bad()==='true,-10','fail refund and streak');
+  t.elixData().pots[0]={sz:'dan',root:false,until:1};check(!!claim([0,0])&&t.elixData().bad===1,'old pot never fails');t.elixData().bad=0;S.lv.elix=30;
   for(const [sz,k] of [['low','qi_1_none'],['mid','qi_2_none']]){t.elixData().pots[0]={sz,until:1};check(claim([0])===k,'old pot '+sz);}
   t.elixData().pots[0]={sz:'s',until:1};check(!!claim([.5]),'old small pot');
   // 백년삼왕을 그냥 먹으면 하급 영약과 같다. 상극이 없다

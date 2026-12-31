@@ -48,8 +48,8 @@ const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
 const LIFE_INFO={baekrak:['객잔 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 당주','연구와 비급 조각 생산 시간 33% 줄임'],
   cheonri:['장문인','마교 잠입·현상수배 임무가 2배 자주 나옴 · 외전 장로이면 보너스 +2%'],sangjae:['장원 은자 일꾼','은자 +70% (보통 일꾼 +20%)'],geosang:['장원 당주','은자가 50% 더 쌓임 · 내전 장로이면 보너스 +2%'],pyosa:['의사당 호위 (보낸 제자)','호위 은자 +10% · 외전 장로이면 보너스 +2%'],
-  yakcho:['장원 약초 일꾼','약초 +60% (보통 일꾼 +20%)'],simmani:['장원 약초 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정 2번'],yeondan:['의약당 당주','영단 중급 확률 +10%p (의약당 Lv10부터)'],yakseon:['의약당 장문인·당주','제약할 때 1개마다 20% 확률로 하나 더'],
-  sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['장원 철광 일꾼·철방 당주','장원: 현철 +120% · 철방: 제작 시간 25% 줄임'],singong:['철방 당주','높은 등급 확률 +10%p (철방 Lv10부터)'],
+  yakcho:['장원 약초 일꾼','약초 +60% (보통 일꾼 +20%)'],simmani:['장원 약초 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정 2번'],yeondan:['의약당 당주','영단 중급 확률 +10%p'],yakseon:['의약당 장문인·당주','제약할 때 1개마다 20% 확률로 하나 더'],
+  sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['장원 철광 일꾼·철방 당주','장원: 현철 +120% · 철방: 제작 시간 25% 줄임'],singong:['철방 당주','중급 장비 확률 +10%p'],
   geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 당주','비급 조각 +30%'],gyeongse:['장문인','장원 생산과 호위 은자 +10% · 내전 장로이면 보너스 +2%']};
 const combatNames={
   sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',
@@ -311,8 +311,14 @@ const homeB=b=>WORK[b]?'bank':b,workLv=b=>{const L=SECT.load().lv.bank|0;return 
 const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
-const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,1600,5000,10000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]}};
+/* 제작·영단 확률의 기준 레벨 값(1·10·20·30). fail = 실패, n = 일반제작·영단 중급, s = 특수제작 중급, root = 백년삼왕 영단 중급. 나머지가 하급이라 합은 늘 100% (사용자 12/31) */
+const LV_ANCH={craft:{fail:[.3,.2,.1,0],n:[0,.1,.2,.3],s:[.2,.4,.65,.9],root:[.4,.5,.6,.7]},inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,1600,5000,10000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]}};
 const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,2,3],team:[1,2,2]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
+/* {fail,low,mid}. safe = 실패 없음(그만큼 하급). 두 번 연속 실패하면 다음은 safe */
+const CRAFT_SAFE=2;
+function craftOdds(kind,L,up,safe){if(L<1)return{fail:0,low:1,mid:0};const fail=safe||kind==='root'?0:lvv('craft','fail',L),mid=Math.min(1-fail,lvv('craft',kind,L)+(up||0));return{fail,low:1-fail-mid,mid};}
+const craftRoll=(o,r)=>r<o.fail?-1:r<o.fail+o.mid?1:0;   // -1 실패, 0 하급, 1 중급
+const craftPct=o=>{const f=Math.round(o.fail*100),m=Math.round(o.mid*100);return{fail:f,mid:m,low:100-f-m};};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
 // 값이 4개인 칸은 마지막 값을 Lv30에 연다
 const slotsOf=(k,name,L)=>{const a=SLOTS[k][name];return L<1?0:L>=BMAX&&a.length>3?a[3]:a[tierOf(L)-1];};

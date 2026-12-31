@@ -56,10 +56,11 @@ CASE = r"""async()=>{
  diff('muhak',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1/.67)<1e-6);diff('hakjae',chief('lib'),()=>libTotal(),(a,c)=>Math.abs(c/a-1.3)<1e-6);
  diff('sangjae',wk('bank'),bankRate,(a,c)=>c>a);diff('geosang',chief('bank'),bankRate,(a,c)=>c>a);diff('pyosa',()=>{},q=>pyoGold('near',[q]),(a,c)=>c>a);
  diff('yakcho',wk('herb'),()=>prodRate('herb'),(a,c)=>c>a);diff('simmani',wk('herb'),()=>{prodData(S).sh=0;prodTick(S,1);return prodData(S).sh;},(a,c)=>a===0&&c===2);
- diff('yeondan',chief('elix'),()=>danMid(false,30)+danMid(true,10)*10,(a,c)=>Math.abs(a-5.3)<1e-9&&Math.abs(c-6.4)<1e-9);
+ diff('yeondan',chief('elix'),()=>danOdds(false,30).mid+danOdds(true,10).mid*10,(a,c)=>Math.abs(a-5.3)<1e-9&&Math.abs(c-6.4)<1e-9);
  {const make=()=>{bagOf(S).mat.herb=1000;store.set('gh-gold','99999');return pillMake('hoebok',5,()=>.19).item.n;};diff('yakseon',chief('elix'),make,(a,c)=>a===5&&c===10);diff('yakseon',head,make,(a,c)=>a===5&&c===10);}
  diff('sinui',chief('elix'),injMs,(a,c)=>Math.abs(c/a-.5)<.001);diff('jeryeon',chief('arm'),()=>armSec('n'),(a,c)=>c<a);diff('jeryeon',wk('mine'),()=>prodRate('hy'),(a,c)=>c>a);
- {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',k:'n',w:'sword',until:1};return armClaim(0,()=>.35).item.g;});ok(a===0&&c===1,'singong');}
+ {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',k:'n',w:'sword',f:1,until:1};return armClaim(0,()=>.35).item.g;});ok(a===0&&c===1,'singong');}
+ {const [a,c]=seat('singong',chief('arm'),()=>{const o=armOdds('s',30),p=armOdds('n',1);return[o.fail,o.low,o.mid,p.fail,p.low,p.mid].map(v=>Math.round(v*100)).join();});ok(a==='0,10,90,30,70,0'&&c==='0,0,100,30,60,10','singong total '+a+' '+c);}
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);
  {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',q=>{head(q);D.list.push(person(2,{lv:35,rlm:3}));},pick,(a,c)=>c>a);}
  const miss=Object.keys(LIFE_DEF).filter(k=>!tested.has(k));ok(!miss.length,'coverage '+miss);
