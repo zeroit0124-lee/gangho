@@ -43,7 +43,7 @@ function brewPct(d){const t=brewSum(d),o=d.odds.map(([k,w])=>({k,v:w*100/t}));o.
   for(const e of o.slice().sort((a,b)=>(b.v-b.p)-(a.v-a.p))){if(left<1)break;e.p++;left--;}return o;}
 const elixData=(S=SECT.load())=>S.elix||(S.elix={pots:[null,null,null],last:[null,null,null]});
 const potN=()=>slotsOf('elix','pots',SECT.load().lv.elix|0);
-const brewSec=sz=>Math.round(BREW[sz].sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*workFactor('elix'));
+const brewSec=sz=>Math.round(BREW[sz].sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*workFactor('elix',eldVal(1)));
 /* 시작할 수 없는 까닭 ('' = 가능) */
 function brewBlock(sz,i){const d=BREW[sz],E=elixData();if(!d||!Number.isInteger(i)||i<0||i>=potN()||E.pots[i])return'빈 단로 없음';
   if(d.lv&&(SECT.load().lv.elix|0)<d.lv)return '의약당 Lv'+d.lv+' 필요';

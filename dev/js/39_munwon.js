@@ -67,12 +67,13 @@ let mwPick=false,mwDexSub='mg';
 /* 추천 순서: Lv → 장착 숙련 합 */
 function mwRanked(){const sum=q=>eqOpenIds(q).reduce((n,id)=>n+pfRank(q,id),0);return DISC.load().list.slice().sort((a,b)=>b.lv-a.lv||sum(b)-sum(a));}
 /* 장문인으로 세울 수 없는 까닭 ('' = 가능) */
-const headBlock=q=>asgRole(q.id)?roleName(asgRole(q.id))+'입니다. 그 자리를 먼저 비워 주세요':DISC.guardSlot(q)?'호법으로 있습니다. 호법 자리를 먼저 바꿔 주세요':'';
-function mwAppoint(q,refresh=mwRender){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}DISC.setHead(q.id);mwPick=false;SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');}
-function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=DISC.guardSlot(q)||(!h&&asgRole(q.id)),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q,refresh));
+const headBlock=q=>appointBlock(q);
+function mwAppoint(q,refresh=mwRender){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}
+  appointAsk(q,'head',()=>{DISC.setHead(q.id);mwPick=false;SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');},$('#mwM').classList.contains('on')?$('#mwM'):$('#sectM'));}
+function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=!h&&headBlock(q),r=!h&&asgRole(q.id),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q,refresh));
   const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3),J=jl(q),si=q.eq.si;
   b.append(gradeCard({k:'q',id:q.id},'sm',44,60));
-  const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));if(g)nm.append(el_('em',null,DISC.guardSlot(q)?'호법 중':roleName(g)));
+  const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));const at=g||(DISC.guardSlot(q)?'호법':r?roleName(r):'');if(at&&!h)nm.append(el_('em',null,at));
   b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 자질 '+J.ng+' · 오성 '+J.os),el_('span',null,'심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
 function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
   const d=el_('div','dual mwPos'),board=el_('div','mwCard'),seats=el_('div','mwSeats');d.append(board);body.append(d);
@@ -98,19 +99,19 @@ function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
 function mwElders(face){const lv=SECT.load().lv.elder|0;
   if(!lv){const e=el_('div','mwSeat elder lock');e.append(el_('small',null,'장로'),el_('b',null,'장로원 필요'),el_('span',null,bdLock('elder')||'문파에서 건설'));return e;}
   const w=el_('div','mwElders'),n=eldN();
-  for(let i=0;i<3;i++){const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);
-    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,'장로'),el_('i','eqNone','🔒'),el_('span',null,'Lv'+seatLv('elder','seat',i)));w.append(e);continue;}
-    const b=btn_('mwSeat eld'+(mwPick&&mwPick.e===i?' sel':''),null,()=>{mwPick={e:i};SND.sfx('sfx_click');mwRender();});b.dataset.i=i;b.append(el_('small',null,'장로 '+(i+1)));
+  for(const i of ELD_ORDER){const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);
+    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,ELD_SEAT[i].n),el_('i','eqNone','🔒'),el_('span',null,'Lv'+seatLv('elder','seat',i)));w.append(e);continue;}
+    const b=btn_('mwSeat eld'+(mwPick&&mwPick.e===i?' sel':''),null,()=>{mwPick={e:i};SND.sfx('sfx_click');mwRender();});b.dataset.i=i;b.append(el_('small',null,ELD_SEAT[i].n));
     if(q)b.append(face({k:'q',id:q.id}),el_('b',null,q.n),el_('span',null,'Lv '+q.lv));else b.append(el_('i','eqNone','+'),el_('b',null,'임명'));w.append(b);}
-  w.append(el_('p','mwNote eldSum',eldTxt(elderFx())));return w;}
+  for(const t of eldLines())w.append(el_('p','mwNote eldSum',t));return w;}
 function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eldData()[i]});
-  const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle','장로 '+(i+1)+' 추천'));
+  const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',ELD_SEAT[i].n+' 추천'));
   const done=msg=>{mwPick=false;SND.sfx('sfx_reward');mwRender();lobbyInfo();if(msg)devToast('',msg);};
-  if(cur)top.append(btn_('mwBtn eldOff','해임',()=>eldConfirm($('#mwM'),cur,()=>{asgSet(a,null);done(cur.n+' 장로 해임');})));
+  if(cur)top.append(btn_('mwBtn eldOff','해임',()=>eldConfirm($('#mwM'),cur,()=>{asgSet(a,null);done(cur.n+' '+ELD_SEAT[i].n+' 해임');})));
   top.append(btn_('mwBtn','닫기',()=>{mwPick=false;mwRender();}));sheet.append(top);
-  const list=el_('div','mwRecs');for(const q of asgRank(a)){const me=cur===q,why=me?'':asgCan(q,a),b=btn_('mwRec'+(me?' sel':why?' off':''),null,()=>{if(me)return;const go=()=>{if(asgSet(a,q.id))done(q.n+' 장로 임명');};if(cur)eldConfirm($('#mwM'),cur,go);else go();});
+  const list=el_('div','mwRecs');for(const q of asgRank(a)){const me=cur===q,why=me?'':asgCan(q,a),b=btn_('mwRec'+(me?' sel':why?' off':''),null,()=>{if(me)return;const go=()=>{if(asgSet(a,q.id))done(q.n+' '+ELD_SEAT[i].n+' 임명');};if(cur)eldConfirm($('#mwM'),cur,go);else go();});
     b.disabled=!!why;b.append(gradeCard({k:'q',id:q.id},'sm',44,60));const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(me)nm.append(el_('em',null,'현재 장로'));if(why)nm.append(el_('em',null,why));
-    b.append(nm,el_('span',null,'심성 '+jl(q).ss+' · '+realm(q)[1]),el_('small',null,mwState(q)));list.append(withTraits(b,q));}
+    b.append(nm,el_('span',null,eldInfo(q,i)+' · '+realm(q)[1]),el_('small',null,mwState(q)));list.append(withTraits(b,q));}
   if(!DISC.load().list.length)list.append(el_('p','mwNote','아직 제자가 없습니다.'));sheet.append(list);d.append(sheet);}
 /* ---------- 열람 (도감) ---------- */
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
@@ -329,7 +330,7 @@ let gdSlot='hwasan';
 function gdOpen(s){gdSlot=s;show('#gdM',true);gdRender();}
 function gdDone(){show('#gdM',false);lobbyInfo();if($('#mwM').classList.contains('on'))mwRender();else if($('#sectM').classList.contains('on'))sectRender();}
 function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',p=q?{k:'q',id:q.id}:{k:'hero',s};
-  const b=btn_('mwRec gdRec'+(cur?' sel':why?' off':''),null,()=>{if(!DISC.setGuard(s,q))return;SND.sfx('sfx_reward');gdDone();devToast('',(q?q.n:HERO_N[s])+' 호법 임명');});
+  const b=btn_('mwRec gdRec'+(cur?' sel':why?' off':''),null,()=>appointAsk(q,'guard',()=>{if(!DISC.setGuard(s,q))return;SND.sfx('sfx_reward');gdDone();devToast('',(q?q.n:HERO_N[s])+' 호법 임명');},$('#gdM')));
   if(why)b.disabled=true;b.append(gradeCard(p,'sm',44,60));
   const nm=el_('b',null,q?q.n+' (Lv '+q.lv+')':HERO_N[s]);if(why)nm.append(el_('em',null,why));b.append(nm);
   const E=q?q.eq:heroLoadout(s),art=mainArtState(E.cs.map((id,i)=>q&&slotOpen(q.lv).cs[i]&&DISC.own(id)?id:null)),main=q?(art?.active?art.name:'없음'):MUG[E.cs[0]].n;

@@ -14,7 +14,7 @@ function fdFound(name,wpn){const S=SECT.load();name=String(name).trim();if(S.fou
   const got=fdFirstRecruit(S);DISC.save();SECT.save();lobbyInfo();return got;}
 function fdTalText(q){const t=q.tal&&TAL_DEF[q.tal];if(t&&t.r>=2)return'◆ '+t.n+(t.r===3?'(전설)':'(신화)');
   const l=talents(q);return l.length>1?l.map(k=>LIFE_DEF[k]).join('·'):l.length?'재능 · '+LIFE_DEF[l[0]]:t?'◆ '+t.n:'재능 없음';}
-function fdNext(){show('#fdM',false);sectOpen();sectSel='train';sectRender();if(!DISC.head())devToast('','문원 › 직위에서 장문인을 임명하세요');}
+function fdNext(){show('#fdM',false);sectOpen();sectSel='train';sectRender();if(!DISC.head())devToast('','장문전 › 배치에서 장문인을 임명하세요');}
 function fdStatus(id){show('#fdM',false);mwBackTo=()=>{show('#fdM',true);fdRender();};mwSel={k:'q',id};mwOpen('st');}
 function fdRender(){const host=$('#fdBody');if(!$('#fdM').classList.contains('on'))return;host.textContent='';
   if(!fdGot){fdForm(host);return;}
@@ -42,7 +42,7 @@ window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdG
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
 const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
-  elix:'다친 제자를 치료하고 단약을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'장로는 문원 전체의 전투를 돕습니다.',
+  elix:'다친 제자를 치료하고 단약을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'대장로는 전투, 내전 장로는 생산과 제작, 외전 장로는 협행을 돕습니다. 전수와 벌모세수도 합니다.',
 inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
 function sectOpen(){svRes=null;{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});
@@ -166,7 +166,7 @@ function rushBtn(o,name,note){const g=rushCost(o),b=btn_('svBtn red rush wkRush'
 function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return'';
   const nx=(n)=>[lvv(k,n,lv),lvv(k,n,lv+1)].map(v=>+v.toFixed(2)).map(fmt).join(' → ');
   if(k==='quest')return'다음 Lv · 보상 ×'+lvv(k,'rew',lv).toFixed(2)+' → ×'+lvv(k,'rew',lv+1).toFixed(2);
-  if(k==='elder')return'다음 Lv · 장로 보너스 배율 ×'+[lv,lv+1].map(v=>+lvv(k,'mul',v).toFixed(3)).join(' → ×');
+  if(k==='elder')return'다음 Lv · 장로 보너스 기본 +'+[lv,lv+1].map(v=>+(v*.2).toFixed(1)+'%').join(' → +')+(slotsOf(k,'seat',lv+1)>slotsOf(k,'seat',lv)?' · '+ELD_SEAT[slotsOf(k,'seat',lv)].n+' 자리 열림':'');
   if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −');
   if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+(lvv(k,'frag',v)*slotsOf(k,'job',v)).toFixed(2)).join(' → ')+'개/시간';
   if(k==='bank'){const up=(w,m)=>MAT_N[m]+' '+[lv,lv+1].map(v=>+lvv(w,m,v).toFixed(2)).join(' → '),op=WORKS.find(w=>WORK[w].open===lv+1);
@@ -196,7 +196,7 @@ const headBonusText=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+
 const lifeTxt=q=>talents(q).map(k=>LIFE_DEF[k]).join('·');
 function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q);
   if(a.t==='trn'){const left=pfLeft(q),B=trainBonus(q);return[left===null?'숙련 모두 S':'다음 숙련까지 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B),[tal,life].filter(Boolean).join(' · ')];}
-  if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],'심성 '+jl(q).ss,[tal,life].filter(Boolean).join(' · ')];
+  if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],eldInfo(q,a.i),[tal,life].filter(Boolean).join(' · ')];
   if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
   if(a.b==='bank')return[chiefAb('bank').map(x=>JLN[x]+' '+jl(q)[x]).join(' · '),'효율 '+openWorks().map(w=>WORK[w].n+' +'+Math.round(officerEff(q,w)*100)+'%').join(' · '),[tal,life].filter(Boolean).join(' · ')];
   const top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
@@ -207,7 +207,7 @@ function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().
   if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));
   for(const t of extra||[])if(t)b.append(el_('em',null,t));
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
-const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?'장로':'수련생');
+const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?ELD_SEAT[a.i].n:'수련생');
 const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
   box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);$('#sectM').append(o);return box;}
