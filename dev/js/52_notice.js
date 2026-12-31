@@ -1,0 +1,20 @@
+/* ---------- 소식 (사용자 12/31): 로비 달력 단추. 공지와 출석 두 탭. 출석은 임무에서 옮겨 왔고 받는 규칙(하루 첫 접속, 우편)은 그대로다 ----------
+   공지는 새 것을 맨 위에 더한다. id 는 다시 쓰지 않는다(읽음 표시에 쓴다). */
+const NOTICE=[
+  {id:'n5',d:'2026-12-31',t:'로비를 새로 정리했습니다',b:['임무·행낭·명인록을 왼쪽에 모았습니다.','공지와 출석은 우편 옆 달력에서 볼 수 있습니다.']},
+  {id:'n4',d:'2026-12-31',t:'신수레이드 주간 순위',b:['그 주 최고 피해량으로 순위를 겨룹니다. 월요일 0시에 신수와 순위가 새로 시작합니다.','순위에 따라 은자와 신수의 정수를 우편으로 드립니다. 1위는 칭호 「신수를 꺾은 자」도 받습니다.']},
+  {id:'n3',d:'2026-12-31',t:'철방 명품제작',b:['철방 Lv20부터 신수의 정수로 명품 장비를 만들 수 있습니다. 실패하지 않습니다.']},
+  {id:'n2',d:'2026-12-31',t:'기본 호법 금분세수',b:['호법에서 내려온 무당·당문 호법을 은퇴시키면 상급 영약 1개를 받습니다.','은퇴는 되돌릴 수 없습니다.']},
+  {id:'n1',d:'2026-12-31',t:'다른 유저와 대련',b:['배치해 둔 제자가 다른 유저의 상대로도 나옵니다. 순위에 따라 매주 보상을 드립니다.']}];
+const noticeSeen=()=>new Set(String(store.get('gh-notice')||'').split(',')),noticeNew=()=>{const s=noticeSeen();return NOTICE.filter(n=>!s.has(n.id)).length;};
+const attMail=()=>mailList().find(m=>m.src==='att'&&!m.got)||null;
+const newsCount=()=>noticeNew()+(attMail()?1:0);
+const newsBody=msScreen('newsM','공지와 출석');let newsTab='no',newsFresh=new Set();
+function newsOpen(){msReady=true;msTick();const s=noticeSeen();newsFresh=new Set(NOTICE.filter(n=>!s.has(n.id)).map(n=>n.id));newsTab=newsFresh.size||!attMail()?'no':'att';show('#newsM',true);newsRender();}
+function newsRender(){if(!$('#newsM').classList.contains('on'))return;const M=SECT.load().ms;newsBody.textContent='';
+  const tabs=el_('div','msTabs'),body=el_('div','msBodyIn');tabs.setAttribute('role','tablist');
+  for(const [k,n] of [['no','공지'],['att','출석']]){const b=btn_('msTab',n,()=>{newsTab=k;SND.sfx('sfx_click');newsRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(newsTab===k));if(k==='att'&&attMail()||k==='no'&&noticeNew())b.append(el_('i','newsDot'));tabs.append(b);}
+  if(newsTab==='att'){msAtt(M,body);const m=attMail(),why=m&&mailBlocked(m),b=btn_('msGo newsGet',m?why||m.title+' 보상 받기':'오늘 보상을 받았습니다',()=>{if(!mailTake(m.id))return;newsRender();msPaint();devToast('','출석 보상을 받았습니다');});b.disabled=!m||!!why;body.append(b);}
+  else{for(const n of NOTICE){const e=el_('article','newsRow'),h=el_('div','msTop'),t=el_('b',null,n.t);if(newsFresh.has(n.id))t.append(el_('em','newsNew','새 소식'));h.append(t,el_('small',null,n.d.slice(5).replace('-','.')));e.append(h);for(const p of n.b)e.append(el_('p',null,p));body.append(e);}
+    if(noticeNew()){store.set('gh-notice',NOTICE.map(n=>n.id).join(','));msPaint();tabs.querySelector('.newsDot')?.remove();if(attMail()&&!tabs.lastChild.querySelector('.newsDot'))tabs.lastChild.append(el_('i','newsDot'));}}
+  const cols=el_('div','msCols');cols.append(tabs,body);newsBody.append(msHead('newsM','공지 · 출석'),cols);}

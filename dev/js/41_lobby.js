@@ -18,7 +18,7 @@ function lbMake(pre,k){
       const im=el_('img','fr');im.src=UIA[pk==='hwasan'?'rf_blue':pk==='dang'?'rf_purple':'rf_gold'];im.alt='';const cv=el_('canvas');cv.width=96;cv.height=96;b.append(cv,im,el_('b',null,pk==='head'?'장문인':pk==='hwasan'?'무당':'당문'));box.append(b);}return box;}
   if(k==='hunt'){const b=btn_('lbHunt',null,huntOpen);b.id=pre+'zHunt';return b;}
   if(k==='item')return[1,2].map(i=>{const b=btn_('lbItem','+',()=>{SND.sfx('sfx_click');csOpen();});b.id=pre+'zItem'+i;b.setAttribute('aria-label','소모품 칸 '+i);return b;});
-  if(k==='sys')return[['Ms','임무',MSLB],['Mail','우편',pre==='l'?UIA.i_mail:PV2.s_mail],['Set','설정',pre==='l'?UIA.i_gear:PV2.s_gear]].map(([id,n,src])=>{const b=btn_('lbSys',null,()=>{if(id==='Ms'){msOpen();return;}if(id==='Mail'){mailOpen();return;}if(window.devSettings&&devSettings())return;lbSoon(n);});b.id=pre+'z'+id;b.setAttribute('aria-label',id==='Set'&&!GH_DEV?n+' (준비 중)':n);const im=el_('img');im.src=src;im.alt='';b.append(im);return b;});
+  if(k==='sys')return[['Ms','임무',MSLB],['Mail','우편',pre==='l'?UIA.i_mail:PV2.s_mail],['Cal','공지와 출석',PV2.s_cal],['Set','설정',pre==='l'?UIA.i_gear:PV2.s_gear]].map(([id,n,src])=>{const b=btn_('lbSys',null,()=>{if(id==='Ms'){msOpen();return;}if(id==='Mail'){mailOpen();return;}if(id==='Cal'){newsOpen();return;}if(window.devSettings&&devSettings())return;lbSoon(n);});b.id=pre+'z'+id;b.setAttribute('aria-label',id==='Set'&&!GH_DEV?n+' (준비 중)':n);const im=el_('img');im.src=src;im.alt='';b.append(im);return b;});
   const b=btn_('lbBag',null,()=>{SND.sfx('sfx_click');bagOpen();});b.id=pre+'zBag';b.setAttribute('aria-label','행낭');const im=el_('img');im.src=LBIC.bag;im.alt='';b.append(im);return b;}
 (function lobbyBuild(){
   const lz=$('#lobby .lz'),pv=$('#lobby .pv2');
@@ -34,8 +34,8 @@ function lbMake(pre,k){
   at(lbMake('l','pick'),'left:36%;top:62.5%;width:26%');
   at(lbMake('l','hunt'),'left:34.6%;top:80.5%;width:25.8%;height:10%');
   lbMake('l','item').forEach((b,i)=>at(b,'left:'+(61.6+i*5.8)+'%;bottom:2%;width:5.2%'));
-  at(lbMake('l','bag'),'left:83.6%;top:1.6%;width:4.2%');
-  lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(88.3+i*3.9)+'%;top:2%;width:3.7%'));
+  at(lbMake('l','bag'),'left:78.4%;top:1.6%;width:4.2%');
+  lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(82.9+i*4.3)+'%;top:2%;width:3.9%'));
   /* 세로: 아래에서부터 쌓는 한 칸(화면이 짧아도 겹치지 않게) */
   const col=el_('div','pzCol'),rail=el_('div','pzRail'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
   const rank=btn_('pzRankB',null,()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';rank.setAttribute('aria-label','강호 명인록');{const im=el_('img');im.src=PV2.s_trophy;im.alt='';rank.append(im);}
@@ -44,9 +44,9 @@ function lbMake(pre,k){
   col.append($('#pzHero'),who,lbMake('p','pick'),lbMake('p','hunt'),row,menu);
   pv.insertBefore(col,pv.querySelector('.z-toast'));
   /* 왼쪽 줄: 임무·행낭·명인록 (사용자 12/31 로비 재정리). 우편·설정은 소리와 함께 오른쪽 위 */
-  const [ms,mail,set]=lbMake('p','sys');mail.style.right='calc(3cqw + 92px)';set.style.right='calc(3cqw + 46px)';
+  const [ms,mail,cal,set]=lbMake('p','sys');[set,cal,mail].forEach((b,i)=>{b.style.right=2.5+(i+1)*11.2+'cqw';});
   for(const [b,n] of [[ms,'임무'],[lbMake('p','bag'),'행낭'],[rank,'명인록']]){b.classList.add('railB');b.append(el_('b','railT',n));rail.append(b);}
-  for(const e of [mail,set,rail])pv.insertBefore(e,pv.querySelector('.z-toast'));
+  for(const e of [mail,cal,set,rail])pv.insertBefore(e,pv.querySelector('.z-toast'));
 })();
 /* 선택한 출전 인물 그리기: 호법은 문파 검객, 장문인은 염색한 모습 */
 let lbSprKey='',lbSpr=null;
@@ -54,7 +54,7 @@ function lbHeroSprite(){const F=fighter();if(F.k!=='head')return PSPR[F.s];const
   if(key!==lbSprKey&&PSPR[body]){lbSprKey=key;lbSpr=buildDiscSpr(body,q.look||{robe:'blue',hair:'blk'});}return lbSpr;}
 function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.head(),open=sectFounded();
   document.querySelectorAll('.lbSlot').forEach(b=>{const pk=b.dataset.pk;b.setAttribute('aria-pressed',String(pk===on));b.classList.toggle('lock',pk==='head'&&!h);
-    const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n:'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else{const q=DISC.guard(pk),nm=pk==='hwasan'?'무당':'당문',g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',nm+' 호법'+(q?' '+q.n:''));b.querySelector('b').textContent=q?q.n:nm;lbFace(cv,q?{k:'q',id:q.id}:{k:'hero',s:pk});}});
+    const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n+(pk===on?' Lv'+h.lv:''):'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else{const q=DISC.guard(pk),nm=pk==='hwasan'?'무당':'당문',g=cv.getContext('2d');g.clearRect(0,0,96,96);b.setAttribute('aria-label',nm+' 호법'+(q?' '+q.n:''));b.querySelector('b').textContent=q?q.n+(pk===on?' Lv'+q.lv:''):nm;lbFace(cv,q?{k:'q',id:q.id}:{k:'hero',s:pk});}});
   for(const id of ['#lzSectN','#pzSectN'])$(id).textContent=F.k==='head'?(F.g?'호법 ':'장문인 ')+F.q.n+' · Lv'+F.q.lv:F.s==='dang'?'당문 호법':'무당 호법';
   const txt=MAPS4[huntId()].name+' 사냥터 · 강호 '+huntGrade()+'등급 ▾';for(const id of ['#lzHunt','#pzHunt'])$(id).textContent=txt;
   for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);requestAnimationFrame(fitCards);if(window.raidBadge)raidBadge();}

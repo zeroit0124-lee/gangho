@@ -104,49 +104,55 @@ function matRows(){const S=SECT.load(),B=bagOf(S),box=el_('div','matList');
   row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));if(B.mat.jung)row('jung','신수의 정수',fmt(B.mat.jung));row('frag','비급 조각',fmt(ACC.scroll));
   if(B.map.n||B.map.h||B.map.N||B.map.H){row('map','장보도 조각','일반 '+B.map.n+'/5 · 상급 '+B.map.h+'/5');row('map','완성 장보도','일반 '+B.map.N+' · 상급 '+B.map.H);}
   for(const k of ['N','H'])if(B.map[k]>0)box.append(btn_('svBtn',(k==='H'?'상급':'일반')+' 보물 찾기',()=>{
-    const lines=mapOpen(k);if(lines){mwRender();lobbyInfo();mwAsk(lines.join(' · '));}
+    const lines=mapOpen(k);if(lines){bagRedraw();lobbyInfo();mwAsk(lines.join(' · '),null,bagHost());}
   }));
   return box;}
-function bagPanel(host,q,redraw){const B=bagOf();
+/* own = 로비 행낭: 장비 칸 없이 소지품만 (사용자 12/31) */
+function bagPanel(host,q,redraw,own=false){const B=bagOf();
   if(q){const row=el_('div','eqpRow'),e=eqpOf(q);
     for(const p of ['w','a','c']){const it=e[p],b=btn_('eqpBtn'+(bagPart===p?' sel':'')+(it?' g'+it.g:''),null,()=>{bagPart=bagPart===p?null:p;if(bagPart&&bagFilter==='cs'||bagPart&&bagFilter==='mat')bagFilter='all';SND.sfx('sfx_click');redraw();});
       b.dataset.p=p;b.setAttribute('aria-pressed',String(bagPart===p));b.append(el_('small',null,EQ_PN[p]),it?itImg(itIcon(it)):el_('i','eqNone','+'),el_('b',null,it?eqName(it):'비어 있음'));
       if(it)b.append(el_('em',null,(it.p==='w'?'공격력 ':it.p==='a'?'방어력 ':'◆ '+OP_N[(it.op||{}).k]+' ')+eqNum(it)));row.append(b);}
     host.append(row);
     const worn=bagPart&&e[bagPart];if(worn){const r=el_('div','eqpWorn');r.append(el_('span',null,eqName(worn)+' · '+eqEffText(worn)),btn_('mwBtn','해제',()=>{if(!eqpOff(q,bagPart)){devToast('','행낭 가득');return;}SND.sfx('sfx_click');redraw();}));host.append(r);}}
-  else host.append(el_('p','mwNote',DISC.load().list.length?'호법은 장비를 쓰지 않습니다':'제자가 없습니다 · 행낭 보기'));
+  else if(!own)host.append(el_('p','mwNote',DISC.load().list.length?'호법은 장비를 쓰지 않습니다':'제자가 없습니다 · 행낭 보기'));
   const chips=el_('div','bagChips');for(const [k,n] of BAG_FILTERS){const c=btn_('eqChip',n,()=>{bagFilter=k;bagPart=null;redraw();});c.setAttribute('aria-pressed',String(bagFilter===k));chips.append(c);}host.append(chips);
   const head=el_('div','bagHead'),used=B.it.length;head.append(el_('b','bagUsed'+(used>=B.cap?' full':used>=B.cap-5?' warn':''),'행낭 '+used+'/'+B.cap));
   if(B.cap<BAG.max){const x=btn_('mwBtn bagMore','칸 늘리기 · 금자 '+BAG.price,()=>{if(!bagExpand()){devToast('','금자가 모자랍니다');return;}SND.sfx('sfx_reward');redraw();});x.disabled=ACC.geum<BAG.price;head.append(x);}
   host.append(head);
   const low=bagFilter==='eq'?eqLow():[];if(low.length){const ore=low.reduce((a,i)=>a+eqScrap(i).ore,0);
-    host.append(btn_('svBtn bagLow','하급 장비 '+low.length+'개 모두 분해 · 철광석 '+ore,()=>mwAsk('행낭의 하급 장비 '+low.length+'개를 모두 분해할까요? 철광석 '+ore+' · 장착 중인 장비는 그대로입니다',()=>{const n=eqDismantleLow();SND.sfx('sfx_click');devToast('','분해 · 철광석 '+n);redraw();})));}
-  if(bagFilter==='mat')host.append(matRows());
-  else{const g=el_('div','bagGrid'),L=B.it.filter(i=>bagFilter==='all'||i.t===bagFilter).sort((a,b)=>a.t!==b.t?(a.t==='eq'?-1:1):a.t==='eq'?b.g-a.g||a.p.localeCompare(b.p)||eqVal(b)-eqVal(a):a.k.localeCompare(b.k)||b.x-a.x);
+    host.append(btn_('svBtn bagLow','하급 장비 '+low.length+'개 모두 분해 · 철광석 '+ore,()=>mwAsk('행낭의 하급 장비 '+low.length+'개를 모두 분해할까요? 철광석 '+ore+' · 장착 중인 장비는 그대로입니다',()=>{const n=eqDismantleLow();SND.sfx('sfx_click');devToast('','분해 · 철광석 '+n);redraw();},bagHost())));}
+  if(bagFilter==='mat'||own&&bagFilter==='all')host.append(matRows());
+  if(bagFilter!=='mat'){const g=el_('div','bagGrid'),L=B.it.filter(i=>bagFilter==='all'||i.t===bagFilter).sort((a,b)=>a.t!==b.t?(a.t==='eq'?-1:1):a.t==='eq'?b.g-a.g||a.p.localeCompare(b.p)||eqVal(b)-eqVal(a):a.k.localeCompare(b.k)||b.x-a.x);
     for(const it of L)g.append(bagCell(it,q));
     for(let i=L.length;i<(bagFilter==='all'?B.cap:Math.max(5,L.length));i++)g.append(el_('span','bagCell empty'));host.append(g);}
-  host.append(el_('p','mwNote bagFoot','행낭은 문파 공용 · 장비 칸을 누르면 맞는 장비만 빛남 · 행낭 칸을 눌러 장착'));}
+  host.append(el_('p','mwNote bagFoot',own?'물건을 누르면 설명과 분해·팔기·사용이 나옵니다 · 장착은 문원에서':'행낭은 문파 공용 · 장비 칸을 누르면 맞는 장비만 빛남 · 행낭 칸을 눌러 장착'));}
 /* 물건 설명 창. 뒤 버튼들은 기능이 있는 것만 */
-let bagRedraw=()=>mwRender();
-function itemPopup(it,q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
+const bagOn=()=>!!$('#bagM')?.classList.contains('on'),bagHost=()=>bagOn()?$('#bagM'):$('#mwM');
+function bagScr(){let m=$('#bagM');if(!m){m=el_('section','screen modal msScr');m.id='bagM';m.setAttribute('aria-label','행낭');m.append(el_('div','msWrap'),el_('div','z-toast'));$('#stage').append(m);}return m;}
+let bagRedraw=()=>bagOn()?bagRender():mwRender();
+function bagRender(){const bagBody=bagScr().firstChild,old=bagBody.querySelector('.msBodyIn'),y=old?old.scrollTop:0;bagBody.textContent='';const h=el_('div','msHead'),b=btn_('msBack','‹',()=>{show('#bagM',false);lobbyInfo();}),c=el_('div','msBodyIn bagOwn');b.setAttribute('aria-label','로비로');h.append(b,el_('h2',null,'행낭'));bagPanel(c,null,bagRender,true);bagBody.append(h,c);c.scrollTop=y;}
+/* 제자를 골라야 하는 일은 문원 상태창 › 장비·행낭에서 */
+function bagToMw(){const F=fighter(),D=DISC.load(),f=bagFilter;show('#bagM',false);mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'q',id:D.list[0].id};mwSub='bag';bagPart=null;bagFilter=f;mwOpen('st');}
+function itemPopup(it,q){const host=bagHost(),need=bagOn()&&!q&&DISC.load().list.length>0;host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
   const o=el_('div','mwAsk itPop'),c=el_('div');c.setAttribute('role','dialog');c.setAttribute('aria-label',itName(it));
   const close=()=>o.remove(),done=msg=>{close();if(msg)devToast('',msg);bagRedraw();};o.addEventListener('click',e=>{if(e.target===o)close();});
   const top=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(it)+(it.t==='cs'?' ×'+it.n:'')),el_('small',null,it.t==='eq'?EQ_GN[it.g]+' '+EQ_PN[it.p]+' · '+eqEffText(it)+(it.v?' · 나올 수 있는 값 '+eqRange(it.p,it.g):''):CSM[it.k].d(it.x)));top.append(itImg(itIcon(it)),tx);c.append(top);
   const r=el_('div','mwAskB itBtns');
   if(it.t==='eq'){
+    if(need)r.append(btn_('sbtn gold','장착할 제자 고르기',()=>{close();bagToMw();}));
     if(q)r.append(btn_('sbtn gold','장착',()=>{eqpSet(q,it.u);bagPart=null;SND.sfx('sfx_upgrade');done(eqName(it)+' 장착');}));
     const s=eqScrap(it),got=[s.ore?'철광석 '+s.ore:'',s.hy?'현철 '+s.hy:''].filter(Boolean).join(' · ')||'남는 것 없음';
     if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(철방으로)',()=>{close();armGo(it.u);}));
-    r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);})));
-    r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));})));}
-  else for(const a of itemActions(it,q))r.append(btn_('sbtn gold',a.n,()=>done(a.run())));
+    r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);},host)));
+    r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));},host)));}
+  else{const A=itemActions(it,q);for(const a of A)r.append(btn_('sbtn gold',a.n,()=>done(a.run())));if(need&&DISC.load().list.some(d=>itemActions(it,d).length>A.length))r.append(btn_('sbtn gold','먹일 제자 고르기',()=>{close();bagToMw();}));}
   r.append(btn_('sbtn sub','닫기',close));c.append(r);o.append(c);host.append(o);}
 /* 소모품에 할 수 있는 일 (2b 뒤 커밋에서 채움) */
 const ITEM_ACTS=[];
 const itemActions=(it,q)=>ITEM_ACTS.map(f=>f(it,q)).filter(Boolean);
-/* 로비 행낭 아이콘: 출전 인물(장문인 또는 제자 호법, 없으면 첫 제자) 상태창 › 장비·행낭 */
-function bagOpen(){const F=fighter(),D=DISC.load();mwSel=F.k==='head'?{k:'q',id:F.q.id}:D.list.length?{k:'q',id:D.list[0].id}:{k:'hero',s:F.s};
-  mwSub='bag';bagPart=null;bagFilter='all';mwOpen('st');}
+/* 로비 행낭 아이콘 */
+function bagOpen(){bagPart=null;bagFilter='all';show('#'+bagScr().id,true);bagRender();}
 
 // 등급과 속성을 아이템 키에 포함해 기존 행낭 묶음과 우편을 그대로 사용한다.
 const qiItems={};

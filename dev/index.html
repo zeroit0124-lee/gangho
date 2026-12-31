@@ -777,12 +777,12 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .huntMul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}.huntMul span{padding:5px 0;border-radius:6px;background:#1a110c}
 .huntOk{min-height:50px;border:2px solid #f0c75a;border-radius:12px;background:#9b1f1a;color:#fff4d8;font:800 16px "Nanum Myeongjo",serif;cursor:pointer}
 .lz>.lbMenu img{height:100%;object-fit:contain}
-@media (pointer:coarse){.lz>#lzBag{left:82.1%!important}.lz>#lzMs{left:86.6%!important}.lz>#lzMail{left:91.1%!important}.lz>#lzSet{left:95.5%!important}.lz>.lbSys{width:4.4%!important}}
+@media (pointer:coarse){.lz>#lzBag{left:78%!important}.lz>#lzMs{left:82.4%!important}.lz>#lzMail{left:86.8%!important}.lz>#lzCal{left:91.2%!important}.lz>#lzSet{left:95.6%!important}.lz>.lbSys{width:4.4%!important}}
 .lbDot{position:absolute;right:-2px;top:-2px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:#d8271c;border:1px solid #fff4d8;color:#fff;font:700 11px/16px "Noto Sans KR",sans-serif;font-style:normal;text-align:center;pointer-events:none}
 .lbNext{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;box-sizing:border-box;padding:0 10px;border:1px solid #f0c75a;border-radius:22px;background:rgba(18,10,8,.88);color:#f6ead0;font:400 12px "Noto Sans KR",sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer}.lbNext[hidden]{display:none}.lbNext b{color:#f3d98a}.lbNext span{overflow:hidden;text-overflow:ellipsis}
 .lz>.lbNext{position:absolute;left:31%;width:29%;bottom:0;height:max(8.8%,44px);flex-direction:column;gap:0;line-height:1.25;padding:0 6px}.lz>.lbNext span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pv2 .pzCol>.lbNext{position:relative;align-self:center;flex:none;width:min(280px,86%);margin-top:4px;padding:0 10px;border:1px solid #f0c75a;background:rgba(18,10,8,.88);line-height:1.3}.lz>.lbNext{font-size:max(12px,1.15cqw)}
-#mlM.on,#msM.on{display:flex;flex-direction:row;justify-content:center;align-items:stretch;padding:0;z-index:25;background:rgba(8,6,4,.9);overflow:hidden}
+#mlM.on,#msM.on,#newsM.on,#bagM.on{display:flex;flex-direction:row;justify-content:center;align-items:stretch;padding:0;z-index:25;background:rgba(8,6,4,.9);overflow:hidden}
 .msWrap{display:flex;flex-direction:column;width:100%;max-width:640px;min-height:0;box-sizing:border-box;background:#1a110c;color:#f6ead0;font-family:"Noto Sans KR",sans-serif}
 .msHead{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #b8913f}.msHead h2{margin:0;flex:1;font:800 19px "Nanum Myeongjo",serif;color:#f3d98a;white-space:nowrap}.msHint{font-size:12px;color:#d8c79c}
 .msBack,.msGo,.msTab{font:700 13px "Noto Sans KR",sans-serif;min-height:44px;min-width:44px;border-radius:8px;border:1px solid #b8913f;background:#2a1a12;color:#f6ead0;cursor:pointer;white-space:nowrap}.msBack{flex:none;font-size:22px;color:#f3d98a}
@@ -800,10 +800,10 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .msRow{flex:none;display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid #6e5a35;border-radius:10px;background:#24170f}.msRow.all{border-color:#f0c75a;background:#3a2a10}.msTop,.msSub{display:flex;justify-content:space-between;align-items:center;gap:8px}.msTop b{font-size:13px}.msTop em{font-style:normal;font-size:13px;color:#f3d98a}.msSub small{font-size:11px;color:#a89a7c;white-space:nowrap}.msRow.done .msSub small{color:#9be3b0}
 .msCh{flex:none;min-height:46px;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #6e5a35;border-radius:10px;background:#24170f;color:#f6ead0;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}.msCh.open{border-color:#f0c75a}.msCh em{font-style:normal;color:#f3d98a}.msCh i{margin-left:auto;font-style:normal;color:#f3d98a}
 .msStep{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:4px 10px;border:1px solid transparent;border-radius:8px;background:none;color:#f6ead0;font:400 12px "Noto Sans KR",sans-serif;text-align:left}.msStep>i{width:16px;flex:none;font-style:normal}.msStep>span:not(.msR){flex:1;min-width:0}.msStep .msR{justify-content:flex-end;max-width:55%}.msStep.done{color:#a89a7c}.msStep.cur{background:#7a1a14;border-color:#f0c75a;color:#fff4d8;font-weight:700}button.msStep{cursor:pointer}.msStep.later{opacity:.5}
-@container stage (orientation:landscape){#mlM .msWrap{max-width:560px}#msM .msWrap{max-width:760px}.msCols{flex-direction:row;gap:6px}.msTabs{flex-direction:column;width:88px}.msTab{flex:none}.msBodyIn{border-radius:10px}.msDay{min-height:86px}.msHead{padding:4px 10px}.mlList{padding:6px 10px}.msFoot{margin:2px 10px}}
+@container stage (orientation:landscape){#mlM .msWrap{max-width:560px}#msM .msWrap,#newsM .msWrap,#bagM .msWrap{max-width:760px}.msCols{flex-direction:row;gap:6px}.msTabs{flex-direction:column;width:88px}.msTab{flex:none}.msBodyIn{border-radius:10px}.msDay{min-height:86px}.msHead{padding:4px 10px}.mlList{padding:6px 10px}.msFoot{margin:2px 10px}}
 @container stage (orientation:landscape) and (max-height:560px){.lz>.lzi{display:none}.lz>.r_lzGold{left:42.2%!important}.lz>.r_lzGeum{left:52.3%!important}.lz>.r_lzScroll{left:62.3%!important}
-.lz>.lbSys,.lz>.lbBag{top:0!important;width:6.35%!important;height:44px;display:flex;align-items:center;justify-content:center}
-.lz>#lzBag{left:73.8%!important}.lz>#lzMs{left:80.3%!important}.lz>#lzMail{left:86.8%!important}.lz>#lzSet{left:auto!important;right:0!important}.lz>.lbSys img{width:60%}.lz>.lbBag img{width:66%}
+.lz>.lbSys,.lz>.lbBag{top:0!important;width:5.2%!important;height:44px;display:flex;align-items:center;justify-content:center}
+.lz>#lzBag{left:73.6%!important}.lz>#lzMs{left:78.9%!important}.lz>#lzMail{left:84.2%!important}.lz>#lzCal{left:89.5%!important}.lz>#lzSet{left:auto!important;right:0!important}.lz>.lbSys img{width:74%}.lz>.lbBag img{width:66%}
 .lz>.lbItem{width:6.4%!important;min-height:44px}.lz>#lzItem1{left:60.6%!important}.lz>#lzItem2{left:67.2%!important}.lz>.lbHunt{top:min(80%,calc(100% - max(8.8%,44px) - 46px))!important;height:44px!important}
 /* 낮은 가로: 44px 「다음 할 일」 자리만큼 인물·이름표·출전 칸을 올려 이름이 사냥터 단추에 안 가리게 */
 .lz>#lzHero,.lz>#lzWho,.lz>#pick3{margin-top:-16px}
@@ -860,7 +860,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 /* 화면-11·12·13 낮고 좁은 가로(568×320) */
 @container stage (orientation:landscape) and (max-width:700px){
 .lz>.lbSys,.lz>.lbBag{left:auto!important;width:44px!important;min-width:44px}
-.lz>#lzSet{left:auto!important;right:0!important}.lz>#lzMail{left:auto!important;right:44px!important}.lz>#lzMs{left:auto!important;right:88px!important}.lz>#lzBag{left:auto!important;right:132px!important}
+.lz>#lzSet{left:auto!important;right:0!important}.lz>#lzCal{left:auto!important;right:44px!important}.lz>#lzMail{left:auto!important;right:88px!important}.lz>#lzMs{left:auto!important;right:132px!important}.lz>#lzBag{left:auto!important;right:176px!important}
 .lz>.r_lzGold{left:29%!important}.lz>.r_lzGeum{left:40.5%!important}.lz>.r_lzScroll{left:52%!important}
 .lz>.lbItem{width:44px!important;min-width:44px}.lz>#lzItem1{left:57%!important}.lz>#lzItem2{left:65%!important}
 .lz>#lzWho{left:27%!important;width:44%!important}
@@ -1001,11 +1001,20 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 /* 로비 재정리 (사용자 12/31): 세로 = 위 이름·재화 한 줄 / 왼쪽 임무·행낭·명인록 / 오른쪽 레이드 / 아래 출전·전투·메뉴. 이름은 초상 아래 한 번만 */
 #lzWho,#pzWho{display:none}
 .pv2 .p2res,.pv2 .p2res[style*="right"]{width:31cqw;top:23cqw;right:auto!important}.pv2 .p2res[style*="right"]{left:34.5cqw}.pv2 .p2res b{font-size:3.1cqw;right:10%}
-.pv2 .p2scr{left:66cqw;top:23cqw;height:6.4cqw;width:31cqw;box-sizing:border-box;margin:0}.pv2 .p2scr span{display:none}.pv2 .p2scr img{height:7.4cqw}.pv2 .p2scr b{margin-left:auto;font:700 3.1cqw "Noto Sans KR",sans-serif}
-.pv2>.lbSys,.pv2 .p2ic.sndT{top:4cqw!important;width:42px!important;height:42px;min-width:42px!important;min-height:42px!important;display:flex;align-items:center;justify-content:center;border:1px solid #b98a34;border-radius:10px;background:linear-gradient(#2b1c12,#120b08)}.pv2>.lbSys img,.pv2 .p2ic.sndT img{width:26px;height:26px;object-fit:contain}
+.pv2 .p2scr{left:66cqw;top:23cqw;height:4.6cqw;border-width:1px;width:31cqw;box-sizing:border-box;margin:0}.pv2 .p2scr span{display:none}.pv2 .p2scr img{height:6.4cqw}.pv2 .p2scr b{margin-left:auto;font:700 3.1cqw "Noto Sans KR",sans-serif}
+.pv2>.lbSys,.pv2 .p2ic.sndT{top:4cqw!important;width:10.4cqw!important;height:max(42px,10.4cqw);min-width:0!important;min-height:42px!important;display:flex;align-items:center;justify-content:center;border:1px solid #b98a34;border-radius:10px;background:linear-gradient(#2b1c12,#120b08)}.pv2>.lbSys img,.pv2 .p2ic.sndT img{width:26px;height:26px;object-fit:contain}
 .pzRail{position:absolute;left:2.5cqw;top:35cqw;z-index:3;display:flex;flex-direction:column;gap:2.6cqw}.pv2 .pzRail .railB{position:relative;left:auto;right:auto;top:auto;width:max(46px,12.5cqw);height:max(46px,12.5cqw);display:block;padding:0;border:1px solid #b98a34;border-radius:12px;background:linear-gradient(#4a1712,#1a0c08);box-shadow:0 2px 6px #0008}.pzRail .railB>img{width:100%;height:100%;object-fit:contain;border:0;border-radius:11px}.pzRail #pzRankB>img{padding:14%;box-sizing:border-box}
 .railT{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:1px 7px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px/1.35 "Noto Sans KR",sans-serif;white-space:nowrap}
-.pv2 .pzCol{top:33cqw}#pzRaid{top:35cqw!important;right:3cqw!important}
+.pv2 .pzCol{top:33cqw}#lzCal img{box-sizing:border-box;padding:9%;border:1px solid #b98a34;border-radius:16%;background:#17110d}
+@container stage (orientation:landscape) and (min-height:561px){.lz>.r_lzGold{left:48.2%!important}.lz>.r_lzGeum{left:58%!important}.lz>.r_lzScroll{left:67.8%!important}.lz>.lzi[data-ui=logo]{left:27.5%!important}}
+.msRow{flex-direction:row;align-items:center;gap:8px}.msTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.msRow.ready,.msStep.ready{border-color:#f0c75a;background:#3a2410}.msWait{padding:1px 7px;border-radius:8px;background:#a3241b;color:#fff;font-size:11px}.msStep.ready .msGet{min-height:40px}
+#bagM .msBodyIn{margin:8px 10px;border-radius:10px;gap:8px}.bagOwn .matList{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;flex:none}.bagOwn>*{flex:none}
+/* 새 로비 배경: 달과 안개가 인물 뒤 (사용자 12/31). 바닥 선을 발에 맞춘다 */
+.p2bg{background-size:cover;background-position:center 62%}.p2shade{background:linear-gradient(rgba(6,8,18,.45),transparent 20%,transparent 66%,rgba(6,8,18,.8) 88%)}
+#lobby .z-img{object-position:center 80%}
+.pv2 .pzCol>.lbNext{order:-1;width:calc(100% - 40cqw);margin:1cqw 0 0 -5cqw;min-height:44px;flex-direction:column;gap:0;border-radius:12px}
+.newsRow{flex:none;padding:10px 12px;border:1px solid #6e5a35;border-radius:10px;background:#24170f}.newsRow p{margin:5px 0 0;font-size:13px;line-height:1.5;word-break:keep-all}.newsRow .msTop b{font-size:14px;color:#f3d98a}.newsRow .msTop small{color:#a89a7c;font-size:12px}.newsNew{margin-left:6px;padding:1px 6px;border-radius:7px;background:#a3241b;color:#fff!important;font:700 11px/1.4 "Noto Sans KR",sans-serif!important}.newsDot{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#e0412f;vertical-align:middle}.newsGet{align-self:stretch}
+#pzRaid{top:35cqw!important;right:3cqw!important}
 .lbPick{align-items:flex-start}.lbSlot b,.lbSlot[data-pk=hwasan] b,.lbSlot[data-pk=dang] b,.lbSlot.mid b{left:50%!important;right:auto!important;bottom:auto!important;top:88%;transform:translateX(-50%);width:max-content;max-width:150%;padding:1px 8px;border-radius:8px;background:#140c08e6;border:1px solid #6e5a35;font:700 11px/1.4 "Noto Sans KR",sans-serif}.lbSlot[aria-pressed=true] b{border-color:#f0c75a;background:#6a1a15;color:#ffe9b0}
 .lbSlot{opacity:1;filter:none}.lbSlot[aria-pressed=false] canvas,.lbSlot[aria-pressed=false] img.fr{filter:saturate(.6) brightness(.72)}
 .pzCol .lbPick{width:74cqw;gap:5cqw;margin-bottom:20px}
@@ -1270,7 +1279,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/34_csdef.js?v=214"></script>
 <script src="js/35_mig.js?v=228"></script>
 <script src="js/42_bdef.js?v=208"></script>
-<script src="js/45_bag.js?v=226"></script>
+<script src="js/45_bag.js?v=231"></script>
 <script src="js/46_run.js?v=207"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=220"></script>
@@ -1284,14 +1293,15 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/37_combat.js?v=217"></script>
 <script src="js/38_equipui.js?v=208"></script>
 <script src="js/39_munwon.js?v=228"></script>
-<script src="js/40_ui.js?v=146"></script>
-<script src="js/41_lobby.js?v=230"></script>
+<script src="js/40_ui.js?v=231"></script>
+<script src="js/41_lobby.js?v=231"></script>
 <script src="js/43_sectui.js?v=226"></script>
 <script src="js/44_blds.js?v=209"></script>
-<script src="js/48_quest.js?v=229"></script>
+<script src="js/48_quest.js?v=231"></script>
+<script src="js/52_notice.js?v=231"></script>
 <script src="js/49_duel.js?v=229"></script>
 <script src="js/49_duelnet.js?v=229"></script>
-<script src="js/50_raid.js?v=229"></script>
+<script src="js/50_raid.js?v=231"></script>
 <script src="js/51_raidnet.js?v=229"></script>
 <script src="js/90_main.js?v=136"></script>
 <script src="js/99_test.js?v=229"></script>

@@ -79,7 +79,7 @@ const raidImg=new Image(),raidWait=[];raidImg.onload=()=>raidWait.splice(0).forE
 const RAID_ART=RAID.order.slice();   // 그림 안의 순서(테스트로 차례를 바꿔도 그대로)
 function raidFace(cv,beast){const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.drawImage(raidImg,RAID_ART.indexOf(beast)*RAID_CW,0,RAID_CW,RAID_CW,0,0,cv.width,cv.height);};if(raidImg.complete&&raidImg.naturalWidth)draw();else raidWait.push(draw);return cv;}
 /* 신수마다 다른 전장과 로비 문장. 전장은 볼 때 처음 한 번만 받는다 */
-const raidBgs={},raidBgSrc=b=>'assets/raid-bg-'+b+'.webp',raidBg=b=>{if(!raidBgs[b]){raidBgs[b]=new Image();raidBgs[b].src=raidBgSrc(b);}return raidBgs[b];};
+const raidBgs={},raidBgSrc=b=>'assets/raid-bg-'+b+'.webp?v=2',raidBg=b=>{if(!raidBgs[b]){raidBgs[b]=new Image();raidBgs[b].src=raidBgSrc(b);}return raidBgs[b];};
 const raidIcons=new Image(),raidIconWait=[],RAID_IW=192;raidIcons.onload=()=>raidIconWait.splice(0).forEach(f=>f());raidIcons.src='assets/raid-icons.webp';
 function raidIcon(cv,beast){const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=true;g.drawImage(raidIcons,RAID_ART.indexOf(beast)*RAID_IW,0,RAID_IW,RAID_IW,0,0,cv.width,cv.height);};if(raidIcons.complete&&raidIcons.naturalWidth)draw();else raidIconWait.push(draw);}
 function raidOpen(){const why=raidLock();if(why){devToast('',why);return;}SND.sfx('sfx_click');sectTick();duelTab='raid';duelSel=0;show('#'+duelHost().id,true);raidSync();raidRender();}
