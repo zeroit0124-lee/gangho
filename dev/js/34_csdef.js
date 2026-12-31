@@ -33,7 +33,7 @@ const CS_DEF={
  ny:csd('sword',1,'mod','legacy','ny','qi',0,18,0,null),
  iyc:csd('sword',1,'mod','legacy','dbl','slash',0,45,0,null),
  mh:csd('sword',2,'atk','legacy','mh','qi',.25,30,0,'area'),
- ygs:csd('sword',2,'mod','legacy','fly','qi',0,44,0,null),
+ ygs:csd('sword',2,'mod','legacy','fly','qi',0,20,0,null),
  yus:csd('sword',1,'main','new',null,'thrust',0,38,0,'area'),
  nj:csd('sword',2,'atk','legacy','nj','qi',.25,28,0,'cnt'),
  moon:csd('sword',2,'atk','legacy','moon','qi',.25,40,0,'cnt'),
@@ -76,6 +76,7 @@ const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},d
 // 미정 초식 이름·수치와 개방 레벨은 임시 조정값이다.
 // 무공별 후속 초식, 공격 방식, 특수공격, 이펙트 색상
 const COMMON_CS={
+ ygs:'공격할 때마다 비검이 날아가 적을 꿰뚫는다.',
  iyc:'1초식이 한 번 더 발동한다. 추가타는 무기 3타에 포함되지 않는다.',
  cj:'주변 적의 발밑에 철질려를 뿌려 지속 피해와 둔화를 준다.',
  byt:'가까운 적에게 벽력탄을 던져 범위 피해를 준다.',
@@ -83,13 +84,12 @@ const COMMON_CS={
  md:'1초식에 중독을 부여한다.',
  chh:'주변 적을 추적하는 독침을 발사한다.'
 };
-const COMMON_COLOR={iyc:'#ffda69',cj:'#b3caff',gt:'#ffdb92',md:'#9bff76',chh:'#83efcd',byt:'#ff8453'};
+const COMMON_COLOR={ygs:'#87eeff',iyc:'#ffda69',cj:'#b3caff',gt:'#ffdb92',md:'#9bff76',chh:'#83efcd',byt:'#ff8453'};
 const retiredBase=id=>typeof id==='string'&&/^[a-z]+[23]$/.test(id)&&COMMON_CS[id.slice(0,-1)]?id.slice(0,-1):id;
 const ART_BOOK={
   sj:['삼재검법','선인지로','태산압정','sweep','stab',{atk:.15},'#95e6ff'],
   ny:['낙엽검법','낙엽비화','만엽귀근','line','fan',{speed:.15},'#b4ed48'],
   mh:['매화검법','매화산개','매향추혼','quake','hunt',{area:.25},'#ff84ad'],
-  ygs:['어검술','비검추혼','만검귀종','hunt','fan',{atk:.2,reach:.2},'#87eeff'],
   yus:['유성검법','성광관일','유성낙하','line','quake',{speed:.2},'#aadaff'],
   nj:['뇌전일섬','섬전연격','뇌운진','fan','quake',{crit:.12},'#b7aaff'],
   moon:['월하난무','초승월','만월영','wave','quake',{area:.15,speed:.1},'#c5dcff'],
@@ -126,7 +126,7 @@ for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
 }
 const setOf=id=>ART_OF[id]||id;
 /* 1초식은 1번 칸 전용 기본 공격으로 통일한다: 검은 베기·찌르기, 암기는 던지기 (사용자 12/31) */
-const BASIC={slash:['sj','ny','moon','tjh','dwg','syg'],thrust:['yus','mh','ygs','nj'],throw:['bd','yb','shb','py','mist','tlm']};
+const BASIC={slash:['sj','ny','moon','tjh','dwg','syg'],thrust:['yus','mh','nj'],throw:['bd','yb','shb','py','mist','tlm']};
 const BASIC_DMG={slash:45,thrust:39,throw:20},BASIC_GRADE=[1,1.15,1.3];
 /* 베기 범위: 기본 사거리 배율과 좌우 반각. 세 번째 원형 베기도 같은 반경이다 (사용자 12/31) */
 const SLASH={reach:1.3,half:Math.PI/3};
@@ -135,7 +135,7 @@ const BASIC_TXT={slash:'전방을 부채꼴로 벤다',thrust:'이동 방향으�
 const MOVED={
   leaf:['ny','벨 때마다 잎사귀 검기가 여러 갈래로 날아간다'],moon3:['moon','달빛 검기가 적 위로 내리꽂힌다'],
   tjh3:['tjh','검 여덟 자루의 검진이 주위를 돌며 연속으로 벤다'],dwg2:['dwg','앞으로 꿰뚫는 큰 검기를 날린다 (5초)'],
-  syg3:['syg','검기가 내 주위를 쉬지 않고 돈다'],ygs3:['ygs','공격할 때마다 비검이 날아가 꿰뚫는다'],
+  syg3:['syg','검기가 내 주위를 쉬지 않고 돈다'],
   nj2:['nj','번개 검기가 적 사이를 튀며 연쇄 피해를 준다'],yb2:['yb','던진 비도가 다음 적에게 튕긴다'],
   shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],
   mist3:['mist','지나간 자리에 독안개를 남긴다'],tlm3:['tlm','사방 12방향으로 비도를 뿌린다 (3초)']};
@@ -145,7 +145,7 @@ const OLD_IDS=new Set(Object.keys(MUG));
 const MAIN_OF={sword:[],dagger:[]};
 for(const id of Object.keys(SETS))MAIN_OF[CS_DEF[id].w].push(id);
 const formSheets=[
-  ['sj','ny','mh','ygs','yus','nj'],
+  ['sj','ny','mh',['ygs'],'yus','nj'],
   ['moon','tjh','dwg','syg','bd','yb'],
   ['shb','py','mist','tlm',['iyc','cj','byt'],['gt','md','chh']]
 ];
@@ -208,7 +208,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   }
   for(const [id,[from,d]] of Object.entries(MOVED)){
     const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];
-    Object.assign(CS_DEF[id],{role:['ny','ygs','yb'].includes(from)?'mod':'atk',impl:from==='yb'?'passive':impl,pf,mot,rh,dmg:from==='syg'?6:dmg,cd:({syg:.25,tlm:3})[from]||cd,lv3,fx:from});MUG[id].d=d;
+    Object.assign(CS_DEF[id],{role:['ny','yb'].includes(from)?'mod':'atk',impl:from==='yb'?'passive':impl,pf,mot,rh,dmg:from==='syg'?6:dmg,cd:({syg:.25,tlm:3})[from]||cd,lv3,fx:from});MUG[id].d=d;
   }
   for(const kind in BASIC)for(const id of BASIC[kind]){
     const d=CS_DEF[id];

@@ -141,3 +141,4 @@ U06 파견 가능 여부는 42_bdef qbCan 하나로 판정한다(호위도 같�
 U02/U07 추가 내공은 47_cave caveQiGain. 옛 폐관(q.mis)에는 적용하지 않는다.
 U04 기본 베기 검광 배치는 37_fx drawBlade의 BLADE_EDGE(원본 프레임별 칼날 끝 x)를 기준으로 한다. h_cres 그림을 바꾸면 이 값도 다시 잰다.
 U03/U04 1초식 분류는 34_csdef BASIC, 옮긴 효과는 MOVED(초식→원래 효과)다. 옮긴 초식의 def.fx로 P.tjh 등 기존 효과 변수를 켜고 byId에도 원래 이름으로 등록한다. 베기 범위는 SLASH, 찌르기는 37_combat thrustMain이다.
+U03/U04 어검술 비검은 37_combat flySwords와 FLY_HIT. 옛 ygs2·ygs3은 retiredBase가 ygs로 합친다. 기본 무당 호법도 어검술을 쓰므로 비검 피해가 줄었다. 난이도 조정 때 초반 세기를 확인한다.

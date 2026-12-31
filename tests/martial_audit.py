@@ -22,7 +22,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory='dev')) as se
             body=Path('dev/js/99_test.js').read_text()+"""
 window.audit=async()=>{
  await startGame();await formsReady;
- if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==54)throw Error('form icons');
+ if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==52)throw Error('form icons');
  let hits=[];
  const original=damage;
  damage=(e,...args)=>{
@@ -139,9 +139,15 @@ window.audit=async()=>{
    if(Math.abs(d.dmg/BASIC_DMG[d.basic]-k)>.005)throw Error('grade damage '+one);
    if([two,three].some(id=>CS_DEF[id].basic||CS_DEF[id].role==='main'))throw Error('second forms '+base);
  }
- if(Object.keys(MOVED).length!==12||Object.entries(MOVED).some(([id,[from]])=>setOf(id)!==from))throw Error('moved effects');
+ if(Object.keys(MOVED).length!==11||Object.entries(MOVED).some(([id,[from]])=>setOf(id)!==from))throw Error('moved effects');
  {const D=DISC.load(),q=rcNew(D,'su');q.lv=50;q.eq=newEq('sword');q.eq.cs=['sj','mh','iyc','tjh','tjh3'];D.list.push(q);discMigrate(D);
-  if(q.eq.cs.join()!=='sj,,iyc,,tjh3')throw Error('first form in support slot '+q.eq.cs);D.list.pop();}
+  if(q.eq.cs.join()!=='sj,,iyc,,tjh3')throw Error('first form in support slot '+q.eq.cs);
+  for(const [cs,want] of [[['ygs','ygs2','ygs3',null,null],'sj,ygs,,,'],[['sj','ygs3','iyc',null,null],'sj,ygs,iyc,,'],[['ygs','iyc','sx',null,null],'sj,iyc,sx,ygs,']]){
+   q.eq.cs=cs;q.pf={ygs:1,ygs3:7};delete D.own.ygs;D.own.ygs2=1;discMigrate(D);if(q.eq.cs.join()!==want||q.pf.ygs!==7||!D.own.ygs)throw Error('common flying sword '+q.eq.cs);}
+  D.list.pop();}
+ // 어검술은 공통 초식이라 검·암기 기본 공격 모두에서 비검이 나간다
+ for(const w of ['sj','yus','bd']){P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');q.lv=50;q.eq=newEq(CS_DEF[w].w);q.eq.cs=[w,'ygs',null,null,null];DISC.load().own.ygs=1;ldBuild({k:'head',q});P.ld.cs[1].lv=2;ldRecalc();
+  Object.assign(P,{dx:1,dy:0,inv:99,cd:0});G.enemies=[];G.proj=[];G.spawnLeft=0;buildGrid();csUpdate(.01);if(G.proj.filter(p=>p.fs).length!==P.fly||P.fly<2)throw Error('flying sword '+w);}
  // 베기 반경 안 120도는 맞고 뒤와 밖은 안 맞는다. 원형 베기 반경도 같다
  {P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.tal2=[];q.lv=1;q.eq=newEq('sword');ldBuild({k:'head',q});
   Object.assign(P,{dx:1,dy:0,inv:99,cd:99,targets:9});const hit=(deg,d)=>{G.enemies=[];G.rings=[];P.ld.artHits=0;const e=spawnEnemy('wolf');Object.assign(e,{hp:1e7,r:1,x:P.x+Math.cos(deg*Math.PI/180)*d,y:P.y+Math.sin(deg*Math.PI/180)*d});buildGrid();swingHwasan();return e.hp<1e7;};

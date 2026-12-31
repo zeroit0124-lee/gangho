@@ -32,6 +32,7 @@ function fireDang(extra=false){
   const volley=!extra?{hit:false}:null;
   P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(RNG_D);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;
   for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*sp;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.3*P.plife,volley,pierce:P.pierce,bounce:P.bounce,hits:[],dmg:mainHit(),src:extra?P.ld.iycS:P.ld.baseS});}
+  if(!extra)flySwords(base);
   if(Math.abs(Math.cos(base))>0.2)P.face=Math.cos(base)<0?-1:1;sfx({k:'d_fan',follow:1,ox:Math.cos(base)*16,oy:Math.sin(base)*16-6,ang:base,sc:0.32+0.03*Math.min(n,6),dur:0.22,fl:Math.cos(base)<0});}
 function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   if(!ex&&P.dbl)P.pend=.15;
@@ -48,7 +49,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   if(!landed||P.ld.artHits!==0)
     skillBurst('sj',P.x,P.y,Rr,.3,ang,{family:P.ld.baseS.id,flip:(P.combo+(ex?1:0))%2===0});
   if(Math.abs(Math.cos(ang))>.2)P.face=Math.cos(ang)<0?-1:1;
-  if(P.fly)for(let i=0;i<P.fly;i++){const a=ang+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea*P.artReach,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}
+  flySwords(ang);
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}
 function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}

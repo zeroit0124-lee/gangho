@@ -85,6 +85,8 @@ function discMigrate(d){let ch=false;
     if(q.eq&&q.eq.v===2&&q.eq.ult!=null){q.eq.ult=null;ch=true;}   // 필살기는 무기로 정해진다. 옛 절초 선택은 지움 (12/27 18:56)
     if(!q.eq||q.eq.v!==2){migSafe(q,q.eq||{main:'sj',ext:[],sim:'tn'},null);ch=true;}
     else if(q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}
+    if(!CS_DEF[q.eq.cs[0]]?.basic){   // 공통이 된 어검술이 1번 칸에 있으면 빈 보조 칸으로 옮긴다
+      const k=q.eq.cs[0],i=q.eq.cs.indexOf(null,1);q.eq.cs[0]=CS_DEF[k]?.w==='dagger'?'bd':'sj';if(CS_DEF[k]&&i>0&&!q.eq.cs.includes(k))q.eq.cs[i]=k;legacyMirror(q.eq);ch=true;}
     if(q.eq.cs.some((k,i)=>i&&CS_DEF[k]?.basic)){q.eq.cs=q.eq.cs.map((k,i)=>i&&CS_DEF[k]?.basic?null:k);legacyMirror(q.eq);ch=true;}   // 1초식은 1번 칸 전용
     if(!q.qi){qiInit(q);ch=true;}if(!q.pf){q.pf={};ch=true;}}
   /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
