@@ -26,7 +26,27 @@ function migSafe(q,L,prev){try{migQ(q,L,prev);}catch(e){console.error(e);window.
 function syncMirror(d){let ch=false;for(const q of d.list)if(q.eq&&q.eq.v===2&&q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}return ch;}
 const bakKey=()=>'gh-bak1-mg2-'+(store.get('gh-acct')||'local');
 // 성격은 선천 체질 및 재능과 별도로 저장한다.
-const PERSONALITIES=['근면','게으름','의협심','탐욕','호전적','신중함','냉철함','오만함','겁쟁이','야심가','고독함','인덕','무욕'];
+// 효과는 「강호생존기 문파 운영 기획서」 성격 표 기준. 수치와 화면 문구를 이 표 한 곳에 둔다.
+const PERSONALITY={
+  근면:{work:.2,train:.2,good:'수련·작업 효율 +20%'},
+  게으름:{work:-.2,train:-.2,insight:1,good:'폐관수련 깨달음 +1',bad:'수련·작업 효율 -20%'},
+  의협심:{quest:.2,good:'협의당 보상 +20%'},
+  탐욕:{gold:.2,frag:-.2,good:'은자 획득 +20%',bad:'비급 조각 획득 -20%'},
+  호전적:{atk:.15,take:.05,good:'공격력 +15%',bad:'받는 피해 +5%'},
+  신중함:{take:-.1,speed:-.05,good:'받는 피해 -10%',bad:'공격 속도 -5%'},
+  냉철함:{crit:.05,learn:-.1,good:'치명타 확률 +5%p',bad:'교관에게 배우는 효율 -10%'},
+  오만함:{atk:.1,learn:-.2,good:'공격력 +10%',bad:'교관에게 배우는 효율 -20%'},
+  겁쟁이:{flee:.3,atk:-.1,good:'생명력 30% 이하에서 이동 속도 +30%',bad:'공격력 -10%'},
+  야심가:{train:.3,elderRank:3,good:'수련 효율 +30%',bad:'절정 전에는 장로 임명 불가'},
+  고독함:{alone:.15,crowd:-.1,good:'혼자 배치된 건물에서 효율 +15%',bad:'다른 제자와 같이 배치되면 -10%'},
+  인덕:{aid:.1,good:'같은 건물 다른 제자 효율 +10%'},
+  무욕:{caveTime:-.2,gold:-.2,good:'폐관수련 시간 -20%',bad:'은자 획득 -20%'}
+};
+const PERSONALITIES=Object.keys(PERSONALITY);
+const perOf=(q,k)=>PERSONALITY[q?.personality]?.[k]||0;
+const personalityText=q=>{const p=PERSONALITY[q.personality];return q.personality+' (성격) · '+p.good+(p.bad?' / '+p.bad:'');};
+// 여러 명이 함께하는 임무는 참여 제자의 평균을 쓴다.
+const perTeam=(qs,...keys)=>qs.length?qs.reduce((v,q)=>v+1+keys.reduce((n,k)=>n+perOf(q,k),0),0)/qs.length:1;
 function initPersonality(q){
   if(q.personality)return false;
   q.personality=PERSONALITIES[Math.floor(Math.random()*PERSONALITIES.length)];

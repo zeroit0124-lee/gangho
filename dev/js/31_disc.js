@@ -55,7 +55,7 @@ const NUPS={
 /* 제자 출전: 외형·이름·레벨/오성 보너스·기본 약화값 (무공은 36_loadout) */
 function discApply(C0){P.disc=1;PSPR.disc=buildDiscSpr(P.sect,C0.look||{});P.dname=C0.n+' Lv'+C0.lv;const st=C0.st||{};P.dmgK=newbieK(C0.lv);P.bonus+=.02*(C0.lv-1)+.03*(st.wu|0);
   if(P.sect==='hwasan'){P.range=58;P.swing=0.8;P.targets=2;P.mdmg=0.85;}else{P.rate=1.0;P.ddm=0.85;}}
-function discDrop(e,d){const D=DISC.load();for(const k of ['nj','hy']){if(DISC.own(k))continue;const m=MUG[k];if(m.ln&&m.ln!==P.ld.w)continue;const p=d.boss?0.4:d.elite?0.12:0;
+function discDrop(e,d){const D=DISC.load();for(const k of ['nj','hy']){if(DISC.own(k))continue;const m=MUG[k];if(m.ln&&m.ln!==P.ld.w)continue;const p=(d.boss?0.4:d.elite?0.12:0)*(1+perOf(P.ld.q,'frag'));
   const n=p?dropN(p):0;if(n){addScroll(n);G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-54,'비급 조각 +'+n,'#ff9ab0');SND.sfx('sfx_pickup');}}}
 function discLeaf(){const a0=Math.atan2(P.dy,P.dx),n=2+P.ny;for(let i=0;i<n;i++){const a=a0+(i/(n-1)-.5)*.8;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*380,vy:Math.sin(a)*380,life:.55*P.natureArea,r:9,dmg:18*atkMul()*(1+.12*(P.ny-1)),pierce:2,hits:[],sh:'leaf',src:P.ld.byId.ny});}}
 function nearFrom(x,y,R,skip){let best=null,bd=R*R;query(x,y,R,tmp);for(const e of tmp){if(e.dead||skip.includes(e.id))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;best=e;}}return best;}

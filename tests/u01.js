@@ -53,6 +53,7 @@
   check(!fail.ok&&+t.store.get('gh-geum')===1&&+t.store.get('gh-gold')===40000,'refund');
   check(m.trainingCount===2&&m.bk&&t.brkTry(m,false)===null,'cooldown');
   m.inj=m.bk=0;
+  m.personality='의협심';
   t.cave2().push({q:m.id,h:8,until:1});
   check(t.caveClaim(m.id).pts===1&&!t.caveClaim(m.id),'cave');
   t.SECT.load().lv.main=20;

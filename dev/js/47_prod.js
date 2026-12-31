@@ -4,8 +4,8 @@ const MAT_N={ore:'철광석',hy:'현철',herb:'약초'},PROD_H=12,SAN_P=.05;
 const prodData=(S=SECT.load())=>{const p=S.prod||(S.prod={});for(const k of ['ore','hy','herb','sh'])p[k]=p[k]||0;return p;};
 const wkN=(w,l)=>w.filter(q=>hasLife(q,l)).length;
 /* 시간당 생산량: 기본 × (1 + 직책별 운영 효과 + 일꾼 1명 10% + 생활 재능) */
-function prodRate(m){const b=m==='herb'?'herb':'mine',L=SECT.load().lv[b]|0;if(!L)return 0;const w=wkList(b),base=prodMul(b)+.1*w.length;
-  return lvv(b,m,L)*(base+(m==='herb'?.2*wkN(w,'yakcho'):m==='hy'?.5*wkN(w,'jeryeon'):0));}
+function prodRate(m){const b=m==='herb'?'herb':'mine',L=SECT.load().lv[b]|0;if(!L)return 0;const w=wkList(b),special=m==='herb'?['yakcho',.2]:m==='hy'?['jeryeon',.5]:['',0];
+  return lvv(b,m,L)*(prodMul(b)+w.reduce((v,q)=>v+workMul(q,b)*(.1+(hasLife(q,special[0])?special[1]:0)),0));}
 function prodTick(S,hr){const P_=prodData(S);
   for(const m of ['ore','hy','herb']){const r=prodRate(m),cap=r*PROD_H;if(P_[m]<cap)P_[m]=Math.min(cap,P_[m]+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 것은 그대로
   if(S.lv.herb){const n=wkN(wkList('herb'),'simmani'),cap=PROD_H*n;if(P_.sh<cap)P_.sh=Math.min(cap,P_.sh+n*hr);}}

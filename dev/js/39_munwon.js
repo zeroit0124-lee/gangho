@@ -143,7 +143,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   const card=q?btn_('mwFace',null,()=>mwDye(q)):el_('div','mwFace');if(q)card.setAttribute('aria-label',q.n+' 외형 바꾸기');card.append(gradeCard(p,'big',120,150,mwName(p)));if(q)card.append(el_('small',null,'누르면 외형 변경'));
   const tx=el_('div','mwTx'),head=q&&DISC.head()===q;
   const apt=el_('div','mwApt g-'+(q?q.apt||'beom':'beom'),q?APT[q.apt||'beom']+(head?' · 장문인':DISC.guardSlot(q)?' · 호법':''):'호법');
-  if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');const name=el_('b','mwNm',q.n);if(q.personality){const trait=el_('small','mwPersonality',q.personality);trait.title='성격';name.append(trait);}who.append(name,apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
+  if(q){const row=el_('div','mwNameRow'),who=el_('div'),pen=btn_('mwRenameB','✎',()=>mwRename(q));pen.setAttribute('aria-label',q.n+' 이름 바꾸기');const name=el_('b','mwNm',q.n);if(q.personality){const trait=el_('small','mwPersonality',q.personality);trait.title='성격 효과 보기';trait.setAttribute('role','button');trait.tabIndex=0;const tell=()=>mwAsk(personalityText(q),null,trait.closest('.screen'));trait.addEventListener('click',tell);trait.addEventListener('keydown',e=>{if(e.key==='Enter')tell();});name.append(trait);}who.append(name,apt);row.append(who,pen);tx.append(row);}else tx.append(apt);
   const rl=el_('div',null,(q?'Lv.'+q.lv:'Lv.30 · '+realm(q)[1]+' 경지')+' · 저항 '+Math.round(realm(q)[3]*100)+'%');if(q&&canBreak(q))rl.append(el_('span','mwBrk',' · 돌파 가능'));tx.append(rl);
   if(q){const bar=el_('div','mwExp'),i=el_('i');i.style.width=(q.lv>=capLv(q)?100:Math.min(100,100*q.exp/dneed(q.lv))).toFixed(1)+'%';bar.append(i);tx.append(bar);}
   const st=el_('div','mwStats'),J=jl(q,p.s),U=q?jlUp(q):{};if(q&&q.lg)for(const k in q.lg)U[k]=(U[k]|0)+(q.lg[k]|0);for(const k in JLN){const s=el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' ');s.append(el_('b',null,J[k]));if(U[k])s.append(el_('small',null,'+'+U[k]));st.append(s);}tx.append(st);
@@ -276,7 +276,8 @@ function offerCards(host){
       el_('span',null,'성격 · '+q.personality),
       el_('span',null,TAL_DEF[q.tal]?.n||'선천 체질 없음'),
       el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));
-    const caption=el_('small'),traits=traitRow(q);
+    const caption=el_('small'),traits=traitRow(q)||el_('div','traitRow');
+    const nature=btn_('mwChip','성격 · '+q.personality,()=>mwAsk(personalityText(q),null,$('#sectM')));traits.prepend(nature);
     const card=btn_('rcCard main offerCard',null,()=>flip(back.hidden));
     const face=el_('span','offerFace');face.append(front,back);card.append(face,caption);
     function flip(detail){

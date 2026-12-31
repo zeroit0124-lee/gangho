@@ -101,7 +101,7 @@ const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +10% · 백년삼왕 5%':hasL
   arm:q=>hasLife(q,'singong')?'신공귀장 · 한 등급 위 10%':hasLife(q,'jeryeon')?'제련기재 · 제작 시간 −25%':'효과 없음 (제련기재·신공귀장)',
   bank:q=>hasLife(q,'sangjae')?'일꾼 +35% (상재)':'일꾼 +10%',
   elix:q=>hasLife(q,'sinui')?'신의 · 부상 시간 −50%':hasLife(q,'yeondan')?'연단기재 · 극품 +10%p':'효과 없음 (신의·연단기재)'};
-const wkText=(b,q)=>WK_TXT[b]?WK_TXT[b](q):'일꾼';
+const wkText=(b,q)=>{const m=workMul(q,b);return (WK_TXT[b]?WK_TXT[b](q):'일꾼')+(['herb','mine','bank'].includes(b)&&m!==1?' · 성격 ×'+(+m.toFixed(2)):'');};
 
 /* 다친 제자에게 치료약 (행낭) */
 ITEM_ACTS.push((it,q)=>it.k==='chiryo'&&q&&injLeft(q)>0?{n:q.n+' 치료',run:()=>{bagTake('chiryo',it.x|0);q.inj=0;SECT.save();DISC.save();lobbyInfo();return q.n+' 치료 완료';}}:null);

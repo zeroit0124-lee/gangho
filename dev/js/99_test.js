@@ -14,7 +14,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   missionTeam,pyoData,
   waveKind,waveSeconds,combatProfile,score,runPay,runEnd,
   drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
-  unlockLv,officerEff,
+  unlockLv,officerEff,PERSONALITY,
   trainBonus,sectTick2,
   study,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
   rcDecide,rcPending,offerCards,

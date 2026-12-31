@@ -5,7 +5,7 @@ const pyoData=(S=SECT.load())=>S.pyo||(S.pyo=[]);
 const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));
 const pyoSlots=()=>{const L=SECT.load().lv.pyo|0;return{run:slotsOf('pyo','run',L),team:slotsOf('pyo','team',L),used:pyoData().length};};
 /* 받을 은자 (보내기 전에 그대로 보여 준다): 인원 ×1/1.3/1.6 · (1 + 당주 + 장문인 5% + 표사 1명당 10%) */
-const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('pyo','rew',SECT.load().lv.pyo|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('pyo')+.1*qs.filter(q=>hasLife(q,'pyosa')).length));
+const pyoGold=(k,qs)=>Math.round(PYO_DEF[k].gold*lvv('pyo','rew',SECT.load().lv.pyo|0)*PYO_TEAM[Math.max(1,qs.length)]*(prodMul('pyo')+.1*qs.filter(q=>hasLife(q,'pyosa')).length)*perTeam(qs,'gold'));
 /* 보낼 수 없는 까닭. 수련생·일꾼·연구생은 갈 수 있고 그 자리에서 빠진다 */
 function pyoCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);return r?roleName(r):'';}
 /* 계약마다: 보내는 제자 전원이 필요 Lv 이상이어야 한다 */

@@ -114,6 +114,7 @@ function asgCan(q,a){
   if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(NOFIGHT[postOf(q)])return NOFIGHT[postOf(q)];if(q.post==='lib')return'장경각 연구 중';
   const r=asgRole(q.id);if(r&&!sameAddr(r,a))return roleName(r);
   if(a.t==='elder'&&q.lv<ELD_LV)return'Lv'+ELD_LV+' 필요';
+  if(a.t==='elder'&&rlmOf(q)<perOf(q,'elderRank'))return '야심가 · 절정 이상 필요';
   if(a.t==='kyo'&&SECT.load().kyo[a.b].some((c,i)=>c&&i!==a.i&&c.f===a.f&&c.q!==q.id))return'같은 분야 교관 있음';return'';}
 function asgSet(a,id){sectTick();const S=SECT.load(),D=DISC.load();   // 배치를 바꾸기 전 시간은 옛 배치로 계산한다
   const q=id==null?null:D.list.find(q=>q.id===id);if(id!=null&&(!q||asgCan(q,a)))return false;
@@ -136,8 +137,9 @@ const KYO_RANK=[0,0,.2,.35,.5],KYO_MAX=.7;
 function trainKyo(){const S=SECT.load(),D=DISC.load();return S.kyo.train.slice(0,kyoN('train')).filter(Boolean).map(c=>({f:c.f,q:D.list.find(q=>q.id===c.q)})).filter(c=>c.q);}
 function trainBonus(t){
   const list=trainKyo();
-  const base=Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.05:0)));
-  const of=id=>Math.min(KYO_MAX,base+Math.max(0,...list.filter(c=>c.f===fieldOf(id)).map(c=>KYO_RANK[pfRank(c.q,id)])));
+  const learn=1+perOf(t,'learn');
+  const base=learn*Math.max(0,...list.map(c=>.5*officerEff(c.q,'train')+(hasLife(c.q,'myeongsa')?.05:0)));
+  const of=id=>Math.min(KYO_MAX*learn,base+learn*Math.max(0,...list.filter(c=>c.f===fieldOf(id)).map(c=>KYO_RANK[pfRank(c.q,id)])));
   const ids=t?eqOpenIds(t):[],best=ids.sort((a,b)=>of(b)-of(a))[0];
   return {base,of,f:best&&of(best)>base?fieldOf(best):null,fv:best?of(best)-base:0};
 }
@@ -145,7 +147,7 @@ function trainBonus(t){
 function pfLeft(q){const t=PF_TIER[q.apt||'beom'];let m=null;for(const id of eqOpenIds(q)){const r=pfRank(q,id);if(r>=4)continue;const v=t[r]-((q.pf&&q.pf[id])||0);if(m===null||v<m)m=v;}return m;}
 /* 전장 시간당 은자: 일꾼 1명 +10%, 상재 일꾼 +25%, 당주·거상·장문인은 prodMul */
 const wkList=b=>(SECT.load().wk[b]||[]).slice(0,SLOTS[b].wk?slotsOf(b,'wk',SECT.load().lv[b]|0):0).map(id=>id==null?null:DISC.load().list.find(q=>q.id===id)).filter(Boolean);
-function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+0.1*w.length+0.25*w.filter(q=>hasLife(q,'sangjae')).length);}
+function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(.1+(hasLife(q,'sangjae')?.25:0)),0));}
 /* ---------- 협의당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 const QB_DEF={bandit:{n:'산적 소탕',dur:1800,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,need:8,gold:[1500,3500],fail:.15,w:30},
   cult:{n:'마교 잠입',dur:28800,need:15,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,need:20,gold:[6000,10000],fail:.3,w:10,min:10}};
@@ -174,12 +176,12 @@ function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load
   B.cards.splice(i,1);B.run.push(run);B.lastN=qs.length;B.back=B.back.filter(id=>!ids.includes(id));SECT.save();DISC.save();msHit('send');return true;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
 function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.indexOf(run);if(i<0||SNOW()<run.until)return null;
-  const D=DISC.load(),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};
+  const D=DISC.load(),team=run.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)*perTeam(team,'gold','quest')),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};
   if(ok&&run.k==='bounty'){const n=2+((rnd()*3)|0);bagOf(S).mat.hy+=n;out.hy=n;out.msg+=' · 현철 +'+n;}
   if(ok&&run.k==='cult'&&rnd()<SAN_P){out.san=1;out.msg+=' · 백년삼왕 +1'+(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail'?' (행낭 가득 · 우편)':'');}
   if(!ok){for(const id of run.qs)injure(D.list.find(q=>q.id===id),'quest');out.msg+=' · 부상';}
   store.set('gh-gold',String(ACC.gold+gold));rlGold('quest',gold);
-  if(ok&&d.frag&&rnd()<d.frag){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
+  if(ok&&d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}out.msg+=' · 경험치 +'+fmt(xgain(xp));
   if(ok)S.fame=(S.fame|0)+3;B.run.splice(i,1);B.back=[...run.qs,...B.back.filter(id=>!run.qs.includes(id))].slice(0,12);SECT.save();DISC.save();return out;}
 /* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·당주·교관·일꾼은 빼지 않는다 */
@@ -195,8 +197,8 @@ function sectTick2(S,D,hr){
   trnSync();libDone(S,D);finishStudies(S);qbRefresh(S,SNOW());if(!(hr>0))return;
   if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
-    for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q);
-      q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*(1+B.base)*hr);}}
+    for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q)continue;const B=trainBonus(q),ids=eqOpenIds(q),own=trainMul(q);
+      q.pf=q.pf||{};for(const m of ids)q.pf[m]=(q.pf[m]||0)+pf*own*hr*(1+B.of(m))*pfMul(q,m);discGain(q,xp*own*(1+B.base)*hr);}}
   libTick(S,D,hr);prodTick(S,hr);}
 
 /* 관련 자질 0~10 */
@@ -219,7 +221,15 @@ function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
 /* 당주 효과: 관련 자질/10 × 20% */
 function dangQ(b){const id=SECT.load().dang[b];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
 const deputyQ=b=>DISC.load().list.find(q=>q.id===SECT.load().deputy?.[b]);
-const officerEff=(q,b)=>q?Math.min(1,abOf(q,b)/10)*DANG_MAX:0;
+const officerEff=(q,b)=>q?Math.min(1,abOf(q,b)/10)*DANG_MAX*workMul(q,b):0;
+/* 성격의 건물 효율. 배치된 사람만 고독함·인덕의 영향을 받는다. 인덕은 여러 명이어도 한 번만 적용한다. */
+function buildingIds(b){const S=SECT.load();
+  return [...new Set([S.dang[b],S.deputy?.[b],...(S.wk[b]||[]),...(S.kyo[b]||[]).map(c=>c?.q),...(b==='train'?S.trn:[]),...(b==='lib'?libData(S).map(e=>e?.q):[])].filter(id=>id!=null))];}
+function placeMul(q,b){const ids=buildingIds(b);if(!ids.includes(q.id))return 0;
+  const aid=ids.some(id=>id!==q.id&&perOf(DISC.load().list.find(x=>x.id===id),'aid'))?PERSONALITY.인덕.aid:0;
+  return aid+perOf(q,ids.length===1?'alone':'crowd');}
+const workMul=(q,b)=>!q?1:1+perOf(q,'work')+placeMul(q,b);
+const trainMul=q=>1+perOf(q,'train')+placeMul(q,'train');
 // 연무장 교관은 trainBonus에서 별도 적용. 저장 이관 중 겹친 제자는 높은 직책 한 번만 적용한다.
 function roleSum(b,value){
   const head=DISC.head(),chief=dangQ(b),dep=b==='train'?null:deputyQ(b);
@@ -261,7 +271,7 @@ const rcGodk=L=>GH_DEV?DEV_GODK:rcGodkBase(L)*(1+dangEff('inn'));
 /* 금자 모집 [범재,수재,기재,천재,천고기재] %. 천고기재는 천재에서 뺀다 */
 const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(100-g)/100),g];const w=RC_RATE.p.slice();w[3]-=g;return[...w,g];};
 /* 일반 모집 은자: 직책별 오성 및 명사 반영 */
-function rcCost(){const e=roleSum('inn',q=>Math.min(1,jl(q).os/10)*DANG_MAX)+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
+function rcCost(){const e=roleSum('inn',q=>Math.min(1,jl(q).os/10)*DANG_MAX*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))*(1-e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
 /* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */

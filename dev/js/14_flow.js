@@ -25,8 +25,8 @@ function dash(){if(state!=='play'||P.dashCh<=0)return;P.dashCh--;if(P.dashCd<=0)
 const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다']};
 /* 판 보상은 한 판에 한 번만 (G.rew) */
 /* 통과한 파 = 쓰러진 파 − 1. 지금 판 구조에는 100파 클리어가 없다 */
-function runPay(){const passed=G.clear?100:Math.max(0,G.wave-1);const mult=GRADE_REWARD[G.grade];let s=G.clear?RUN.clear:0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
-  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*mult)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss+(G.clear?RUN.frag.clear:0))*mult*DROP_X),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*mult)};}
+function runPay(){const passed=G.clear?100:Math.max(0,G.wave-1);const mult=GRADE_REWARD[G.grade],own=G.fighter?.k==='head'?G.fighter.q:null;let s=G.clear?RUN.clear:0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
+  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*mult*(1+perOf(own,'gold')))+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss+(G.clear?RUN.frag.clear:0))*mult*DROP_X*(1+perOf(own,'frag'))),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*mult)};}
 function runReward(rec){
   const pay=runPay(),gg=pay.gold,sc=pay.frag;
   store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+xgain(rec.score)));SND.sfx('sfx_reward');rlGold('run',gg);

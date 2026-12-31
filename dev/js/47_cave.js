@@ -25,7 +25,7 @@ const lifeMax=q=>APT_LIFE[q.apt||'beom'],lifeLeft=q=>Math.max(0,lifeMax(q)-(q.pc
 const cave2=(S=SECT.load())=>S.cave2||(S.cave2=[]);
 const caveOld=()=>DISC.load().list.filter(q=>q.post==='cave'&&q.mis);   // 2a 에서 보낸 옛 폐관 (옛 규칙으로 받는다)
 const caveSlots=()=>slotsOf('cave','run',SECT.load().lv.cave|0),caveUsed=()=>cave2().length+caveOld().length;
-const caveHours=h=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*workFactor('cave');
+const caveHours=(h,q)=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*workFactor('cave')*(1+perOf(q,'caveTime'));
 /* 보낼 수 없는 까닭 ('' = 가능). 연무장·일꾼은 갈 수 있고 그 자리에서 빠진다 */
 function caveCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);if(r)return roleName(r);
   return lifeLeft(q)<1?'폐관 0/'+lifeMax(q):'';}
@@ -34,7 +34,7 @@ const caveAutoCan=q=>!caveCan(q)&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(
 /* 후보 순서: 보낼 수 있는 사람 → 돌파 막힌 사람 → 심성 */
 const caveRank=()=>DISC.load().list.slice().sort((a,b)=>(!!caveCan(a))-(!!caveCan(b))||canBreak(b)-canBreak(a)||jl(b).ss-jl(a).ss);
 function caveStart(id,h){sectTick();const S=SECT.load(),q=DISC.load().list.find(q=>q.id===id);if(!q||![8,24].includes(h)||caveCan(q)||caveUsed()>=caveSlots())return false;
-  asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h)*3600000)});SECT.save();DISC.save();return true;}
+  asgDrop(q.id);if(q.post==='train'||q.post==='lib')q.post=null;cave2(S).push({q:id,h,until:SNOW()+Math.round(caveHours(h,q)*3600000)});SECT.save();DISC.save();return true;}
 function caveCancel(id){const L=cave2(),i=L.findIndex(c=>c.q===id);if(i<0||SNOW()>=L[i].until)return false;L.splice(i,1);SECT.save();return true;}
 /* 출관과 성공한 수동 돌파를 합산한다. 취소와 실패는 제외한다. */
 function caveClaim(id,rnd=Math.random){
@@ -42,8 +42,8 @@ function caveClaim(id,rnd=Math.random){
   if(!c||SNOW()<c.until)return null;
   const q=DISC.load().list.find(q=>q.id===id);L.splice(i,1);
   if(!q){SECT.save();return null;}
-  const evolved=caveEvolve(q,rnd),pts=recordTraining(q),xp=CAVE_XPH*c.h,lv0=q.lv;
-  q.pc=(q.pc|0)+1;discGain(q,xp);SECT.save();DISC.save();
+  const evolved=caveEvolve(q,rnd),insight=perOf(q,'insight'),pts=recordTraining(q)+insight,xp=CAVE_XPH*c.h,lv0=q.lv;
+  q.pt=(q.pt|0)+insight;q.pc=(q.pc|0)+1;discGain(q,xp);SECT.save();DISC.save();
   return{q,evolved,pts,xp:xgain(xp),lv0};
 }
 
@@ -110,7 +110,7 @@ function bodyCave(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.cave|0;if(!lv){P
     if(q)c.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · 심성 '+jl(q).ss),el_('small',null,'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)));
     else c.append(btn_('svBtn caveNew','폐관 시작',cavePick));g.append(c);}
   const dur=el_('div','caveDur');for(const h of [8,24]){const b=btn_('svBtn',null,()=>{if(cavePend==null)return;if(caveStart(cavePend,h)){cavePend=null;SND.sfx('sfx_click');devToast('','폐관을 시작했습니다');re();}});b.dataset.h=h;
-    b.append(el_('b',null,durTxt(Math.round(caveHours(h)*60)*60)),el_('small',null,'폐관·돌파 합계 3회마다 깨달음 +1'));b.disabled=cavePend==null;dur.append(b);}
+    b.append(el_('b',null,durTxt(Math.round(caveHours(h,D.list.find(q=>q.id===cavePend))*60)*60)),el_('small',null,'폐관·돌파 합계 3회마다 깨달음 +1'));b.disabled=cavePend==null;dur.append(b);}
   const pq=cavePend!=null&&D.list.find(q=>q.id===cavePend);A.append(el_('div','sh','기간'),dur,el_('p','sd',pq?pq.n+' · 기간을 고르세요':'[폐관 시작]을 눌러 제자를 고르세요'));
   A.append(btn_('svBtn asgAutoB caveAuto','⚡ 자동 배치',()=>{let k=0;for(const q of caveRank())if(caveAutoCan(q)&&caveStart(q.id,8))k++;cavePend=null;SND.sfx('sfx_click');devToast('',k?k+'명 폐관 시작':'배치할 제자가 없습니다');re();}));
   /* 깨달음·돌파·교관 */

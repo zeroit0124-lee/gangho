@@ -21,7 +21,7 @@ def check(browser,url,size):
       S.founded=true;
       for(const k of 'main inn lib train bank mine herb elix arm cave pyo quest elder dorm'.split(' '))S.lv[k]=30;
       for(let i=0;i<12;i++){
-        const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
+        const q=t.rcNew(D,'cheon');q.lv=35;q.tal2=[];q.personality='의협심';q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.st={};q.gk={};
         q.eq=t.newEq('sword');q.pf={};D.list.push(q);
       }
       const [a,b,c,d]=D.list;

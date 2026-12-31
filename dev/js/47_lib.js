@@ -9,11 +9,11 @@ function libCut(q){let f=workFactor('lib');
   // 연구자 본인이 장문인인 경우 무학종사를 중복 반영하지 않는다.
   const personal=hasLife(q,'muhak');
   const other=roleSum('lib',m=>m!==q&&hasLife(m,'muhak')?1:0);
-  return f*(personal?.67:1)*(1-.33*other);}
+  return f*(personal?.67:1)*(1-.33*other)/workMul(q,'lib');}
 /* 제자 1명당 시간당 조각. 학재: 연구생 본인 +30%, 당주이면 전체 +10% (무학종사 시간 단축과 함께 적용) */
 const HAK_ME=.3,HAK_ALL=.1;
 const hakMul=q=>{return(hasLife(q,'hakjae')?1+HAK_ME:1)*(1+HAK_ALL*roleSum('lib',m=>m!==q&&hasLife(m,'hakjae')?1:0));};
-function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q):0;}
+function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q)*(1+perOf(q,'frag')):0;}
 const libPick=()=>'scroll';
 /* 숙련 연구를 할 수 있는 무공: 장착 + 익힌 것 중 S 가 아닌 것 */
 const libPfList=q=>[...new Set([...eqOpenIds(q),...Object.keys(q.pf||{})])].filter(id=>MUG[id]&&pfRank(q,id)<4);
