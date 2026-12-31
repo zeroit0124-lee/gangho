@@ -158,3 +158,4 @@ U09/U15 확률은 42_bdef LV_ANCH.craft·craftOdds·craftRoll 하나를 철방(a
 U04 전투 재능 수치를 바꾸려면 COMBAT_CFG만 고치면 설명도 함께 바뀐다.
 U03 닫기 단추는 38_equipui equipPick의 pickX다.
 U02 천고기재 무지개는 index.html .gcard.g-godk::after 하나이고, 천재 틀 그림(--frame)을 마스크로 써서 테두리만 물들인다.
+U18 난이도 측정은 tests/balance_levels.py. 소요검·태극혜검 3초식이 급격한 상승의 주원인으로 보인다. 무공 피해와 등급 배율은 사용자 결정 전 변경하지 않는다.
