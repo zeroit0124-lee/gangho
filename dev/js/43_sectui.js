@@ -67,16 +67,16 @@ function svCount(){const S=SECT.load(),D=DISC.load(),now=SNOW();let run=S.ups.le
 function svCanCollect(){return svCount().got>0||estateReady();}
 /* 모두 받기: 장원 · 협행 · 호위 · 연단 · 제작 (폐관은 제외). 결과는 화면 아래 카드 하나에 */
 let svRes=null;
-function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out={gold:0,geum:0,frag:0,quest:0,pyo:0,elix:0,arm:0,mail:0,fail:0,hurt:[],mat:{}};
+function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out={gold:0,geum:0,frag:0,quest:0,pyo:0,elix:0,arm:0,broke:0,mail:0,fail:0,hurt:[],mat:{}};
   const bad=(o,ids)=>{if(o.ok)return;out.fail++;for(const id of ids){const q=D.list.find(q=>q.id===id);if(q&&injLeft(q)&&q.injWhy==='quest'&&!out.hurt.includes(q.n))out.hurt.push(q.n);}};
   for(const q of D.list)if(q.post==='quest'&&q.mis&&now>=q.mis.until){const r=qClaim(q);bad(r,[q.id]);out.quest++;out.gold+=r.gold;out.geum+=r.geum;out.frag+=r.frag;}
   const mat=o=>{for(const m of ['herb','ore','hy','san','mail'])if(o[m])out.mat[m]=(out.mat[m]||0)+o[m];};
   for(const r of qbData(S).run.slice()){const o=qbClaim(r);if(o){bad(o,r.qs);out.quest++;out.gold+=o.gold;out.frag+=o.frag;mat({hy:o.hy,san:o.san});}}
   for(const r of pyoData(S).slice()){const o=pyoClaim(r);if(o){out.pyo++;out.gold+=o.gold;}}
   if(estateReady()){const o=estateHarvest();out.gold+=o.gold;mat(o);}
-  for(let i=0;i<3;i++){const b=brewClaim(i);if(b){out.elix++;if(b.to==='mail')out.mail++;}const a=armClaim(i);if(a){out.arm++;if(a.to==='mail')out.mail++;}}
+  for(let i=0;i<3;i++){const b=brewClaim(i),a=armClaim(i);for(const [o,k] of [[b,'elix'],[a,'arm']])if(o){if(o.fail){out.broke++;mat(o.back);}else{out[k]++;if(o.to==='mail')out.mail++;}}}
   const lines=[[out.gold&&'은자 +'+fmt(out.gold),out.geum&&'금자 +'+out.geum,out.frag&&'비급 조각 +'+out.frag,prodTxt(out.mat)].filter(Boolean).join(' · '),
-    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
+    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm],['제작·조제 실패',out.broke]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
     out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
@@ -177,11 +177,13 @@ function rushBtn(o,name,note){const g=rushCost(o),b=btn_('svBtn red rush wkRush'
     d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','금자 '+g+' · 끝내기',()=>{d.close();done();}));});
   b.dataset.until=o.until;b.dataset.rush='1';b.disabled=ACC.geum<g;return b;}
 /* 다음 Lv 효과 비교. 본문이 새 레벨 수치를 쓰는 건물부터 적는다 */
+const craftNext=lv=>' · 실패 '+[lv,lv+1].map(v=>+(lvv('craft','fail',v)*100).toFixed(1)+'%').join(' → ');
 function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return'';
   const nx=(n)=>[lvv(k,n,lv),lvv(k,n,lv+1)].map(v=>+v.toFixed(2)).map(fmt).join(' → ');
   if(k==='quest')return'다음 Lv · 보상 ×'+lvv(k,'rew',lv).toFixed(2)+' → ×'+lvv(k,'rew',lv+1).toFixed(2);
   if(k==='elder')return'다음 Lv · 장로 보너스 기본 +'+[lv,lv+1].map(v=>+(v*.2).toFixed(1)+'%').join(' → +')+(slotsOf(k,'seat',lv+1)>slotsOf(k,'seat',lv)?' · '+ELD_SEAT[slotsOf(k,'seat',lv)].n+' 자리 열림':'');
-  if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −');
+  if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
+  if(k==='elix')return'다음 Lv · 조제 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
   if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+(lvv(k,'frag',v)*slotsOf(k,'job',v)).toFixed(2)).join(' → ')+'개/시간';
   if(k==='bank'){const up=(w,m)=>MAT_N[m]+' '+[lv,lv+1].map(v=>+lvv(w,m,v).toFixed(2)).join(' → '),op=WORKS.find(w=>WORK[w].open===lv+1);
     return'다음 Lv · 시간당 기본 은자 '+nx('gold')+(workLv('herb')?' · '+up('herb','herb'):'')+(workLv('mine')?' · '+up('mine','ore')+' · '+up('mine','hy'):'')+(op?' · '+WORK[op].n+' 생산 열림':'');}
@@ -222,26 +224,28 @@ function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().
   for(const t of extra||[])if(t)b.append(el_('em',null,t));
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
 const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?ELD_SEAT[a.i].n:'수련생');
-const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet').forEach(e=>e.remove());
+/* 임명 판은 문파(#sectM)와 문원(#mwM) 두 곳에서 열린다 */
+const inMw=()=>$('#mwM').classList.contains('on'),asgHost=()=>inMw()?$('#mwM'):$('#sectM'),asgRefresh=()=>{if(inMw()){mwRender();lobbyInfo();}else sectRender();};
+const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet,#mwM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
-  box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);$('#sectM').append(o);return box;}
+  box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);asgHost().append(o);return box;}
 function slotMenu(a,q){const box=sheetBox(slotTitle(a)+' · '+q.n),r=el_('div','asgBtns');
-  const off=()=>{asgSet(a,null);sheetClose();sectRender();};
-  r.append(btn_('svBtn red',a.t==='elder'?'해임':'빼기',()=>a.t==='elder'?eldConfirm($('#sectM'),q,off):off()),btn_('svBtn','바꾸기',()=>candSheet(a)),
-    btn_('svBtn','상태창',()=>{const at=sectSel;sheetClose();show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');}));const tr=traitRow(q);if(tr)box.append(tr);box.append(r);}
+  const off=()=>{asgSet(a,null);sheetClose();asgRefresh();};
+  r.append(btn_('svBtn red',a.t==='elder'?'해임':'빼기',()=>a.t==='elder'?eldConfirm(asgHost(),q,off):off()),btn_('svBtn','바꾸기',()=>candSheet(a)),
+    btn_('svBtn','상태창',()=>{const at=sectSel;sheetClose();if(inMw()){mwSel={k:'q',id:q.id};mwTab='st';mwRender();return;}show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');}));const tr=traitRow(q);if(tr)box.append(tr);box.append(r);}
 function candSheet(a){const box=sheetBox(slotTitle(a)+' 고르기');
-  const list=el_('div','asgList');for(const q of asgRank(a)){const why=asgCan(q,a),b=btn_('asgCand'+(why?' off':'')+(lifeFit(q,a)?' fit':''),null,()=>{const go=()=>{if(asgSet(a,q.id)){SND.sfx('sfx_reward');sheetClose();sectRender();}},cur=a.t==='elder'&&asgGet(a);if(cur!=null&&cur!==false&&cur!==q.id)eldConfirm($('#sectM'),DISC.load().list.find(x=>x.id===cur),go);else go();});b.disabled=!!why;
+  const list=el_('div','asgList');for(const q of asgRank(a)){const why=asgCan(q,a),b=btn_('asgCand'+(why?' off':'')+(lifeFit(q,a)?' fit':''),null,()=>{const go=()=>{if(asgSet(a,q.id)){SND.sfx('sfx_reward');sheetClose();asgRefresh();}},cur=a.t==='elder'&&asgGet(a);if(cur!=null&&cur!==false&&cur!==q.id)eldConfirm(asgHost(),DISC.load().list.find(x=>x.id===cur),go);else go();});b.disabled=!!why;
     const tx=el_('span','tx');tx.append(el_('b',null,q.n+' · '+APT[q.apt||'beom']+' · Lv'+q.lv));for(const t of cardInfo(a,q))if(t)tx.append(el_('small',null,t));if(why)tx.append(el_('em',null,why));
     b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
   if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 객잔에서 모집하세요.'));box.append(list);}
-/* 건물 화면의 당주 줄. 당주는 장문전 「배치」 한곳에서만 바꾼다 */
+/* 건물 화면의 당주 줄. 당주는 장문전·문원 「임명」에서만 바꾼다 */
 function dangLine(k){const q=dangQ(k),r=el_('div','dangLine');
   r.append(el_('span','bdStat','당주 '+(q?q.n:'없음')+' · 운영 '+(k==='bank'?openWorks():[k]).map(w=>(k==='bank'?WORK[w].n+' ':'')+'+'+pct((dangEff(w)+mentorBonus(w))*100)+'%').join(' · ')),
-    btn_('svBtn','장문전에서 배치',()=>{sectSel='main';mainTab='staff';SND.sfx('sfx_click');sectRender();}));return r;}
+    btn_('svBtn','장문전에서 임명',()=>{sectSel='main';mainTab='staff';SND.sfx('sfx_click');sectRender();}));return r;}
 const BUILD_VIEWS={
   train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','모집'],['cap','정원']],
   lib:[['study','연구'],['upgrade','강화']],
-  elix:[['heal','치료'],['make','제약'],['brew','영단']],arm:[['make','일반제작'],['spec','특수제작'],['enh','강화']],
+  elix:[['heal','치료'],['make','제약'],['brew','영단']],arm:[['make','제작'],['enh','강화']],
   quest:[['quest','임무']],
   elder:[['transfer','전수'],['wash','벌모세수']]
 };
@@ -266,7 +270,6 @@ function buildingTabs(body,k){
     });
     b.dataset.view=id;b.setAttribute('aria-pressed',String(current===id));
     if(id==='enh'&&!ENH_ENABLED){b.disabled=true;b.textContent='강화 잠김';}
-    if(id==='spec'&&!SPEC_ENABLED){b.disabled=true;b.textContent='특수제작 잠김';}
     tabs.append(b);
   }
   body.append(tabs);

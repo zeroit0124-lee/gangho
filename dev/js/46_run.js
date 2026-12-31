@@ -35,9 +35,9 @@ function pillBlock(k,n=1){const d=PILLS[k];if(!d||d.off)return'준비 중';if(!(
 /* 약선(장문인·당주)이면 1개마다 20% 확률로 하나 더 */
 function pillMake(k,n=1,rnd=Math.random){if(!Number.isInteger(n)||n<1||pillBlock(k,n))return null;const d=PILLS[k],p=PILL_EXTRA*roleTalent('elix','yakseon');let got=n;for(let i=0;i<n;i++)if(rnd()<p)got++;
   bagOf().mat.herb-=d.herb*n;store.set('gh-gold',String(ACC.gold-d.silver*n));rlGold('elix',-d.silver*n);const item={t:'cs',k,x:0,n:got},to=bagGive(item,itName(item)+' ×'+got);SECT.save();return{item,to};}
-/* 영단: 중급이 나올 확률은 [의약당 Lv, 그냥, 백년삼왕]. 백년삼왕을 넣으면 하급·중급 모두 영약만 나온다(그냥 먹는 +1년보다 나빠지지 않게) */
-const DAN={herb:20,silver:3000,sec:21600,mid:[[30,.3,.7],[20,.2,.6],[10,.1,.5]],root:10,low:[['qi',50],['sohwan',30],['gongryeok',20]],high:[['daehwan',60],['qi',40]]};
-const danMid=(root,L=SECT.load().lv.elix|0)=>{const r=DAN.mid.find(r=>L>=r[0]);return r?Math.min(1,r[root?2:1]+(chiefHas('elix','yeondan')?.1:0)):0;};
+/* 영단: 실패·하급·중급 확률은 42_bdef craftOdds. 실패하면 약초 절반을 돌려받는다. 백년삼왕을 넣으면 실패하지 않고 하급·중급 모두 영약만 나온다(그냥 먹는 +1년보다 나빠지지 않게) */
+const DAN={herb:20,silver:3000,sec:21600,root:10,low:[['qi',50],['sohwan',30],['gongryeok',20]],high:[['daehwan',60],['qi',40]]};
+const danOdds=(root,L=SECT.load().lv.elix|0)=>craftOdds(root?'root':'n',L,chiefHas('elix','yeondan')?.1:0,(elixData().bad|0)>=CRAFT_SAFE);
 const danName=k=>k==='qi'?'영약':CSM[k].n;
 const elixData=(S=SECT.load())=>S.elix||(S.elix={pots:[null,null,null],last:[null,null,null]});
 const potN=()=>slotsOf('elix','pots',SECT.load().lv.elix|0);
@@ -47,13 +47,16 @@ function brewBlock(i,root){const E=elixData();if(!Number.isInteger(i)||i<0||i>=p
   if(root&&(SECT.load().lv.elix|0)<DAN.root)return'의약당 Lv'+DAN.root+' 필요';if(root&&!bagCount('sansam'))return'백년삼왕 필요';
   if(bagOf().mat.herb<DAN.herb)return'약초 부족';return ACC.gold<DAN.silver?'은자 부족':'';}
 function brewStart(i,root=false){if(brewBlock(i,root))return false;const E=elixData();if(root)bagTake('sansam');bagOf().mat.herb-=DAN.herb;store.set('gh-gold',String(ACC.gold-DAN.silver));rlGold('elix',-DAN.silver);
-  E.pots[i]={sz:'dan',root:!!root,until:SNOW()+brewSec()*1000};E.last[i]={root:!!root};SECT.save();return true;}
-/* 받기. 옛 저장의 하급·중급 영약 단로(low·mid)는 백년삼왕을 넣은 것으로 보아 영약이 나온다. 영약이 아닌 약은 극품 5% */
+  E.pots[i]={sz:'dan',f:1,root:!!root,until:SNOW()+brewSec()*1000};E.last[i]={root:!!root};SECT.save();return true;}
+/* 받기. f = 실패가 있는 새 규칙으로 시작한 것(없으면 실패하지 않음). 실패하면 {fail,back}. 옛 저장의 하급·중급 영약 단로(low·mid)는 백년삼왕을 넣은 것으로 보아 영약이 나온다. 영약이 아닌 약은 극품 5% */
 function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW()<p.until)return null;
-  const root=!!p.root||p.sz==='low'||p.sz==='mid',high=p.sz==='mid'||p.sz!=='low'&&rnd()<danMid(root);let k='qi';
+  const root=!!p.root||p.sz==='low'||p.sz==='mid',o0=danOdds(root),fixed=p.sz==='mid'?1:p.sz==='low'?0:null,res=fixed!=null?fixed:craftRoll(p.f?o0:craftOdds(root?'root':'n',SECT.load().lv.elix|0,chiefHas('elix','yeondan')?.1:0,true),rnd()),high=res===1;let k='qi';
+  if(res<0){const back={herb:Math.floor(DAN.herb/2)};bagOf().mat.herb+=back.herb;E.bad=(E.bad|0)+1;E.pots[i]=null;SECT.save();return{fail:true,back};}
+  if(p.f&&!root)E.bad=0;
   if(!root){const o=high?DAN.high:DAN.low;let x=rnd()*o.reduce((a,b)=>a+b[1],0);for(const [kk,w] of o){k=kk;if(x<w)break;x-=w;}}
   const els=Object.keys(qiElements),item=k==='qi'?{t:'cs',k:qiItem(high?2:1,els[Math.floor(rnd()*els.length)]),x:0,n:1}:{t:'cs',k,x:rnd()<.05?1:0,n:1};
   E.pots[i]=null;const to=bagGive(item);SECT.save();return{item,to,high};}
+const failNote=(bad,back)=>(bad|0)>=CRAFT_SAFE?'두 번 연속 실패해서 다음에 받는 것은 반드시 성공합니다.':'실패하면 '+back+'을 돌려받고, 두 번 연속 실패하면 다음은 반드시 성공합니다.';
 let danRoot=false;
 function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(item)+' ×'+item.n),el_('small',null,to==='mail'?'행낭이 가득 차 우편으로 보냈습니다':'행낭에 넣었습니다'));
   row.append(itImg(itIcon(item)),tx);box.append(row,btn_('svBtn red','확인',sheetClose));}
@@ -74,13 +77,14 @@ function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('
   else{P_.append(el_('p','bdStat','단로 '+used+'/'+potN()));const g=el_('div','potGrid');
     for(let i=0;i<3;i++){const p=E.pots[i],open=i<potN();
       if(!open){const b=el_('div','pot lock');b.append(el_('b',null,'단로 '+(i+1)),el_('small',null,'Lv'+TIER_START[i+1]));g.append(b);continue;}
-      const done=p&&SNOW()>=p.until,b=btn_('pot'+(done?' done':''),null,()=>{if(!done)return;const o=brewClaim(i);if(!o)return;SND.sfx('sfx_reward');sectRender();lobbyInfo();resultBox('영단 조제 결과',o.item,o.to);});
+      const done=p&&SNOW()>=p.until,b=btn_('pot'+(done?' done':''),null,()=>{if(!done)return;const o=brewClaim(i);if(!o)return;SND.sfx(o.fail?'sfx_hurt':'sfx_reward');sectRender();lobbyInfo();if(o.fail)devToast('','조제 실패 · '+prodTxt(o.back)+' 돌려받음');else resultBox('영단 조제 결과',o.item,o.to);});
       b.dataset.i=i;b.disabled=!done;b.append(itImg(ITIC.danro),el_('b',null,p?p.root?'영단 · 삼왕':'영단':'단로 '+(i+1)),!p?el_('small',null,'빈 단로'):done?el_('small',null,'완료 · 받기'):tmEl('small',null,p.until,'남은 '));g.append(b);}
-    const L=lv,can=L>=DAN.root,have=bagCount('sansam'),root=danRoot&&can&&have>0,mid=Math.round(danMid(root)*100),list=o=>o.map(([k,w])=>danName(k)+' '+w+'%').join(' · ');
+    const L=lv,can=L>=DAN.root,have=bagCount('sansam'),root=danRoot&&can&&have>0,{fail,low,mid}=craftPct(danOdds(root)),list=o=>o.map(([k,w])=>danName(k)+' '+w+'%').join(' · ');
     let free=-1;for(let i=0;i<potN();i++)if(!E.pots[i]){free=i;break;}
     const why=free<0?'빈 단로 없음':brewBlock(free,root),rb=btn_('svBtn danRoot'+(root?' red':''),(root?'✓ ':'')+'백년삼왕 넣기 · 보유 '+have,()=>{danRoot=!root;SND.sfx('sfx_click');sectRender();}),go=btn_('svBtn red brewGo',why||'영단 조제',()=>{if(!brewStart(free,root))return;SND.sfx('sfx_upgrade');sectRender();lobbyInfo();});
     rb.disabled=!can||!have;rb.setAttribute('aria-pressed',String(root));go.disabled=!!why;const bt=el_('div','asgBtns');bt.append(rb,go);
-    P_.append(g,el_('p','bdStat','한 번에 '+durTxt(brewSec())+' · 약초 '+DAN.herb+' · 은자 '+fmt(DAN.silver)),el_('p','bdStat danOdds','하급 '+(100-mid)+'% · 중급 '+mid+'%'),bt,
+    P_.append(g,el_('p','bdStat','한 번에 '+durTxt(brewSec())+' · 약초 '+DAN.herb+' · 은자 '+fmt(DAN.silver)),el_('p','bdStat danOdds',(root?'':'실패 '+fail+'% · ')+'하급 '+low+'% · 중급 '+mid+'%'),bt,
+      el_('p','sd',root?'백년삼왕을 넣으면 실패하지 않습니다.':failNote(E.bad,'약초 절반')),
       el_('p','sd',root?'백년삼왕을 넣으면 하급이든 중급이든 영약이 나옵니다.':'하급: '+list(DAN.low)+(mid?' / 중급: '+list(DAN.high):'')),
       el_('p','sd','하급 영약은 내공 +1년, 중급 영약은 +10년이고 속성은 무작위입니다. 백년삼왕은 그냥 먹어도 하급 영약처럼 내공 +1년입니다'+(can?'.':' (넣기는 의약당 Lv'+DAN.root+'부터).')),
       el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)+' · 행낭이 가득 차면 결과는 우편으로 갑니다'));}

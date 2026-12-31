@@ -1,6 +1,6 @@
-/* ---------- 1단계: 문원(상태·직위·제자목록·열람) ---------- */
+/* ---------- 1단계: 문원(상태·임명·제자목록·열람) ---------- */
 const MWIC={st:'assets/54b774540831.webp',pos:'assets/2e520b2eb614.webp',list:'assets/b990b1d1ce9d.webp',dex:'assets/68df76ac2bb7.webp'};
-const MWTABS=[['st','상태'],['pos','직위'],['list','제자목록'],['dex','열람']];
+const MWTABS=[['st','상태'],['pos','임명'],['list','제자목록'],['dex','열람']];
 const HERO_N={hwasan:'무당 호법',dang:'당문 호법'};
 let mwTab='st',mwSel=null;
 /* 사람 순서: 호법 2 → 장문인 → 나머지 제자 */
@@ -17,7 +17,7 @@ function mwOpen(tab){mwTab=tab||mwTab;eqSlot=null;
   show('#mwM',true);mwRender();
   const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 15칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
-function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;mwPick=false;lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
+function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;sheetClose();lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
 function mwAsk(text,ok,host=$('#mwM')){host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
   const o=el_('div','mwAsk'),c=el_('div');c.setAttribute('role','alertdialog');c.append(el_('p',null,text));const r=el_('div','mwAskB');
@@ -45,7 +45,7 @@ function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on
   const L=mwPeople();if(!L.some(p=>mwSame(p,mwSel)))mwSel=L[0];
   const head=el_('div','mwHead');head.append(btn_('mwBack','‹',mwClose),el_('h2',null,'문원'));head.firstChild.setAttribute('aria-label','로비로');
   const tabs=el_('div','mwTabs');tabs.setAttribute('role','tablist');
-  for(const [k,n] of MWTABS){const b=btn_('mwTab',null,()=>{mwTab=k;$('#mwBody .mwBody').scrollTop=0;eqSlot=null;mwPick=false;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwTab===k));const im=el_('img');im.src=MWIC[k];im.alt='';b.append(im,el_('span',null,n));tabs.append(b);}
+  for(const [k,n] of MWTABS){const b=btn_('mwTab',null,()=>{mwTab=k;$('#mwBody .mwBody').scrollTop=0;eqSlot=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwTab===k));const im=el_('img');im.src=MWIC[k];im.alt='';b.append(im,el_('span',null,n));tabs.append(b);}
   const nav=()=>{const d=el_('div','mwNav');d.append(btn_('mwBtn','‹ 이전',()=>mwStep(-1)),btn_('mwBtn','다음 ›',()=>mwStep(1)));return d;};
   head.append(tabs,el_('small','mwNote','제자 '+DISC.load().list.length+'/'+SECT.cap()));
   if(mwTab==='st'){const n=nav();n.classList.add('top');head.append(n);}
@@ -62,57 +62,21 @@ function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().lis
     const cv=gradeCard(p,'sm',44,60);const t=el_('span');t.append(el_('b',null,mwName(p)),el_('small',null,q?'Lv '+q.lv+' · '+(q===h?'장문인':DISC.guardSlot(q)?'호법':'직위 없음')+' · '+mwState(q):'호법 · '+heroState(p.s)));r.append(cv,t);
     const w=el_('div','mwRowW');w.append(r);if(q){const x=btn_('mwBtn mwExpelB','파문',()=>mwExpel(q));x.setAttribute('aria-label',q.n+' 파문');w.append(x);}body.append(w);}}
 function mwOther(body){if(mwTab==='pos')mwPosition(body);else if(mwTab==='dex')mwCodex(body);}
-/* ---------- 직위 ---------- */
-let mwPick=false,mwDexSub='mg';
+/* ---------- 임명 ---------- */
+let mwDexSub='mg';
 /* 추천 순서: Lv → 장착 숙련 합 */
 function mwRanked(){const sum=q=>eqOpenIds(q).reduce((n,id)=>n+pfRank(q,id),0);return DISC.load().list.slice().sort((a,b)=>b.lv-a.lv||sum(b)-sum(a));}
 /* 장문인으로 세울 수 없는 까닭 ('' = 가능) */
 const headBlock=q=>appointBlock(q);
 function mwAppoint(q,refresh=mwRender){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}
-  appointAsk(q,'head',()=>{DISC.setHead(q.id);mwPick=false;SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');},$('#mwM').classList.contains('on')?$('#mwM'):$('#sectM'));}
+  appointAsk(q,'head',()=>{DISC.setHead(q.id);SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');},$('#mwM').classList.contains('on')?$('#mwM'):$('#sectM'));}
 function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=!h&&headBlock(q),r=!h&&asgRole(q.id),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q,refresh));
   const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3),J=jl(q),si=q.eq.si;
   b.append(gradeCard({k:'q',id:q.id},'sm',44,60));
   const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(h)nm.append(el_('em',null,'현재 장문인'));const at=g||(DISC.guardSlot(q)?'호법':r?roleName(r):'');if(at&&!h)nm.append(el_('em',null,at));
   b.append(nm,el_('span',null,top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('span',null,'체질 '+J.ch+' · 내공 자질 '+J.ng+' · 오성 '+J.os),el_('span',null,'심법 '+(si&&MUG[si]?MUG[si].n:'없음')),el_('small',null,mwState(q)));return b;}
-function mwPosition(body){const D=DISC.load(),h=DISC.head(),open=sectFounded();
-  const d=el_('div','dual mwPos'),board=el_('div','mwCard'),seats=el_('div','mwSeats');d.append(board);body.append(d);
-  const face=(p)=>gradeCard(p,'seat',72,90);
-  const hero=(s,area)=>{const q=DISC.guard(s),p=q?{k:'q',id:q.id}:{k:'hero',s},w=el_('div','mwGuard '+area),b=btn_('mwSeat',null,()=>{mwSel=p;$('#mwBody .mwBody').scrollTop=0;mwTab='st';mwPick=false;mwRender();});
-    b.append(el_('small',null,(s==='dang'?'당문':'무당')+' 호법'),face(p),el_('b',null,q?q.n:HERO_N[s]));if(q)b.append(el_('span',null,'Lv '+q.lv));
-    const c=btn_('mwBtn mwChg','변경',()=>{mwPick=false;gdOpen(s);});c.setAttribute('aria-label',HERO_N[s]+' 자리 변경');w.append(b,c);return w;};
-  const head=btn_('mwSeat head'+(open?'':' lock')+(mwPick===true?' sel':''),null,()=>{if(!open){devToast('','전투를 한 판 마치면 장문인을 임명할 수 있습니다');return;}mwPick=mwPick!==true;SND.sfx('sfx_click');mwRender();});
-  head.append(el_('small',null,'장문인'));
-  if(!open)head.append(el_('i','eqNone','鎖'),el_('b',null,'전투 1판 후 임명'));
-  else if(h)head.append(face({k:'q',id:h.id}),el_('b',null,h.n),el_('span',null,'Lv '+h.lv+' · 현재 장문인'));
-  else head.append(el_('i','eqNone','+'),el_('b',null,'장문인 임명'));
-  const elder=mwElders(face);
-  seats.append(hero('hwasan','h1'),head,hero('dang','h2'),elder);board.append(seats);
-  if(typeof mwPick==='object'&&mwPick){mwElderSheet(d,mwPick.e);return;}
-  if(!mwPick){board.append(el_('p','mwNote',open?'장문인 칸을 누르면 추천 제자가 나옵니다. 언제든 바꿀 수 있습니다.':'전투를 한 판 마치면 문파가 열리고 장문인을 임명할 수 있습니다.'));return;}
-  const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle','장문인 추천'));
-  if(h)top.append(btn_('mwBtn','해임',()=>mwAsk(h.n+'을(를) 장문인에서 해임할까요? 출전 인물은 호법이 됩니다.',()=>{DISC.setHead(null);mwPick=false;mwRender();lobbyInfo();})));
-  top.append(btn_('mwBtn','닫기',()=>{mwPick=false;mwRender();}));sheet.append(top);
-  const list=el_('div','mwRecs');for(const q of mwRanked())list.append(withTraits(mwRecCard(q),q));
-  if(!D.list.length)list.append(el_('p','mwNote','아직 제자가 없습니다. 문파의 객잔에서 모집하세요.'));sheet.append(list);d.append(sheet);}
-/* 장로 칸: 장로원 레벨만큼 열림 */
-function mwElders(face){const lv=SECT.load().lv.elder|0;
-  if(!lv){const e=el_('div','mwSeat elder lock');e.append(el_('small',null,'장로'),el_('b',null,'장로원 필요'),el_('span',null,bdLock('elder')||'문파에서 건설'));return e;}
-  const w=el_('div','mwElders'),n=eldN();
-  for(const i of ELD_ORDER){const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);
-    if(i>=n){const e=el_('div','mwSeat lock');e.append(el_('small',null,ELD_SEAT[i].n),el_('i','eqNone','🔒'),el_('span',null,'Lv'+seatLv('elder','seat',i)));w.append(e);continue;}
-    const b=btn_('mwSeat eld'+(mwPick&&mwPick.e===i?' sel':''),null,()=>{mwPick={e:i};SND.sfx('sfx_click');mwRender();});b.dataset.i=i;b.append(el_('small',null,ELD_SEAT[i].n));
-    if(q)b.append(face({k:'q',id:q.id}),el_('b',null,q.n),el_('span',null,'Lv '+q.lv));else b.append(el_('i','eqNone','+'),el_('b',null,'임명'));w.append(b);}
-  for(const t of eldLines())w.append(el_('p','mwNote eldSum',t));return w;}
-function mwElderSheet(d,i){const a={t:'elder',b:'elder',i},cur=mwQ({k:'q',id:eldData()[i]});
-  const sheet=el_('div','mwCard mwSheet'),top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',ELD_SEAT[i].n+' 추천'));
-  const done=msg=>{mwPick=false;SND.sfx('sfx_reward');mwRender();lobbyInfo();if(msg)devToast('',msg);};
-  if(cur)top.append(btn_('mwBtn eldOff','해임',()=>eldConfirm($('#mwM'),cur,()=>{asgSet(a,null);done(cur.n+' '+ELD_SEAT[i].n+' 해임');})));
-  top.append(btn_('mwBtn','닫기',()=>{mwPick=false;mwRender();}));sheet.append(top);
-  const list=el_('div','mwRecs');for(const q of asgRank(a)){const me=cur===q,why=me?'':asgCan(q,a),b=btn_('mwRec'+(me?' sel':why?' off':''),null,()=>{if(me)return;const go=()=>{if(asgSet(a,q.id))done(q.n+' '+ELD_SEAT[i].n+' 임명');};if(cur)eldConfirm($('#mwM'),cur,go);else go();});
-    b.disabled=!!why;b.append(gradeCard({k:'q',id:q.id},'sm',44,60));const nm=el_('b',null,q.n+' (Lv '+q.lv+')');if(me)nm.append(el_('em',null,'현재 장로'));if(why)nm.append(el_('em',null,why));
-    b.append(nm,el_('span',null,eldInfo(q,i)+' · '+realm(q)[1]),el_('small',null,mwState(q)));list.append(withTraits(b,q));}
-  if(!DISC.load().list.length)list.append(el_('p','mwNote','아직 제자가 없습니다.'));sheet.append(list);d.append(sheet);}
+/* 문원 「임명」은 장문전 「임명」과 같은 판(44_blds chiefBoard)을 쓴다 */
+function mwPosition(body){const c=el_('div','mwCard');body.append(c);chiefBoard(c);}
 /* ---------- 열람 (도감) ---------- */
 const IG_EL=$('#itemGuide'),IG_NEXT=IG_EL&&IG_EL.nextElementSibling;
 function mwGuideHome(){if(IG_EL&&$('#mwBody').contains(IG_EL))IG_NEXT.before(IG_EL);}
@@ -337,7 +301,7 @@ function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',
   if(q){const top=eqOpenIds(q).map(id=>({id,r:pfRank(q,id),v:(q.pf&&q.pf[id])||0})).sort((a,c)=>c.r-a.r||c.v-a.v).slice(0,3);
     b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 '+top.map(x=>MUG[x.id].n+' '+RANKN[x.r]).join(' · ')),el_('small',null,APT[q.apt||'beom']+' · '+mwState(q)));}
   else b.append(el_('span',null,'주무공 '+main),el_('span',null,'숙련 없음 · 고정 무공'),el_('small',null,'기본 호법'));return b;}
-/* 호법 변경은 문원과 장문전 직위에서 연다(로비 3칸은 누르면 바로 출전) */
+/* 호법 변경은 문원과 장문전 「임명」에서 연다(로비 3칸은 누르면 바로 출전) */
 function gdRender(){const host=$('#gdBody'),s=gdSlot,q=DISC.guard(s),slot=(s==='dang'?'당문':'무당')+' 호법';host.textContent='';
   const top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',slot+' 변경'),btn_('mwBtn','닫기',()=>show('#gdM',false)));host.append(top);
   host.append(el_('p','mwNote','자리에서 내려간 사람은 6시간 뒤에 다시 올릴 수 있습니다'));

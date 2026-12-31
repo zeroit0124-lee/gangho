@@ -9,7 +9,7 @@ const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],
 const lbSoon=what=>devToast('',what+' · 준비 중 · 다음 단계에 열립니다');
 function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}sectOpen();}
   else if(k==='Mw'){mwSel=null;mwOpen('st');}else lbSoon(k==='Duel'?'대련':k==='Shop'?'상점':'연맹');}
-function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 직위에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
+function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
   else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
 function lbMake(pre,k){
   if(k==='menu'){return LBMENU.map(([id,n,src])=>{const b=btn_('lbMenu',null,()=>lbMenuGo(id));b.id=pre+'m'+id;b.setAttribute('aria-label',n);const im=el_('img');im.src=src();im.alt='';b.append(im);
