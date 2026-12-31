@@ -35,10 +35,10 @@ def check(browser,url,size):
     }""")
     page.locator('[data-slot="pos-hwasan"]').click()
     page.locator('#gdBody .gdRec').filter(has_text='호위검').click()
-    assert '호위검' in page.locator('.chiefGrid').inner_text()
+    assert '호위검' in page.locator('#svBody .chiefBoard').inner_text()
     page.reload(timeout=90000)
     open_roles()
-    assert '건축가' in head.inner_text() and '호위검' in page.locator('.chiefGrid').inner_text()
+    assert '건축가' in head.inner_text() and '호위검' in page.locator('#svBody .chiefBoard').inner_text()
     page.screenshot(path='/tmp/hall-'+str(size[0])+'.png')
     appoint('후임자')
     assert page.evaluate("window.__t.bdTime('train',2)===240")
@@ -54,11 +54,11 @@ def check(browser,url,size):
       t.DISC.save();t.SECT.save();t.asgSet({t:'dang',b:'inn'},D.list.at(-1).id);}""")
     for key,tab in [('main','staff')]:
         page.evaluate("([k,t])=>{mainTab=t;window.__t.uiTest(k)}",[key,tab])
-        rows=page.evaluate("""()=>[...document.querySelectorAll('#svBody .chiefGrid')].map(g=>[...g.children].map(c=>{
+        rows=page.evaluate("""()=>[...document.querySelectorAll('#svBody .chiefGrid')].map(g=>[...g.children].slice(g.closest('.top')?1:0).map(c=>{
           const r=c.getBoundingClientRect(),f=c.querySelector('.gcard,i').getBoundingClientRect();
           return [r.width,r.height,f.width,f.height,f.y-r.y].map(Math.round).join();}))""")
         assert rows and all(len(set(row))==1 for row in rows),(key,rows)
-    assert len(rows[0])==12
+    assert [len(r) for r in rows]==[2,3,6],rows
     # 임명하면 맡던 자리는 비고, 폐관·협행·호위·시술 중에는 임명할 수 없다
     page.evaluate("""()=>{const ok=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9,m+' '+a+' '+b),D=DISC.load(),S=SECT.load();
       for(const k of BKEYS)S.lv[k]=30;S.elder=[null,null,null];S.dang={};S.wk={};S.trn=[null,null,null,null,null];D.pos={head:null,elder:[]};D.list=[];
@@ -85,6 +85,22 @@ def check(browser,url,size):
     page.locator('.asgSheet .mwRec').filter(has_text='시험4').click();ask.get_by_text('확인',exact=True).click()
     assert '시험4' in head.inner_text() and '비어 있음' in page.locator('[data-slot="dang-inn"]').inner_text()
     page.wait_for_timeout(1500);page.screenshot(path=f'/tmp/hall-board-{size[0]}.png')
+    # 문원 「임명」도 같은 판: 장문인·호법·장로·당주를 바꾸고 상태창으로 가고, 닫으면 시트가 남지 않는다
+    page.evaluate("()=>{show('#sectM',false);const D=DISC.load();SECT.load().elder=[null,null,null];for(const q of D.list){q.eld=0;q.post=null;}mwBackTo=null;mwOpen('pos');}")
+    mw=page.locator('#mwBody');slot=lambda k:mw.locator(f'[data-slot="{k}"]')
+    assert mw.locator('.chiefSec').count()==3 and mw.locator('.chiefGrid>*').count()==12 and mw.locator('.mwTab[aria-selected="true"]').inner_text()=='임명'
+    slot('dang-inn').click();page.locator('#mwM .asgSheet .asgCand').filter(has_text='시험3').click();assert '시험3' in slot('dang-inn').inner_text()
+    slot('dang-inn').click();page.locator('#mwM .asgSheet').get_by_text('빼기',exact=True).click();assert '비어 있음' in slot('dang-inn').inner_text()
+    slot('elder-elder-0').click();page.locator('#mwM .asgSheet .asgCand').filter(has_text='시험0').click();assert '시험0' in slot('elder-elder-0').inner_text()
+    slot('pos-dang').click();page.locator('#gdBody .gdRec').filter(has_text='시험8').click();assert '시험8' in slot('pos-dang').inner_text()
+    slot('pos-head').click();page.locator('#mwM .asgSheet .mwRec').filter(has_text='시험5').click()
+    if ask.count():ask.get_by_text('확인',exact=True).click()
+    assert '시험5' in slot('pos-head').inner_text()
+    mw.get_by_text('자동 임명').click();assert '당주 4 / 6 · 장로 3 / 3' in mw.inner_text(),mw.inner_text()[:80]
+    slot('elder-elder-0').click();page.locator('#mwM .asgSheet').get_by_text('상태창',exact=True).click();assert '시험0' in mw.inner_text() and page.evaluate("mwTab==='st'&&!document.querySelector('.asgSheet')")
+    page.evaluate("()=>{mwTab='pos';mwRender();}");slot('elder-elder-1').click();page.evaluate('mwClose()');assert page.locator('.asgSheet').count()==0
+    page.evaluate("()=>{const S=SECT.load();S.b={main:1};store.set('gh-aexp','0');mwOpen('pos');}")
+    assert mw.locator('.chiefSec.top .lock').count()==(0 if page.evaluate('sectFounded()') else 1)
     assert not errors,errors
     print(size,'PASS',flush=True)
     page.close()

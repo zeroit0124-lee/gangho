@@ -185,3 +185,4 @@ U15 Claude 완료. 테스트 서버 반영.
 U15 Claude f75ccb4 2026-12-31 장비 이름·수치 범위, 특수제작 잠금 dev/js 10·36·43·45·47_arm·99, dev/index.html, tests 및 문서. 열린 PR 없음.
 U15 Claude 완료. 테스트 서버 반영.
 U15 Claude 079b664 2026-12-31 철방 탭 정리 dev/js 43·47_arm, dev/index.html, tests/sect.js 및 문서. 완료, 테스트 서버 반영 대기.
+U02/U13 Claude 55b7cc9 2026-12-31 임명 화면 통합, 장원 화면 dev/js 39·41·42·43·44·47_prod, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영 대기.

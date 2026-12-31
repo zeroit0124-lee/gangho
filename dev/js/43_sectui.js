@@ -222,22 +222,24 @@ function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().
   for(const t of extra||[])if(t)b.append(el_('em',null,t));
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
 const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?ELD_SEAT[a.i].n:'수련생');
-const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet').forEach(e=>e.remove());
+/* 임명 판은 문파(#sectM)와 문원(#mwM) 두 곳에서 열린다 */
+const inMw=()=>$('#mwM').classList.contains('on'),asgHost=()=>inMw()?$('#mwM'):$('#sectM'),asgRefresh=()=>{if(inMw()){mwRender();lobbyInfo();}else sectRender();};
+const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet,#mwM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
-  box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);$('#sectM').append(o);return box;}
+  box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);asgHost().append(o);return box;}
 function slotMenu(a,q){const box=sheetBox(slotTitle(a)+' · '+q.n),r=el_('div','asgBtns');
-  const off=()=>{asgSet(a,null);sheetClose();sectRender();};
-  r.append(btn_('svBtn red',a.t==='elder'?'해임':'빼기',()=>a.t==='elder'?eldConfirm($('#sectM'),q,off):off()),btn_('svBtn','바꾸기',()=>candSheet(a)),
-    btn_('svBtn','상태창',()=>{const at=sectSel;sheetClose();show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');}));const tr=traitRow(q);if(tr)box.append(tr);box.append(r);}
+  const off=()=>{asgSet(a,null);sheetClose();asgRefresh();};
+  r.append(btn_('svBtn red',a.t==='elder'?'해임':'빼기',()=>a.t==='elder'?eldConfirm(asgHost(),q,off):off()),btn_('svBtn','바꾸기',()=>candSheet(a)),
+    btn_('svBtn','상태창',()=>{const at=sectSel;sheetClose();if(inMw()){mwSel={k:'q',id:q.id};mwTab='st';mwRender();return;}show('#sectM',false);mwBackTo=()=>{sectOpen();sectSel=at;sectRender();};mwSel={k:'q',id:q.id};mwOpen('st');}));const tr=traitRow(q);if(tr)box.append(tr);box.append(r);}
 function candSheet(a){const box=sheetBox(slotTitle(a)+' 고르기');
-  const list=el_('div','asgList');for(const q of asgRank(a)){const why=asgCan(q,a),b=btn_('asgCand'+(why?' off':'')+(lifeFit(q,a)?' fit':''),null,()=>{const go=()=>{if(asgSet(a,q.id)){SND.sfx('sfx_reward');sheetClose();sectRender();}},cur=a.t==='elder'&&asgGet(a);if(cur!=null&&cur!==false&&cur!==q.id)eldConfirm($('#sectM'),DISC.load().list.find(x=>x.id===cur),go);else go();});b.disabled=!!why;
+  const list=el_('div','asgList');for(const q of asgRank(a)){const why=asgCan(q,a),b=btn_('asgCand'+(why?' off':'')+(lifeFit(q,a)?' fit':''),null,()=>{const go=()=>{if(asgSet(a,q.id)){SND.sfx('sfx_reward');sheetClose();asgRefresh();}},cur=a.t==='elder'&&asgGet(a);if(cur!=null&&cur!==false&&cur!==q.id)eldConfirm(asgHost(),DISC.load().list.find(x=>x.id===cur),go);else go();});b.disabled=!!why;
     const tx=el_('span','tx');tx.append(el_('b',null,q.n+' · '+APT[q.apt||'beom']+' · Lv'+q.lv));for(const t of cardInfo(a,q))if(t)tx.append(el_('small',null,t));if(why)tx.append(el_('em',null,why));
     b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
   if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 객잔에서 모집하세요.'));box.append(list);}
-/* 건물 화면의 당주 줄. 당주는 장문전 「배치」 한곳에서만 바꾼다 */
+/* 건물 화면의 당주 줄. 당주는 장문전·문원 「임명」에서만 바꾼다 */
 function dangLine(k){const q=dangQ(k),r=el_('div','dangLine');
   r.append(el_('span','bdStat','당주 '+(q?q.n:'없음')+' · 운영 '+(k==='bank'?openWorks():[k]).map(w=>(k==='bank'?WORK[w].n+' ':'')+'+'+pct((dangEff(w)+mentorBonus(w))*100)+'%').join(' · ')),
-    btn_('svBtn','장문전에서 배치',()=>{sectSel='main';mainTab='staff';SND.sfx('sfx_click');sectRender();}));return r;}
+    btn_('svBtn','장문전에서 임명',()=>{sectSel='main';mainTab='staff';SND.sfx('sfx_click');sectRender();}));return r;}
 const BUILD_VIEWS={
   train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','모집'],['cap','정원']],
   lib:[['study','연구'],['upgrade','강화']],

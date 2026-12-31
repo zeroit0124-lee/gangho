@@ -89,14 +89,14 @@ def check(browser,url,size):
     body=page.locator('#svBody')
     assert body.locator('[data-slot^="wk-"]').count()==3 and body.locator('#bankGet').count()==1 and not body.locator('.mbTabs').count()
     page.screenshot(path=f'/tmp/merge-bank-{size[0]}.png')
-    body.get_by_text('장문전에서 배치').click()
+    body.get_by_text('장문전에서 임명').click()
     assert body.locator('.chiefGrid [data-slot^="dang-"]').count()==4 and body.locator('.chiefGrid .lock').count()==2
     page.screenshot(path=f'/tmp/merge-empty-{size[0]}.png')
     body.locator('[data-slot="dang-inn"]').click()
     name=page.locator('.asgSheet .asgCand:not(:disabled) .tx b').first.inner_text().split(' ')[0]
     page.locator('.asgSheet .asgCand:not(:disabled)').first.click()
     assert name in body.locator('[data-slot="dang-inn"]').inner_text()
-    body.get_by_text('자동 배치').click()
+    body.get_by_text('자동 임명').click()
     assert '당주 4 / 4' in body.inner_text()
     page.wait_for_timeout(2500);page.screenshot(path=f'/tmp/merge-full-{size[0]}.png')
     page.evaluate("window.__t.uiTest('inn')");assert '당주 '+name in body.inner_text()

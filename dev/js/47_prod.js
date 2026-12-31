@@ -20,16 +20,17 @@ const prodTxt=o=>['ore','hy','herb'].filter(m=>o[m]).map(m=>MAT_N[m]+' +'+fmt(o[
 const estateReady=()=>Math.floor(SECT.load().cash)>=1||prodReady();
 function estateHarvest(rnd=Math.random){const o=prodHarvest(rnd),S=SECT.load(),v=Math.floor(S.cash);o.gold=v;
   if(v>=1){S.cash-=v;SECT.save();store.set('gh-gold',String(ACC.gold+v));rlGold('bank',v);}return o;}
-/* 장원 화면: 수확 단추 하나 + 은자·약초·철광 묶음(쌓임 막대, 일꾼 1칸) */
-function bodyEstate(P_){const S=SECT.load(),p=prodData(S),g=el_('div','estGrid');
+/* 장원 화면: 은자·약초·철광 세 칸(위 = 시간당 생산량, 가운데 = 일꾼, 아래 = 일꾼 효과) + 쌓인 양 막대 */
+function bodyEstate(P_){const S=SECT.load(),p=prodData(S),g=el_('div','estGrid'),bars=el_('div','estBars'),top=el_('div','dangLine');
   const get=btn_('svBtn red','모두 수확',()=>{const o=estateHarvest(),t=[o.gold?'은자 +'+fmt(o.gold):'',prodTxt(o)].filter(Boolean).join(' · ');SND.sfx('sfx_reward');devToast('',t||'백년삼왕은 나오지 않았습니다');sectRender();lobbyInfo();});
-  get.id='bankGet';get.disabled=!estateReady();P_.append(el_('p','sd',UNLOCK_TXT.bank),get);
-  const bar=(box,name,v,rate,own,rt)=>{const max=rate*PROD_H,b=el_('div','prodBar'),f=el_('i');f.style.width=Math.min(100,max?v/max*100:0).toFixed(1)+'%';
-    b.append(f,el_('span',null,name+' '+fmt(Math.floor(v))+' / '+fmt(Math.floor(max))));box.append(b,el_('p','bdStat','시간당 '+rt+' · 보유 '+fmt(own)));};
-  for(const k of WORKS){const box=el_('div','estBox');box.append(el_('div','sh',WORK[k].n));box.dataset.work=k;g.append(box);
-    if(!workLv(k)){box.append(el_('p','sd','🔒 '+BDEF.bank.n+' Lv'+WORK[k].open+'에 열립니다'));continue;}
-    if(k==='bank'){const r=bankRate();bar(box,'은자',S.cash,r,ACC.gold,fmt(Math.round(r)));}
-    else for(const m of WORK_MAT[k]){const r=prodRate(m);bar(box,MAT_N[m],p[m],r,bagOf().mat[m],pfTxt(r));}
-    if(k==='herb'&&(p.sh>=1||wkN(wkList('herb'),'simmani')))box.append(el_('p','bdStat','백년삼왕 판정 '+Math.floor(p.sh)+'번 쌓임 (수확할 때 1번마다 5%)'));
+  get.id='bankGet';get.disabled=!estateReady();top.append(el_('p','sd',UNLOCK_TXT.bank),get);
+  const bar=(name,v,rate,own)=>{const max=rate*PROD_H,box=el_('div'),b=el_('div','prodBar'),f=el_('i');f.style.width=Math.min(100,max?v/max*100:0).toFixed(1)+'%';
+    b.append(f,el_('span',null,fmt(Math.floor(v))+' / '+fmt(Math.floor(max))));box.append(el_('p','bdStat',name+' · 보유 '+fmt(own)),b);bars.append(box);};
+  for(const k of WORKS){const box=el_('div','estBox'),out=el_('div','estOut');box.dataset.work=k;box.append(el_('div','sh',WORK[k].n),out);g.append(box);
+    if(!workLv(k)){out.append(el_('small',null,'잠김'));box.append(lockSlot('일꾼',BDEF.bank.n+' Lv'+WORK[k].open));continue;}
+    const line=(t,r)=>{const e=el_('b',null,r);e.prepend(el_('small',null,t+' '));out.append(e);};
+    if(k==='bank'){const r=bankRate();line('시간당',fmt(Math.round(r)));bar('은자',S.cash,r,ACC.gold);}
+    else for(const m of WORK_MAT[k]){const r=prodRate(m);line(m==='herb'?'시간당':MAT_N[m],String(+r.toFixed(1)));bar(MAT_N[m],p[m],r,bagOf().mat[m]);}
     workerRow(box,k);}
-  P_.append(g);}
+  P_.append(top,g,el_('div','sh','쌓인 양 (최대 '+PROD_H+'시간분)'),bars);
+  if(workLv('herb')&&(p.sh>=1||wkN(wkList('herb'),'simmani')))P_.append(el_('p','bdStat','백년삼왕 판정 '+Math.floor(p.sh)+'번 쌓임 (수확할 때 1번마다 5%)'));}

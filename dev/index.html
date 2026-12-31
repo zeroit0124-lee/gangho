@@ -471,7 +471,7 @@ button.caveSlot{cursor:pointer}.caveSlot i{font-style:normal;font-size:28px;colo
 .asgSlot{flex:0 0 auto;width:80px;min-height:136px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 2px;border:1px solid #6e5a35;border-radius:10px;background:#1a110c;color:#f6ead0;font-family:inherit;cursor:pointer}
 .asgSlot small{font-size:10px;color:#d8c79c;white-space:nowrap}.asgSlot i{font-style:normal;font-size:26px;color:#c9a24b;width:72px;height:104px;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px dashed #6e5a35;border-radius:6px}.asgSlot span:not(.gcard){font-size:11px;white-space:nowrap}
 .asgSlot.lock{cursor:default;opacity:.55}.asgSlot em{font-style:normal;font-size:10px;line-height:1.35;color:#f0c75a;text-align:center;word-break:keep-all}
-.kyoRow{padding-bottom:2px}.trnGrid{display:flex;flex-wrap:wrap;gap:6px}.prodBox{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px 0}.dangLine>.svBtn{flex:none}.estGrid{display:grid;gap:4px 14px;margin-top:4px}.estBox{min-width:0}.prodBar{position:relative;align-self:stretch;height:26px;border:1px solid #8a6d35;border-radius:13px;background:#120c08;overflow:hidden}.prodBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#b8913f,#7a5a22)}.prodBar span{position:relative;display:block;text-align:center;line-height:26px;font-size:13px;font-weight:800;color:#fff6dd;text-shadow:0 1px 2px #000}
+.kyoRow{padding-bottom:2px}.trnGrid{display:flex;flex-wrap:wrap;gap:6px}.prodBox{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px 0}.dangLine>.svBtn{flex:none}.prodBar{position:relative;align-self:stretch;height:26px;border:1px solid #8a6d35;border-radius:13px;background:#120c08;overflow:hidden}.prodBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#b8913f,#7a5a22)}.prodBar span{position:relative;display:block;text-align:center;line-height:26px;font-size:13px;font-weight:800;color:#fff6dd;text-shadow:0 1px 2px #000}
 .armPick{display:flex;flex-wrap:wrap;gap:6px}.armPick .svBtn{flex:1;min-width:72px;min-height:44px}.armCost{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.armNeed{flex:1;min-width:92px;padding:7px 8px;border-radius:10px;background:#1d1912;border:1px solid #3d3322;display:flex;flex-direction:column}.armNeed small{color:#a8987a}.armNeed.short{border-color:#c0453a}.armNeed.short b,.armNeed.short small{color:#ff8a7a}.armRes{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:10px;border:1px solid #6e5a35;margin:8px 0}.armRes small{color:#a8987a}.armRes .armRate{color:#f3d98a;font-weight:800}.armGo,.armEnhGo{width:100%;min-height:48px}.armJob{min-height:44px}.armJob.lock{opacity:.6}.armList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.armList img{width:36px;height:36px;image-rendering:pixelated}@media (orientation:landscape){.armCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}.pyoCard.dim{opacity:.55}.asgCand.on{border:2px solid #7fd08a}.qbSum{font-weight:800;color:#f3d98a}.qbGo{flex:0 0 auto}.qbCard b small{display:block}
 .bdStat{margin:4px 0;font-size:13px;font-weight:700;color:#f3d98a}.asgSlot.fit,.asgCand.fit{border-color:#f0c75a;box-shadow:inset 0 0 0 1px #f0c75a}
 /* 장경각 및 임무 카드 */
@@ -687,7 +687,6 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 #gdM.on{padding:8px;z-index:57;background:rgba(8,6,4,.86);display:flex;align-items:center;justify-content:center}
 #gdBody{width:100%;max-width:640px;max-height:100%;overflow:auto}#gdBody>*{flex:0 0 auto}
 .mwRec.off{opacity:.45}.gdRec:disabled{cursor:default}
-.mwGuard{min-width:0;display:flex;flex-direction:column;gap:4px}.mwGuard .mwSeat{flex:1;width:100%}.mwGuard .mwChg{min-height:44px}
 .mwGuard.h1{grid-area:h1}.mwGuard.h2{grid-area:h2}
 @container stage (orientation:landscape){.gdRecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rcBld{width:36px;height:36px;object-fit:contain;flex:0 0 auto}.rcBase{margin:0;font-size:11px;color:#d8c79c;text-align:center}
@@ -701,11 +700,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape) and (max-height:560px){.dual.pick>.eqList{gap:5px;padding:7px}.dual.pick .eqCand img,.dual.pick .eqCand .eqNone{width:40px;height:40px}.dual.pick .eqGrid img,.dual.pick .eqGrid .eqNone{width:38px}.dual.pick .eqGrid .eqSlot{gap:1px;padding:3px 1px}.dual.pick .eqChips button{min-height:28px}.dual.pick .eqInfo{padding:5px 8px}}
 @container stage (orientation:landscape){.mwHead h2{flex:0 0 auto}.mwTabs{order:0;width:auto;flex:1}.mwNav.top{display:flex}.mwNav.top .mwBtn{min-height:40px}.mwNav.bottom{display:none}}
 .asgSheet .mwRecs{overflow:auto;min-height:0}
-.mwSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "h1 h2" "elder elder";gap:8px}
-.mwSeat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid #b8913f;border-radius:12px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer}
-.mwSeat.head{grid-area:head;justify-self:center;width:62%;border-width:2px}.mwSeat.elder{grid-area:elder;justify-self:center;width:62%;cursor:default}
 .tsGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.tsCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;border:1px solid #b8913f;border-radius:12px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer;min-height:44px}.tsCard small{font-size:11px;color:#d8c79c}.tsCard b{font-size:14px;word-break:break-all}.tsCard span,.tsCard em{font-size:12px;color:var(--mute);font-style:normal}.tsGive{min-width:0}.tsH{margin:8px 0 4px;color:#f3d98a;font-weight:800;font-size:13px}.tsChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tsChips .mwNote{grid-column:1/-1;margin:0}.tsChip{min-height:44px;padding:5px 3px;border:1px solid #6e5a35;border-radius:10px;background:#24170f;color:#f6ead0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.tsChip b{font-size:13px}.tsChip small{font-size:11px;color:#a8987a}.tsChip.on{border:2px solid #f0c75a;background:#7a1a14}.tsChip.on small{color:#f3d98a}.tsLine{margin:3px 0;font-size:12px}.tsGo{width:100%;min-height:48px}.tsPick>div{max-height:86%;display:flex;flex-direction:column;width:min(440px,94%)}.tsPick .mwRecs{overflow:auto;min-height:0}.mwElders{grid-area:elder;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mwElders .mwNote{grid-column:1/-1;text-align:center;margin:0}.mwSeat.lock{border-style:dashed;border-color:#6e5a35;color:#8a7e66}.mwSeat.sel{background:#3a2214;border-color:#ffcf4a}
-.mwSeat small{font-size:11px;color:#d8c79c}.mwSeat b{font-size:13px;text-align:center;word-break:break-all;max-width:100%;overflow:hidden}.mwSeat span{font-size:11px;color:var(--mute)}
 .mwSheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:62%;overflow:auto;z-index:5;box-shadow:0 -12px 30px rgba(0,0,0,.75)}
 .mwSheetH{display:flex;gap:6px;align-items:center}.mwSheetH h4{flex:1}
 .mwRecs{display:flex;flex-direction:column;gap:6px}
@@ -741,9 +736,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape) and (min-width:1000px) and (min-height:600px){.fdBox{width:520px;padding:16px;gap:12px}.fdCards{margin:28px 0 16px;gap:12px}}
 .infoC{max-width:360px;text-align:center}.infoC button+button{margin-top:8px}.infoC p{margin:0 0 14px;line-height:1.6}.infoC button{min-height:44px;width:100%}
 #infoM.on{z-index:25}
-@container stage (orientation:landscape){.mwSeats{grid-template-columns:1fr 1.15fr 1fr;grid-template-areas:"h1 head h2" "elder elder elder";align-items:end}.mwSeat.head{width:100%}.tsGrid{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:start}.tsGo{grid-column:1/-1}.mwSeat.elder{width:40%}.mwElders{width:72%;justify-self:center}.mwSheet{position:static;max-height:none;box-shadow:none}.mwPos .mwRecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mwDex{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container stage (orientation:landscape) and (max-height:560px){.mwSeat{padding:5px 3px}}
-@container stage (orientation:landscape){.estGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container stage (orientation:landscape){.tsGrid{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:start}.tsGo{grid-column:1/-1}.mwSheet{position:static;max-height:none;box-shadow:none}.mwPos .mwRecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mwDex{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 1단계 로비 */
 #lobby [hidden]{display:none!important}
 .lz>.lbMenu,.lz>.lbPick,.lz>.lbHunt,.lz>.lbItem,.lz>.lbBag{position:absolute}
@@ -827,9 +820,12 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape){#banner{top:max(26%,124px)}}
 /* 카드 위로 나온 용머리가 칸 이름·앞줄 단추를 가리지 않게 모든 등급에 같은 윗자리를 둔다 */
 .asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:9px}
-.chiefGrid{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:1fr;gap:6px;justify-content:center;margin:0 auto 8px}@container stage (orientation:landscape){.chiefGrid{grid-template-columns:repeat(6,max-content)}}
+.chiefBoard{display:grid;gap:10px}.chiefBoard>*{min-width:0;margin:0}.chiefSec{padding:8px;border:1px solid #8a6d35;border-radius:12px;background:#120c0866}.chiefSec>.sh{margin:0 0 8px;font-size:13px;font-weight:700;color:#f0c24b;text-align:center}.chiefBoard .sd{font-size:12px;line-height:1.5;color:#cdbf9f}
+.chiefGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chiefGrid .asgSlot{width:100%}.chiefSec.top .chiefGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.chiefSec.top .asgSlot:first-child{grid-column:1/-1;justify-self:center;width:62%;border:2px solid #f0c75a}
+@container stage (orientation:landscape){.chiefBoard{grid-template-columns:repeat(2,minmax(0,1fr))}.chiefBoard>.dangLine,.chiefBoard>.sd,.chiefSec.dang{grid-column:1/-1}.chiefSec.top .chiefGrid{grid-template-columns:1fr 1.15fr 1fr}.chiefSec.top .asgSlot:first-child{grid-area:1/2;width:100%}.chiefSec.dang .chiefGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.estGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.estBox{min-width:0;display:flex;flex-direction:column}.estBox>.sh{margin:0;text-align:center}.estOut{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center}.estOut b{font-size:14px;color:#fff6dd;white-space:nowrap}.estOut small{font-size:11px;font-weight:400;color:#d8c79c}.estBox .trnGrid,.estBox>.asgSlot{flex:1}.estBox .asgSlot{width:100%}
+.estBars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}.estBars .bdStat{margin:0 0 3px;font-size:12px}@container stage (orientation:landscape){.estBars{grid-template-columns:repeat(4,minmax(0,1fr))}}.dangLine>.sd{margin:0}
 .caveDur .svBtn{height:auto;padding:7px 4px}.mwFace{margin-top:14px}.offerFace{margin-top:20px}.dmCard{padding-top:12px}
-.mwSeats .mwSeat>.eqNone{width:72px;height:104px}
 @container stage (orientation:landscape) and (max-height:560px){.asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:6px}.mwFace{margin-top:11px}.offerFace{margin-top:14px}.mwSeats .mwSeat>.eqNone{width:56px;height:81px}}
 /* ---------- 2b QA 화면 수정 ---------- */
 .srow .libUnlB{flex:none}
@@ -1213,13 +1209,13 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/33_look.js?v=158"></script>
 <script src="js/34_csdef.js?v=192"></script>
 <script src="js/35_mig.js?v=200"></script>
-<script src="js/42_bdef.js?v=203"></script>
+<script src="js/42_bdef.js?v=206"></script>
 <script src="js/45_bag.js?v=204"></script>
 <script src="js/46_run.js?v=202"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=195"></script>
 <script src="js/47_pyo.js?v=200"></script>
-<script src="js/47_prod.js?v=195"></script>
+<script src="js/47_prod.js?v=206"></script>
 <script src="js/47_arm.js?v=205"></script>
 <script src="js/47_elder.js?v=200"></script>
 <script src="js/47_ts.js?v=195"></script>
@@ -1227,11 +1223,11 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/37_fx.js?v=191"></script>
 <script src="js/37_combat.js?v=192"></script>
 <script src="js/38_equipui.js?v=169"></script>
-<script src="js/39_munwon.js?v=200"></script>
+<script src="js/39_munwon.js?v=206"></script>
 <script src="js/40_ui.js?v=146"></script>
-<script src="js/41_lobby.js?v=161"></script>
-<script src="js/43_sectui.js?v=205"></script>
-<script src="js/44_blds.js?v=200"></script>
+<script src="js/41_lobby.js?v=206"></script>
+<script src="js/43_sectui.js?v=206"></script>
+<script src="js/44_blds.js?v=206"></script>
 <script src="js/48_quest.js?v=202"></script>
 <script src="js/90_main.js?v=136"></script>
 <script src="js/99_test.js?v=204"></script>

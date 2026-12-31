@@ -297,7 +297,7 @@ const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 /* 건물 9곳(표국은 의사당 호위로, 폐관동은 연무장으로, 전장·약전·철광은 장원으로, 초빙관·제자원은 객잔으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
 const BKEYS=['main','inn','train','lib','quest','bank','elix','arm','elder'];
 const OLDB=['main','lib','train','inn','bank','quest'];
-/* 당주가 있는 건물. 배치는 장문전 「배치」 탭에서만 한다 */
+/* 당주가 있는 건물. 배치는 장문전·문원 「임명」 탭에서만 한다 */
 const DANG_B=BKEYS.filter(k=>!['main','quest','elder'].includes(k));
 const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'객잔',grp:'lodge',ab:'ss'},train:{n:'연무장',grp:'yuk',ab:'os'},
   lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'의사당',grp:'saeng',ab:'sb'},bank:{n:'장원',grp:'estate',ab:'os'},
