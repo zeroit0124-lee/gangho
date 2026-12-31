@@ -27,9 +27,9 @@ function fxBlade(length,width,tint){
   fxKite(-length-9,0,10,2,'#ffce75');
 }
 // 끝으로 갈수록 밝아지는 유성 꼬리. 진행 방향은 호출부의 회전을 따른다.
-function meteor(length,size,phase){
+function meteor(length,size,phase,color){
   ctx.save();ctx.scale(length,size);
-  for(const [w,c] of [[1,'#3449bb86'],[.68,'#509fff'],[.38,'#98faff'],[.17,'#ffffff']]){
+  for(const [w,c] of color?[[1,color+'70'],[.68,color],[.38,'#eefaff'],[.17,'#ffffff']]:[[1,'#3449bb86'],[.68,'#509fff'],[.38,'#98faff'],[.17,'#ffffff']]){
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-1,0);
     ctx.quadraticCurveTo(-.3,-w*.24,-.09,-w*.79);
     ctx.bezierCurveTo(.045,-w,.045,w,-.09,w*.79);
@@ -53,7 +53,7 @@ function drawSkillBolt(p){
   const id=p.src?.id,base=p.artKey||setOf(id);
   if(!ART_BOOK[base]&&base!=='chh')return false;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));
-  const unit=p.r/(id==='dwg'?14:12);ctx.scale(unit,unit);
+  const unit=p.r/(id==='dwg2'?14:12);ctx.scale(unit,unit);
   if(base==='yus'||base==='mh'){
     if(base==='yus')meteor(94,11,G.t*3);
     else{
@@ -137,10 +137,10 @@ function drawBlade(f,k,t){
     }
   }else{
     // 칼날 바깥쪽은 판정 반경에, 안쪽은 몸 앞에 맞춘다. 원본 프레임마다 다른 칼날 끝을 기준으로 놓는다.
-    const sx=r*.92/107,sy=r*1.44/71,front=r*(.88+.12*phase);
+    const sx=r*.86/107,sy=r*2*Math.sin(SLASH.half)/71,front=r*(.88+.12*phase);
     if(f.shape?.flip)ctx.scale(1,-1);
     ctx.drawImage(bladeFrame(frame,family),front-BLADE_EDGE[sheet.fr.indexOf(frame)]*sx,-37*sy,sheet.cw*sx,sheet.ch*sy);
-    if(family==='mh'||family==='ny'){
+    if(family==='ny'){
       for(let i=0;i<6;i++){
         const a=-.72+i*.28,rr=r*(.75+.28*t);
         fxPetal(Math.cos(a)*rr,Math.sin(a)*rr,a+t*4,9*k,i%2?artColor(family):'#ffe4ad');
@@ -165,7 +165,8 @@ function drawSkillBurst(f){
   const base=setOf(f.fx);
   if(f.fx==='yus'){
     const d=r*(1-k**5);
-    ctx.translate(d,0);meteor(d,f.shape.width*(.42+.39*k),t);
+    ctx.translate(d,0);meteor(d,f.shape.width*(.42+.39*k),t,f.shape.family&&f.shape.family!=='yus'?artColor(f.shape.family):null);
+    if(f.shape.family==='mh')for(let i=0;i<8;i++)fxPetal(-d*(.08+i*.11),Math.sin(i*2.4+t*5)*(8+16*t),i+t*6,(11-i*.6)*Math.min(1,k*2),i%2?'#ff84ad':'#ffe4ad');
   }else if(f.fx==='yus3'){
     const reach=r*(1-k**4);
     paintTrail('h_burst','yus',t,-reach,-reach*.85,2*reach,1.55*reach);

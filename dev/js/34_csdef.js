@@ -125,6 +125,20 @@ for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
   }
 }
 const setOf=id=>ART_OF[id]||id;
+/* 1초식은 1번 칸 전용 기본 공격으로 통일한다: 검은 베기·찌르기, 암기는 던지기 (사용자 12/31) */
+const BASIC={slash:['sj','ny','moon','tjh','dwg','syg'],thrust:['yus','mh','ygs','nj'],throw:['bd','yb','shb','py','mist','tlm']};
+const BASIC_DMG={slash:45,thrust:39,throw:20},BASIC_GRADE=[1,1.15,1.3];
+/* 베기 범위: 기본 사거리 배율과 좌우 반각. 세 번째 원형 베기도 같은 반경이다 (사용자 12/31) */
+const SLASH={reach:1.3,half:Math.PI/3};
+const BASIC_TXT={slash:'전방을 부채꼴로 벤다',thrust:'이동 방향으로 길게 찌른다',throw:'가장 가까운 적에게 암기를 던진다'};
+/* 예전 1초식의 특수 효과를 맡은 2·3초식 {초식: [원래 효과, 설명]}. 매화산개는 이미 원형 꽃잎이라 그대로 쓴다 */
+const MOVED={
+  leaf:['ny','벨 때마다 잎사귀 검기가 여러 갈래로 날아간다'],moon3:['moon','달빛 검기가 적 위로 내리꽂힌다'],
+  tjh3:['tjh','검 여덟 자루의 검진이 주위를 돌며 연속으로 벤다'],dwg2:['dwg','앞으로 꿰뚫는 큰 검기를 날린다 (5초)'],
+  syg3:['syg','검기가 내 주위를 쉬지 않고 돈다'],ygs3:['ygs','공격할 때마다 비검이 날아가 꿰뚫는다'],
+  nj2:['nj','번개 검기가 적 사이를 튀며 연쇄 피해를 준다'],yb2:['yb','던진 비도가 다음 적에게 튕긴다'],
+  shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],
+  mist3:['mist','지나간 자리에 독안개를 남긴다'],tlm3:['tlm','사방 12방향으로 비도를 뿌린다 (3초)']};
 const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
 const OLD_IDS=new Set(Object.keys(MUG));
 // 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.
@@ -192,10 +206,18 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     CS_DEF[id].nature=FORMS[form][4];
     add(id,'cs',d.gr,n,n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
   }
+  for(const [id,[from,d]] of Object.entries(MOVED)){
+    const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];
+    Object.assign(CS_DEF[id],{role:['ny','ygs','yb'].includes(from)?'mod':'atk',impl:from==='yb'?'passive':impl,pf,mot,rh,dmg:from==='syg'?6:dmg,cd:({syg:.25,tlm:3})[from]||cd,lv3,fx:from});MUG[id].d=d;
+  }
+  for(const kind in BASIC)for(const id of BASIC[kind]){
+    const d=CS_DEF[id];
+    Object.assign(d,{role:'main',impl:'base',basic:kind,pf:null,mot:kind,rh:0,cd:0,dmg:+(BASIC_DMG[kind]*BASIC_GRADE[d.gr]).toFixed(1),lv3:kind==='throw'?'cnt':'area'});
+    MUG[id].d=BASIC_TXT[kind]+(id==='yus'?'. 찌르며 앞으로 파고든다':'');
+  }
   for(const [nature,{ids}] of Object.entries(NATURES)){
     for(const id of ids)CS_DEF[id].nature=nature;
   }
-  MUG.sj.d='전방을 부채꼴로 가르는 가로 베기';
   for(const [id,d] of Object.entries(CS_DEF)){
     d.natures=[...new Set([d.nature,NATURE_EXTRA[id]].filter(Boolean))];
   }
@@ -211,7 +233,6 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   // 기존 장착 비용을 유지하고 모든 등록이 끝난 뒤 도감 등급을 통일한다.
   for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
   for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
-  set('yb',{d:'맞힌 비도가 다음 적에게 튕긴다. 암기 주공격'});
 })();
 /* 무공 등급은 3단계(입문·상승·절세) = 무공 설정의 gr. gr 이 없으면 MUG g 0~2 입문 · 3 상승 · 4 절세.
    장경각 연구는 공용 비급 조각만 사용한다. 기존 무공과 새 무공의 절세 비용 차이는 유지한다. */
