@@ -1,57 +1,26 @@
-/* ---------- 장경각 (PLAN §3-6). 진짜 값은 SECT.d.lib2 = [{q,job:'frag',id}|null]×3, 배치하면 바로 비급 조각을 만든다, post='lib' 은 옛 화면용 거울 ---------- */
-const libData=(S=SECT.load())=>S.lib2||(S.lib2=[null,null,null]);
+/* ---------- 장경각 (PLAN §3-6). 비급 조각은 배치 없이 저절로 쌓인다. 연구 제자 칸은 없앴다 (사용자 12/31) ---------- */
+/* 동시에 연구할 수 있는 무공 수. 조각의 기본 생산량에도 곱한다(옛 연구 칸을 모두 채운 양과 같다) */
 const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
-const libOf=id=>libData().find(e=>e&&e.q===id)||null;
-const libQ=id=>DISC.load().list.find(q=>q.id===id)||null;
-function libCut(q){let f=workFactor('lib');
-  // 연구자 본인이 장문인인 경우 무학종사를 중복 반영하지 않는다.
-  const personal=hasLife(q,'muhak');
-  const other=roleSum('lib',m=>m!==q&&hasLife(m,'muhak')?1:0);
-  return f*(personal?.67:1)*(1-.33*other)/workMul(q,'lib');}
-/* 제자 1명당 시간당 조각. 학재: 연구생 본인 +30%, 당주이면 전체 +10% (무학종사 시간 단축과 함께 적용) */
-const HAK_ME=.3,HAK_ALL=.1;
-const hakMul=q=>{return(hasLife(q,'hakjae')?1+HAK_ME:1)*(1+HAK_ALL*roleSum('lib',m=>m!==q&&hasLife(m,'hakjae')?1:0));};
-function libRate(q){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)/libCut(q)*hakMul(q)*(1+perOf(q,'frag')):0;}
-const libPick=()=>'scroll';
+const libCut=()=>workFactor('lib')*(1-.33*roleTalent('lib','muhak'));
+const HAK_UP=.3;
+/* 시간당 조각: 기본 × 당주·장문인 효율 · 무학종사 · 학재 +30% · 당주 성격 */
+function libTotal(){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)*libN()/libCut()*(1+HAK_UP*roleTalent('lib','hakjae'))*(1+perOf(dangQ('lib'),'frag')):0;}
 const pfTxt=v=>+v.toFixed(2);
-/* lib2 와 post='lib' 맞추기. 옛 화면·변환 전 저장에서 바꾼 것도 여기서 흡수한다 */
-function libSync(){const S=SECT.load(),D=DISC.load(),L=libData(S),n=libN(S),seen=new Set();let ch=false,dch=false;
-  L.forEach((e,i)=>{if(!e)return;const q=libQ(e.q);if(!q||q.post!=='lib'||i>=n||seen.has(e.q)){L[i]=null;ch=true;}else seen.add(e.q);});
-  for(const q of D.list){if(q.post!=='lib'||seen.has(q.id))continue;let i=0;while(i<n&&L[i])i++;
-    if(i<n){L[i]={q:q.id,job:'frag',id:libPick(S)};seen.add(q.id);ch=true;}else{q.post=S.trn.includes(q.id)?'train':null;dch=true;}}
-  if(ch)SECT.save();if(dch)DISC.save();}
-function libSet(i,id){const S=SECT.load(),L=libData(S),old=L[i],q=id==null?null:libQ(id);
-  if(old&&old.q!==id){const o=libQ(old.q);if(o&&o.post==='lib')o.post=S.trn.includes(o.id)?'train':null;L[i]=null;}
-  if(q){const j=L.findIndex(e=>e&&e.q===id);if(j!==i){L[i]=j>=0?L[j]:{q:id,job:'frag',id:libPick(S)};if(j>=0)L[j]=null;}q.post='lib';}
-  DISC.save();SECT.save();}
-/* 없앤 숙련 연구가 저장에 남아 있으면 그 자리에서 완료해 주고 조각 생산으로 돌린다 */
-function libDone(S,D){let n=0;libData(S).forEach((e,i)=>{if(e?.job!=='pf')return;const q=D.list.find(q=>q.id===e.q);
-    if(q&&e.until){q.pf=q.pf||{};q.pf[e.id]=(q.pf[e.id]||0)+(e.h===24?2.5:1)*pfMul(q,e.id);}
-    S.lib2[i]={q:e.q,job:'frag',id:libPick()};n++;});
-  if(n){SECT.save();DISC.save();}return n;}
+/* 옛 저장의 연구 칸을 비운다. 남아 있던 숙련 연구는 그 자리에서 완료해 준다 */
+function libRetire(S=SECT.load(),D=DISC.load()){const L=S.lib2,old=D.list.filter(q=>q.post==='lib');if(!L&&!old.length)return;
+  for(const e of L||[]){const q=e?.job==='pf'&&e.until&&D.list.find(q=>q.id===e.q);if(q){q.pf=q.pf||{};q.pf[e.id]=(q.pf[e.id]||0)+(e.h===24?2.5:1)*pfMul(q,e.id);}}
+  delete S.lib2;for(const q of old)q.post=S.trn.includes(q.id)?'train':null;SECT.save();DISC.save();}
 // 기존 대상별 소수 진행도도 일반 조각 진행도에 한 번 합산한다.
 function libTick(S,D,hr){
   let progress=Object.values(S.rp2||{old:S.rp||0}).reduce((v,x)=>v+(Number(x)||0),0);
-  for(const e of libData(S)){
-    if(e?.job!=='frag')continue;
-    const q=libQ(e.q);if(!q)continue;
-    e.id=libPick();progress+=libRate(q)*hr;
-  }
+  progress+=libTotal()*hr;
   const count=Math.floor(progress);
   if(count)addScroll(count);
   S.rp2={scroll:progress-count};S.rt='';S.rp=0;
 }
-/* 배치한 제자 전체의 시간당 조각 */
-const libTotal=()=>libData().reduce((sum,e)=>{const q=e&&libQ(e.q);return sum+(q?libRate(q):0);},0);
 function bodyLib(P_){
-  const upgrade=buildingView.lib==='upgrade',rate=libTotal(),n=libN();
-  if(!upgrade){
-    P_.append(el_('p','bdStat libAuto',rate?'비급 조각 자동 생산 · 시간당 '+rate.toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'
-      :'연구 제자를 배치하면 비급 조각이 자동으로 생산됩니다'));
-    const g=el_('div','trnGrid');
-    for(let i=0;i<3;i++){const a={t:'lib',b:'lib',i},q=i<n&&libQ(asgGet(a));g.append(i<n?cardSlot(a,'연구 제자 '+(i+1),q?['조각 시간당 '+libRate(q).toFixed(2)]:[]):lockSlot('연구 제자 '+(i+1),'Lv'+seatLv('lib','job',i)));}
-    P_.append(g,el_('div','sh','무공 연구'));
-  }
+  const upgrade=buildingView.lib==='upgrade';
+  if(!upgrade)P_.append(el_('p','bdStat libAuto','비급 조각 자동 생산 · 시간당 '+libTotal().toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'));
   studyPanel(P_,upgrade);
 }
 
@@ -69,11 +38,7 @@ function studyOptions(k){
 function studyCost(k,upgrade=false){
   return upgrade?LIB_TUNE.cost[studyLevel(k)]:SECRET[k]?5:mgCost(k).frag||5;
 }
-// 무학종사 연구생의 기존 시간 단축 효과는 가장 높은 한 명만 적용한다.
-function studyHours(k){
-  const team=libData().filter(Boolean).map(e=>libQ(e.q)).filter(Boolean);
-  return LIB_TUNE.hours[mugGr(MUG[k])]*Math.min(libCut(null),...team.map(libCut));
-}
+const studyHours=k=>LIB_TUNE.hours[mugGr(MUG[k])]*libCut();
 function study(k,upgrade=false,rnd=Math.random){
   const S=SECT.load(),D=DISC.load();
   if(!S.lv.lib||!MUG[k])return null;
