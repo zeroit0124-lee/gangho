@@ -29,7 +29,7 @@ const caveHours=(h,q)=>h*(1-lvv('cave','cut',SECT.load().lv.cave|0))*workFactor(
 /* 보낼 수 없는 까닭 ('' = 가능). 연무장·일꾼은 갈 수 있고 그 자리에서 빠진다 */
 function caveCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);const r=asgBoss(q.id);if(r)return roleName(r);
   return lifeLeft(q)<1?'폐관 0/'+lifeMax(q):'';}
-/* 자동 배치로 보낼 수 있는 사람: 출전 인물(장문인·호법)과 다른 일을 맡은 제자(당주·교관·장로·일꾼·연구·수련·협행·표행)는 빼고, 부상자는 caveCan 이 거른다. 손으로 보내기는 caveCan 그대로 */
+/* 자동 배치로 보낼 수 있는 사람: 출전 인물(장문인·호법)과 다른 일을 맡은 제자(당주·교관·장로·일꾼·연구·수련·협행·호위)는 빼고, 부상자는 caveCan 이 거른다. 손으로 보내기는 caveCan 그대로 */
 const caveAutoCan=q=>!caveCan(q)&&DISC.head()!==q&&!DISC.guardSlot(q)&&!asgRole(q.id)&&!libOf(q.id)&&!q.post&&!SECT.load().trn.includes(q.id);
 /* 후보 순서: 보낼 수 있는 사람 → 돌파 막힌 사람 → 심성 */
 const caveRank=()=>DISC.load().list.slice().sort((a,b)=>(!!caveCan(a))-(!!caveCan(b))||canBreak(b)-canBreak(a)||jl(b).ss-jl(a).ss);

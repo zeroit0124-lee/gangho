@@ -3,7 +3,7 @@
 /* 상수 (DESIGN §R4 · ECONOMY §9) */
 const BCOST_G=1.15,BSPIKE={10:3,20:3},BMAX=30;
 const BBASE={main:5000,yuk:1000,saeng:2000,elder:6000};
-const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],5:['cave'],6:['herb'],7:['elix'],8:['quest'],10:['pyo'],12:['mine'],14:['arm'],20:['elder']};
+const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],5:['cave'],6:['herb'],7:['elix'],8:['quest'],12:['mine'],14:['arm'],20:['elder']};
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
@@ -47,10 +47,10 @@ const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
 const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
-  cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['표국 (보낸 제자)','표행 은자 +10%'],
+  cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['전장 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['전장 당주','은자가 50% 더 쌓임'],pyosa:['협의당 호위 (보낸 제자)','호위 은자 +10%'],
   yakcho:['약전 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['약전 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 일꾼','극품 확률 +10%p'],yakseon:['의약당 장문인·당주·부관','연단 결과 1개 더 (부관은 50% 확률)'],
   sinui:['의약당 일꾼','새로 입는 부상 시간 50% 줄임'],jeryeon:['철광·병기방 일꾼','철광: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 일꾼','제작할 때 10% 확률로 한 등급 위'],
-  geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문인','전장·표국·철광·약전 생산 +10%']};
+  geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 연구생·당주','조각 연구를 하면 그 제자의 비급 조각 +30% · 당주이면 장경각 전체 조각 +10%'],gyeongse:['장문인','전장·철광·약전 생산과 호위 은자 +10%']};
 const combatNames={
   sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',
   instinct:'육감',sharp:'예리함',vital:'급소간파',swift:'신속',light:'경쾌',stout:'강인',
@@ -161,7 +161,7 @@ const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
 const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':q.post;
 const qbOld=()=>DISC.load().list.filter(q=>q.post==='quest'&&q.mis);   // 옛 화면·옛 저장에서 보낸 협행(옛 규칙으로 받는다)
-const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length};};
+const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length+pyoData().length};};
 /* 실패율: 기본 − 2%p × (최고 Lv − 필요 Lv) − 인원(2명 5 · 3명 10%p), 최소 5%. 기본 0% 는 0 */
 const qbFail=(k,qs)=>{const d=QB_DEF[k];return d.fail?Math.max(.05,d.fail-.02*(Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.05,.1][qs.length]):0;};
 const qbDur=(k,n)=>Math.round(QB_DEF[k].dur*[1,1,.8,.65][Math.max(1,n)]*workFactor('quest'));   // 초
@@ -244,8 +244,8 @@ const mentorBonus=b=>.1*roleTalent(b,'myeongsa');
 // 시간은 (1 + 효율)로 나눈다. 빼는 식은 자질 18에서 0 아래로 내려간다 (사용자 12/28 19:00).
 const workFactor=b=>1/(1+dangEff(b)+mentorBonus(b));
 /* 건물 주 수치에 곱할 값: 1 + 직책 자질 + 명사 + 해당 건물 전문 효과 */
-/* 경세지재: 장문인이면 생산 건물 네 곳 +10% (사용자 12/27 19:55) */
-const GYE_UP=.1,GYE_B=['bank','pyo','mine','herb'],gyeOn=()=>{const q=DISC.head();return!!q&&hasLife(q,'gyeongse');};
+/* 경세지재: 장문인이면 전장·철광·약전과 협의당 호위 +10% (사용자 12/27 19:55, 호위는 pyoGold) */
+const GYE_UP=.1,GYE_B=['bank','mine','herb'],gyeOn=()=>{const q=DISC.head();return!!q&&hasLife(q,'gyeongse');};
 
 const prodMul=b=>1+dangEff(b)+mentorBonus(b)+(GYE_B.includes(b)&&gyeOn()?GYE_UP:0)+(b==='bank'?.5*roleTalent(b,'geosang'):0);
 /* 장문인 속성: 장착한 심법의 속성. 무속성이면 null. 같은 속성 심법을 쓰는 제자의 피해 +5% */
@@ -275,19 +275,19 @@ const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(
 function rcCost(){const e=roleSum('inn',q=>statEff(jl(q).os)*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))/(1+e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
-/* 건물 14곳. grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
-const BKEYS=['main','inn','dorm','train','cave','lib','quest','bank','elix','pyo','herb','arm','mine','elder'];
+/* 건물 13곳(표국은 협의당 호위로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키(1단계 8곳), ab = 당주 관련 자질, kyo = 교관 칸 */
+const BKEYS=['main','inn','dorm','train','cave','lib','quest','bank','elix','herb','arm','mine','elder'];
 const OLDB=['main','lib','train','inn','dorm','bank','quest','cave'];
 const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os',kyo:1},
   cave:{n:'폐관동',grp:'yuk',ab:'ss'},lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'전장',grp:'saeng',ab:'os'},
-  elix:{n:'의약당',grp:'saeng',ab:'os'},pyo:{n:'표국',grp:'saeng',ab:'gn'},herb:{n:'약전',grp:'saeng',ab:'ch'},arm:{n:'병기방',grp:'saeng',ab:'gn'},mine:{n:'철광',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
+  elix:{n:'의약당',grp:'saeng',ab:'os'},herb:{n:'약전',grp:'saeng',ab:'ch'},arm:{n:'병기방',grp:'saeng',ab:'gn'},mine:{n:'철광',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
 
 /* 구간: Lv1~9 = 1, 10~19 = 2, 20~ = 3. 옛 저장의 1·2·3 은 새 Lv1·10·20 */
 const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
-const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},cave:{cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},quest:{rew:[1,1.09,1.19,1.29]},pyo:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
-const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},pyo:{run:[1,2,3],team:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,2,3]}};
+const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},cave:{cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
+const SLOTS={train:{trn:[2,3,3],kyo:[1,1,1]},bank:{wk:[1,2,3]},quest:{run:[2,3,4],team:[1,2,3]},cave:{run:[1,2,3]},lib:{job:[1,2,3]},mine:{wk:[1,2,3]},herb:{wk:[1,2,3]},arm:{slot:[1,2,3],wk:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3],wk:[1,2,3]}};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
 const slotsOf=(k,name,L)=>L<1?0:SLOTS[k][name][tierOf(L)-1];
 
