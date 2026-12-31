@@ -28,7 +28,7 @@ const CARDIC={beom:'assets/938237eceeb1.webp',su:'assets/bcc10ed6c35c.webp',gi:'
 const gCls=a=>a==='godk'?'g-cheon g-godk':'g-'+a;
 const gradeOf=p=>{const q=mwQ(p),a=q&&q.apt;return CARDIC[a]?a:'beom';};
 /* 카드 틀 + 초상(+아래 띠에 이름). cw·ch 는 캔버스 해상도 */
-function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gCls(g)+' '+cls);c.style.backgroundImage='url('+CARDIC[g]+')';const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
+function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gCls(g)+' '+cls);c.style.setProperty('--frame','url('+CARDIC[g]+')');const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
   {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */

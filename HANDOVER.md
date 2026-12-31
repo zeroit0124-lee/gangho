@@ -134,3 +134,4 @@ U10 초빙관 후보 카드는 39_munwon offerRow, 빈칸은 emptyOffer. rc.last
 U01/U10 무기 맞춤은 42_bdef fitWeapon. rollDisc가 부르며, 체질을 나중에 바꾸는 창설 제자는 한 번 더 부른다. 무기 체질을 추가할 때는 fx에 sword 또는 dagger를 넣으면 talWeapon이 읽는다. 다음 과제는 난이도 조정이다.
 U02 배치 칸은 위쪽 정렬이고 빈칸·잠김 표시는 카드와 같은 크기다. 기본 호법 초상도 drawDiscPortrait로 그려 투명 여백을 뺀 키에 맞춘다. 테스트 서버(main의 dev)에는 아직 올리지 않았다.
 U08 47_lib의 lib2는 이제 조각 생산만 한다. libDone은 저장에 남은 숙련 연구를 완료 처리하는 용도로만 남아 있다. ff6a3bc(배치 칸 크기)와 이 변경은 테스트 서버(main의 dev)에 아직 올리지 않았다.
+U02 카드 틀은 .gcard::before가 --frame 그림으로 그린다. 장식 높이만큼 위로 늘리는 값은 기재 5.4%, 천재 12.6%다. 새 등급 틀을 받으면 이 값만 맞춘다. ff6a3bc 이후 변경은 테스트 서버에 아직 올리지 않았다.

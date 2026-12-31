@@ -146,3 +146,5 @@ U02 Claude 123e921 2026-12-31 배치 칸 위치·크기 통일 dev/index.html, d
 U02 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
 U08 Claude ff6a3bc 2026-12-31 장경각 자동 생산, 숙련 연구 삭제 dev/js 32·39·42·43·47_lib·99, dev/index.html, tests/library.py 및 문서. 열린 PR 없음.
 U08 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
+U02 Claude 79f5fd1 2026-12-31 등급 카드 몸통 크기 통일 dev/index.html, dev/js/39_munwon.js 및 문서. 열린 PR 없음.
+U02 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).
