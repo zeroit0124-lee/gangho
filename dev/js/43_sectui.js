@@ -43,7 +43,7 @@ window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdG
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
 const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'제자를 배치하면 비급 조각이 자동으로 생산됩니다. 조각으로 무공을 연구합니다.',
   elix:'다친 제자를 치료하고 단약을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'장로는 문원 전체의 전투를 돕습니다.',
-inn:'새 제자를 모집합니다.',dorm:'거느릴 수 있는 제자가 늘어납니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
+inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
 function sectOpen(){svRes=null;{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});
   sectTick();sectSel=null;show('#sectM',true);sectRender();clearInterval(svIv);svIv=setInterval(svClock,1000);}
@@ -110,8 +110,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
   if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st',dots(0,armSlots()));}
-  if(k==='inn')return el_('span','st',S.free>0?'무료 모집 '+S.free:'');
-  if(k==='dorm')return el_('span','st','정원 '+D.list.length+'/'+SECT.cap());
+  if(k==='inn')return el_('span','st',S.free>0?'무료 모집 '+S.free:'정원 '+D.list.length+'/'+SECT.cap());
   return el_('span','st','');}
 function svCell(k){const S=SECT.load(),lv=S.lv[k]|0,busy=S.ups.some(u=>u.k===k),b=btn_('svCell'+(lv||busy?'':' empty'),null,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.dataset.k=k;
   const im=el_('img');im.alt='';im.src=lv?bImg(k,tierOf(lv)):busy?SIMG.b_scaf:SIMG.b_empty;b.append(im,el_('span','nm',lv||busy?BDEF[k].n+' Lv'+lv:'+ '+BDEF[k].n+' 건설'),svStat(k));return b;}
@@ -173,8 +172,7 @@ function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return''
   if(k==='bank'){const up=(w,m)=>MAT_N[m]+' '+[lv,lv+1].map(v=>+lvv(w,m,v).toFixed(2)).join(' → '),op=WORKS.find(w=>WORK[w].open===lv+1);
     return'다음 Lv · 시간당 기본 은자 '+nx('gold')+(workLv('herb')?' · '+up('herb','herb'):'')+(workLv('mine')?' · '+up('mine','ore')+' · '+up('mine','hy'):'')+(op?' · '+WORK[op].n+' 생산 열림':'');}
   if(k==='train')return'다음 Lv · 경험치 '+nx('xp')+'/시간 · 숙련 ×'+(+lvv(k,'pf',lv).toFixed(3))+' → ×'+(+lvv(k,'pf',lv+1).toFixed(3))+' (배치 효과 제외)'+(lv+1===CAVE_OPEN?' · 돌파·폐관 열림':'');
-  if(k==='dorm'){const a=SECT.cap(),b=Math.max(dormCap(lv+1),S.capMin|0);return'다음 Lv · 정원 '+a+' → '+b+'명';}
-  if(k==='inn')return'다음 Lv · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'%'+(GH_DEV?' (당주 제외) · 금자 천고기재 '+DEV_GODK+'% (테스트 서버)':' · 금자 천고기재 '+pct2(rcGodkBase(lv))+' → '+pct2(rcGodkBase(lv+1))+'% (당주 제외)');
+  if(k==='inn')return'다음 Lv · 정원 '+SECT.cap()+' → '+Math.max(dormCap(lv+1),S.capMin|0)+'명 · 일반 모집 은자 '+fmt(Math.round(lvv('inn','cost',lv)))+' → '+fmt(Math.round(lvv('inn','cost',lv+1)))+' · 기재 '+pct(lvv('inn','r2',lv))+' → '+pct(lvv('inn','r2',lv+1))+'% · 천재 '+pct(lvv('inn','r3',lv))+' → '+pct(lvv('inn','r3',lv+1))+'%'+(GH_DEV?' (당주 제외) · 금자 천고기재 '+DEV_GODK+'% (테스트 서버)':' · 금자 천고기재 '+pct2(rcGodkBase(lv))+' → '+pct2(rcGodkBase(lv+1))+'% (당주 제외)');
   return'';}
 function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   const head=el_('div','svHead bdHead'),l1=el_('div','svLine');
@@ -183,7 +181,7 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   l1.append(back,im,nm,el_('span','svSmall svRight','은자 '+fmt(ACC.gold)+' · 금자 '+fmt(ACC.geum)));head.append(l1,bdUp(k));host.append(head);
   const body=el_('div','bdBody spanel');host.append(body);const eff=bdEffect(k);if(eff)body.append(el_('p','bdEff',eff));
   if(lv===0){body.append(el_('p','sd',UNLOCK_TXT[k]||'건설 후 이용할 수 있습니다.'));return;}
-  if(k!=='main'&&k!=='dorm'){
+  if(k!=='main'){
     if(DANG_B.includes(k))body.append(dangLine(k));
     const view=buildingTabs(body,k);
     return buildingContent(body,k,lv,view);
@@ -191,7 +189,7 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   buildingContent(body,k,lv);
 }
 function buildingContent(body,k,lv,view){
-  if(k==='main')bodyMain(body);else if(k==='inn'){body.classList.add('rcWrap');bodyInn(body);}else if(k==='dorm')bodyDorm(body);else if(k==='train'){if(view==='train')bodyTrain(body);else bodyCave(body);}else if(k==='bank')bodyEstate(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='lib')bodyLib(body);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
+  if(k==='main')bodyMain(body);else if(k==='inn'){if(view==='cap')bodyDorm(body);else{body.classList.add('rcWrap');bodyInn(body);}}else if(k==='train'){if(view==='train')bodyTrain(body);else bodyCave(body);}else if(k==='bank')bodyEstate(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='lib')bodyLib(body);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
 /* ---------- 부품 A: 카드 칸 · 후보 시트 ---------- */
 /* 장문인 재능으로 적용 중인 장문전 효과 */
 const headBonusText=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+'%':'',hasLife(q,'gyeongse')?'생산 +'+GYE_UP*100+'%':''].filter(Boolean).join(' · ');
@@ -222,13 +220,13 @@ function candSheet(a){const box=sheetBox(slotTitle(a)+' 고르기');
   const list=el_('div','asgList');for(const q of asgRank(a)){const why=asgCan(q,a),b=btn_('asgCand'+(why?' off':'')+(lifeFit(q,a)?' fit':''),null,()=>{const go=()=>{if(asgSet(a,q.id)){SND.sfx('sfx_reward');sheetClose();sectRender();}},cur=a.t==='elder'&&asgGet(a);if(cur!=null&&cur!==false&&cur!==q.id)eldConfirm($('#sectM'),DISC.load().list.find(x=>x.id===cur),go);else go();});b.disabled=!!why;
     const tx=el_('span','tx');tx.append(el_('b',null,q.n+' · '+APT[q.apt||'beom']+' · Lv'+q.lv));for(const t of cardInfo(a,q))if(t)tx.append(el_('small',null,t));if(why)tx.append(el_('em',null,why));
     b.append(gradeCard({k:'q',id:q.id},'sm',44,60),tx);list.append(withTraits(b,q));}
-  if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 초빙관에서 모집하세요.'));box.append(list);}
+  if(!DISC.load().list.length)list.append(el_('p','sd','제자가 없습니다. 객잔에서 모집하세요.'));box.append(list);}
 /* 건물 화면의 당주 줄. 당주는 장문전 「배치」 한곳에서만 바꾼다 */
 function dangLine(k){const q=dangQ(k),r=el_('div','dangLine');
   r.append(el_('span','bdStat','당주 '+(q?q.n:'없음')+' · 운영 '+(k==='bank'?openWorks():[k]).map(w=>(k==='bank'?WORK[w].n+' ':'')+'+'+pct((dangEff(w)+mentorBonus(w))*100)+'%').join(' · ')),
     btn_('svBtn','장문전에서 배치',()=>{sectSel='main';mainTab='staff';SND.sfx('sfx_click');sectRender();}));return r;}
 const BUILD_VIEWS={
-  train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','초빙']],
+  train:[['train','수련'],['brk','돌파'],['cave','폐관']],inn:[['inn','모집'],['cap','정원']],
   lib:[['study','연구'],['upgrade','강화']],
   elix:[['heal','치료'],['brew','연단']],arm:[['make','제작'],['enh','강화']],
   quest:[['quest','임무']],

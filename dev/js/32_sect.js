@@ -8,8 +8,7 @@ const SIMG={"b_lib1": "assets/a6df402d0639.webp", "b_lib2": "assets/988bc8b7e6e4
 const BLD={main:{n:'장문전',d:'문파의 중심입니다. 장문전 레벨이 다른 건물의 최대 레벨입니다.'},
   lib:{n:'장경각',slots:[0,1,2,3],d:'배치한 제자가 비급 조각을 자동으로 생산합니다. 조각을 모으면 여기서 무공을 해방합니다.'},
   train:{n:'연무장',slots:[0,1,2,3],d:'배치한 제자들의 경험치가 시간이 지나면 오릅니다. 제자 레벨이 오르면 내공 한도와 공격력이 오릅니다. Lv5부터 경지 돌파와 폐관수련도 합니다.'},
-  inn:{n:'초빙관',d:'새 제자를 모집합니다. 레벨이 오르면 모집 비용이 줄어듭니다.'},
-  dorm:{n:'제자원',d:'거느릴 수 있는 제자 수가 제자원 레벨에 따라 늘어납니다.'},
+  inn:{n:'객잔',d:'강호의 인재를 맞이하고 제자들이 머무는 곳입니다. 레벨이 오르면 정원이 늘고 모집 비용이 줄어듭니다.'},
   quest:{n:'협의당',d:'제자를 강호로 보내 임무를 맡깁니다. 은자를 크게 벌어 오고, 어려운 임무는 비급 조각도 가져옵니다. 협행 중인 제자는 출전할 수 없습니다.'},
   bank:{n:'장원',d:'은자와 약초, 철광석이 시간마다 쌓입니다. (최대 12시간분까지 보관)'}};
 const PLOTS=[[230,275,700,495],[58,605,268,725],[373,680,572,795],[665,605,882,725],[56,838,272,968],[370,858,580,992],[667,833,887,962],[45,1080,287,1238],[370,1113,597,1268],[658,1078,907,1237]];
@@ -21,7 +20,7 @@ const CAVE_XPH=200,QUEST_XPH=400,DMAXLV=50;
 const DNAMES=['청풍','운학','백리','소연','진무','한설','월영','태호','서린','무진','청아','혜운','도경','하린','석현','유월'];
 const dneed=l=>Math.floor((l<10?DNEED_LO:1)*120*Math.pow(l,1.5));   // Lv1~9 는 절반(16:10)
 var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0,quest:0,cave:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||SNOW();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;if(typeof sectMig3==='function')sectMig3(d);return d;},
-  save(){if(typeof eqwNote==='function')eqwNote();store.set('gh-sect2',JSON.stringify(this.d));},cap(){const S=this.load();return Math.max(dormCap(S.lv.dorm),S.capMin|0);}};   // 정원은 저장하지 않고 늘 계산
+  save(){if(typeof eqwNote==='function')eqwNote();store.set('gh-sect2',JSON.stringify(this.d));},cap(){const S=this.load();return Math.max(dormCap(S.lv.inn),S.capMin|0);}};   // 정원은 저장하지 않고 늘 계산
 function discGain(q,ex){qiTick(q);const cap=capLv(q);q.exp+=xgain(ex);let up=0;while(q.lv<cap&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;}if(q.lv>=cap)q.exp=0;return up;}
 
 function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
@@ -38,14 +37,14 @@ function qClaim(q){const D=DISC.load(),Q=QUESTS.find(x=>x.id===q.mis.id),ok=Math
   if(ok&&Q.rare&&Math.random()<.3){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   const xp=Math.round(QUEST_XPH*Q.dur/3600);discGain(q,xp);out.msg+=' · 경험치 +'+fmt(xgain(xp));q.post=null;q.mis=null;DISC.save();SND.sfx(ok?'sfx_reward':'sfx_hurt');return out;}
 /* 결과 화면의 「다음 목표」 한 줄. 먼저 sectTick() 으로 판 중에 끝난 공사를 반영한다.
-   순서: 첫 모집 무료 → 정원이 찼으면 제자원 → 가장 싼 건설·승급·모집 → 공사 칸이 다 찼으면 남은 시간 */
+   순서: 첫 모집 무료 → 정원이 찼으면 객잔 → 가장 싼 건설·승급·모집 → 공사 칸이 다 찼으면 남은 시간 */
 function nextGoal(){if(!sectFounded())return'';sectTick();const S=SECT.load(),D=DISC.load(),inn=S.lv.inn|0;
-  if(S.ver===3&&!S.founded)return'다음 목표 · 문파를 창설할 수 있습니다';   // 창설하면 초빙관은 거저 생긴다
-  if(inn&&rcFree())return'다음 목표 · 초빙관의 첫 모집이 무료입니다';
+  if(S.ver===3&&!S.founded)return'다음 목표 · 문파를 창설할 수 있습니다';   // 창설하면 객잔은 거저 생긴다
+  if(inn&&rcFree())return'다음 목표 · 객잔의 첫 모집이 무료입니다';
   const soon=()=>{const u=S.ups.slice().sort((a,b)=>a.until-b.until)[0];return u?BDEF[u.k].n+' 공사 중 · 남은 시간 '+durTxt((u.until-SNOW())/1000):'';};
   const goal=k=>{const t=bState(k);return t.st==='ok'||t.st==='gold'?[t.cost,BDEF[k].n+(t.lv?' 승급':' 건설')]:null;};
-  let G=[];if(D.list.length>=SECT.cap()&&bShown('dorm')&&goal('dorm'))G=[goal('dorm')];
-  else{G=BKEYS.filter(bShown).map(goal).filter(Boolean);const w=inn?rcBlock(false):'-';if(!w||w==='은자 부족')G.push([S.free>0?0:rcCost(),'초빙관 모집']);}   // 무료 모집권이 있으면 은자가 들지 않는다   // 버튼과 같은 조건
+  let G=[];if(D.list.length>=SECT.cap()&&goal('inn'))G=[goal('inn')];
+  else{G=BKEYS.filter(bShown).map(goal).filter(Boolean);const w=inn?rcBlock(false):'-';if(!w||w==='은자 부족')G.push([S.free>0?0:rcCost(),'객잔 모집']);}   // 무료 모집권이 있으면 은자가 들지 않는다   // 버튼과 같은 조건
   if(!G.length)return soon();const [c,n]=G.sort((a,b)=>a[0]-b[0])[0];
   return c>ACC.gold?'다음 목표까지 은자 '+fmt(c-ACC.gold)+' · '+n:'지금 「'+n+'」을(를) 할 수 있습니다';}
 const hms=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};

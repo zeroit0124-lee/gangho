@@ -2,12 +2,12 @@
    로드 때는 아무것도 실행하지 않는다(정의만). 35_mig 바로 뒤에 둔다: 41_lobby 가 로드 중에 SECT.load·DISC.load 를 부르기 때문. */
 /* 상수 (DESIGN §R4 · ECONOMY §9) */
 const BCOST_G=1.15,BSPIKE={10:3,20:3},BMAX=30;
-const BBASE={main:5000,yuk:1000,saeng:2000,estate:4000,elder:6000};
-const BUNLOCK2={1:['inn','dorm','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],14:['arm'],20:['elder']};
+const BBASE={main:5000,yuk:1000,saeng:2000,estate:4000,lodge:2000,elder:6000};
+const BUNLOCK2={1:['inn','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],14:['arm'],20:['elder']};
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
-/* 문파 정원: 제자원 Lv10까지 1레벨에 1명(20명), 그 뒤 2레벨에 1명, Lv30 30명 (사용자 12/31) */
+/* 문파 정원: 객잔 Lv10까지 1레벨에 1명(20명), 그 뒤 2레벨에 1명, Lv30 30명 (사용자 12/31) */
 const DORM_BASE=10,dormCap=L=>{L=Math.max(0,Math.min(BMAX,L|0));return DORM_BASE+Math.min(10,L)+Math.floor(Math.max(0,L-10)/2);};
 const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
@@ -46,7 +46,7 @@ function advanceTalent(q,k){
 const lifeSlots=q=>Math.max(2,Math.min(LIFE_MAX,talents(q).length));
 const hasLife=(q,k)=>talents(q).includes(k);
 /* 재능 설명 [적용 건물·직책, 효과]. 지금 코드가 실제로 적용하는 것만 적는다. 값을 바꾸면 여기도 고친다 */
-const LIFE_INFO={baekrak:['초빙관 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
+const LIFE_INFO={baekrak:['객잔 당주','모집에서 기재·천재가 나올 확률 1.3배'],myeongsa:['건물 운영','기본 효율 +10% (확률 제외)'],muhak:['장경각 담당자·연구생','연구 시간 33% 줄임'],
   cheonri:['협의당 당주','마교 잠입·현상수배 임무가 2배 자주 나옴'],sangjae:['장원 은자 일꾼','은자 +35% (보통 일꾼 +10%)'],geosang:['장원 당주','은자가 50% 더 쌓임'],pyosa:['협의당 호위 (보낸 제자)','호위 은자 +10%'],
   yakcho:['장원 약초 일꾼','약초 +30% (보통 일꾼 +10%)'],simmani:['장원 약초 일꾼','일한 시간 1시간마다 백년삼왕 5% 판정'],yeondan:['의약당 당주','극품 확률 +10%p'],yakseon:['의약당 장문인·당주','연단 결과 1개 더'],
   sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['장원 철광 일꾼·병기방 당주','장원: 현철 +50% · 병기방: 제작 시간 25% 줄임'],singong:['병기방 당주','제작할 때 10% 확률로 한 등급 위'],
@@ -274,11 +274,11 @@ function asgClean(){eqwCheck();const S=SECT.load(),D=DISC.load(),gone=id=>{const
   libData(S).forEach((e,i)=>{if(e&&gone(e.q)){S.lib2[i]=null;ch=true;}});
   for(const b in S.wk)S.wk[b].forEach((id,i)=>{if(id!=null&&(!WORK[b]||i>=slotsOf(b,'wk',workLv(b))||gone(id))){S.wk[b][i]=null;ch=true;}});if(ch)SECT.save();}
 
-/* ---------- 초빙관: 일반 모집 확률·비용 (PLAN §3-2) ---------- */
+/* ---------- 객잔: 일반 모집 확률·비용 (PLAN §3-2) ---------- */
 /* [범재,수재,기재,천재] %. 당주 심성(최대 ×1.2)·백락(×1.3)은 기재·천재에 곱하고 늘어난 만큼 범재에서 뺀다 */
 function rcRates(L){L=Math.max(1,L|0);const w=[0,1,2,3].map(i=>lvv('inn','r'+i,L));const up=m=>{const rare=w[2]+w[3];if(!rare)return;const add=Math.min(w[0],rare*(m-1));w[2]*=1+add/rare;w[3]*=1+add/rare;w[0]-=add;};
   up(1+dangEff('inn'));up(1+.3*roleTalent('inn','baekrak'));return w;}
-/* 금자 모집의 천고기재 %: 초빙관 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
+/* 금자 모집의 천고기재 %: 객잔 Lv1 0.5 → Lv30 2.0 직선 보간 × 당주 심성(최대 ×1.2). 백락은 곱하지 않는다 (ANSWERS 12/27 14:22) */
 const GODK_P=[.5,2];
 const rcGodkBase=L=>GODK_P[0]+(GODK_P[1]-GODK_P[0])*(Math.min(BMAX,Math.max(1,L|0))-1)/(BMAX-1);
 /* 테스트 서버만 50% 고정, 레벨·당주 보정 없음 (사용자 12/27 22:44). 실서버는 위 규칙 그대로 */
@@ -290,12 +290,12 @@ const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(
 function rcCost(){const e=roleSum('inn',q=>statEff(jl(q).os)*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))/(1+e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
-/* 건물 10곳(표국은 협의당 호위로, 폐관동은 연무장으로, 전장·약전·철광은 장원으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
-const BKEYS=['main','inn','dorm','train','lib','quest','bank','elix','arm','elder'];
-const OLDB=['main','lib','train','inn','dorm','bank','quest'];
+/* 건물 9곳(표국은 협의당 호위로, 폐관동은 연무장으로, 전장·약전·철광은 장원으로, 초빙관·제자원은 객잔으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
+const BKEYS=['main','inn','train','lib','quest','bank','elix','arm','elder'];
+const OLDB=['main','lib','train','inn','bank','quest'];
 /* 당주가 있는 건물. 배치는 장문전 「배치」 탭에서만 한다 */
-const DANG_B=BKEYS.filter(k=>!['main','dorm','elder'].includes(k));
-const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'초빙관',grp:'yuk',ab:'ss'},dorm:{n:'제자원',grp:'yuk',ab:'ch'},train:{n:'연무장',grp:'yuk',ab:'os'},
+const DANG_B=BKEYS.filter(k=>!['main','elder'].includes(k));
+const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'객잔',grp:'lodge',ab:'ss'},train:{n:'연무장',grp:'yuk',ab:'os'},
   lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'협의당',grp:'saeng',ab:'sb'},bank:{n:'장원',grp:'estate',ab:'os'},
   elix:{n:'의약당',grp:'saeng',ab:'os'},arm:{n:'병기방',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
 
@@ -353,7 +353,10 @@ function bakOnce(name,key){const raw=store.get(key);if(raw!=null&&store.get(sect
 function estateMerge(S){const L=S.lv;if(L.herb==null&&L.mine==null)return;const up=(S.ups||[]).filter(u=>u.k==='herb'||u.k==='mine').map(u=>u.to);
   L.bank=Math.max(L.bank|0,L.herb|0,L.mine|0,...up);delete L.herb;delete L.mine;S.ups=(S.ups||[]).filter(u=>u.k!=='bank'||u.to>L.bank);
   const d=S.dang||{};if(d.bank==null){const id=d.herb??d.mine;if(id!=null)d.bank=id;}delete d.herb;delete d.mine;if(S.b)S.b.bank=tierOf(L.bank);}
-function sectDefaults(S){S.lv=S.lv||{};estateMerge(S);for(const k of BKEYS)S.lv[k]=S.lv[k]|0;S.ups=(S.ups||[]).filter(u=>BDEF[u.k]);S.name=S.name||'';S.wpn=S.wpn||null;S.wpnAt=S.wpnAt||0;S.founded=S.founded||0;S.fame=S.fame|0;S.free=S.free|0;S.capMin=S.capMin|0;
+/* 옛 초빙관·제자원 → 객잔: 둘 중 높은 레벨(공사 중이던 제자원은 완료로 본다). 모집 상태와 정원 하한(capMin)은 그대로다 */
+function innMerge(S){const L=S.lv;if(L.dorm==null)return;const up=(S.ups||[]).filter(u=>u.k==='dorm');for(const u of up)if(u.cap)capKeep(S,u.cap);
+  L.inn=Math.max(L.inn|0,L.dorm|0,...up.map(u=>u.to));delete L.dorm;S.ups=(S.ups||[]).filter(u=>u.k!=='inn'||u.to>L.inn);if(S.b){S.b.inn=tierOf(L.inn);S.b.dorm=0;}}
+function sectDefaults(S){S.lv=S.lv||{};estateMerge(S);innMerge(S);for(const k of BKEYS)S.lv[k]=S.lv[k]|0;S.ups=(S.ups||[]).filter(u=>BDEF[u.k]);S.name=S.name||'';S.wpn=S.wpn||null;S.wpnAt=S.wpnAt||0;S.founded=S.founded||0;S.fame=S.fame|0;S.free=S.free|0;S.capMin=S.capMin|0;
   S.dang=S.dang||{};S.trn=S.trn||[];while(S.trn.length<5)S.trn.push(null);S.wk=S.wk||{};
   // 장문전 담당자는 DISC.head()만 참조한다. 부관·교관은 없앴다 (사용자 12/31).
   delete S.dang.main;delete S.deputy;delete S.kyo;
@@ -367,20 +370,21 @@ function sectMirror(S){for(const k of OLDB)S.b[k]=tierOf(S.lv[k]);
   const u=S.ups.find(u=>OLDB.includes(u.k)&&(u.old||tierOf(u.to)>tierOf(S.lv[u.k])));S.up=u?{k:u.k,until:u.until}:null;}
 /* 옛 클라이언트가 고친 b·up 을 새 값에 반영한 뒤 거울을 다시 만든다 */
 function sectSync(S){
-  for(const k of OLDB){const b=Math.min(3,S.b[k]|0);if(tierOf(S.lv[k])<b){if(k==='dorm')capKeep(S,b);S.lv[k]=TIER_START[b];S.ups=S.ups.filter(u=>u.k!==k);}}
+  for(const k of OLDB){const b=Math.min(3,S.b[k]|0);if(tierOf(S.lv[k])<b){S.lv[k]=TIER_START[b];S.ups=S.ups.filter(u=>u.k!==k);}}
   if(S.up&&OLDB.includes(S.up.k)){const e=S.ups.find(u=>u.k===S.up.k),t=tierOf(S.lv[S.up.k]);
     if(e){if(S.up.until<e.until)e.until=S.up.until;}                                   // 옛 화면의 즉시 완료
-    else if(t<3)S.ups.push({k:S.up.k,to:TIER_START[t+1],until:S.up.until,old:1,cap:S.up.k==='dorm'?t+1:undefined});}       // 옛 화면에서 시작한 공사
+    else if(t<3)S.ups.push({k:S.up.k,to:TIER_START[t+1],until:S.up.until,old:1});}       // 옛 화면에서 시작한 공사
   sectMirror(S);}
 /* 끝난 공사 반영. 끝난 건물 키 목록 */
 function bFinish(S,now){const done=S.ups.filter(u=>now>=u.until);if(!done.length)return[];S.ups=S.ups.filter(u=>now<u.until);
-  for(const u of done){if(u.cap)capKeep(S,u.cap);S.lv[u.k]=Math.max(S.lv[u.k],u.to);}sectMirror(S);return done.map(u=>u.k);}
+  for(const u of done){S.lv[u.k]=Math.max(S.lv[u.k],u.to);}sectMirror(S);return done.map(u=>u.k);}
 function sectMig3(S){
   if(S.ver===3){const before=JSON.stringify(S);sectDefaults(S);sectSync(S);if(JSON.stringify(S)!==before)SECT.save();return;}
   const src=JSON.stringify(S);
   try{bakOnce('sect2','gh-sect2');bakOnce('mg2','gh-mg2');
     const N=JSON.parse(src);N.lv={};for(const k of OLDB)N.lv[k]=TIER_START[Math.min(3,N.b[k]|0)];
-    N.ups=N.up&&OLDB.includes(N.up.k)?[{k:N.up.k,to:TIER_START[Math.min(3,(N.b[N.up.k]|0)+1)],until:N.up.until,cap:N.up.k==='dorm'?Math.min(3,(N.b.dorm|0)+1):undefined}]:[];
+    N.ups=N.up&&OLDB.includes(N.up.k)?[{k:N.up.k,to:TIER_START[Math.min(3,(N.b[N.up.k]|0)+1)],until:N.up.until}]:[];
+    {const b=Math.min(3,(N.b.dorm|0)+(N.up&&N.up.k==='dorm'?1:0));N.lv.dorm=TIER_START[b];if(N.up&&N.up.k==='dorm')N.up=null;N.b.dorm=b;}   // 옛 숙소는 innMerge 가 객잔으로 옮긴다
     sectDefaults(N);capKeep(N,N.b.dorm);unlockSeen(N);N.ver=3;sectMirror(N);Object.assign(S,N);SECT.save();}
   catch(e){console.error(e);window.__mig3Err=1;const o=JSON.parse(src);for(const k in S)delete S[k];Object.assign(S,o);}}
 
