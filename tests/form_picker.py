@@ -33,6 +33,15 @@ with sync_playwright() as pw:
   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'
   page.reload()
   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'
+  # 오른쪽 위 ✕: 다른 무공을 골라 놓아도 장착은 바뀌지 않고 상태창으로 돌아간다
+  page.evaluate("()=>{show('#mwM',true);mwSel={k:'q',id:DISC.load().list.at(-1).id};mwOpen('st');}")
+  for i in [0,1,6,8]:
+   page.locator('.eqSlot').nth(i).click()
+   x=page.locator('.pickX');assert x.count()==1
+   if i<8:page.locator('.eqCand:not(.on):not(.no)').last.click()
+   a,c=x.bounding_box(),page.locator('.eqList').bounding_box();assert a['width']>=44 and a['height']>=44 and abs(a['x']+a['width']-c['x']-c['width'])<6 and abs(a['y']-c['y'])<6,(a,c)
+   x.click();assert page.locator('.eqList').count()==0 and page.locator('.eqSlot').count()==15
+   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'
   assert not errors,errors
   print(w,'PASS',flush=True)
  b.close()
