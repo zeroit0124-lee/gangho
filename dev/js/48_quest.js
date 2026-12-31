@@ -41,9 +41,9 @@ const mailTakeAll=()=>mailTake(null);
 const ATT7=[{gold:3000},{herb:20,ore:20},{geum:5},{gold:5000},{scroll:10},{hy:2,cure:2},{geum:10,gold:10000}];
 const qOpen=()=>(SECT.load().lv.quest|0)>0,never=()=>false;   // 대련은 2c
 const MS_DEF={
-  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'협의당 임무 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:never},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
+  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'의사당 임무 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:never},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
   dAll:{geum:2,gold:2000},
-  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'협의당 임무 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:never},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
+  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'의사당 임무 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:never},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
   wAll:{geum:10,gold:10000}};
 const msVisible=p=>MS_DEF[p].filter(x=>!x.open||x.open());
 /* 스토리 */
@@ -139,7 +139,7 @@ const STEP_TD={
   g4:id=>{const L=DISC.load().list;if(sectFounded()&&L.some(q=>!headBlock(q)))return todo(id,'장문인 임명',()=>{mwSel=null;mwOpen('pos');});
     return L.length?null:tdRecruit(id,'제자 모집',true);},
   g5:id=>tdBuild(id,'main','장문전 Lv3 올리기'),
-  g6:id=>(SECT.load().lv.quest|0)?tdSend(id,'첫 협행 보내기')||(DISC.load().list.length?null:tdRecruit(id,'제자 모집',true)):tdBuild(id,'quest','협의당 건설')};
+  g6:id=>(SECT.load().lv.quest|0)?tdSend(id,'첫 협행 보내기')||(DISC.load().list.length?null:tdRecruit(id,'제자 모집',true)):tdBuild(id,'quest','의사당 건설')};
 const DAY_TD={fight:(id,n)=>tdFight(id,n),send:(id,n)=>tdSend(id,n),rc:(id,n)=>tdRecruit(id,n,false)};
 function nextTodo(){const S=SECT.load(),M=S.ms;if(!M)return null;const unfounded=S.ver===3&&!S.founded,s=STORY[0].steps.find(s=>!M.st[s.id]);
   if(s){const t=unfounded&&s.id!=='g1'?STEP_TD.g2(s.id):STEP_TD[s.id](s.id);if(t)return t;}

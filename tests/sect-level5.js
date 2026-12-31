@@ -5,7 +5,7 @@
  S.lv.main=5;S.name='검문';S.ups=[];
  t.store.set('gh-gold','9999999');
  root.querySelector('.mbTabs button').click();
- if(root.querySelector('.dangLine')||root.querySelectorAll('.mbTabs button').length!==3)throw Error('old hall');
+ if(root.querySelector('.dangLine')||root.querySelectorAll('.mbTabs button').length!==2)throw Error('old hall');
  if(!root.querySelector('.bdHead').textContent.includes('10,057'))throw Error('main cost');
  const train=[...root.querySelectorAll('.mbRow')].find(el=>el.textContent.includes('연무장'));
  if(!train.textContent.includes('1,150'))throw Error('train cost');

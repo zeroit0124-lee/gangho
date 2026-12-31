@@ -30,7 +30,7 @@ const bakKey=()=>'gh-bak1-mg2-'+(store.get('gh-acct')||'local');
 const PERSONALITY={
   근면:{work:.2,train:.2,good:'수련·작업 효율 +20%'},
   게으름:{work:-.2,train:-.2,insight:1,good:'폐관수련 깨달음 +1',bad:'수련·작업 효율 -20%'},
-  의협심:{quest:.2,good:'협의당 보상 +20%'},
+  의협심:{quest:.2,good:'의사당 보상 +20%'},
   탐욕:{gold:.2,frag:-.2,good:'은자 획득 +20%',bad:'비급 조각 획득 -20%'},
   호전적:{atk:.15,take:.05,good:'공격력 +15%',bad:'받는 피해 +5%'},
   신중함:{take:-.1,speed:-.05,good:'받는 피해 -10%',bad:'공격 속도 -5%'},
@@ -96,7 +96,18 @@ function discMigrate(d){let ch=false;
 function ghRestore1(){const raw=store.get(bakKey());if(raw==null)return false;store.set('gh-mg2',raw);DISC.d=null;return true;}
 
 DISC.head=function(){const d=this.load(),id=d.pos&&d.pos.head;return id==null?null:(d.list.find(q=>q.id===id)||null);};
-DISC.setHead=function(id){const d=this.load();d.pos.head=id;if(id==null)d.use=0;this.save();};
+/* 장문인·호법으로 올리면 맡던 당주·장로·일꾼 자리와 서로의 자리는 저절로 빈다. 폐관·협행·호위·시술 중에는 올릴 수 없다 (사용자 12/31) */
+const appointBlock=q=>NOFIGHT[postOf(q)]||'';
+function seatLeave(q){const r=asgRole(q.id);if(r)asgSet(r,null);}
+/* 임명하면 비는 자리 안내. '' = 없음 */
+function appointLoss(q,to){const r=asgRole(q.id),s=DISC.guardSlot(q),L=[];
+  if(r)L.push(roleName(r)+'에서 빠집니다'+(r.t==='elder'?' (12시간 동안 출전할 수 없습니다)':''));
+  if(to==='head'&&s)L.push((s==='dang'?'당문':'무당')+' 호법 자리는 기본 호법이 맡습니다');
+  if(to==='guard'&&DISC.head()===q)L.push('장문인 자리가 빕니다');return L.join('. ');}
+function appointAsk(q,to,go,host){const t=q?appointLoss(q,to):'';if(t)mwAsk(q.n+' · '+t+'. 임명할까요?',go,host);else go();}
+DISC.setHead=function(id){const d=this.load(),q=id==null?null:d.list.find(q=>q.id===id);
+  if(q){seatLeave(q);const s=this.guardSlot(q);if(s){d.pos.gcd=d.pos.gcd||{};d.pos.gcd[gKey(s,q)]=SNOW();d.pos.guard[s]=null;}}
+  d.pos.head=id;if(id==null)d.use=0;this.save();};
 /* 문파 해금(1단계의 창설) = 전투 1판 완료 또는 기존 건물 있음 */
 function sectFounded(){const b=SECT.load().b;return (ACC.aexp|0)>0||Object.keys(b).some(k=>k!=='main'&&(b[k]|0)>0);}
 /* 문파 주무기: 지정 무기 무공 +5%, 다른 무기 −3%, 없음이면 0 */
@@ -109,9 +120,9 @@ DISC.guardSlot=function(q){return q?['hwasan','dang'].find(s=>this.guard(s)===q)
 const gKey=(s,q)=>q?'q:'+q.id:'h:'+s;
 function guardWait(key){const d=DISC.load(),t=d.pos&&d.pos.gcd&&d.pos.gcd[key];return t?Math.max(0,Math.min(GUARD_WAIT,t+GUARD_WAIT-SNOW())):0;}
 /* 올릴 수 없는 까닭. q=null 은 그 자리의 기본 호법 */
-function guardBlock(s,q){if(DISC.guard(s)===q)return'현재 호법';if(q&&rlmOf(q)<1)return'이류 이상 필요';if(q&&DISC.head()===q)return'장문인';if(q&&DISC.guardSlot(q))return'다른 호법 자리';if(q&&asgRole(q.id))return roleName(asgRole(q.id));
+function guardBlock(s,q){if(DISC.guard(s)===q)return'현재 호법';if(q&&rlmOf(q)<1)return'이류 이상 필요';if(q&&appointBlock(q))return appointBlock(q);if(q&&DISC.guardSlot(q))return'다른 호법 자리';
   const w=guardWait(gKey(s,q));if(w){const m=Math.ceil(w/60000);return'대기 '+(m>=60?Math.floor(m/60)+'시간 '+m%60+'분':m+'분')+' 남음';}return'';}
-DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;const d=this.load(),p=d.pos;p.guard=p.guard||{hwasan:null,dang:null};p.gcd=p.gcd||{};
+DISC.setGuard=function(s,q){if(guardBlock(s,q))return false;if(q){seatLeave(q);if(this.head()===q)this.setHead(null);}const d=this.load(),p=d.pos;p.guard=p.guard||{hwasan:null,dang:null};p.gcd=p.gcd||{};
   p.gcd[gKey(s,this.guard(s))]=SNOW();delete p.gcd[gKey(s,q)];p.guard[s]=q?q.id:null;this.save();return true;};
 /* 장문인도 호법 제자도 k:'head'(제자 본인의 무공·성장)로 싸운다. 호법 자리면 g 에 자리 이름 */
 function fighter(){const d=DISC.load(),h=DISC.head();if(d.use&&h)return{k:'head',q:h};const s=sect==='dang'?'dang':'hwasan',q=DISC.guard(s);return q?{k:'head',q,g:s}:{k:'hero',s};}

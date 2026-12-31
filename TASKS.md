@@ -174,3 +174,5 @@ U14 Claude 29e0eac 2026-12-31 임무 경지 조건, 팀 1~2명, 협행·호위 �
 U14 Claude 완료. 테스트 서버 반영.
 U13 Claude 39eec2d 2026-12-31 장원 은자 상향 dev/js/42, dev/index.html, tests/merge.py 및 문서. 열린 PR 없음.
 U13 Claude 완료. 테스트 서버 반영.
+U06/U12 Claude 14ea380 2026-12-31 장문전 배치 통합, 장로 역할, 임명 규칙, 의사당 명칭 dev/js 32·35·39·42·43·44·46·47·48·99, dev/index.html, tests 및 문서. 열린 PR 없음.
+U06/U12 Claude 완료. 테스트 서버 반영.

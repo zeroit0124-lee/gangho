@@ -3,17 +3,28 @@
 /* 아직 기능이 없는 건물 (2b 진행 중) */
 function bodyOld(P_,k){P_.append(el_('p','sd',UNLOCK_TXT[k]||''));}
 let mainTab='sum';
-/* 장문전 「배치」: 건물마다 당주 한 칸. 안 지은 건물은 잠긴 칸 */
 const CHIEF_AB={train:['os','ss','ch'],inn:['ss','os'],bank:['os','ch','gn']},chiefAb=k=>CHIEF_AB[k]||[BDEF[k].ab];
+/* 장문인·호법 칸. 다른 배치 칸과 같은 크기 */
+function posSlot(key,label,q,hero,tap){const b=btn_('asgSlot',null,()=>{SND.sfx('sfx_click');tap();}),n=q?q.n:hero?HERO_N[hero]:'';b.dataset.slot='pos-'+key;
+  b.append(el_('small',null,label));if(n)b.append(gradeCard(q?{k:'q',id:q.id}:{k:'hero',s:hero},'seat',72,90),el_('span',null,n));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));
+  b.append(el_('em',null,q?'Lv'+q.lv:hero?'기본 호법':'임명'));b.setAttribute('aria-label',label+(n?' '+n:' 빈 칸'));return b;}
+/* 장문전 「배치」: 호법·장문인·호법 / 내전·대장로·외전 / 건물 당주. 칸은 모두 같은 크기, 안 열린 자리는 잠긴 칸 */
 function chiefBoard(P_){
-  const S=SECT.load(),keys=DANG_B.slice().sort((a,b)=>unlockLv(a)-unlockLv(b)),open=keys.filter(k=>S.lv[k]|0),list=open.map(b=>({t:'dang',b}));
-  P_.append(el_('p','sd','건물마다 당주 한 명을 둡니다. 당주의 자질과 재능만큼 그 건물이 좋아집니다.'));
-  const bar=el_('div','dangLine'),g=el_('div','trnGrid chiefGrid');
-  bar.append(el_('span','bdStat','당주 '+list.filter(a=>asgGet(a)!=null).length+' / '+open.length),btn_('svBtn','⚡ 자동 배치',()=>{const n=asgAuto(list);SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
+  const S=SECT.load(),keys=DANG_B.slice().sort((a,b)=>unlockLv(a)-unlockLv(b)),open=keys.filter(k=>S.lv[k]|0),list=open.map(b=>({t:'dang',b})),eld=ELD_ORDER.filter(i=>i<eldN(S)).map(i=>({t:'elder',b:'elder',i}));
+  const cnt=L=>L.filter(a=>asgGet(a)!=null).length+' / '+L.length,h=DISC.head();
+  const bar=el_('div','dangLine'),g=el_('div','chiefGrid');
+  bar.append(el_('span','bdStat','당주 '+cnt(list)+(eld.length?' · 장로 '+cnt(eld):'')),btn_('svBtn','⚡ 자동 배치',()=>{const n=asgAuto([...eld,...list]);SND.sfx('sfx_click');devToast('',n?n+'칸 배치':'배치할 제자가 없습니다');sectRender();}));
+  g.append(posSlot('hwasan','무당 호법',DISC.guard('hwasan'),'hwasan',()=>gdOpen('hwasan')),posSlot('head','장문인',h,null,hallHeadSheet),posSlot('dang','당문 호법',DISC.guard('dang'),'dang',()=>gdOpen('dang')));
+  for(const i of ELD_ORDER){const a={t:'elder',b:'elder',i},n=ELD_SEAT[i].n;
+    if(i>=eldN(S)){g.append(lockSlot(n,(S.lv.elder|0)?'장로원 Lv'+seatLv('elder','seat',i):bdLock('elder')||'장로원 건설'));continue;}
+    const q=asgGet(a)!=null&&DISC.load().list.find(q=>q.id===asgGet(a));g.append(cardSlot(a,n,[q?'보너스 +'+bagPct(eldPower(q,i)):ELD_SEAT[i].ab.map(k=>JLN[k]).join('·')]));}
   for(const k of keys){
     if(!(S.lv[k]|0)){g.append(lockSlot(BDEF[k].n,bdLock(k)||'건설 전'));continue;}
     const q=dangQ(k);g.append(cardSlot({t:'dang',b:k},BDEF[k].n,q?['효율 +'+(k==='bank'?openWorks():[k]).map(w=>Math.round(officerEff(q,w)*100)).join('·')+'%']:[chiefAb(k).map(x=>JLN[x]).join('·')]));}
-  P_.append(bar,g);}
+  P_.append(bar,g);
+  if(h&&headBonusText(h))P_.append(el_('p','bdStat','장문인 · '+headBonusText(h)));
+  if(S.lv.elder|0)for(const t of eldLines())P_.append(el_('p','bdStat eldSum',t));
+  P_.append(el_('p','sd','장문인이나 호법으로 임명하면 맡던 자리는 비게 됩니다. 폐관·협행·호위·시술 중에는 임명할 수 없습니다. 장로는 일류 이상이고, 해임하면 12시간 동안 출전할 수 없습니다. 대장로 보너스는 제자로 출전할 때 적용됩니다.'));}
 function hallHeadSheet(){
   const box=sheetBox('장문인 임명'),list=el_('div','mwRecs'),h=DISC.head();
   const refresh=()=>{sheetClose();sectRender();};
@@ -29,26 +40,8 @@ function hallHeadSheet(){
 }
 function bodyMain(P_){const S=SECT.load();
   const top=el_('div','mbTop'),w=WPNS.find(w=>w[0]===S.wpn)||WPNS[WPNS.length-1];top.append(el_('span',null,(S.name||'문파')+' · 주무기 '+w[1]+' · 명성 '+fmt(S.fame)),btn_('svBtn','주무기 변경',wpnAsk));
-  const tabs=el_('div','mbTabs');tabs.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';for(const [k,n] of [['sum','문파 현황'],['staff','배치'],['roles','직위']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;P_.scrollTop=0;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
+  const tabs=el_('div','mbTabs');tabs.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';for(const [k,n] of [['sum','문파 현황'],['staff','배치']]){const b=btn_('svBtn'+(mainTab===k?' red':''),n,()=>{mainTab=k;P_.scrollTop=0;SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(mainTab===k));tabs.append(b);}
   P_.append(top,tabs);if(mainTab==='staff'){chiefBoard(P_);return;}
-  if(mainTab==='roles'){
-    const h=DISC.head(),seats=el_('div','hallSeats');
-    function seat(role,q,action,hero){
-      const b=btn_('mwSeat',null,action);
-      b.append(el_('small',null,role));
-      if(q||hero)b.append(gradeCard(q?{k:'q',id:q.id}:{k:'hero',s:hero},'seat',72,90));
-      else b.append(el_('i','eqNone','+'));
-      b.append(el_('b',null,q?q.n:hero?HERO_N[hero]:'미임명'),el_('span',null,q||hero?'변경':'임명'));
-      seats.append(b);
-    }
-    seat('무당 호법',DISC.guard('hwasan'),()=>gdOpen('hwasan'),'hwasan');
-    seat('장문인',h,hallHeadSheet);
-    seat('당문 호법',DISC.guard('dang'),()=>gdOpen('dang'),'dang');
-    P_.append(seats);
-    if(h&&headBonusText(h))P_.append(el_('p','bdStat',headBonusText(h)));
-    P_.append(el_('div','sh','장로'));elderSeats(P_);
-    return;
-  }
   const info=el_('div','mbInfo'),nx=nextOpen();
   info.append(el_('span',null,'동시 공사 '+S.ups.length+'/'+BUILD_PAR(S.lv.main)+'곳'),el_('span',null,nx?'다음 열림: '+BDEF.main.n+' Lv'+unlockLv(nx)+' · '+BDEF[nx].n:'모든 건물이 열렸습니다'));
   const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
@@ -86,7 +79,7 @@ function missionSendAll(){
   });
   return out;
 }
-/* 협의당: 자동 배치·파견 + 진행 칸 + 협행·호위가 섞인 게시판 3장 */
+/* 의사당: 자동 배치·파견 + 진행 칸 + 협행·호위가 섞인 게시판 3장 */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
 const qbRange=(a,m)=>{const x=Math.round(a[0]*m),y=Math.round(a[1]*m);return x===y?fmt(x):fmt(x)+'~'+fmt(y);};
 function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.append(el_('p','sd','협행은 실패할 수 있지만 특별한 보상이 있고, 호위는 실패 없이 은자를 받습니다.'));if(!lv)return;

@@ -29,12 +29,12 @@ RULES=r"""()=>{
   ok(caveStart(c.id,8)&&S.trn[0]===c.id&&!xp(),'paused in seclusion');sectTick();ok(S.trn[0]===c.id,'seat kept');S.cave2=[];ok(xp(),'resumed');
   injure(c,'quest');ok(S.trn[0]===c.id&&!xp(),'paused by injury');c.inj=0;ok(xp(),'healed');
   ok(asgSet({t:'dang',b:'inn'},c.id)&&S.trn[0]===c.id&&xp(),'chief trains');S.dang={};
-  S.elder=[null,null,D.list[9].id];S.lv.elder=20;S.b.elder=2;asgClean();ok(!asgRole(D.list[9].id),'closed elder seat');S.lv.elder=30;}
+  S.elder=[null,null,D.list[9].id];S.lv.elder=10;asgClean();ok(!asgRole(D.list[9].id),'closed elder seat');S.lv.elder=30;}
  // 폐관 내공 2배: 과정 시간 기준으로 더하고, 상한을 넘거나 깎지 않으며 취소하면 없다
  {const q=D.list[6],go=(h,y,cancel)=>{S.cave2=[];q.pc=0;q.inj=0;q.qi={years:y,at:SNOW(),lock:null,bonus:false};ok(caveStart(q.id,h),'start '+h);if(cancel){ok(caveCancel(q.id),'cancel');return q.qi.years-y;}S.cave2[0].until=1;const r=caveClaim(q.id,()=>1);near(Math.round((q.qi.years-y-r.qi)*1e3),0,'reported');return r.qi;};
   q.lv=25;q.rlm=2;q.eq.si='tn';const rate=qiRate(q);near(rate*24,6,'base rate');near(Math.round(go(8,0)*1e3),2000,'8h');near(Math.round(go(24,0)*1e3),6000,'24h');near(Math.round(go(24,qiCap(q)-1)*1e3),1000,'cap');ok(go(24,qiCap(q)+5)===0&&q.qi.years>=qiCap(q)+5,'over cap kept');ok(go(8,3,true)<.001,'cancelled');
   q.eq.si=null;ok(go(8,0)===0,'no heart method');S.cave2=[];q.post=null;}
- // 협의당 겸직: 당주·장로·연구·수련은 자리를 지키고, 장문인·호법·일꾼은 못 간다
+ // 의사당 겸직: 당주·장로·연구·수련은 자리를 지키고, 장문인·호법·일꾼은 못 간다
  {const [h,g,w,c1,e1,l1,t1]=D.list.slice(10,17);for(const q of D.list)q.post=null;S.trn=[null,null,null,null,null];S.elder=[null,null,null];
   DISC.setHead(h.id);DISC.setGuard('hwasan',g);const seat=(a,q)=>ok(asgSet(a,q.id),'seat '+a.t);
   seat({t:'wk',b:'bank',i:0},w);seat({t:'dang',b:'inn'},c1);seat({t:'elder',b:'elder',i:0},e1);seat({t:'trn',b:'train',i:0},t1);
@@ -53,7 +53,7 @@ RULES=r"""()=>{
   S.wk={mine:[b.id,null]};S.lv.bank=11;asgClean();ok(S.wk.mine[0]===null,'closed seat cleared');
   S.lv.bank=30;S.wk={};S.dang={};S.cash=100.5;S.prod={ore:5.5,hy:2,herb:3,sh:0};const g=ACC.gold,B=bagOf(S).mat,h=B.herb,r=B.ore;const c=svCollect();ok(ACC.gold===g+c.gold&&c.gold>=100&&B.herb===h+c.mat.herb&&B.ore===r+c.mat.ore&&!estateReady(),'collect all');
   a.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};S.wk={};}
- // 협의당은 당주가 없고 보낸 제자의 신법이 시간·호위 은자를 맡는다. 일꾼 한 명은 옛 두 명과 같은 효과다
+ // 의사당은 당주가 없고 보낸 제자의 신법이 시간·호위 은자를 맡는다. 일꾼 한 명은 옛 두 명과 같은 효과다
  {const [p,q]=D.list;p.jl={gn:5,ch:5,sb:18,ng:5,os:5,ss:5};q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};p.tal2=q.tal2=[];p.personality=q.personality='의협심';S.dang={};S.wk={};
   near(missionEff([p,q]),.36,'best only');near(missionEff([q]),.1,'five');near(missionEff([]),0,'none');ok(qbDur('bandit',[p])===Math.round(1800/1.36)&&pyoGold('near',[p])>pyoGold('near',[q]),'body art');
   q.tal2=['myeongsa'];near(missionEff([q]),.2,'mentor');q.tal2=[];S.lv.bank=30;const g=bankRate(),h=prodRate('hy');S.wk={bank:[p.id],mine:[q.id]};near(bankRate()-g,2000,'worker');q.tal2=['jeryeon'];near(prodRate('hy')-h,2.4,'smith');q.tal2=[];S.wk={};p.jl=q.jl;}

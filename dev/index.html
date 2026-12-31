@@ -699,10 +699,6 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape){.mwBody>.dual.pick{flex:1 1 0;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}.dual.pick>.mwCard{min-height:0;overflow:auto}.dual.pick .eqCands{flex:1 1 0;min-height:96px;overflow:auto;align-content:start;padding-bottom:6px}.dual.pick .eqInfo{position:static;flex:0 0 auto}}
 @container stage (orientation:landscape) and (max-height:560px){.dual.pick>.eqList{gap:5px;padding:7px}.dual.pick .eqCand img,.dual.pick .eqCand .eqNone{width:40px;height:40px}.dual.pick .eqGrid img,.dual.pick .eqGrid .eqNone{width:38px}.dual.pick .eqGrid .eqSlot{gap:1px;padding:3px 1px}.dual.pick .eqChips button{min-height:28px}.dual.pick .eqInfo{padding:5px 8px}}
 @container stage (orientation:landscape){.mwHead h2{flex:0 0 auto}.mwTabs{order:0;width:auto;flex:1}.mwNav.top{display:flex}.mwNav.top .mwBtn{min-height:40px}.mwNav.bottom{display:none}}
-.hallSeats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.hallSeats .mwSeat{width:100%;font-size:13px;overflow-wrap:anywhere}
-.hallSeats .mwSeat span:last-child{color:#edc174}
-.hallSeats .gcard.seat,.hallSeats .eqNone{width:60px;height:86px}
 .asgSheet .mwRecs{overflow:auto;min-height:0}
 .mwSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "h1 h2" "elder elder";gap:8px}
 .mwSeat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid #b8913f;border-radius:12px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer}
@@ -830,7 +826,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 @container stage (orientation:landscape){#banner{top:max(26%,124px)}}
 /* 카드 위로 나온 용머리가 칸 이름·앞줄 단추를 가리지 않게 모든 등급에 같은 윗자리를 둔다 */
 .asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:9px}
-@container stage (orientation:portrait){.chiefGrid{width:256px;margin:0 auto}}
+.chiefGrid{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:1fr;gap:6px;justify-content:center;margin:0 auto 8px}@container stage (orientation:landscape){.chiefGrid{grid-template-columns:repeat(6,max-content)}}
 .caveDur .svBtn{height:auto;padding:7px 4px}.mwFace{margin-top:14px}.offerFace{margin-top:20px}.dmCard{padding-top:12px}
 .mwSeats .mwSeat>.eqNone{width:72px;height:104px}
 @container stage (orientation:landscape) and (max-height:560px){.asgSlot>small:first-child,.mwSeat>small:first-child,.tsCard>small:first-child{margin-bottom:6px}.mwFace{margin-top:11px}.offerFace{margin-top:14px}.mwSeats .mwSeat>.eqNone{width:56px;height:81px}}
@@ -1212,31 +1208,31 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/21_input.js?v=165"></script>
 <script src="js/30_martial.js?v=155"></script>
 <script src="js/31_disc.js?v=192"></script>
-<script src="js/32_sect.js?v=195"></script>
+<script src="js/32_sect.js?v=200"></script>
 <script src="js/33_look.js?v=158"></script>
 <script src="js/34_csdef.js?v=192"></script>
-<script src="js/35_mig.js?v=192"></script>
-<script src="js/42_bdef.js?v=199"></script>
+<script src="js/35_mig.js?v=200"></script>
+<script src="js/42_bdef.js?v=200"></script>
 <script src="js/45_bag.js?v=147"></script>
-<script src="js/46_run.js?v=195"></script>
+<script src="js/46_run.js?v=200"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=195"></script>
-<script src="js/47_pyo.js?v=198"></script>
+<script src="js/47_pyo.js?v=200"></script>
 <script src="js/47_prod.js?v=195"></script>
-<script src="js/47_arm.js?v=185"></script>
-<script src="js/47_elder.js?v=188"></script>
+<script src="js/47_arm.js?v=200"></script>
+<script src="js/47_elder.js?v=200"></script>
 <script src="js/47_ts.js?v=195"></script>
 <script src="js/36_loadout.js?v=192"></script>
 <script src="js/37_fx.js?v=191"></script>
 <script src="js/37_combat.js?v=192"></script>
 <script src="js/38_equipui.js?v=169"></script>
-<script src="js/39_munwon.js?v=194"></script>
+<script src="js/39_munwon.js?v=200"></script>
 <script src="js/40_ui.js?v=146"></script>
 <script src="js/41_lobby.js?v=161"></script>
-<script src="js/43_sectui.js?v=198"></script>
-<script src="js/44_blds.js?v=198"></script>
-<script src="js/48_quest.js?v=198"></script>
+<script src="js/43_sectui.js?v=200"></script>
+<script src="js/44_blds.js?v=200"></script>
+<script src="js/48_quest.js?v=200"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=195"></script>
+<script src="js/99_test.js?v=200"></script>
 </body>
 </html>

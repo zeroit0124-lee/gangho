@@ -1,12 +1,18 @@
 /* ---------- 장로원 (PLAN §3-13·§0-5). 진짜 값은 SECT.d.elder=[id|null]×3, DISC pos.elder 는 거울 ---------- */
-const ELD_LV=21,ELD_OUT=.03,ELD_TAKE=.02,ELD_WAIT=12*3600000;
+const ELD_LV=21,ELD_WAIT=12*3600000;
 const eldData=(S=SECT.load())=>S.elder||(S.elder=[null,null,null]);
 const eldN=(S=SECT.load())=>slotsOf('elder','seat',S.lv.elder|0);
 const eldWait=q=>Math.max(0,((q&&q.eld)||0)-SNOW());
 const eldList=()=>eldData().slice(0,eldN()).filter(id=>id!=null).map(id=>DISC.load().list.find(q=>q.id===id)).filter(Boolean);
-/* 문원 전체 전투 보너스: 장로 1명당 피해 +3% · 받는 피해 −2% × 장로원 배율 × (1 + 당주 심성 최대 20%) */
-function elderFx(){const L=SECT.load().lv.elder|0,n=L?eldList().length:0,m=n*lvv('elder','mul',L)*(1+dangEff('elder'));return{n,out:ELD_OUT*m,take:ELD_TAKE*m};}
-const eldTxt=f=>'문원 전체 피해 +'+bagPct(f.out)+' · 받는 피해 −'+bagPct(f.take);
+/* 장로 세 자리 (사용자 12/31): 0 대장로 = 전투, 1 내전 = 생산·제작, 2 외전 = 협행·호위.
+   보너스 = (장로원 Lv × 0.2% + 자질 1점당 0.3% + 맞는 재능 2%) × (1 + 장문인 심성 효율) */
+const ELD_SEAT=[{n:'대장로',ab:['gn','ng'],tal:['veteran']},{n:'내전 장로',ab:['os'],tal:['gyeongse','geosang']},{n:'외전 장로',ab:['sb'],tal:['cheonri','pyosa']}],ELD_ORDER=[1,0,2];
+const eldAb=(q,i)=>Math.max(...ELD_SEAT[i].ab.map(k=>Math.min(JL_MAX,jl(q)[k]))),eldFit=(q,i)=>ELD_SEAT[i].tal.some(l=>hasLife(q,l));
+const eldPower=(q,i)=>((SECT.load().lv.elder|0)*.002+eldAb(q,i)*.003+(eldFit(q,i)?.02:0))*(1+dangEff('elder'));
+function eldVal(i){if(i>=eldN())return 0;const id=eldData()[i],q=id!=null&&DISC.load().list.find(q=>q.id===id);return q?eldPower(q,i):0;}
+const eldInfo=(q,i)=>ELD_SEAT[i].ab.map(k=>JLN[k]+' '+jl(q)[k]).join(' · ')+' · 보너스 +'+bagPct(eldPower(q,i));
+const elderFx=()=>{const v=eldVal(0);return{out:v,take:v*2/3};};
+function eldLines(){const f=elderFx(),a=eldVal(1),b=eldVal(2);return['대장로 · 피해 +'+bagPct(f.out)+' · 받는 피해 −'+bagPct(f.take),'내전 · 장원 생산·제작·연단 효율 +'+bagPct(a),'외전 · 협행·호위 은자 +'+bagPct(b)+' · 협행 실패 −'+pct(b*50)+'%p'];}
 function eldMirror(){const D=DISC.load();D.pos=D.pos||{head:null};D.pos.elder=eldData().filter(id=>id!=null);DISC.save();}
 /* 자리 i 에 id (null = 해임). 자리에서 내려온 장로는 12시간 출전 불가 */
 function eldSet(i,id){const S=SECT.load(),L=eldData(S),old=L[i];if(old===id)return;
@@ -16,14 +22,6 @@ function eldSet(i,id){const S=SECT.load(),L=eldData(S),old=L[i];if(old===id)retu
 const eldCan=(q,i)=>asgCan(q,{t:'elder',b:'elder',i});
 /* 해임·교체는 한 번 더 확인 */
 function eldConfirm(host,q,ok){const d=dlgBox(host,q.n+' 장로를 해임할까요?');d.c.append(el_('p',null,'해임하면 12시간 동안 출전할 수 없습니다'));d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','해임',()=>{d.close();ok();}));}
-function elderSeats(P_){const S=SECT.load(),lv=S.lv.elder|0;P_.append(el_('p','sd',UNLOCK_TXT.elder));if(!lv)return;
-  const n=eldN(S),f=elderFx(),list=[];for(let i=0;i<n;i++)list.push({t:'elder',b:'elder',i});
-  P_.append(el_('p','bdStat','자리 '+f.n+'/'+n+' · 배율 ×'+(+lvv('elder','mul',lv).toFixed(2))),el_('p','bdStat eldSum',eldTxt(f)));
-  P_.append(btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const c=asgAuto(list);SND.sfx('sfx_click');devToast('',c?c+'칸 배치':'임명할 제자가 없습니다');sectRender();}));
-  const g=el_('div','trnGrid');for(const a of list){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,'장로 '+(a.i+1),q?['Lv'+q.lv]:[]));}
-  for(let i=n;i<3;i++)g.append(lockSlot('장로 '+(i+1),'Lv'+seatLv('elder','seat',i)));
-  P_.append(g,el_('p','sd','Lv'+ELD_LV+' 이상 제자를 임명합니다. 장로는 출전과 폐관을 할 수 없고, 연무장 수련과 협행·호위는 함께 할 수 있습니다. 기본 호법으로 하는 판에는 보너스가 없습니다.'));}
-
 const PROCEDURES={wash:{name:'벌모세수',hours:24,need:30,rank:4},calm:{name:'주화입마 치료',hours:8,need:20,rank:3}};
 const procedureList=()=>DISC.load().procedures||=[];
 const procedureOf=q=>procedureList().find(j=>j.doc===q.id||j.patient===q.id);

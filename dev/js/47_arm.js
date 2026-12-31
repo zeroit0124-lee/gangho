@@ -5,7 +5,7 @@ const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
 // 강화 개방 단계 확정 전까지 기존 제작·분해·판매만 허용한다.
 const ENH_ENABLED=false;
 const armCap=(L=SECT.load().lv.arm|0)=>L<1?0:Math.min(10,3+Math.floor((L-1)/4));
-const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm')*(chiefHas('arm','jeryeon')?.75:1));
+const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm',eldVal(1))*(chiefHas('arm','jeryeon')?.75:1));
 const MAT_SHORT={ore:'철광석',hy:'현철'};
 /* 재료가 모자라면 그 까닭. '' = 낼 수 있음 */
 function costBlock(c){const B=bagOf();for(const m of ['ore','hy'])if((c[m]||0)>B.mat[m])return MAT_SHORT[m]+' 부족';return ACC.gold<c.silver?'은자 부족':'';}

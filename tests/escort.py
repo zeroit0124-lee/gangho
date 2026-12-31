@@ -1,4 +1,4 @@
-"""협의당 호위 통합과 테스트 저장 초기화. Run with python3 -B tests/escort.py"""
+"""의사당 호위 통합과 테스트 저장 초기화. Run with python3 -B tests/escort.py"""
 import json
 import threading
 from functools import partial
@@ -81,7 +81,7 @@ def main():
             page.evaluate("()=>{sectOpen();}")
             page.evaluate("()=>{sectSel=null;sectRender();}")
             grid = page.locator("#svBody").inner_text()
-            assert "표국" not in grid and "협의당" in grid
+            assert "표국" not in grid and "의사당" in grid
             page.evaluate("()=>{const c=qbData().cards;['bandit','near','horse'].forEach((k,i)=>c[i]={id:700+i,k});sectSel='quest';sectRender();}")
             text = page.locator("#svBody").inner_text()
             assert "임무 게시판" in text and "늘 받을 수 있음" not in text and "근거리 호위" in text
