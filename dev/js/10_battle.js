@@ -53,7 +53,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}
 function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
-  if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
+  if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(P.eqAtk||1)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
   const T=P.traits,C=COMBAT_CFG;
   if(T){
     if(ET[e.t].boss)d*=1+(T.veteran||0);

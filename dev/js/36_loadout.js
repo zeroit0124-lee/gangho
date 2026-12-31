@@ -45,7 +45,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
   const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
-  let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;
+  let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;P.eqAtk=1+EQF.atk;
   const active=L.cs.filter(Boolean),cfg=COMBAT_CFG,T=P.traits;
   const secrets=who&&rlmOf(who)>=4?who.eq.secrets||[]:[];
   const aura=who&&rlmOf(who)>=3&&who.eq.aura;
