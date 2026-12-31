@@ -1,4 +1,4 @@
-/* ---------- 병기방 (PLAN §3-11, 시안 S2_B5). 제작 칸 = SECT.d.arm.jobs[{p,g,w,until}], 강화는 바로 ---------- */
+/* ---------- 철방 (PLAN §3-11, 시안 S2_B5). 제작 칸 = SECT.d.arm.jobs[{p,g,w,until}], 강화는 바로 ---------- */
 const ARM_SEC=[600,3600,14400,43200],ARM_PART={w:1,a:10,c:20},ARM_GRADE=[1,10,20,20],ARM_FAIL_FROM=7,ARM_FAIL=.3,ARM_UP=.1;
 const armData=(S=SECT.load())=>{const A=S.arm||(S.arm={jobs:[null,null,null],last:[null,null,null]});return A;};
 const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
@@ -49,7 +49,7 @@ function armMake(host){const cols=el_('div','armCols'),P_=el_('div'),R=el_('div'
     else{const name=EQ_GN[j.g]+' '+(j.p==='w'?EQ_WN[j.w]:j.p==='a'?'호신갑':'옥패'),done=SNOW()>=j.until,sm=el_('small',null,name+(done?' · 완료':' · '));if(!done)sm.append(tmEl('span',null,j.until,'남은 '));b.append(sm);
       if(done)r.append(b,btn_('svBtn red armGet','받기',()=>{const o=armClaim(i);if(!o)return;SND.sfx('sfx_upgrade');devToast('',(o.up?'한 등급 높게! ':'')+eqName(o.item)+(o.to==='mail'?' · 행낭 가득, 우편':' 완성'));sectRender();}));}
     if(!b.parentNode)r.prepend(b);R.append(r);}}
-function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강화 상한 · 병기방 Lv에 따라 +10까지 지금 +'+cap+' · +'+ARM_FAIL_FROM+'부터 실패 '+Math.round(ARM_FAIL*100)+'% (재료만 사라짐)'));
+function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강화 상한 · 철방 Lv에 따라 +10까지 지금 +'+cap+' · +'+ARM_FAIL_FROM+'부터 실패 '+Math.round(ARM_FAIL*100)+'% (재료만 사라짐)'));
   if(!L.length){P_.append(el_('p','sd','강화할 장비가 없습니다. [제작]에서 만듭니다.'));return;}
   if(!L.some(x=>x.it.u===armSel))armSel=L[0].it.u;
   const x=enhFind(armSel),it=x.it,box=el_('div','armRes');
@@ -64,5 +64,5 @@ function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK
   P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
   (buildingView.arm==='enh'&&ENH_ENABLED?armEnh:armMake)(P_);
   P_.append(el_('p','sd','제련기재 당주는 제작 시간 −25%, 신공귀장 당주는 10% 확률로 한 등급 높게 만듭니다. 당주의 근력은 강화 실패를 줄입니다.'));}
-/* 행낭 설명 창 › [강화(병기방으로)] */
+/* 행낭 설명 창 › [강화(철방으로)] */
 function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

@@ -12,7 +12,7 @@ const injTxt=()=>durTxt(Math.round(injMs()/1000));
 function injure(q,why){if(!q)return;const S=SECT.load();q.inj=Math.max(q.inj||0,SNOW()+injMs());q.injWhy=why;
   SECT.save();DISC.save();}   // 수련 칸은 남고 낫는 동안만 멈춘다
 const injList=()=>DISC.load().list.filter(q=>injLeft(q)>0).sort((a,b)=>b.inj-a.inj);
-/* 치료: 치료약이 있으면 치료약, 없으면 의약당에서 금자 1 (횟수 제한 없음) */
+/* 치료: 요상단이 있으면 요상단, 없으면 의약당에서 금자 1 (횟수 제한 없음) */
 const healHow=()=>bagCount('chiryo')>0?'cure':(SECT.load().lv.elix|0)&&ACC.geum>=HEAL_COST?'geum':'';
 function healOne(q){if(!injLeft(q))return false;const how=healHow();if(!how)return false;
   if(how==='cure')bagTake('chiryo');else{store.set('gh-geum',String(ACC.geum-HEAL_COST));}
@@ -23,74 +23,74 @@ function injPopup(q){let m=$('#injM');if(!m){m=el_('section','screen modal');m.i
   const c=el_('div','card infoC'),close=()=>show('#injM',false),r=el_('div','mwAskB');
   c.append(el_('p',null,q.n+' · 부상 중 · 남은 '+durTxt(Math.ceil(injLeft(q)/60000)*60)));
   if(SECT.load().lv.elix|0)r.append(btn_('sbtn gold','의약당으로',()=>{close();goLobby();sectOpen();sectSel='elix';buildingView.elix='heal';sectRender();}));
-  else{/* 의약당 전: 치료약(보유 시)·다른 사람 내보내기 */
-    if(bagCount('chiryo')>0)r.append(btn_('sbtn gold injCure','치료약 사용',()=>{if(!healOne(q))return;close();SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');lobbyInfo();}));
+  else{/* 의약당 전: 요상단(보유 시)·다른 사람 내보내기 */
+    if(bagCount('chiryo')>0)r.append(btn_('sbtn gold injCure','요상단 사용',()=>{if(!healOne(q))return;close();SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');lobbyInfo();}));
     r.append(btn_('sbtn gold injOther','다른 제자 출전',()=>{close();goLobby();devToast('','로비에서 출전할 사람을 골라 주세요');for(const e of document.querySelectorAll('.lbPick')){e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),3000);}}));}
   r.append(btn_('sbtn sub','닫기',close));c.append(r);m.textContent='';m.append(c);show('#injM',true);}
 
-/* ---------- 의약당 연단 ---------- */
-const BREW={s:{n:'소',herb:3,silver:300,sec:1800,odds:[['chiryo',40],['hoebok',25],['sohwan',5]]},
-  m:{n:'중',herb:6,silver:1000,sec:3600,odds:[['chiryo',15],['hoebok',35],['sohwan',25],['gongryeok',10],['daehwan',5]]},
-  l:{n:'대',herb:12,silver:3000,sec:10800,odds:[['hoebok',20],['sohwan',30],['gongryeok',15],['daehwan',35]]}};
-// 임시 배합: 기존 중/대 단로의 비용과 소요 시간 재사용.
-const qiRecipes={low:{base:'m',tier:1,lv:10,n:'하급 영약'},mid:{base:'l',tier:2,lv:30,n:'중급 영약',root:true}};
-for(const [key,r] of Object.entries(qiRecipes)){
-  BREW[key]={...BREW[r.base],...r,odds:[[qiItem(r.tier,'none'),1]]};
-}
-const brewSum=d=>d.odds.reduce((a,o)=>a+o[1],0);
-/* 화면 표시용 %: 합이 100 이 되게 (큰 나머지부터 올림) */
-function brewPct(d){const t=brewSum(d),o=d.odds.map(([k,w])=>({k,v:w*100/t}));o.forEach(e=>e.p=Math.floor(e.v));let left=100-o.reduce((a,e)=>a+e.p,0);
-  for(const e of o.slice().sort((a,b)=>(b.v-b.p)-(a.v-a.p))){if(left<1)break;e.p++;left--;}return o;}
+/* ---------- 의약당: 제약(바로 만드는 약) · 영단 조제(단로 최대 3개, 시간이 걸림) (사용자 12/31) ---------- */
+const PILLS={hoebok:{herb:3,silver:300},chiryo:{herb:5,silver:500},haedok:{off:'준비 중 · 독을 쓰는 적이 나오면 열립니다'}},PILL_EXTRA=.2;
+/* 만들 수 없는 까닭 ('' = 가능) */
+function pillBlock(k,n=1){const d=PILLS[k];if(!d||d.off)return'준비 중';if(!(SECT.load().lv.elix|0))return'의약당 필요';if(bagOf().mat.herb<d.herb*n)return'약초 부족';return ACC.gold<d.silver*n?'은자 부족':'';}
+/* 약선(장문인·당주)이면 1개마다 20% 확률로 하나 더 */
+function pillMake(k,n=1,rnd=Math.random){if(!Number.isInteger(n)||n<1||pillBlock(k,n))return null;const d=PILLS[k],p=PILL_EXTRA*roleTalent('elix','yakseon');let got=n;for(let i=0;i<n;i++)if(rnd()<p)got++;
+  bagOf().mat.herb-=d.herb*n;store.set('gh-gold',String(ACC.gold-d.silver*n));rlGold('elix',-d.silver*n);const item={t:'cs',k,x:0,n:got},to=bagGive(item,itName(item)+' ×'+got);SECT.save();return{item,to};}
+/* 영단: 중급이 나올 확률은 [의약당 Lv, 그냥, 백년삼왕]. 백년삼왕을 넣으면 하급·중급 모두 영약만 나온다(그냥 먹는 +1년보다 나빠지지 않게) */
+const DAN={herb:20,silver:3000,sec:21600,mid:[[30,.3,.7],[20,.2,.6],[10,.1,.5]],root:10,low:[['qi',50],['sohwan',30],['gongryeok',20]],high:[['daehwan',60],['qi',40]]};
+const danMid=(root,L=SECT.load().lv.elix|0)=>{const r=DAN.mid.find(r=>L>=r[0]);return r?Math.min(1,r[root?2:1]+(chiefHas('elix','yeondan')?.1:0)):0;};
+const danName=k=>k==='qi'?'영약':CSM[k].n;
 const elixData=(S=SECT.load())=>S.elix||(S.elix={pots:[null,null,null],last:[null,null,null]});
 const potN=()=>slotsOf('elix','pots',SECT.load().lv.elix|0);
-const brewSec=sz=>Math.round(BREW[sz].sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*workFactor('elix',eldVal(1)));
+const brewSec=()=>Math.round(DAN.sec*(1-lvv('elix','cut',SECT.load().lv.elix|0))*workFactor('elix',eldVal(1)));
 /* 시작할 수 없는 까닭 ('' = 가능) */
-function brewBlock(sz,i){const d=BREW[sz],E=elixData();if(!d||!Number.isInteger(i)||i<0||i>=potN()||E.pots[i])return'빈 단로 없음';
-  if(d.lv&&(SECT.load().lv.elix|0)<d.lv)return '의약당 Lv'+d.lv+' 필요';
-  if(d.root&&!bagCount('sansam'))return '백년삼왕 필요';
-  if(bagOf().mat.herb<d.herb)return'약초 부족';if(ACC.gold<d.silver)return'은자 부족';return'';}
-function brewStart(sz,i){if(brewBlock(sz,i))return false;const d=BREW[sz],E=elixData();if(d.root)bagTake('sansam');bagOf().mat.herb-=d.herb;store.set('gh-gold',String(ACC.gold-d.silver));rlGold('elix',-d.silver);
-  E.pots[i]={sz,until:SNOW()+brewSec(sz)*1000};E.last[i]=sz;SECT.save();return true;}
-/* 받기: 종류 1가지 × 1~3개(50·35·15%, 약선 당주 +1), 극품 5%(연단기재 당주 +10%p). 행낭 가득이면 우편 */
-function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW()<p.until)return null;const d=BREW[p.sz];
-  if(d.tier){
-    const elements=Object.keys(qiElements),el=elements[Math.floor(rnd()*elements.length)];
-    const item={t:'cs',k:qiItem(d.tier,el),x:0,n:1};
-    E.pots[i]=null;
-    const to=bagGive(item);SECT.save();return{item,to};
-  }
-  let x=rnd()*brewSum(d),k=d.odds[0][0];for(const [kk,w] of d.odds){if(x<w){k=kk;break;}x-=w;}
-  const r=rnd(),n=(r<.5?1:r<.85?2:3)+roleTalent('elix','yakseon'),best=rnd()<.05+(chiefHas('elix','yeondan')?.1:0)?1:0;
-  const item={t:'cs',k,x:best,n};E.pots[i]=null;const to=bagGive(item,itName(item)+' ×'+n);SECT.save();return{item,to};}
-let brewSz='s';
+function brewBlock(i,root){const E=elixData();if(!Number.isInteger(i)||i<0||i>=potN()||E.pots[i])return'빈 단로 없음';
+  if(root&&(SECT.load().lv.elix|0)<DAN.root)return'의약당 Lv'+DAN.root+' 필요';if(root&&!bagCount('sansam'))return'백년삼왕 필요';
+  if(bagOf().mat.herb<DAN.herb)return'약초 부족';return ACC.gold<DAN.silver?'은자 부족':'';}
+function brewStart(i,root=false){if(brewBlock(i,root))return false;const E=elixData();if(root)bagTake('sansam');bagOf().mat.herb-=DAN.herb;store.set('gh-gold',String(ACC.gold-DAN.silver));rlGold('elix',-DAN.silver);
+  E.pots[i]={sz:'dan',root:!!root,until:SNOW()+brewSec()*1000};E.last[i]={root:!!root};SECT.save();return true;}
+/* 받기. 옛 저장의 하급·중급 영약 단로(low·mid)는 백년삼왕을 넣은 것으로 보아 영약이 나온다. 영약이 아닌 약은 극품 5% */
+function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW()<p.until)return null;
+  const root=!!p.root||p.sz==='low'||p.sz==='mid',high=p.sz==='mid'||p.sz!=='low'&&rnd()<danMid(root);let k='qi';
+  if(!root){const o=high?DAN.high:DAN.low;let x=rnd()*o.reduce((a,b)=>a+b[1],0);for(const [kk,w] of o){k=kk;if(x<w)break;x-=w;}}
+  const els=Object.keys(qiElements),item=k==='qi'?{t:'cs',k:qiItem(high?2:1,els[Math.floor(rnd()*els.length)]),x:0,n:1}:{t:'cs',k,x:rnd()<.05?1:0,n:1};
+  E.pots[i]=null;const to=bagGive(item);SECT.save();return{item,to,high};}
+let danRoot=false;
 function resultBox(title,item,to){const box=sheetBox(title),row=el_('div','itTop'),tx=el_('div');tx.append(el_('b',null,itName(item)+' ×'+item.n),el_('small',null,to==='mail'?'행낭이 가득 차 우편으로 보냈습니다':'행낭에 넣었습니다'));
   row.append(itImg(itIcon(item)),tx);box.append(row,btn_('svBtn red','확인',sheetClose));}
-/* 의약당 본문: [치료][연단] (시안 S2_B4) */
+/* 의약당 본문: [치료][제약][영단] */
 function bodyElix(P_){const S=SECT.load(),lv=S.lv.elix|0;if(!lv){P_.append(el_('p','sd',UNLOCK_TXT.elix));return;}
   const inj=injList(),E=elixData(),used=E.pots.filter(Boolean).length;
-  P_.append(el_('p','sd','부상 자동 회복 · 기본 60분 · 주화입마·절맥 제외'),el_('p','bdStat','부상 '+inj.length+'명 · 단로 '+used+'/'+potN()));
+  if(buildingView.elix==='make'){bodyPills(P_);return;}
   if(buildingView.elix!=='brew'){
+    P_.append(el_('p','sd','부상 자동 회복 · 기본 60분 · 주화입마·절맥 제외'),el_('p','bdStat','부상 '+inj.length+'명'));
     for(const q of inj){const r=el_('div','injRow'),t=el_('div','injTx');t.append(el_('b',null,q.n),el_('small',null,'Lv.'+q.lv+' · '+(INJ_WHY[q.injWhy]||'부상')),tmEl('small','injTime',q.inj,'부상 · 남은 '));
       const how=healHow(),b=btn_('svBtn red injGo',null,()=>{const h=healOne(q);if(!h)return;SND.sfx('sfx_reward');devToast('',q.n+' 치료 완료');sectRender();lobbyInfo();});
-      b.append(el_('span',null,'즉시 치료'),el_('small',null,how==='cure'?'치료약 1개':'금자 '+fmt(HEAL_COST)));b.disabled=!how;b.dataset.q=q.id;
+      b.append(el_('span',null,'즉시 치료'),el_('small',null,how==='cure'?'요상단 1개':'금자 '+fmt(HEAL_COST)));b.disabled=!how;b.dataset.q=q.id;
       r.append(gradeCard({k:'q',id:q.id},'sm',44,60),t,b);P_.append(r);}
     if(!inj.length)P_.append(el_('p','sd','부상 중인 제자가 없습니다'));
-    else{const cure=Math.min(bagCount('chiryo'),inj.length),gold=(inj.length-cure)*HEAL_COST,all=btn_('svBtn red injAll','모두 치료 · '+[cure?'치료약 '+cure:'',gold?'금자 '+fmt(gold):''].filter(Boolean).join(' + '),()=>{const n=healAll();if(!n)return;SND.sfx('sfx_reward');devToast('',n+'명 치료 완료');sectRender();lobbyInfo();});
+    else{const cure=Math.min(bagCount('chiryo'),inj.length),gold=(inj.length-cure)*HEAL_COST,all=btn_('svBtn red injAll','모두 치료 · '+[cure?'요상단 '+cure:'',gold?'금자 '+fmt(gold):''].filter(Boolean).join(' + '),()=>{const n=healAll();if(!n)return;SND.sfx('sfx_reward');devToast('',n+'명 치료 완료');sectRender();lobbyInfo();});
       all.disabled=ACC.geum<gold;P_.append(all);}
-    P_.append(el_('p','sd','치료약 '+bagCount('chiryo')+'개 · 있으면 치료약부터 씁니다'));}
-  else{const g=el_('div','potGrid');
+    P_.append(el_('p','sd','요상단 '+bagCount('chiryo')+'개 · 있으면 요상단부터 씁니다'));}
+  else{P_.append(el_('p','bdStat','단로 '+used+'/'+potN()));const g=el_('div','potGrid');
     for(let i=0;i<3;i++){const p=E.pots[i],open=i<potN();
       if(!open){const b=el_('div','pot lock');b.append(el_('b',null,'단로 '+(i+1)),el_('small',null,'Lv'+TIER_START[i+1]));g.append(b);continue;}
-      const done=p&&SNOW()>=p.until,b=btn_('pot'+(done?' done':''),null,()=>{if(!done)return;const o=brewClaim(i);if(!o)return;SND.sfx('sfx_reward');sectRender();lobbyInfo();resultBox('연단 결과',o.item,o.to);});
-      b.dataset.i=i;b.disabled=!done;b.append(itImg(ITIC.danro),el_('b',null,p?BREW[p.sz].n+' 연단':'단로 '+(i+1)),!p?el_('small',null,'빈 단로'):done?el_('small',null,'완료 · 받기'):tmEl('small',null,p.until,'남은 '));g.append(b);}
-    P_.append(g,el_('div','sh','투입'));const sz=el_('div','potSizes');
-    for(const k in BREW){const d=BREW[k],b=btn_('svBtn'+(brewSz===k?' red':''),null,()=>{brewSz=k;SND.sfx('sfx_click');sectRender();});b.dataset.sz=k;b.setAttribute('aria-pressed',String(brewSz===k));b.append(el_('b',null,d.n),el_('small',null,'약초 '+d.herb+' · 은자 '+fmt(d.silver)));sz.append(b);}
-    const d=BREW[brewSz],odds=brewPct(d).map(e=>CSM[e.k].n+' '+e.p+'%');
+      const done=p&&SNOW()>=p.until,b=btn_('pot'+(done?' done':''),null,()=>{if(!done)return;const o=brewClaim(i);if(!o)return;SND.sfx('sfx_reward');sectRender();lobbyInfo();resultBox('영단 조제 결과',o.item,o.to);});
+      b.dataset.i=i;b.disabled=!done;b.append(itImg(ITIC.danro),el_('b',null,p?p.root?'영단 · 삼왕':'영단':'단로 '+(i+1)),!p?el_('small',null,'빈 단로'):done?el_('small',null,'완료 · 받기'):tmEl('small',null,p.until,'남은 '));g.append(b);}
+    const L=lv,can=L>=DAN.root,have=bagCount('sansam'),root=danRoot&&can&&have>0,mid=Math.round(danMid(root)*100),list=o=>o.map(([k,w])=>danName(k)+' '+w+'%').join(' · ');
     let free=-1;for(let i=0;i<potN();i++)if(!E.pots[i]){free=i;break;}
-    const why=free<0?'빈 단로 없음':brewBlock(brewSz,free),go=btn_('svBtn red brewGo',why||'연단 시작',()=>{if(!brewStart(brewSz,free))return;SND.sfx('sfx_upgrade');sectRender();lobbyInfo();});go.disabled=!!why;
-    P_.append(sz,el_('p','bdStat',d.n+' 연단 · '+durTxt(brewSec(brewSz))+(d.tier?' · 속성 무작위':' · 무작위 소모품')),el_('p','sd',d.tier?'의약당 Lv'+d.lv+(d.root?' · 백년삼왕 1개 필요':''):odds.join(' · ')),el_('p','sd',d.tier?'영약 1개':'1개 50% · 2개 35% · 3개 15% · 극품 5%'),
-      el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)),go,el_('p','sd','행낭이 가득 차면 결과는 우편으로 갑니다'));}
+    const why=free<0?'빈 단로 없음':brewBlock(free,root),rb=btn_('svBtn danRoot'+(root?' red':''),(root?'✓ ':'')+'백년삼왕 넣기 · 보유 '+have,()=>{danRoot=!root;SND.sfx('sfx_click');sectRender();}),go=btn_('svBtn red brewGo',why||'영단 조제',()=>{if(!brewStart(free,root))return;SND.sfx('sfx_upgrade');sectRender();lobbyInfo();});
+    rb.disabled=!can||!have;rb.setAttribute('aria-pressed',String(root));go.disabled=!!why;const bt=el_('div','asgBtns');bt.append(rb,go);
+    P_.append(g,el_('p','bdStat','한 번에 '+durTxt(brewSec())+' · 약초 '+DAN.herb+' · 은자 '+fmt(DAN.silver)),el_('p','bdStat danOdds','하급 '+(100-mid)+'% · 중급 '+mid+'%'),bt,
+      el_('p','sd',root?'백년삼왕을 넣으면 하급이든 중급이든 영약이 나옵니다.':'하급: '+list(DAN.low)+(mid?' / 중급: '+list(DAN.high):'')),
+      el_('p','sd','하급 영약은 내공 +1년, 중급 영약은 +10년이고 속성은 무작위입니다. 백년삼왕은 그냥 먹어도 하급 영약처럼 내공 +1년입니다'+(can?'.':' (넣기는 의약당 Lv'+DAN.root+'부터).')),
+      el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)+' · 행낭이 가득 차면 결과는 우편으로 갑니다'));}
 }
+/* 제약: 재료만 있으면 바로 만든다 */
+function bodyPills(P_){for(const k in PILLS){const d=PILLS[k],r=el_('div','injRow pillRow'+(d.off?' off':'')),t=el_('div','injTx');r.dataset.k=k;
+    t.append(el_('b',null,CSM[k].n+' · 보유 '+bagCount(k)),el_('small',null,CSM[k].d(0)),el_('small',null,d.off||'1개에 약초 '+d.herb+' · 은자 '+fmt(d.silver)));r.append(itImg(ITIC[k]),t);
+    if(!d.off)for(const n of [1,5]){const why=pillBlock(k,n),b=btn_('svBtn'+(n===1?' red':''),n+'개',()=>{const o=pillMake(k,n);if(!o)return;SND.sfx('sfx_reward');devToast('',itName(o.item)+' +'+o.item.n+(o.item.n>n?' (약선)':'')+(o.to==='mail'?' · 행낭이 가득 차 우편으로':''));sectRender();lobbyInfo();});b.dataset.n=n;b.disabled=!!why;b.title=why;r.append(b);}
+    P_.append(r);}
+  P_.append(el_('p','sd','보유 약초 '+fmt(bagOf().mat.herb)+' · 은자 '+fmt(ACC.gold)));}
 /* 일꾼 칸: 장원의 은자·약초·철광마다 건물 안에서 한 명 배치한다 */
 function workerRow(P_,k){const g=el_('div','trnGrid');
   for(let i=0,n=slotsOf(k,'wk',workLv(k));i<n;i++){const a={t:'wk',b:k,i},id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);g.append(cardSlot(a,n>1?'일꾼 '+(i+1):'일꾼',q?[wkText(k,q)]:[]));}
@@ -101,12 +101,12 @@ const WK_TXT={herb:q=>hasLife(q,'simmani')?'일꾼 +20% · 백년삼왕 5% ×2':
   bank:q=>hasLife(q,'sangjae')?'일꾼 +70% (상재)':'일꾼 +20%'};
 const wkText=(b,q)=>{const m=workMul(q,b);return WK_TXT[b](q)+(m!==1?' · 성격 ×'+(+m.toFixed(2)):'');};
 
-/* 다친 제자에게 치료약 (행낭) */
+/* 다친 제자에게 요상단 (행낭) */
 ITEM_ACTS.push((it,q)=>it.k==='chiryo'&&q&&injLeft(q)>0?{n:q.n+' 치료',run:()=>{bagTake('chiryo',it.x|0);q.inj=0;SECT.save();DISC.save();lobbyInfo();return q.n+' 치료 완료';}}:null);
 
 /* ---------- 소모품 2칸: 로비 지정 ---------- */
 const ldGet=()=>bagOf().ld;
-/* 칸 i 에 k 넣기(null = 빼기). 같은 종류는 두 칸에 못 넣고, 치료약·백년삼왕은 못 넣는다 */
+/* 칸 i 에 k 넣기(null = 빼기). 같은 종류는 두 칸에 못 넣고, 요상단·백년삼왕은 못 넣는다 */
 function ldSet(i,k){const L=ldGet();if(k!=null&&(!CSM[k]||!CSM[k].slot||L[1-i]===k))return false;L[i]=k;SECT.save();return true;}
 function ldPaint(){const L=ldGet();for(const pre of ['l','p'])for(const i of [0,1]){const b=$('#'+pre+'zItem'+(i+1));if(!b)continue;const k=L[i];b.textContent='';b.classList.toggle('set',!!k);
     if(k){const n=bagCount(k);b.append(itImg(ITIC[k]),el_('small',null,'×'+n));b.setAttribute('aria-label','소모품 칸 '+(i+1)+' '+CSM[k].n+' '+n+'개');}else{b.textContent='+';b.setAttribute('aria-label','소모품 칸 '+(i+1)+' 비어 있음');}}}
