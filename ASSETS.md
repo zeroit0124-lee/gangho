@@ -30,3 +30,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2026-12-31 신수 문장 raid-icons.webp(192×192 다섯 장), 신수별 전장 raid-bg-dragon·bird·kirin·tiger·turtle.webp(1342×896). ChatGPT 생성 원본을 저장·가공해 사용.
 2026-12-31 로비 배경 lobby-bg-p.webp(1024×1536)·lobby-bg-l.webp(1536×1024). ChatGPT 생성 원본을 저장해 사용.
 2027-01-01 상점 아이콘 coin-duel·coin-raid·item-book1·item-book2·item-calmdan·item-jeol.webp(96×96). ChatGPT 생성 원본의 초록 배경을 지우고 줄여 사용.
+- 천마레이드 `cm-monk·cm-sword·cm-heaven·cm-blood·cm-poison.webp`(각 256×256 6칸: 대기·걷기·준비·공격·필살·쓰러짐), `cm-fx.webp`(손바닥·주먹·비검·마기 기둥·손톱·파도): ChatGPT 생성, 2027-01-01. 비무대는 duel-arena.webp 재사용.

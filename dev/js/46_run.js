@@ -161,7 +161,7 @@ function consStart(){consReturn();const B=bagOf();G.quit=0;G.cons=[null,null];G.
   for(const i of [0,1]){const k=B.ld[i];if(!k)continue;const x=bagTake(k);G.cons[i]={k,x:x|0,used:x==null?1:0,none:x==null?1:0};}
   B.hold=G.cons.filter(c=>c&&!c.used).map(c=>({k:c.k,x:c.x}));
   const s=G.cons.find(c=>c&&!c.used&&c.k==='sohwan');
-  if(s){const n=s.x?3:2;consUsed(s);P.lv+=n;P.next=need(P.lv);G.pendingLv+=n;}
+  if(s&&!G.cm){const n=s.x?3:2;consUsed(s);P.lv+=n;P.next=need(P.lv);G.pendingLv+=n;}
   SECT.save();consHud();}
 function consUsed(c){c.used=1;const B=bagOf(),i=(B.hold||[]).findIndex(h=>h.k===c.k&&h.x===c.x);if(i>=0)B.hold.splice(i,1);SECT.save();}
 function useCons(i){if(state!=='play')return false;const c=G.cons&&G.cons[i];if(!c||c.used)return false;const m=c.x?1.5:1,say=(t,col)=>text(P.x,P.y-56,t,col||'#9fffb0',1.4);
