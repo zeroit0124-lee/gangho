@@ -60,6 +60,21 @@ if(GH_DEV){
   /* [처음부터]: 이 기기의 테스트 저장(ghdev-)을 모두 지우고 새로 연다. 운영 저장(gh-)은 건드리지 않는다. 다시 들어오면 새 계정 + 테스트 지급 */
   window.devWipe=function(){store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
     try{Object.keys(localStorage).filter(k=>k.startsWith('ghdev-')).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
+  /* 테스트 서버 전용 육성 도구 (사용자 12/31). 자질·재능·장비·장착과 주화입마·부상은 바꾸지 않는다 */
+  window.devMaxDisc=function(list=DISC.load().list){
+    sectTick();for(const q of list){q.lv=DMAXLV;q.exp=0;q.rlm=REALM.length-1;
+      const top=PF_TIER[q.apt||'beom'].at(-1);q.pf=q.pf||{};for(const id in MUG)q.pf[id]=Math.max(q.pf[id]||0,top);
+      const v=qiTick(q);v.years=Math.max(v.years,qiCap(q));}
+    DISC.save();SECT.save();return list.length;};
+  window.devOpenArts=function(){
+    const S=SECT.load(),D=DISC.load(),ids=[...libGroups().flatMap(groupSkills),...Object.keys(SECRET),'aura'].filter(id=>MUG[id]);
+    for(const j of studyJobs(S))addScroll(j.amount);S.studies=[];   // 연구 중이던 것은 조각을 돌려준다
+    let n=0;for(const id of ids){if(!DISC.own(id))n++;const ref=MUG[id].ref;if(ref)MG.load().unl[ref]=1;D.own[id]=1;}
+    MG.save();DISC.save();SECT.save();return n;};
+  window.devMaxStudy=function(){const D=DISC.load(),max=LIB_TUNE.cost.length;let n=0;D.study=D.study||{};for(const k of libGroups())if((D.study[k]||0)<max){D.study[k]=max;n++;}DISC.save();return n;};
+  /* 장경각 화면 맨 위의 테스트 단추 */
+  window.devLib=function(upgrade,redraw){const r=el_('div','asgBtns');
+    r.append(btn_('svBtn',upgrade?'테스트 · 무공 강화 모두 최대':'테스트 · 무공 전체 개방',()=>{const n=upgrade?devMaxStudy():devOpenArts();SND.sfx('sfx_level_up');redraw();devToast('',n?upgrade?'무공 '+n+'종 강화 최대':'무공 '+n+'개 개방':upgrade?'이미 모두 최대입니다':'이미 모두 열려 있습니다');}));return r;};
   // 승급은 테스트 서버 공통. 초기화와 기록 기능은 기존 계정 제한을 유지한다.
   window.devSettings=function(){
     let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','테스트 설정');$('#stage').append(m);}
@@ -85,7 +100,14 @@ if(GH_DEV){
           devToast('',targets.length+'곳 Lv.'+BMAX+' 승급 완료');
         }),btn_('sbtn sub','취소',()=>devSettings()));
     };
-    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt));
+    const maxDisc=()=>{const L=DISC.load().list;if(!L.length){devToast('','제자가 없습니다');return;}
+      const ok=list=>{const n=devMaxDisc(list);SND.sfx('sfx_level_up');close();lobbyInfo();devToast('',(n===1?list[0].n:'제자 '+n+'명')+' 최대 육성 완료');};
+      card.textContent='';card.append(el_('p',null,'누구를 최대로 키울까요?'),el_('p','dlgSmall','Lv.'+DMAXLV+' · '+REALM.at(-1)[1]+' · 모든 무공 숙련 S · 내공 '+QI_LIMIT.at(-1)+'년. 되돌릴 수 없습니다.'),btn_('sbtn gold','제자 모두 ('+L.length+'명)',()=>ok(L)));
+      for(const q of L)card.append(btn_('sbtn',q.n+' · Lv.'+q.lv+' · '+realm(q)[1],()=>ok([q])));
+      card.append(btn_('sbtn sub','취소',()=>devSettings()));card.scrollTop=0;};
+    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
+      btn_('sbtn gold','무공 전체 개방',()=>{const n=devOpenArts();close();lobbyInfo();devToast('',n?'무공 '+n+'개 개방':'이미 모두 열려 있습니다');}),
+      btn_('sbtn gold','무공 강화 모두 최대',()=>{const n=devMaxStudy();close();lobbyInfo();devToast('',n?'무공 '+n+'종 강화 최대':'이미 모두 최대입니다');}));
     if(DEV_ACC.includes(ACC.id))card.append(btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),
       btn_('sbtn gold','재화 채우기',()=>{close();devGrant();}),
       btn_('sbtn','플레이 기록 복사',()=>{const t=JSON.stringify(rlLoad()),ok=()=>devToast('','플레이 기록을 복사했습니다 · 판 '+rlLoad().runs.length+'개'),manual=()=>{card.textContent='';const a=el_('textarea');a.readOnly=true;a.value=t;a.style.cssText='width:100%;height:200px';card.append(el_('p',null,'아래 글을 모두 골라 복사하세요'),a,btn_('sbtn sub','닫기',close));a.focus();a.select();};
