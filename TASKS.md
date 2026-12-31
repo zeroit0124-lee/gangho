@@ -142,3 +142,5 @@ U10 Claude bb7aad2 2026-12-31 초빙관 빈칸 카드 자리 dev/js 39·43, dev/
 U10 Claude 완료. 테스트 서버 반영.
 U01/U10 Claude 61d82ec 2026-12-31 무기·특성 맞춤, 천수지체 dev/js 36·39·42·43·47_elder·47_ts·99, dev/index.html, tests/talents.py 및 문서. 열린 PR 없음.
 U01/U10 Claude 완료. 테스트 서버 반영.
+U02 Claude 123e921 2026-12-31 배치 칸 위치·크기 통일 dev/index.html, dev/js/39_munwon.js, tests/hall.py 및 문서. 열린 PR 없음.
+U02 Claude 완료. 테스트 서버 미반영(사용자 승인 대기).

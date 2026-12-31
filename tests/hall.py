@@ -47,6 +47,18 @@ def check(browser,url,size):
     page.locator('.asgSheet').get_by_text('해임',exact=True).click()
     page.get_by_role('alertdialog').get_by_text('확인',exact=True).click()
     assert '미임명' in head.inner_text()
+    # 배치 칸은 채움·빈칸·잠김과 설명 줄 수에 상관없이 카드 위치와 크기가 같다.
+    page.evaluate("""()=>{const t=window.__t,D=t.DISC.load(),S=t.SECT.load();
+      for(const k of BKEYS)S.lv[k]=12;
+      for(let i=0;i<2;i++){const q=t.rcNew(D,'beom');q.lv=25;q.personality='의협심';q.tal2=i?[]:['yakcho'];D.list.push(q);
+        t.asgSet({t:'wk',b:'herb',i},q.id);}
+      t.DISC.save();t.SECT.save();buildingView.herb='staff';}""")
+    for key in ['main','herb']:
+        page.evaluate("k=>{mainTab='roles';window.__t.uiTest(k)}",key)
+        rows=page.evaluate("""()=>[...document.querySelectorAll('#svBody .hallSeats,#svBody .asgCells,#svBody .trnGrid')].map(g=>[...g.children].map(c=>{
+          const r=c.getBoundingClientRect(),f=c.querySelector('.gcard,i').getBoundingClientRect();
+          return [r.width,r.height,f.width,f.height,f.y-r.y].map(Math.round).join();}))""")
+        assert rows and all(len(set(row))==1 for row in rows),(key,rows)
     assert not errors,errors
     print(size,'PASS',flush=True)
     page.close()

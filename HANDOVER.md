@@ -132,3 +132,4 @@ U00 2026-12-31 사용자 승인으로 테스트 서버(/gangho/dev/)를 V2 ba416
 U14 표국 건물 삭제. 호위 코드는 47_pyo.js를 재사용하며 저장 위치 S.pyo와 시험용 이름은 유지했다. 칸은 qbSlots 하나로 센다. 검증은 python3 -B tests/escort.py. 저장 구조를 바꿔 테스트 저장을 비워야 할 때는 03_env의 DEV_SAVE만 올린다. 다음 과제는 난이도 조정이다.
 U10 초빙관 후보 카드는 39_munwon offerRow, 빈칸은 emptyOffer. rc.last는 쓰지 않으며 읽을 때 지운다. 다음 과제는 난이도 조정이다.
 U01/U10 무기 맞춤은 42_bdef fitWeapon. rollDisc가 부르며, 체질을 나중에 바꾸는 창설 제자는 한 번 더 부른다. 무기 체질을 추가할 때는 fx에 sword 또는 dagger를 넣으면 talWeapon이 읽는다. 다음 과제는 난이도 조정이다.
+U02 배치 칸은 위쪽 정렬이고 빈칸·잠김 표시는 카드와 같은 크기다. 기본 호법 초상도 drawDiscPortrait로 그려 투명 여백을 뺀 키에 맞춘다. 테스트 서버(main의 dev)에는 아직 올리지 않았다.
