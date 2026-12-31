@@ -66,6 +66,11 @@ function ldRecalc(){const L=P.ld,b=L.base;
     m.area*=P.natureArea;
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
+    // 보조로도 쓰이는 첫 초식은 기본 무기 공격과 원래 발동 주기를 함께 유지한다.
+    if(S.i===0&&d.role!=='main'){
+      L.baseS={...S,rh:0,key:'primary-'+S.id,mot:L.w==='sword'?'slash':'throw'};
+      if(L.w==='sword')P.range=b.range*P.natureArea;
+    }
     if(S.id==='sj'){P.range=b.range*m.area;P.swing=b.swing*m.cd;L.baseS=S;}
     else if(S.id==='bd'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;L.baseS=S;if(m.sp)P.pierce++;}
     else if(d.role==='main'){L.baseS=S;if(S.id==='yb')P.bounce=1+(m.cnt?1:0);if(m.sp&&d.w==='dagger')P.pierce++;}
@@ -126,7 +131,7 @@ function cardView(c){
   if(c.t==='sd'){const d=SD_DEF[c.key],n=P.ld.sd[c.key];return{hz:d.hz,tag:'심득 · 공통',name:d.n,em:n+' → '+(n+1)+' / 5',desc:d.d};}
   if(c.t==='fb')return{ic:FALLBACK.ic,tag:'심득 · 공통',name:FALLBACK.name,em:'무한',desc:FALLBACK.d()};
   const S=c.S,m=MUG[S.id];
-  const kind=S.k==='cs'?(S.def.role==='main'?'주공격':'보조 초식')+' · '+natureLabel(S.id):S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
+  const kind=S.k==='cs'?(S.i===0?'주공격':'보조 초식')+' · '+natureLabel(S.id):S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
   return{ic:icOf(S.id),rk:P.ld.who==='head'?RANKN[S.r]:'',tag:kind+(c.t==='open'?' · 처음 사용':'')+(P.ld.who==='head'?' · '+rankFull(S.r):''),name:m.n,em:c.t==='open'?'새로 켜기':'Lv'+S.lv+' → '+(S.lv+1),desc:c.t==='open'?m.d:upText(S)};}
 /* 자동 선택: 단계가 낮은 심득부터 */
 function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
@@ -136,7 +141,7 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb'){fireDang();if(P.dbl)fireDang(true);}else if(typeof MAINF!=='undefined'){MAINF[B.id](B);if(P.dbl&&B.id==='tlm')MAINF.tlm(B,true);}
+      if(B.id==='sj'||B.def.role!=='main'&&L.w==='sword')swingHwasan();else if(B.id==='bd'||B.id==='yb'||B.def.role!=='main'){fireDang();if(P.dbl)fireDang(true);}else if(typeof MAINF!=='undefined'){MAINF[B.id](B);if(P.dbl&&B.id==='tlm')MAINF.tlm(B,true);}
       P.cd=iv*(B.id==='tlm'?2.5:1);}
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}

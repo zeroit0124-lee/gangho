@@ -21,7 +21,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory='dev')) as se
         if '/js/99_test.js' in r.request.url:
             body=Path('dev/js/99_test.js').read_text()+"""
 window.audit=async()=>{
- await startGame();
+ await startGame();await formsReady;
+ if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==54)throw Error('form icons');
  let hits=[];
  const original=damage;
  damage=(e,...args)=>{
@@ -130,6 +131,27 @@ window.audit=async()=>{
      if(fx!==(n===3))throw Error('effect '+key+' '+n);
    }
    render();results[label+'Triple']='PASS';
+ }
+ for(const key of Object.keys(SETS)){
+   P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;
+   q.eq=newEq(CS_DEF[key].w);q.eq.cs[0]=key;
+   DISC.load().own[key]=1;
+   ldBuild({k:'head',q});
+   if(P.ld.baseS?.id!==key)throw Error('first '+key);
+   Object.assign(P,{dx:1,dy:0,inv:99,cd:99});
+   G.enemies=[];G.spawnLeft=0;G.waveT=30;G.proj=[];G.np=[];G.rings=[];
+   const e=spawnEnemy('wolf');
+   for(let n=1;n<=3;n++){
+     Object.assign(e,{hp:1e7,x:P.x+42,y:P.y,r:15});buildGrid();
+     P.cd=0;
+     if(key==='syg')P.ld.baseS.tk=0;
+     csUpdate(.01);
+     if(P.ld.w==='dagger')for(let j=0;j<6;j++)update(1/60,1/60);
+     if(P.ld.artHits!==n%3||e.hp>=1e7)throw Error('primary hit '+key+' '+n);
+   }
+   if(!G.rings.some(f=>f.fx===(P.ld.w==='sword'?'weaponSword':'weaponDarts')))throw Error('primary special '+key);
+   render();results[key+'First']='PASS';
  }
  for(const id of ['sx','tsap']){
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));

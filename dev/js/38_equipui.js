@@ -53,11 +53,11 @@ function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
     if(j>=0)E.secrets[j]=E.secrets[i-10];
     E.secrets[i-10]=id;
   }else if(i>=5)E[SLOT_KEY[i]]=id;
-  else if(i===0){const w=CS_DEF[id].w;if(w!==eqWeapon(E))E.cs=[id,null,null,null,null];else E.cs[0]=id;}
+  else if(i===0){const w=CS_DEF[id].w;if(w!==eqWeapon(E))E.cs=[id,null,null,null,null];else{const j=E.cs.indexOf(id);if(j>0)E.cs[j]=null;E.cs[0]=id;}}
   else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
   return E;}
 const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
-function eqBlock(q,i,c){if(i<5&&conflictOf(q,c.id))return'상극 속성';if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
+function eqBlock(q,i,c){if(i>0&&i<5&&c.id===q.eq.cs[0])return '1초식 장착 중';if(i<5&&conflictOf(q,c.id))return'상극 속성';if(i===6&&qiBlock(q,c.id))return qiBlock(q,c.id);const E=eqWith(q,i,c),after=eqCost(E);return after>DISC.ngMax(q)&&after>eqCost(q.eq)?'내공 부족':'';}
 function eqSave(q,E){if(q.eq.si!==E.si&&!qiEquip(q,E.si))return false;q.eq=legacyMirror(E);DISC.save();SND.sfx('sfx_click');lobbyInfo();}
 /* 무공 해금 비용: 표시·버튼 활성·차감은 모두 아래 함수만 쓴다 (C15·C17). 조각 = 공용 비급 조각, pay = [재화, 값] 또는 없음 */
 const CUR={gold:['은자','gh-gold'],geum:['금자','gh-geum']};
@@ -91,21 +91,70 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   const cands=slotCands(q,i),sim=E.si&&SIM_DEF[E.si];
   const bonus=id=>sim&&CS_DEF[id]?simBonus(sim,1,1,CS_DEF[id]):0;
   let list=cands.filter(c=>c.id);
-  if(eqFilter==='el')list=list.filter(c=>bonus(c.id)>0);
+  const forms=i<5,first=i===0;
+  const options=first?[['all','전체'],['sword','검법'],['dagger','암기'],['own','보유']]:
+    forms?[['all','전체'],['family','무공'],['common','공통'],['own','보유']]:
+    [['all','전체'],['pf','숙련순'],['gr','등급순']];
+  if(!options.some(([k])=>k===eqFilter))eqFilter='all';
+  if(eqFilter==='own')list=list.filter(c=>c.own);
+  if(eqFilter==='common')list=list.filter(c=>CS_DEF[c.id].common);
+  if(eqFilter==='family')list=list.filter(c=>!CS_DEF[c.id].common);
+  if(first&&eqFilter in MAIN_OF)list=list.filter(c=>CS_DEF[c.id].w===eqFilter);
   if(eqFilter==='pf')list.sort((a,b)=>b.r-a.r);if(eqFilter==='gr')list.sort((a,b)=>(MUG[b.id].gr||0)-(MUG[a.id].gr||0));
   list.sort((a,b)=>b.own-a.own);
   if(i===5||i===6||i>=9)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
   const cur=slotId(E,i);
   if(eqSel===undefined||!list.some(c=>c.id===eqSel))eqSel=list.some(c=>c.id===cur)?cur:(list[0]?list[0].id:null);
   host.setAttribute('role','region');host.setAttribute('aria-label',SLOT_N[i]+' 무공 선택');
-  {const chips=el_('div','eqChips');for(const [k,n] of [['all','전체'],['pf','숙련순'],['gr','등급순'],['el','속성 맞춤']]){const b=btn_('eqChip',n,()=>{eqFilter=k;redraw();});b.setAttribute('aria-pressed',String(eqFilter===k));chips.append(b);}host.append(chips);}
-  const grid=el_('div','eqCands');
+  {const chips=el_('div','eqChips');for(const [k,n] of options){const b=btn_('eqChip',n,()=>{eqFilter=k;redraw();});b.setAttribute('aria-pressed',String(eqFilter===k));chips.append(b);}host.append(chips);}
+  const grid=el_('div','eqCands'+(forms?' formRows':''));
+  const buttons=new Map();
+  const refresh=()=>{
+    const y=grid.scrollTop,outer=host.closest('.mwBody'),top=outer?.scrollTop;
+    redraw();
+    const next=$('#mwBody .eqCands');
+    if(next){next.scrollTop=y;next.closest('.mwBody').scrollTop=top||0;}
+  };
   for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):slotId(E,i)===c.id);
-    const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own?' no':''),null,()=>{eqSel=c.id;redraw();});b.setAttribute('aria-pressed',String(c.id===eqSel));
-    if(c.id){const im=el_('img');im.alt='';im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
-      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':bn>0?'심법'+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
+    const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own?' no':''),null,()=>{eqSel=c.id;refresh();});b.setAttribute('aria-pressed',String(c.id===eqSel));
+    if(c.id){const im=el_('img');im.alt='';im.dataset.form=c.id;im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
+      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':forms?CS_DEF[c.id].natures.join('·'):bn>0?'심법'+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
     else{b.append(el_('i','eqNone','－'),el_('b',null,'비우기'));}
-    grid.append(b);}
+    if(forms){b.dataset.form=c.id;buttons.set(c.id,b);}else grid.append(b);}
+  if(forms){
+    const common=Object.keys(COMMON_CS).filter(id=>buttons.has(id));
+    if(common.length){
+      const strip=el_('div','commonStrip');
+      for(const id of common)strip.append(buttons.get(id));
+      grid.append(el_('b','formHeading','공통 초식'),strip);
+    }
+    for(const w of ['sword','dagger']){
+      const keys=MAIN_OF[w].filter(k=>SETS[k].slice(1).some(id=>buttons.has(id)));
+      if(!keys.length)continue;
+      grid.append(el_('b','formHeading',w==='sword'?'검법':'암기'));
+      if(first){
+        const strip=el_('div','firstStrip');
+        for(const key of keys){
+          const b=buttons.get(key);
+          if(MUG[key].n!==SETS[key][0])b.querySelector('b').textContent=SETS[key][0];
+          strip.append(b);
+        }
+        grid.append(strip);continue;
+      }
+      for(const key of keys){
+        const [name,...ids]=SETS[key],row=el_('div','studyRow formRow'),title=el_('div','studyTitle');
+        title.append(studyIcon(key),el_('b',null,name),el_('small',null,gradeName(key)));
+        row.append(title);
+        for(const id of ids){
+          if(buttons.has(id)){row.append(buttons.get(id));continue;}
+          const locked=el_('div','formUnavailable');
+          if(eqFilter!=='own'||DISC.own(id))locked.append(studyIcon(id),el_('small',null,'1초식 전용'));
+          row.append(locked);
+        }
+        grid.append(row);
+      }
+    }
+  }
   if(i>=10)host.append(el_('p','mwNote','해당 무공 S 달성 후 장경각에서 연구한 비전을 장착합니다.'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
   host.append(grid);
   const sel=list.find(c=>c.id===eqSel);if(!sel)return;
@@ -114,5 +163,5 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   if(!sel.own)bar.append(mgBuyBtn(sel.id,redraw));
   else{const same=sel.id===cur,why=same?'장착 중':eqBlock(q,i,sel);
     const b=btn_('sbtn eqAct',why||'장착',()=>{const next=eqWith(q,i,sel),wipe=i===0&&sel.id&&CS_DEF[sel.id].w!==eqWeapon(E)&&E.cs.slice(1).some(Boolean);
-      const go=()=>{eqSave(q,next);redraw();};if(i===6)qiConfirm(q,sel.id,go);else if(wipe)mwAsk('무기가 바뀝니다. 초식1~4가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
+      const go=()=>{eqSave(q,next);refresh();};if(i===6)qiConfirm(q,sel.id,go);else if(wipe)mwAsk('무기가 바뀝니다. 초식2~5가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
   host.append(bar);}

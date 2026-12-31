@@ -68,13 +68,13 @@ function artDarts(){
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
     G.proj.push({x:P.x,y:P.y,a,vx:Math.cos(a)*470,vy:Math.sin(a)*470,
-      life:1.1*P.plife,pierce:1,bounce:0,hits:[],dmg:hit,src:P.ld.baseS});
+      life:1.1*P.plife,pierce:1,bounce:0,hits:[],dmg:hit,src:P.ld.baseS,weaponDart:true});
   }
 }
 
 /* ---------- 경공 효과 ---------- */
 const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1},SRC_GGB={id:'ggb',mot:'quake',po:.5,nofx:1};
-const mainHit=()=>{const B=P.ld.baseS;return (!B||B.id==='sj'?45*P.mdmg:B.id==='bd'?20*P.ddm:B.def.dmg)*atkMul();};
+const mainHit=()=>{const B=P.ld.baseS;return (!B||B.id==='sj'||B.def.role!=='main'&&B.w==='sword'?45*P.mdmg:B.id==='bd'||B.def.role!=='main'?20*P.ddm:B.def.dmg)*atkMul();};
 function dashFx(when){
   if(when==='start'&&P.ayb){const b=Math.atan2(-P.dy,-P.dx);for(let i=-1;i<=1;i++){const a=b+i*0.2;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1*P.plife,pierce:1,bounce:0,hits:[],dmg:20*P.ddm*atkMul(),src:SRC_AYB});}}
   if(when==='start'&&P.wind){P.windOn=1;P.wx=P.x;P.wy=P.y;}

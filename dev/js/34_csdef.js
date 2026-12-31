@@ -21,7 +21,7 @@ const newbieK=lv=>1+NEWBIE_DMG*Math.max(0,Math.min(1,(NEWBIE_END-(lv||1))/(NEWBI
 const HURT_INV=0.6,HIT_R={mob:.10,elite:.24,boss:.30,pat:.30},GRADE_ATK=[1,1,1.3,1.6,2.0,2.5];
 const CH_DR=0.02,CH_DR_MAX=0.20;               // 체질 1당 받는 피해 -2%, 최대 -20%
 const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무공 내공 비용·원래 값 (실제 값은 아래 gradeCost)
-const MAIN_OF={sword:['sj','yus','syg'],dagger:['bd','yb','tlm']};
+
 
 /* 타격 종류: 경직(초) / 밀려남(기획px) / 강인도 깎기 */
 const MOT={slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},quake:{st:.15,kb:18,po:.5},dot:{st:0,kb:0,po:0}};
@@ -127,36 +127,30 @@ for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
 const setOf=id=>ART_OF[id]||id;
 const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
 const OLD_IDS=new Set(Object.keys(MUG));
-// 도감·장착·연구·판 내 카드가 한 계열의 색과 무기 실루엣을 공유한다.
-function formIcon(id,d){
-  const c=document.createElement('canvas');c.width=c.height=96;
-  const g=c.getContext('2d'),color=artColor(id),base=setOf(id),rank=SETS[base]?.indexOf(id)||0;
-  const bg=g.createRadialGradient(47,42,1,48,48,63);
-  bg.addColorStop(0,color+'88');bg.addColorStop(.65,'#202134');bg.addColorStop(1,'#100b11');
-  g.fillStyle=bg;g.fillRect(0,0,96,96);g.translate(48,48);
-  g.lineWidth=2;g.strokeStyle=color;g.beginPath();g.arc(0,0,41,0,Math.PI*2);g.stroke();
-  const path=(points,fill)=>{g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.closePath();g.fillStyle=fill;g.fill();};
-  g.save();g.rotate(-.8);
-  if(id==='byt'){
-    g.fillStyle='#281f25';g.beginPath();g.arc(-4,0,24,0,7);g.fill();g.stroke();
-    path([[18,-5],[29,-5],[29,5],[18,5]],color);
-    path([[28,0],[40,-9],[35,0],[42,7]],'#ffcf63');
-  }else if(id==='cj'){
-    for(let i=0;i<4;i++){g.rotate(Math.PI/2);path([[0,-10],[34,0],[0,10]],color);path([[0,-7],[34,0],[0,0]],'#fff');}
-  }else{
-    const count=id==='iyc'?2:rank===3?3:rank===2?2:1;
-    for(let i=0;i<count;i++){
-      g.save();g.rotate((i-(count-1)/2)*.45);g.translate(0,(i-(count-1)/2)*7);
-      const w=d.w==='dagger'?10:6;
-      path([[-18,-w],[15,-w],[36,0],[15,w],[-18,w]],color);
-      path([[-18,-w],[15,-w],[36,0],[-18,0]],'#fffbe8');
-      path([[-34,-3],[-18,-3],[-18,3],[-34,3]],'#e39e48');
-      path([[-20,-13],[-15,0],[-20,13],[-23,0]],'#ffe6a4');g.restore();
-    }
-  }
-  g.restore();g.font='bold 22px serif';g.strokeStyle='#120d09';g.lineWidth=5;
-  g.strokeText(MUG[base].n[0],-44,39);g.fillStyle='#fff2c4';g.fillText(MUG[base].n[0],-44,39);
-  return c.toDataURL();
+// 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.
+const MAIN_OF={sword:[],dagger:[]};
+for(const id of Object.keys(SETS))MAIN_OF[CS_DEF[id].w].push(id);
+const formSheets=[
+  ['sj','ny','mh','ygs','yus','nj'],
+  ['moon','tjh','dwg','syg','bd','yb'],
+  ['shb','py','mist','tlm',['iyc','cj','byt'],['gt','md','chh']]
+];
+async function loadFormSheet(rows,index){
+  const img=await loadImg('assets/forms-'+(index+1)+'.webp');
+  if(img.failed)return;
+  const c=document.createElement('canvas'),w=img.width/3,h=img.height/6;
+  c.width=c.height=112;
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';
+  rows.forEach((entry,y)=>{
+    const ids=Array.isArray(entry)?entry:SETS[entry].slice(1);
+    ids.forEach((id,x)=>{
+      g.drawImage(img,x*w,y*h,w,h,0,0,112,112);
+      const key='form_'+id;
+      SKI[key]=c.toDataURL('image/webp',.92);
+      MUG[id].ic=key;
+      for(const old of document.querySelectorAll('img[data-form="'+id+'"]'))old.src=SKI[key];
+    });
+  });
 }
 function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
   const gr=g.createRadialGradient(48,40,6,48,48,60);gr.addColorStop(0,'#3a3226');gr.addColorStop(1,'#120f0b');g.fillStyle=gr;g.fillRect(0,0,96,96);
@@ -204,9 +198,6 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   MUG.sj.d='전방을 부채꼴로 가르는 가로 베기';
   for(const [id,d] of Object.entries(CS_DEF)){
     d.natures=[...new Set([d.nature,NATURE_EXTRA[id]].filter(Boolean))];
-    const icon='form_'+id;
-    SKI[icon]=formIcon(id,d);
-    MUG[id].ic=icon;
   }
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
@@ -286,3 +277,5 @@ function conflictEnd(q){
   if(types.includes('opposite'))q.permanentDamage=true;
   DISC.save();return '주화입마'+(q.permanentDamage?' · 영구 손상':'');
 }
+
+const formsReady=Promise.all(formSheets.map(loadFormSheet));

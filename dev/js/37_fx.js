@@ -62,6 +62,26 @@ function drawSkillBolt(p){
   }
   ctx.restore();return true;
 }
+// 길이가 다른 붓자국을 겹쳐 검기의 이동 방향을 표시한다.
+function inkArc(r,start,end,width,color,k){
+  const span=end-start;
+  for(let i=0;i<9;i++){
+    const a=start+span*(i%4)*.045,b=end-span*((i*5)%7)*.02;
+    const rr=r-width*i/10;
+    ctx.beginPath();ctx.arc(0,0,rr,a,b);
+    for(let j=16;j>=0;j--){
+      const u=j/16,ang=a+(b-a)*u;
+      const edge=rr-width*Math.sin(u*Math.PI)*(.38+.12*Math.sin(u*18+i))*(1-i/10);
+      ctx.lineTo(Math.cos(ang)*edge,Math.sin(ang)*edge);
+    }
+    ctx.closePath();ctx.fillStyle=i===1?'#fffee8':color+(i<4?'be':'69');ctx.fill();
+  }
+  for(let j=0;j<14;j++){
+    const ang=start+span*(j+.3)/15,rr=r+Math.sin(j*47)*width*.42;
+    ctx.beginPath();ctx.arc(0,0,rr,ang,ang+.025+.085*k);
+    fxStroke(j%2?color:'#fffde2',1.2*k+.4);
+  }
+}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);ctx.translate(f.x,f.y);ctx.rotate(f.angle);
@@ -70,40 +90,46 @@ function drawSkillBurst(f){
     const full=f.fx==='weaponSword',edge=full?Math.PI:Math.PI/4;
     if(full)ctx.rotate(t*3.8);
     const end=edge*(2*Math.min(1,t*5+.1)-1);
-    // 끝으로 갈수록 가늘어지는 검광과 뒤따르는 잔상.
+    const family=f.shape?.family||'sj',color=artColor(family);
     for(let j=0;j<(full?2:1);j++){
       const start=full?end-Math.PI:-edge;
       ctx.rotate(j*Math.PI);
-      ctx.beginPath();ctx.arc(0,0,r,start,end);
-      for(let i=28;i>=0;i--){
-        const u=i/28,a=start+(end-start)*u,inner=r*(1-.27*Math.sin(Math.PI*u)*k);
-        ctx.lineTo(inner*Math.cos(a),inner*Math.sin(a));
+      inkArc(r,start,end,r*.32*k,color,k);
+      for(let i=0;i<7;i++){
+        const a=start+(end-start)*(i+.5)/7,rad=r*(.67+.32*Math.sin(i*17+t));
+        if(family==='mh'||family==='ny')fxPetal(Math.cos(a)*rad,Math.sin(a)*rad,a+t*4,9*k,i%2?color:'#ffe4ad');
+        else fxKite(Math.cos(a)*rad,Math.sin(a)*rad,3*k,1.3,'#fff6bc');
       }
-      ctx.closePath();ctx.fillStyle='#459bddbc';ctx.fill();fxStroke('#113b65',1.7);
-      ctx.beginPath();ctx.arc(0,0,r-1,start,end);fxStroke('#bcfaff',4*k+1);fxStroke('#fff',1.5);
-      for(let i=1;i<=6;i++){
-        const a=start+(end-start)*i/7;
-        fxKite(Math.cos(a)*(r-7),Math.sin(a)*(r-7),4*k,1.6,'#fff5bd');
-      }
-      fxKite(Math.cos(end)*r,Math.sin(end)*r,11*k,2,'#fffad7');
     }
   }else if(f.shape){
-    const {from,width}=f.shape,tip=from+(r-from)*Math.min(1,t*5+.15);
-    if(f.fx==='sx'){
-      const len=tip-from;
-      ctx.beginPath();ctx.moveTo(from,width*.8);
-      ctx.bezierCurveTo(from+len*.27,-width*1.4,tip-len*.32,-width,tip,0);
-      ctx.quadraticCurveTo(from+len*.65,width*.9,from,width*.8);
-      ctx.fillStyle='#408dd8b0';ctx.fill();fxStroke('#163862',3);fxStroke('#abf5ff',1.4);
-      ctx.beginPath();ctx.moveTo(from,width*.8);ctx.quadraticCurveTo(from+len*.42,-width,tip,0);
-      fxStroke('#eaffff',4*k+1);
-    }else{
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(tip*.4,-width*.7);ctx.lineTo(tip,0);ctx.lineTo(tip*.4,width*.7);
-      ctx.closePath();ctx.fillStyle='#53b9ec';ctx.fill();fxStroke('#143350',4);fxStroke('#aefaff',2);
-      fxKite(tip*.54,0,tip*.47,2.8,'#fff');
+    const {from,width}=f.shape,tip=from+(r-from)*Math.min(1,t*5+.15),len=tip-from;
+    const sweep=f.fx==='sx';
+    for(let i=0;i<13;i++){
+      const y=width*(i/6-1),x=from+(i*13%7)*len*.04;
+      ctx.beginPath();ctx.moveTo(x,y*k);
+      ctx.bezierCurveTo(x+len*.18,y+(sweep?-12:0),tip-len*.32,y*.6,tip,0);
+      ctx.quadraticCurveTo(tip-len*.48,y*1.6+5*k,x,y*k);
+      ctx.fillStyle=i===6?'#fffde6':i%3?'#4db8ff88':'#b8faffbb';ctx.fill();
     }
-    fxKite(tip,0,16*k,3,'#fffce5');fxKite(tip,0,3,13*k,'#fffce5');
-  }else if(f.fx==='weaponDarts'||EXTRA_CS[f.fx]?.[5]==='quake'&&base!=='mh'){
+    if(sweep){
+      for(const side of [-1,1]){
+        ctx.beginPath();ctx.moveTo(from,side*width*.6);
+        ctx.bezierCurveTo(from+len*.25,-side*width*1.8,tip-len*.2,side*width*1.6,tip,0);
+        fxStroke('#bcf8ff',1.6*k);
+      }
+    }else{
+      ctx.save();ctx.translate(tip-4,0);fxBlade(len*.85,width*.45,'#61bfff');ctx.restore();
+    }
+    ctx.translate(tip,0);
+    for(let i=0;i<4;i++){ctx.rotate(Math.PI/4);fxKite(0,0,(i%2?28:14)*k,1.8,'#fffce5');}
+  }else if(f.fx==='weaponDarts'){
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);
+      const d=r*(1-k*k);
+      fxKite(d,0,10*k,2,'#fff9d7');
+      ctx.beginPath();ctx.moveTo(d,0);ctx.quadraticCurveTo(d*.6,-12*k,d*.2,0);fxStroke('#ffcb66',2*k);
+    }
+  }else if(EXTRA_CS[f.fx]?.[5]==='quake'&&base!=='mh'){
     const color=artColor(base),reach=r*(1-k**4);
     for(let i=0;i<8;i++){
       ctx.rotate(Math.PI/4);
@@ -115,7 +141,7 @@ function drawSkillBurst(f){
       }else if(base==='shb')fxKite(reach*.7,0,reach*.26,4,color);
       else if(base==='tjh'||base==='yus'){ctx.save();ctx.translate(reach,0);fxBlade(reach*.7,4,color);ctx.restore();}
       ctx.beginPath();ctx.arc(0,0,reach,0,.69);
-      fxStroke('#1d152b',6*k+1);fxStroke(color,4*k+1);
+      fxStroke(color,3*k+1);fxStroke('#fff3d0',k);
       fxKite(reach,0,10*k,4,color);fxKite(reach,0,6*k,2,'#fffde8');
     }
   }else if(f.fx==='bud'){
