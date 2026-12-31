@@ -6,7 +6,7 @@ function fdOpen(){fdName='';fdWpn=null;fdGot=null;show('#fdM',true);fdRender();}
 /* 첫 무료 모집: 천재 1(신화 특성 확정) + 일반 Lv1 확률 2. 빈 정원만큼 입문, 나머지는 무료 모집권.
    확정 천재는 정원이 차 있어도 입문(이 한 번만) */
 function fdFirstRecruit(S){const D=DISC.load(),c=rcState(),n=Math.max(1,Math.min(FIRST_RC,SECT.cap()-D.list.length)),got=[];
-  for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i)q.tal=mythTal();D.list.push(q);got.push(q.id);}
+  for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i){q.tal=mythTal();fitWeapon(q);}D.list.push(q);got.push(q.id);}
   S.free=(S.free|0)+FIRST_RC-n;c.f=1;return got;}
 /* 창설을 한 번에 저장. 이미 창설했거나 이름이 틀리면 null */
 function fdFound(name,wpn){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;

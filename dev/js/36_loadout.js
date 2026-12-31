@@ -62,7 +62,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   P.natureArea=1+traits.환+(bonus.area||0);
   P.plife*=P.natureArea;
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
-    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(S.w)+talOut(who,d,simD)+(hel&&simD&&hel===(simD.yy||simD.el)?0.05:0)+EQF.out+EL.out:0)+trait.dmg+perOf(who,'atk');
+    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(S.w)+talOut(who,{...d,w:S.w},simD)+(hel&&simD&&hel===(simD.yy||simD.el)?0.05:0)+EQF.out+EL.out:0)+trait.dmg+perOf(who,'atk');
     const set=setOf(S.id);if(who)S.out+=studyLevel(set)*LIB_TUNE.bonus;
     if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
     S.out=Math.min(OUT_CAP,S.out+P.gnOut);
