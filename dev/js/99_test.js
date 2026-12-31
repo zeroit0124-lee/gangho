@@ -21,6 +21,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
   bankRate,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,
   mapDrops,mapOpen,mailList,mailSweep,
+  duelPlay,duelNew,duelRun,duelStat,duelPower,duelFoe,duelData,duelAt,duelPut,duelAuto,duelBlock,duelLeft,duelOpen,duelHp,duelForm,duelLine,DUEL_FORM,DUEL,
   startWave,kill,update,showOver,ldRecalc,CSF,huntOpen,bodyElix,eqOpenIds,
   assetAudit(){
     const rows=[];

@@ -25,3 +25,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2026-12-31 찌르기 검광 h_thrust: dev/assets/cdc3f5e58b53.webp, 180×62 5장, ChatGPT 생성 원본을 게임 크기로 줄여 사용. 유성·뇌전·매화는 코드에서 색만 바꾼다.
 2026-12-31 h_taegeuk(241120eea82a, 208×208 6장), h_moon(cada541c17be, 120×160 4장, 아래 맞춤), h_storm(1edb98a9fe5a, 168×168 4장). ChatGPT 생성 원본을 게임 크기로 줄여 사용.
 2026-12-31 암기 그림: d_arts(27aae86ccc10, 150×31, 무공마다 2장씩 12장), d_petal(568a6baf1c56), d_fog(55eb2786d2a2), d_net(6b0e9335f9bc) 각 160×160 4장. ChatGPT 생성 원본을 게임 크기로 줄여 사용.
+2026-12-31 대련 배경 duel-arena.webp(1342×896). ChatGPT 생성 원본을 저장해 사용.

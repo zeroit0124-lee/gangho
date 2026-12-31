@@ -39,11 +39,11 @@ const mailTakeAll=()=>mailTake(null);
 
 /* ===== 임무 정의 ===== */
 const ATT7=[{gold:3000},{herb:20,ore:20},{geum:5},{gold:5000},{scroll:10},{hy:2,cure:2},{geum:10,gold:10000}];
-const qOpen=()=>(SECT.load().lv.quest|0)>0,never=()=>false;   // 대련은 2c
+const qOpen=()=>(SECT.load().lv.quest|0)>0,duelOn=()=>!duelLock();
 const MS_DEF={
-  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'의사당 임무 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:never},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
+  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'의사당 임무 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:duelOn},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
   dAll:{geum:2,gold:2000},
-  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'의사당 임무 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:never},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
+  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'의사당 임무 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:duelOn},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
   wAll:{geum:10,gold:10000}};
 const msVisible=p=>MS_DEF[p].filter(x=>!x.open||x.open());
 /* 스토리 */

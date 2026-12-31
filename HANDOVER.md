@@ -166,3 +166,4 @@ U18/U03 태극회류 수치는 34_csdef TJ·tjR, 그림은 37_fx drawTaegeuk. �
 U18/U03 날아가는 암기는 37_fx artDart(DART_IX 순서), 범위 그림은 areaArt. 지망산개의 그물은 장식이고 판정은 비도 12자루다.
 U18/U03 1초식 검 이펙트의 진하기와 크기는 37_fx MAIN_FX 하나로 조절한다. 태극회류 진하기는 drawTaegeuk이다.
 U16/U18 테스트 육성 도구는 99_test의 devMaxDisc·devOpenArts·devMaxStudy·devLib이고 GH_DEV일 때만 정의된다. 다음 작업은 대련이며 규칙 제안은 승인 전이다.
+U16 대련은 dev/js/49_duel.js 하나. duelStat이 36_loadout 계산을 빌리고, duelPlay가 결과를 먼저 저장한 뒤 같은 씨앗으로 화면을 보여 준다. 신수레이드는 duelNew/duelStepB를 재사용한다. 유저 대련·주간 순위는 서버 승인 전.
