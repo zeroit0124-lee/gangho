@@ -23,6 +23,7 @@ RUN = r"""async([kind,grade,seed])=>{
  const q={id:1,n:'측정',lv,rlm,apt:max?'cheon':'gi',personality:'의협심',tal:null,tal2:max?['sword3','swift']:lv>=35?['sword2']:['sword1'],inherited:null,
    jl:{gn:v,ch:v,sb:v,ng:v,os:v,ss:v},gk:{},pf,look:{robe:DYEK.robe[0],hair:'blk'},exp:0,pt:0,post:null,qi:{years:rlm>=4?40:rlm*10,at:SNOW(),lock:'fire',bonus:false},eqp:eq,
    eq:legacyMirror({v:2,ult:null,bj:null,cs:ids,ex:'ycg',si:'jy',mv:'csb',aura:rlm>=3?'aura':null,secrets:rlm>=4?['edge','swiftStep']:[]})};
+ if(CS_DEF[art].w==='dagger')q.tal2=q.tal2.map(k=>k.replace('sword','dagger'));
  D.list=[q];D.pos={head:1,elder:[]};
  if(bl>=20){for(let i=2;i<5;i++)D.list.push({...structuredClone(q),id:i});S.elder=[2,bl>=20?3:null,bl>=30?4:null];}
  newGame('t');G.fighter=false?{k:'hero',s:'hwasan'}:{k:'head',q};if(false){D.list=[];D.pos={head:null,elder:[]};D.study={};for(const k of BKEYS)S.lv[k]=1;}sect=CS_DEF[art].w==='dagger'?'dang':'hwasan';if(true)discApply(q);hpInit(G.fighter);ldBuild(G.fighter);buildWorld('plain');G.grade=grade;state='play';startWave();
