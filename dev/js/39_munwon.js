@@ -6,7 +6,7 @@ let mwTab='st',mwSel=null;
 /* 사람 순서: 호법 2 → 장문인 → 나머지 제자 */
 function mwPeople(){const D=DISC.load(),h=DISC.head(),S=['hwasan','dang'],G=S.map(s=>DISC.guard(s));
   return[...S.map((s,i)=>G[i]?{k:'q',id:G[i].id}:{k:'hero',s}),...(h?[{k:'q',id:h.id}]:[]),...D.list.filter(q=>q!==h&&!G.includes(q)).map(q=>({k:'q',id:q.id})),
-    ...S.filter((s,i)=>G[i]).map(s=>({k:'hero',s}))];} // 자리에서 내려온 기본 호법도 목록에 남는다
+    ...S.filter((s,i)=>G[i]&&!heroOut(s)).map(s=>({k:'hero',s}))];} // 자리에서 내려온 기본 호법도 금분세수 전까지 목록에 남는다
 const mwQ=p=>p?.candidate|| (p&&p.k==='q'?DISC.load().list.find(q=>q.id===p.id)||null:null);
 const mwSame=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='hero'?a.s===b.s:a.id===b.id);
 const mwName=p=>p.k==='hero'?HERO_N[p.s]:mwQ(p).n;
@@ -55,7 +55,7 @@ function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on
   if(mwTab==='st'&&eqSlot==null){const n=nav();n.classList.add('bottom');host.append(n);}
   fitCards();body.scrollTop=y;const g=body.querySelector('.eqCands');if(g)g.scrollTop=cy;}
 const heroState=s=>DISC.guard(s)?'자리에서 내려옴':'출전 가능';
-function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().list.length+' / '+SECT.cap()+'명 · 기본 호법 2명은 정원 밖'));
+function mwListView(body){body.append(el_('p','mwNote','제자 '+DISC.load().list.length+' / '+SECT.cap()+'명 · 기본 호법은 정원 밖'));
   const h=DISC.head();
   if(!DISC.load().list.length)body.append(el_('p','mwNote','객잔에서 제자를 영입하세요.'));
   for(const p of mwPeople().filter(p=>p.k==='q')){const q=mwQ(p),r=btn_('mwRow'+(mwSame(p,mwSel)?' sel':''),null,()=>{mwSel=p;$('#mwBody .mwBody').scrollTop=0;mwTab='st';eqSlot=null;mwRender();});
@@ -67,7 +67,7 @@ let mwDexSub='mg';
 /* 추천 순서: Lv → 장착 숙련 합 */
 function mwRanked(){const sum=q=>eqOpenIds(q).reduce((n,id)=>n+pfRank(q,id),0);return DISC.load().list.slice().sort((a,b)=>b.lv-a.lv||sum(b)-sum(a));}
 /* 장문인으로 세울 수 없는 까닭 ('' = 가능) */
-const headBlock=q=>appointBlock(q);
+const headBlock=q=>seatHeld(q)||appointBlock(q);
 function mwAppoint(q,refresh=mwRender){const old=DISC.head();if(old===q)return;const why=headBlock(q);if(why){devToast('',why);return;}
   appointAsk(q,'head',()=>{DISC.setHead(q.id);SND.sfx('sfx_reward');refresh();lobbyInfo();devToast('',old?'장문인을 '+q.n+'(으)로 바꿨습니다':q.n+' 장문인 임명');},$('#mwM').classList.contains('on')?$('#mwM'):$('#sectM'));}
 function mwRecCard(q,refresh=mwRender){const h=DISC.head()===q,g=!h&&headBlock(q),r=!h&&asgRole(q.id),b=btn_('mwRec'+(h?' sel':'')+(g?' off':''),null,()=>mwAppoint(q,refresh));
@@ -122,7 +122,7 @@ function mwStatus(body){const p=mwSel,q=mwQ(p),E=q?q.eq:heroLoadout(p.s);
   }
   info.append(mwTraits(q));
   const stat=el_('div','mwStatRow');stat.append(el_('span','mwStat'+(q&&injLeft(q)?' inj':''),(q?'남은 폐관 '+lifeLeft(q)+'/'+lifeMax(q)+' · 깨달음 진행 '+(q.trainingCount|0)+'/3'+' · '+mwState(q):heroState(p.s))+' · 생명력 '+maxHpOf(q,p.s)+(q?.permanentDamage?' · 영구 손상':'')));if(q&&canBreak(q)&&!caveLv()){const b=btn_('mwBtn mwBrkB','돌파',()=>brkAsk(q,$('#mwM'),mwRender));stat.append(b);}else if(q&&canBreak(q))stat.append(el_('span','mwBrk','연무장에서 돌파'));
-  if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));info.append(stat);
+  if(q&&q.pt>0&&gkRoom(q))stat.append(btn_('mwBtn mwGkB','깨달음 '+q.pt,()=>gkAsk(q,$('#mwM'),mwRender)));if(q)stat.append(btn_('mwBtn mwExpelB','파문',()=>mwExpel(q)));if(!q){const b=btn_('mwBtn heroOutB','금분세수',()=>heroRetireAsk(p.s,$('#mwM'),mwRender));b.disabled=!!heroRetireBlock(p.s);stat.append(b);}info.append(stat);
   const st2=el_('div','mwSubTabs');st2.setAttribute('role','tablist');for(const [k,n] of [['mg','무공 설정'],['bag','장비 · 행낭']]){const b=btn_('mwSubTab',n,()=>{mwSub=k;bagPart=null;SND.sfx('sfx_click');mwRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mwSub===k));st2.append(b);}right.append(st2);
   if(mwSub==='bag'){bagPanel(right,q,mwRender);return;}
   const hl=el_('h4','eqTitle','무공 설정');hl.append(el_('small',null,q?' 장착 비용 '+DISC.ng(q)+'/'+DISC.ngMax(q)+' · 배지를 누르면 숙련 출처':' 호법 무공은 고정입니다'));right.append(hl);
@@ -292,6 +292,11 @@ function bodyInn(host){const D=DISC.load(),S=SECT.load(),c=rcState(),lv=rcInnLv(
 /* ---------- 호법 변경 ---------- */
 let gdSlot='hwasan';
 function gdOpen(s){gdSlot=s;show('#gdM',true);gdRender();}
+/* 금분세수 칸: 해임 전에는 잠긴 채로 보인다 */
+function heroRetireAsk(s,host,done){const why=heroRetireBlock(s);if(why){devToast('',why);return;}
+  mwAsk(HERO_N[s]+'(Lv30)이 강호를 떠납니다. 되돌릴 수 없고, 이 호법 자리는 앞으로 제자만 맡습니다. 상급 영약(무) 1개를 받고, 호법 비급 강화에 쓴 조각도 모두 돌려받습니다.',()=>{const r=heroRetire(s);if(!r)return;mwSel=null;SND.sfx('sfx_level_up');done();mwRender();lobbyInfo();devToast('',HERO_N[s]+' 금분세수 · 상급 영약 +1'+(r.to==='mail'?' (우편)':'')+(r.back?' · 비급 조각 +'+r.back:''));},host);}
+function heroRetireRow(s){const why=heroRetireBlock(s),r=el_('div','heroOut'+(why?' lock':'')),t=el_('div'),b=btn_('mwBtn heroOutB',heroOut(s)?'은퇴함':'금분세수',()=>heroRetireAsk(s,$('#gdM'),gdRender));b.disabled=!!why;
+  t.append(el_('b',null,'금분세수 · '+HERO_N[s]),el_('small',null,why||'강호를 떠나며 상급 영약(내공 +30년) 1개를 남깁니다'));r.append(t,b);return r;}
 function gdDone(){show('#gdM',false);lobbyInfo();if($('#mwM').classList.contains('on'))mwRender();else if($('#sectM').classList.contains('on'))sectRender();}
 function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',p=q?{k:'q',id:q.id}:{k:'hero',s};
   const b=btn_('mwRec gdRec'+(cur?' sel':why?' off':''),null,()=>appointAsk(q,'guard',()=>{if(!DISC.setGuard(s,q))return;SND.sfx('sfx_reward');gdDone();devToast('',(q?q.n:HERO_N[s])+' 호법 임명');},$('#gdM')));
@@ -304,6 +309,6 @@ function gdCard(q){const s=gdSlot,why=guardBlock(s,q),cur=why==='현재 호법',
 /* 호법 변경은 문원과 장문전 「임명」에서 연다(로비 3칸은 누르면 바로 출전) */
 function gdRender(){const host=$('#gdBody'),s=gdSlot,q=DISC.guard(s),slot=(s==='dang'?'당문':'무당')+' 호법';host.textContent='';
   const top=el_('div','mwSheetH');top.append(el_('h4','eqTitle',slot+' 변경'),btn_('mwBtn','닫기',()=>show('#gdM',false)));host.append(top);
-  host.append(el_('p','mwNote','자리에서 내려간 사람은 6시간 뒤에 다시 올릴 수 있습니다'));
-  const list=el_('div','mwRecs gdRecs'),all=[null,...mwRanked()],rank=x=>{const w=guardBlock(s,x);return w==='현재 호법'?0:w?2:1;};
+  host.append(heroRetireRow(s),el_('p','mwNote','자리에서 내려간 사람은 6시간 뒤에 다시 올릴 수 있습니다'));
+  const list=el_('div','mwRecs gdRecs'),all=[...(heroOut(s)?[]:[null]),...mwRanked()],rank=x=>{const w=guardBlock(s,x);return w==='현재 호법'?0:w?2:1;};
   for(const x of all.slice().sort((a,b)=>rank(a)-rank(b)))list.append(withTraits(gdCard(x),x));host.append(list);}

@@ -68,6 +68,12 @@ def check(browser,url,size):
       asgSet({t:'elder',b:'elder',i:0},b.id);ok(appointLoss(b,'guard').includes('대장로')&&DISC.setGuard('hwasan',b)&&S.elder[0]===null&&eldWait(b)>11*3600000&&fightBlock(b).includes('장로 해임'),'elder to guard');
       asgSet({t:'wk',b:'herb',i:0},c.id);DISC.setHead(c.id);ok(DISC.head()===c&&!S.wk.herb[0]&&!asgRole(a.id),'worker to head');
       ok(DISC.setGuard('dang',c)&&!DISC.head()&&DISC.guard('dang')===c,'head to guard');DISC.setHead(b.id);ok(!DISC.guard('hwasan')&&DISC.head()===b&&guardWait('q:'+b.id)>0,'guard to head');
+      // 금분세수: 해임된 기본 호법만, 한 번만, 상급 영약과 강화 조각. 그 뒤 자리는 비울 수 없다
+      {const n=()=>bagCount('qi_3_none'),n0=n(),M=MG.load();DISC.setHead(null);ok(heroRetireBlock('hwasan')&&heroRetire('hwasan')===null&&n()===n0,'seated');const g1=D.list[7],g2=D.list[8];ok(DISC.setGuard('hwasan',g1)&&!heroRetireBlock('hwasan'),'dismissed');
+        M.hwasan=[2,1,0,0,0];M.dang=[1,0,0,0,0];const c0=+store.get('gh-scroll')||0,r=heroRetire('hwasan');ok(r&&r.back===12&&(+store.get('gh-scroll'))===c0+12&&n()===n0+1&&M.dang[0]===1&&!M.hwasan.some(Boolean),'reward '+JSON.stringify(r));M.dang[0]=0;
+        ok(heroRetire('hwasan')===null&&n()===n0+1&&!mwPeople().some(p=>p.k==='hero'&&p.s==='hwasan')&&mwPeople().some(p=>p.k==='hero'&&p.s==='dang'),'once');ok(!DISC.setGuard('hwasan',null)&&guardBlock('hwasan',null)==='금분세수','no return');
+        ok(headBlock(g1).includes('먼저 임명'),'held');DISC.setHead(g1.id);ok(!DISC.head()&&DISC.guard('hwasan')===g1,'seat never empty');ok(DISC.setGuard('hwasan',g2)&&!headBlock(g1),'swap');DISC.d=null;ok(heroOut('hwasan'),'saved');}
+      D.pos=DISC.load().pos;DISC.d=D;D.pos.out={};D.pos.gcd={};D.pos.guard={hwasan:null,dang:null};
       S.qb.cards=[{id:1,k:'bandit'},{id:2,k:'near'}];S.qb.run=[];S.pyo=[];ok(caveStart(d.id,8)&&headBlock(d)==='폐관수련 중'&&guardBlock('hwasan',d)==='폐관수련 중','cave');ok(qbStart(1,[e.id])&&headBlock(e)==='협행 중'&&!DISC.setGuard('hwasan',e),'quest');
       ok(pyoStart('near',[D.list[5].id])&&headBlock(D.list[5])==='호위 중','escort');D.procedures=[{kind:'calm',doc:D.list[6].id,patient:D.list[7].id,until:9e15}];ok(headBlock(D.list[6])==='시술 중'&&guardBlock('hwasan',D.list[7])==='시술 중','treatment');
       // 장로 역할과 보너스
