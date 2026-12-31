@@ -2,7 +2,7 @@ const SKI={"mi_ny": "assets/c6055e0898a5.webp", "mi_cj": "assets/fe34d5418429.we
 const SKLIST={hwasan:[['sk_basic_h','태극검기','기본 공격','이동 방향 90° 범위를 베고 적을 밀어낸다. 다섯 번째 막타는 원형으로 휩쓴다.'],['sk_range_h','검기 확장','레벨업','타격 반경이 넓어진다.'],['sk_fast_h','쾌검','레벨업','베는 간격이 짧아진다.'],['sk_fly_h','어검술','레벨업','벨 때마다 비검이 날아가 적을 꿰뚫는다. 단계가 오를수록 비검 수와 관통 수가 함께 늘어난다.'],['sk_dbl_h','이연참','레벨업','벨 때 일정 확률로 반대 방향에서 한 번 더 벤다. 단계당 15%, 최대 75%.'],['sk_multi_h','태극연환','5레벨마다','한 번에 베는 적 수가 늘어난다.'],['sk_ult_h','태극검진','필살기','검진을 펼쳐 주변을 연속으로 베고, 마지막에 비검을 사방으로 날린다.'],['sk_dash','경공','이동기','바라보는 방향으로 순간 도약. 도약 중엔 무적.']],
  dang:[['sk_basic_d','암기투척','기본 공격','가장 가까운 적에게 비도를 자동으로 던진다. 맞은 적은 잠깐 경직된다(보스 제외).'],['sk_cnt_d','암기 추가','레벨업','한 번에 던지는 비도가 늘어난다.'],['sk_rate_d','속사','레벨업','던지는 간격이 짧아진다.'],['sk_pierce_d','관일표','레벨업','비도가 일직선상의 적을 꿰뚫는다.'],['sk_poison_d','단장독침','레벨업','비도에 독을 발라 지속 피해를 준다. 같은 적에게 최대 3번까지 겹친다.'],['sk_bounce_d','연환비도','5레벨마다','맞힌 뒤 가장 가까운 적에게 튕겨 한 번 더 친다.'],['sk_ultd2','만천화우','필살기','바라보는 방향으로 비도를 쏟아붓고, 끝에 독무를 터뜨린다.'],['sk_dash','경공','이동기','바라보는 방향으로 순간 도약. 도약 중엔 무적.']]};
 function skillModal(s){if(!SKLIST[s])return;document.querySelectorAll('.sktab:not(.mgtab)').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.s===s)));const L=$('#skList');L.textContent='';
-  for(const [ic,nm,tag,ds] of SKLIST[s]){const d=document.createElement('div');d.className='skc';const im=document.createElement('img');im.src=SKI[ic];im.alt='';const b=document.createElement('b');b.textContent=nm;const i=document.createElement('i');i.textContent=tag;b.append(i);const sp=document.createElement('span');sp.textContent=ds;d.append(im,b,sp);L.append(d);}}
+  for(const [ic,nm,tag,ds] of [...SKLIST[s]].sort((a,b)=>Number(a[2]==='필살기')-Number(b[2]==='필살기'))){if(tag==='필살기')L.append(el_('h4','eqTitle',tag));const d=document.createElement('div');d.className='skc';const im=document.createElement('img');im.src=SKI[ic];im.alt='';const b=document.createElement('b');b.textContent=nm;const i=document.createElement('i');i.textContent=tag;b.append(i);const sp=document.createElement('span');sp.textContent=ds;d.append(im,b,sp);L.append(d);}}
 document.querySelectorAll('.sktab').forEach(t=>t.addEventListener('click',()=>skillModal(t.dataset.s)));
 $('#lzSkill').addEventListener('click',()=>{skillModal(sect);show('#skillM',true);});
 $('#dashBtn').style.setProperty('--dashi','url("'+SKI.sk_dash+'")');
@@ -16,10 +16,10 @@ const MGNEW={moon:{sect:'hwasan',grade:'s',ic:'sk_moon',name:'월하난무',desc
   mist:{sect:'dang',grade:'s',ic:'sk_mist',name:'만천독무',desc:'지나간 자리에 독안개를 남겨 지속 피해를 준다.',need:5,cost:['gold',1000],drop:'정예 15% · 보스 50%'},
   tdg:{sect:'dang',grade:'g',ic:'sk_ult_d',name:'천독마공',desc:'독기를 폭발시켜 넓은 범위의 적을 중독시킨다.',need:3,cost:['geum',5],drop:'보스만, 매우 낮은 확률'}};
 const MG={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-mg')||'null');}catch(_){}d=d||{};d.hwasan=d.hwasan||[0,0,0,0,0];d.dang=d.dang||[0,0,0,0,0];d.unl=d.unl||{};d.frag=d.frag||{};this.d=d;return d;},
-  save(){store.set('gh-mg',JSON.stringify(this.d));},lv(s,i){return this.load()[s][i]|0;},unl(k){return !!this.load().unl[k];},frag(k){return this.load().frag[k]|0;}};
+  save(){store.set('gh-mg',JSON.stringify(this.d));},lv(s,i){return this.load()[s][i]|0;},unl(k){return !!this.load().unl[k];},frag(){return ACC.scroll;}};
 function mgApply(){const L=MG.load()[P.sect],l=i=>L[i]|0;
   if(P.sect==='hwasan'){P.range*=1+.05*l(0);P.swing*=1-.04*l(1);P.flyM=1+.1*l(2);P.dblB=.04*l(3);P.mdmg=1+.05*l(4);}
   else{P.ddm=1+.06*l(0)+.06*l(4);P.rate*=1-.04*l(1);P.plife=1+.1*l(2);P.psnM=1+.15*l(3);}}
 function mgDrop(e,d){if(P.disc)discDrop(e,d);const cand=Object.entries(MGNEW).filter(([k,m])=>m.sect===P.sect&&!MG.unl(k));
-  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);const n=p?dropN(p):0;if(n){const D=MG.load();D.frag[k]=(D.frag[k]|0)+n;MG.save();G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-40,m.name+' 비급 조각 +'+n,m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
+  for(const [k,m] of cand){const p=m.grade==='g'?(d.boss?0.06:0):(d.boss?0.5:d.elite?0.15:0);const n=p?dropN(p):0;if(n){addScroll(n);G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-40,'비급 조각 +'+n,m.grade==='g'?'#ffe27a':'#e6ecf5');SND.sfx('sfx_pickup');}}}
 

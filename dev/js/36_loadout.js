@@ -11,50 +11,96 @@ function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.b
 
 function mkSlot(k,i,id,r){const def=k==='cs'?CS_DEF[id]:null,m=def?def.mot:'mvhit';
   return{k,i,id,key:id,def,lv:0,max:k==='cs'?5:3,r,pw:1+PF_ADD[r],sx:r===4,out:0,inLv:0,w:def?def.w:null,mot:m,rh:def?def.rh:0,po:MOT[m].po,t:0,m:null};}
+// 같은 초식은 한 번만 센다.
+function mainArtState(ids){
+  if(!CS_DEF[ids[0]])return null;
+  const equipped=new Set(ids.filter(Boolean));
+  let best=null;
+  for(const key of new Set([...equipped].map(setOf))){
+    if(!SETS[key])continue;
+    const [name,...skills]=SETS[key];
+    const count=skills.filter(id=>equipped.has(id)).length;
+    if(!best||count>best.count)best={key,name,ids:skills,count,active:count===3,effect:artLabel(key)};
+  }
+  return best;
+}
 function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
-    S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
-  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||d.w!==w||(i>0&&d.role==='main'))return null;return mk('cs',i,id,open.cs[i]);});
+    if(!hero&&k!=='cs')S.pw+=studyLevel(id)*LIB_TUNE.bonus;S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
+  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;const slot=mk('cs',i,id,open.cs[i]);if(slot&&d.common)slot.w=w;return slot;});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
+  const art=!hero&&mainArtState(cs.map(s=>s?.id));
+  L.art=art?.active?art.key:null;
+  L.artHits=0;
   P.ld=L;ldRecalc();P.dashCh=P.dashMax;P.dashCd=0;}
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;
   Object.assign(P,{range:b.range,swing:b.swing,targets:b.targets,mdmg:b.mdmg,rate:b.rate,cnt:b.cnt,ddm:b.ddm,pierce:b.pierce,plife:b.plife,dblB:b.dblB,
-    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,sx:{}});
+    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,dotK:1,ultPow:0,cleanse:0,sx:{}});
   L.baseS=null;L.byId={};L.iycS=null;L.ygsS=null;
   const E=S=>(S.k==='mv'?1:LVM[Math.max(1,S.lv)-1])*S.pw*(S.sx?1.25:1);
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
   const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
   let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;
+  const active=L.cs.filter(Boolean),cfg=COMBAT_CFG,T=P.traits;
+  const secrets=who&&rlmOf(who)>=4?who.eq.secrets||[]:[];
+  const aura=who&&rlmOf(who)>=3&&who.eq.aura;
+  const trait=simTrait(simD,simS?SIM_LVM[simS.lv-1]*simE*(1+talFx(who,'sim'))*(aura?1+cfg.aura:1):0);
+  P.dmgTake*=(1-trait.guard)*(1+perOf(who,'take'));P.flee=perOf(who,'flee');P.regen+=trait.regen*(P.woodHeal||1);P.yin=trait.weak;P.dotK=1+trait.dot;P.ultPow=trait.art;P.cleanse=trait.art>0;
+  P.ignP+=T.instinct||0;P.dmgTake*=1-(T.calm||0);P.giK*=1+(T.spirit||0);
+  const traits=natureBonus(active),bonus=ART_BOOK[L.art]?.[5]||{};
+  P.bonusLd=traits.중+(bonus.atk||0);
+  P.formCrit=traits.극+(bonus.crit||0)+perOf(who,'crit');
+  P.dmgTake*=1-(bonus.guard||0);
+  P.artCount=bonus.count||0;
+  P.artReach=1+(bonus.reach||0);
+  P.cdK/=(1+(T.swift||0))*(1+trait.speed)*(1+perOf(who,'speed'))*(1+.015*P.jl.sb)*(1+traits.쾌+(bonus.speed||0));
+  P.natureArea=1+traits.환+(bonus.area||0);
+  P.plife*=P.natureArea;
   for(const S of L.cs){if(!S)continue;const d=S.def;L.byId[S.id]=S;const m=csMods(d,S.lv,S.sx);S.m=m;
-    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(d.w)+talOut(who,d)+(hel&&d.el===hel?0.05:0)+EQF.out+EL.out:0);
+    S.out=PF_ADD[S.r]+simBonus(simD,simS?simS.lv:1,simE,d)*(1+talFx(who,'sim'))+(who?mainWpnAdj(S.w)+talOut(who,d,simD)+(hel&&simD&&hel===(simD.yy||simD.el)?0.05:0)+EQF.out+EL.out:0)+trait.dmg+perOf(who,'atk');
+    const set=setOf(S.id);if(who)S.out+=studyLevel(set)*LIB_TUNE.bonus;
+    if(aura)S.out+=cfg.aura*simBonus(simD,simS?.lv||1,simE,d);
+    S.out=Math.min(OUT_CAP,S.out+P.gnOut);
+    m.area*=P.natureArea;
     S.inLv=(d.impl==='legacy')?0:m.inLv;
     if(!S.lv)continue;const x=S.sx?1:0;
+    // 보조로도 쓰이는 첫 초식은 기본 무기 공격과 원래 발동 주기를 함께 유지한다.
+    if(S.i===0&&d.role!=='main'){
+      L.baseS={...S,rh:0,key:'primary-'+S.id,mot:L.w==='sword'?'slash':'throw'};
+      if(L.w==='sword')P.range=b.range*P.natureArea;
+    }
     if(S.id==='sj'){P.range=b.range*m.area;P.swing=b.swing*m.cd;L.baseS=S;}
     else if(S.id==='bd'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;L.baseS=S;if(m.sp)P.pierce++;}
     else if(d.role==='main'){L.baseS=S;if(S.id==='yb')P.bounce=1+(m.cnt?1:0);if(m.sp&&d.w==='dagger')P.pierce++;}
     else if(S.id==='ny')P.ny=S.lv+x;
-    else if(S.id==='iyc'){P.dbl=S.lv;if(x)P.dblB=b.dblB+.15;L.iycS=S;}
+    else if(S.id==='iyc'){P.dbl=S.lv;S.inLv=.1*(S.lv-1);L.iycS=S;}
     else if(S.id==='ygs'){P.fly=S.lv+x;L.ygsS=S;}
-    else if(S.id==='gt')P.pierce+=S.lv+x;
+    else if(S.id==='gt'){P.pierce+=S.lv+x;P.targets+=S.lv+x;}
     else if(S.id==='md')P.poison=S.lv+x;
     else if(d.impl==='legacy'){P[d.pf]=S.lv;if(x)P.sx[S.id]=1;}
     else if(m.sp&&d.w==='dagger')sp=true;}
   if(sp)P.pierce++;
+  if(L.baseS?.id==='bd')P.cnt+=P.artCount;
+  P.bounce+=bonus.bounce||0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   if(simS){const e=E(simS);if(simS.id==='tn')P.tnP=40/e;else if(simS.id==='hw')P.bonusLd+=0.10*e;else if(simS.id==='tc'){P.cdK*=(1-0.08*e);P.dmgTake*=(1-0.10*e);}}
-  if(L.ex){const e=E(L.ex);if(L.ex.id==='gj'){P.gj=1;P.gjP=20/e;}else if(L.ex.id==='cps')P.dmgTake*=(1-0.08*e);else if(L.ex.id==='ycg'){P.dmgTake*=(1-0.10*e);P.regen+=0.005*e;}}
-  {const S=L.mv,id=S?S.id:'csb',e=S?S.pw*(S.sx?1.25:1):1;
+  if(L.ex){const e=E(L.ex)*(1+trait.art);if(L.ex.id==='gj'){P.gj=1;P.gjP=20/e;}else if(L.ex.id==='cps')P.dmgTake*=(1-0.08*e);else if(L.ex.id==='ycg'){P.dmgTake*=(1-0.10*e);P.regen+=0.005*e;}}
+  {const S=L.mv,id=S?S.id:'csb',e=(S?S.pw*(S.sx?1.25:1):1)*(1+trait.art);
     P.dashCdM=MV_CDM[S?Math.max(1,S.lv)-1:0]*(1-Math.min(.2,P.jl.ss*.02));
     if(id==='nwb'){P.dashD=1+0.25*e;P.wind=1;}else if(id==='ggb'){P.dashD=0.8;P.dashPost+=0.5*e;P.quake=e;}else if(id==='ysb'){P.dashPost=0.6-DASH_T;P.ignP+=0.08*e;}
     else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}
     P.dashCh=Math.min(P.dashCh,P.dashMax);}
-  P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1):0);
-  P.spdM*=1+EQF.spd;P.dashCdM*=1-EQF.cdr;
+  P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1)*(1+trait.art):0);
+  P.spdM*=1+(T.light||0)+trait.speed+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;
+  if(secrets.includes('shield')){P.gj=1;P.gjP=Math.min(P.gjP||20,20);}
+  if(secrets.includes('swiftStep'))P.dashCdM*=.8;
+  if(secrets.includes(L.w==='sword'?'edge':'rain'))P.bonusLd+=cfg.pair;
+  P.reflect=secrets.includes('reflect')?cfg.reflect:0;
   if(P.tnP&&P.tnT==null)P.tnT=P.tnP;if(P.gj&&P.gjT==null)P.gjT=1;}
 
 /* ---------- 레벨업 카드 ---------- */
@@ -77,6 +123,8 @@ function cardApply(c){
 const UPSREF={iyc:['hwasan',3],ygs:['hwasan',2],gt:['dang',2],md:['dang',3],moon:['hwasan',4],tjh:['hwasan',5],mist:['dang',4]};
 function upText(S){const n=S.lv+1;
   if(S.k==='cs'){const d=S.def;
+    if(S.id==='iyc')return '1초식 추가타 피해 +10%';
+    if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
     if(d.impl==='legacy'){if(UPSREF[S.id])return UPS[UPSREF[S.id][0]][UPSREF[S.id][1]].d();if(NUPS[S.id])return NUPS[S.id].d();}
     return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='yb'?'튕김 +1':S.id==='tlm'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(['tn','hw','tc'].includes(S.id)?' · 효과 ×'+LVM[n-1]:'');
@@ -86,7 +134,7 @@ function cardView(c){
   if(c.t==='sd'){const d=SD_DEF[c.key],n=P.ld.sd[c.key];return{hz:d.hz,tag:'심득 · 공통',name:d.n,em:n+' → '+(n+1)+' / 5',desc:d.d};}
   if(c.t==='fb')return{ic:FALLBACK.ic,tag:'심득 · 공통',name:FALLBACK.name,em:'무한',desc:FALLBACK.d()};
   const S=c.S,m=MUG[S.id];
-  const kind=S.k==='cs'?(S.def.role==='main'?'주공격':'보조 초식')+' · '+EL_N[S.def.el]:S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
+  const kind=S.k==='cs'?(S.i===0?'주공격':'보조 초식')+' · '+natureLabel(S.id):S.k==='ex'?'외공':S.k==='sim'?'심법':'경공';
   return{ic:icOf(S.id),rk:P.ld.who==='head'?RANKN[S.r]:'',tag:kind+(c.t==='open'?' · 처음 사용':'')+(P.ld.who==='head'?' · '+rankFull(S.r):''),name:m.n,em:c.t==='open'?'새로 켜기':'Lv'+S.lv+' → '+(S.lv+1),desc:c.t==='open'?m.d:upText(S)};}
 /* 자동 선택: 단계가 낮은 심득부터 */
 function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
@@ -96,17 +144,17 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.id==='sj')swingHwasan();else if(B.id==='bd'||B.id==='yb')fireDang();else if(typeof MAINF!=='undefined')MAINF[B.id](B);
+      if(B.id==='sj'||B.def.role!=='main'&&L.w==='sword')swingHwasan();else if(B.id==='bd'||B.id==='yb'||B.def.role!=='main'){fireDang();if(P.dbl)fireDang(true);}else if(typeof MAINF!=='undefined'){MAINF[B.id](B);if(P.dbl&&B.id==='tlm')MAINF.tlm(B,true);}
       P.cd=iv*(B.id==='tlm'?2.5:1);}
     if(B.id==='syg'&&typeof sygTick==='function')sygTick(B,dt);}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){S.t-=dt;if(S.t<=0){CSF[S.id](S);S.t=S.def.cd*S.m.cd*cdMul();}}}
 
 /* ---------- 판 끝 성장: 장문인·호법으로 세운 제자만 경험치·숙련 (기본 호법은 협객 경험치만) ---------- */
-function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,o.sim?e.si:null,e.mv];
+function eqOpenIds(q){const o=slotOpen(q.lv),e=q.eq,ids=[...e.cs.filter((_,i)=>o.cs[i]),o.ex?e.ex:null,rlmOf(q)>=3?e.aura:null,o.sim?e.si:null,e.mv];
   return [...new Set(ids.filter(id=>id&&MUG[id]&&DISC.own(id)))];}
 function pfAdd(q,v){q.pf=q.pf||{};for(const id of eqOpenIds(q))q.pf[id]=(q.pf[id]||0)+v*pfMul(q,id);}
 function runGrowth(){if(!P.ld||P.ld.who!=='head')return null;const q=P.ld.q;
-  const ex=runPay().xp,lv0=q.lv,lg0=Object.assign({},q.lg);discGain(q,ex);const lg=Object.keys(JLN).map(k=>({k,n:((q.lg&&q.lg[k])|0)-(lg0[k]|0)})).filter(x=>x.n>0);
-  const add=Math.min(1,G.wave/RUN.pfWave),ids=eqOpenIds(q),before=ids.map(id=>pfRank(q,id));pfAdd(q,add);
+  const ex=runPay().xp,lv0=q.lv,os=jl(q).os;discGain(q,ex);
+  const add=Math.min(1,G.wave/RUN.pfWave)*(1+.03*os),ids=eqOpenIds(q),before=ids.map(id=>pfRank(q,id));pfAdd(q,add);
   const lines=ids.map((id,i)=>({n:MUG[id].n,r0:before[i],r:pfRank(q,id),txt:pfInfo(q,id).txt}));
-  DISC.save();return{q,ex,lv0,lv:q.lv,lg,add,lines};}
+  DISC.save();return{q,ex,lv0,lv:q.lv,add,lines};}

@@ -2,9 +2,11 @@
 const ARM_SEC=[600,3600,14400,43200],ARM_PART={w:1,a:10,c:20},ARM_GRADE=[1,10,20,20],ARM_FAIL_FROM=7,ARM_FAIL=.3,ARM_UP=.1;
 const armData=(S=SECT.load())=>{const A=S.arm||(S.arm={jobs:[null,null,null],last:[null,null,null]});return A;};
 const armSlots=()=>slotsOf('arm','slot',SECT.load().lv.arm|0);
+// 강화 개방 단계 확정 전까지 기존 제작·분해·판매만 허용한다.
+const ENH_ENABLED=false;
 const armCap=(L=SECT.load().lv.arm|0)=>L<1?0:Math.min(10,3+Math.floor((L-1)/4));
 const armWk=l=>wkList('arm').some(q=>hasLife(q,l));
-const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*(armWk('jeryeon')?.75:1));
+const armSec=g=>Math.round(ARM_SEC[g]*(1-lvv('arm','cut',SECT.load().lv.arm|0))*workFactor('arm')*(armWk('jeryeon')?.75:1));
 const MAT_SHORT={ore:'철광석',hy:'현철'};
 /* 재료가 모자라면 그 까닭. '' = 낼 수 있음 */
 function costBlock(c){const B=bagOf();for(const m of ['ore','hy'])if((c[m]||0)>B.mat[m])return MAT_SHORT[m]+' 부족';return ACC.gold<c.silver?'은자 부족':'';}
@@ -24,13 +26,13 @@ function enhList(){const L=[];for(const q of DISC.load().list)for(const p of ['w
 const enhFind=u=>enhList().find(x=>x.it.u===u)||null;
 const enhCost=it=>{const n=(it.en|0)+1;return{silver:500*n,ore:2*n};};
 /* 성공률: +7 부터 70%, 당주(근력) 실패 최대 −10%p */
-const enhRate=it=>(it.en|0)+1<ARM_FAIL_FROM?1:1-Math.max(0,ARM_FAIL-dangEff('arm')/DANG_MAX*.1);
-function enhBlock(u){const x=enhFind(u);if(!x||!(SECT.load().lv.arm|0))return'잠김';return(x.it.en|0)>=armCap()?'강화 상한':costBlock(enhCost(x.it));}
+const enhRate=it=>(it.en|0)+1<ARM_FAIL_FROM?1:1-Math.max(0,ARM_FAIL-Math.min(1,dangEff('arm')/DANG_MAX)*.1);
+function enhBlock(u){if(!ENH_ENABLED)return'강화 잠김';const x=enhFind(u);if(!x||!(SECT.load().lv.arm|0))return'잠김';return(x.it.en|0)>=armCap()?'강화 상한':costBlock(enhCost(x.it));}
 function enhDo(u,rnd=Math.random){sectTick();if(enhBlock(u))return null;const x=enhFind(u),rate=enhRate(x.it);costPay(enhCost(x.it));const ok=rnd()<rate;if(ok)x.it.en=(x.it.en|0)+1;
   SECT.save();DISC.save();lobbyInfo();return{ok,it:x.it};}
 
 /* ---------- 화면 ---------- */
-let armTab='make',armP='w',armG=0,armW=null,armSel=null;
+let armP='w',armG=0,armW=null,armSel=null;
 const armLab=(t,lv)=>lv>(SECT.load().lv.arm|0)?t+' Lv'+lv:t;
 function armPick(items,cur,set){const r=el_('div','armPick');for(const [k,t,off] of items){const b=btn_('svBtn'+(cur===k?' red':''),t,()=>{set(k);SND.sfx('sfx_click');sectRender();});b.setAttribute('aria-pressed',String(cur===k));b.disabled=!!off;b.dataset.k=k;r.append(b);}return r;}
 function costRows(c){const B=bagOf(),r=el_('div','armCost'),row=(n,need,have)=>{const e=el_('div','armNeed'+(have<need?' short':''));e.append(el_('b',null,n+' '+fmt(need)),el_('small',null,'보유 '+fmt(have)));r.append(e);};
@@ -60,9 +62,8 @@ function armEnh(P_){const L=enhList(),cap=armCap();P_.append(el_('p','sd','강�
     const tx=el_('span','tx');tx.append(el_('b',null,eqName(y.it)),el_('small',null,y.q?y.q.n+' 장착':'행낭'));b.append(itImg(itIcon(y.it)),tx);g.append(b);}
   Z.append(g);}
 function bodyArm(P_){const lv=SECT.load().lv.arm|0;P_.append(el_('p','sd',UNLOCK_TXT.arm));if(!lv)return;
-  const tabs=el_('div','mbTabs');tabs.setAttribute('role','tablist');for(const [k,t] of [['make','제작'],['enh','강화']]){const b=btn_('svBtn'+(armTab===k?' red':''),t,()=>{armTab=k;SND.sfx('sfx_click');sectRender();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(armTab===k));tabs.append(b);}
-  P_.append(tabs,el_('p','bdStat','강화 상한 +'+armCap()+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
-  (armTab==='make'?armMake:armEnh)(P_);
-  workerRow(P_,'arm',1);P_.append(el_('p','sd','제련기재 일꾼은 제작 시간 −25%, 신공귀장 일꾼은 10% 확률로 한 등급 높게 만듭니다. 당주(근력)는 강화 실패를 줄입니다.'));}
+  P_.append(el_('p','bdStat',(ENH_ENABLED?'강화 상한 +'+armCap():'강화 잠김')+' · 제작 칸 '+armSlots()+' · 철광석 '+fmt(bagOf().mat.ore)+' · 현철 '+fmt(bagOf().mat.hy)));
+  (buildingView.arm==='enh'&&ENH_ENABLED?armEnh:armMake)(P_);
+  P_.append(el_('p','sd','제련기재 일꾼은 제작 시간 −25%, 신공귀장 일꾼은 10% 확률로 한 등급 높게 만듭니다. 당주(근력)는 강화 실패를 줄입니다.'));}
 /* 행낭 설명 창 › [강화(병기방으로)] */
-function armGo(u){armSel=u;armTab='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}
+function armGo(u){if(!ENH_ENABLED)return devToast('','강화 잠김');armSel=u;buildingView.arm='enh';mwBackTo=null;mwClose();sectOpen();sectSel='arm';sectRender();}

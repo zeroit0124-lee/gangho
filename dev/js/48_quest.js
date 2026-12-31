@@ -11,8 +11,8 @@ function mailList(S){S=S||SECT.load();if(!Array.isArray(S.mail))S.mail=[];return
 /* 물건(장비·소모품·약초·철광석)이 든 안 받은 우편은 기한으로도 상한으로도 지우지 않는다 */
 const mailGoods=m=>!m.got&&!!(m.r.item||m.r.hy||m.r.cure||m.r.herb||m.r.ore);
 /* 안 받은 금자·은자 우편은 상한(100통)으로만 안 지운다. 30일 기한은 그대로 */
-const mailKeep=m=>mailGoods(m)||!m.got&&!!(m.r.geum||m.r.gold);
-const mailLive=(m,now=SNOW())=>!m.got&&(mailGoods(m)||now<m.exp);
+const mailKeep=m=>mailGoods(m)||!m.got&&Object.values(m.r).some(Boolean);
+const mailLive=(m,now=SNOW())=>!m.got&&(mailKeep(m)||now<m.exp);
 const mailFull=()=>mailList().filter(mailKeep).length>MAIL.max;
 function mailSweep(){const S=SECT.load(),L=mailList(S),now=SNOW(),n=L.length;S.mail=L.filter(m=>m.got?now-m.got<MAIL.got*DAY_MS:mailLive(m,now));return S.mail.length!==n;}
 /* 저장은 부른 쪽에서(SECT.save) */
@@ -162,10 +162,10 @@ function mailRender(){if(!$('#mlM').classList.contains('on'))return;const old=ml
   const list=el_('div','mlList');
   if(!L.length){const e=el_('div','mlEmpty'),im=el_('img');im.src=MSIC.mail;im.alt='';e.append(im,el_('p',null,'우편이 없습니다'));list.append(e);}
   for(const m of L){const [sn,ic]=MAIL_SRC[m.src]||MAIL_SRC.gift,row=el_('div','mlRow'+(m.got?' got':'')),src=el_('span','mlSrc'),im=el_('img');im.src=MSIC[ic];im.alt='';src.append(im,el_('small',null,sn));
-    const mid=el_('div','mlMid'),days=Math.max(1,Math.ceil((m.exp-now)/DAY_MS)),why=m.got?'':mailBlocked(m),info=el_('small','mlDays'+(!m.got&&!mailGoods(m)&&days<=MAIL.warn?' warn':''),m.got?'받음':mailGoods(m)?'받을 때까지 보관':days+'일 남음');
+    const mid=el_('div','mlMid'),days=Math.max(1,Math.ceil((m.exp-now)/DAY_MS)),why=m.got?'':mailBlocked(m),info=el_('small','mlDays'+(!m.got&&!mailKeep(m)&&days<=MAIL.warn?' warn':''),m.got?'받음':mailKeep(m)?'받을 때까지 보관':days+'일 남음');
     if(why)info.append(el_('em',null,' '+why));mid.append(el_('b',null,m.title),rwChips(m.r),info);
     const bt=btn_('msGo',m.got?'받음':'받기',()=>{mailTake(m.id);mailRender();});bt.disabled=!!(m.got||why);row.dataset.id=m.id;row.append(src,mid,bt);list.append(row);}
-  mlBody.append(msHead('mlM','우편함 '+mailUnread(),all),...(mailFull()?[el_('p','mlFull','우편함이 가득합니다 · 받아 주세요')]:[]),list,el_('p','msFoot','보관 '+MAIL.keep+'일 · 최대 '+MAIL.max+'통 · 물건 우편은 받을 때까지'));list.scrollTop=y;}
+  mlBody.append(msHead('mlM','우편함 '+mailUnread(),all),...(mailFull()?[el_('p','mlFull','우편함이 가득합니다 · 받아 주세요')]:[]),list,el_('p','msFoot','보관 '+MAIL.keep+'일 · 최대 '+MAIL.max+'통 · 보상 우편은 수령까지 제한 없이 보관'));list.scrollTop=y;}
 function mailOpen(){msReady=true;msTick();show('#mlM',true);mailRender();}
 let msTab='att',msOpenCh=null;
 function msRow(x,box){const done=box.done[x.k],n=Math.min(box.n[x.k]|0,x.need),row=el_('div','msRow'+(done?' done':''));

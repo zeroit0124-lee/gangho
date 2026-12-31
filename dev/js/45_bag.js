@@ -7,7 +7,7 @@ const ITIC={hoebok:'assets/2dbddf7eab82.webp',haedok:'assets/593956233bd4.webp',
 /* 소모품. slot = 전투 칸에 넣을 수 있음. 수치는 PLAN §3-9, 극품은 ×1.5 */
 const CSM={hoebok:{n:'회복단',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
   gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'해독단',slot:1,d:x=>'중독 시간 '+(x?75:50)+'% 감소'},
-  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'치료약',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'산삼',slot:0,d:()=>'무작위 자질 +1'}};
+  sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'치료약',slot:0,d:()=>'부상을 바로 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'의약당 Lv30 중급 영약 재료'}};
 const EQ_GN=['일반','정련','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 const EQ_BASE={w:[.05,.10,.18,.30],a:[.03,.06,.09,.13],c:[.03,.05,.08,.12]},EQ_STEP={w:.015,a:.005,c:.005};
@@ -90,6 +90,9 @@ function matRows(){const S=SECT.load(),B=bagOf(S),box=el_('div','matList');
   const row=(ic,n,v)=>{const r=el_('div','matRow');r.append(itImg(ITIC[ic]),el_('span',null,n),el_('b',null,v));box.append(r);};
   row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));row('frag','비급 조각',fmt(ACC.scroll));
   if(B.map.n||B.map.h||B.map.N||B.map.H){row('map','장보도 조각','일반 '+B.map.n+'/5 · 상급 '+B.map.h+'/5');row('map','완성 장보도','일반 '+B.map.N+' · 상급 '+B.map.H);}
+  for(const k of ['N','H'])if(B.map[k]>0)box.append(btn_('svBtn',(k==='H'?'상급':'일반')+' 보물 찾기',()=>{
+    const lines=mapOpen(k);if(lines){mwRender();lobbyInfo();mwAsk(lines.join(' · '));}
+  }));
   return box;}
 function bagPanel(host,q,redraw){const B=bagOf();
   if(q){const row=el_('div','eqpRow'),e=eqpOf(q);
@@ -118,7 +121,7 @@ function itemPopup(it,q){const host=$('#mwM');host.querySelectorAll('.mwAsk,.pfS
   if(it.t==='eq'){
     if(q)r.append(btn_('sbtn gold','장착',()=>{eqpSet(q,it.u);bagPart=null;SND.sfx('sfx_upgrade');done(eqName(it)+' 장착');}));
     const s=eqScrap(it),got=[s.ore?'철광석 '+s.ore:'',s.hy?'현철 '+s.hy:''].filter(Boolean).join(' · ')||'남는 것 없음';
-    if(SECT.load().lv.arm|0)r.append(btn_('sbtn gold','강화(병기방으로)',()=>{close();armGo(it.u);}));
+    if(ENH_ENABLED&&(SECT.load().lv.arm|0))r.append(btn_('sbtn gold','강화(병기방으로)',()=>{close();armGo(it.u);}));
     r.append(btn_('sbtn','분해 · '+got,()=>mwAsk(eqName(it)+'을(를) 분해할까요? '+got,()=>{eqDismantle(it.u);done('분해 · '+got);})));
     r.append(btn_('sbtn','팔기 · 은자 '+fmt(eqPrice(it)),()=>mwAsk(eqName(it)+'을(를) 은자 '+fmt(eqPrice(it))+'에 팔까요?',()=>{const g=eqSell(it.u);done('은자 +'+fmt(g));})));}
   else for(const a of itemActions(it,q))r.append(btn_('sbtn gold',a.n,()=>done(a.run())));
@@ -129,3 +132,69 @@ const itemActions=(it,q)=>ITEM_ACTS.map(f=>f(it,q)).filter(Boolean);
 /* 로비 행낭 아이콘: 출전 인물(장문인 또는 제자 호법, 없으면 첫 제자) 상태창 › 장비·행낭 */
 function bagOpen(){const F=fighter(),D=DISC.load();mwSel=F.k==='head'?{k:'q',id:F.q.id}:D.list.length?{k:'q',id:D.list[0].id}:{k:'hero',s:F.s};
   mwSub='bag';bagPart=null;bagFilter='all';mwOpen('st');}
+
+// 등급과 속성을 아이템 키에 포함해 기존 행낭 묶음과 우편을 그대로 사용한다.
+const qiItems={};
+function qiItem(tier,el){
+  return 'qi_'+tier+'_'+el;
+}
+for(const [idx,years] of [1,10,30].entries()){
+  const tier=idx+1;
+  for(const [el,name] of Object.entries(qiElements)){
+    const k=qiItem(tier,el);
+    qiItems[k]={tier,el,years};
+    ITIC[k]=[ITIC.sohwan,ITIC.daehwan,ITIC.gongryeok][idx];
+    CSM[k]={n:['하급','중급','상급'][idx]+' 영약 · '+name,slot:0,
+      d:()=>'내공 +'+years+'년 (최대 60년)'+(tier===3?' · 첫 복용 시 자질 +1':'')};
+  }
+}
+function qiUse(q,k,x=0,rnd=Math.random){
+  const d=qiItems[k];
+  if(!d||!q||!DISC.load().list.includes(q)||!bagCount(k,x))return '사용할 수 없습니다';
+  const v=qiTick(q),family=v.lock||qiFamily(q.eq?.si);
+  if(qiClash(family,d.el))return '상극 영약은 사용할 수 없습니다';
+  const room=Object.keys(JLN).filter(key=>gkLeft(q,key)>0);
+  const bonus=d.tier===3&&!v.bonus&&room.length;
+  const gain=Math.min(d.years,QI_MAX-v.years);
+  if(!gain&&!bonus)return '내공이 가득 찼습니다';
+  if(bagTake(k,x)===null)return '영약 부족';
+  v.years+=gain;
+  let msg=q.n+' · 내공 +'+Number(gain.toFixed(2))+'년';
+  if(bonus){
+    const key=room[Math.floor(rnd()*room.length)];
+    gkAdd(q,key);v.bonus=true;msg+=' · '+JLN[key]+' +1';
+  }
+  SECT.save();DISC.save();
+  return msg;
+}
+ITEM_ACTS.push((it,q)=>qiItems[it.k]&&q?{n:q.n+'에게 사용',run:()=>qiUse(q,it.k,it.x|0)}:null);
+
+// 장보도 전용 상급 영약 확률·등급 구분은 임시값이다.
+const MAP_CFG={pieces:5,high:4,elixir:[.05,.1],rate:[.03,.15,.3],step:.05};
+function mapDrops(rnd=Math.random){
+  const m=bagOf().map,small=G.grade>=MAP_CFG.high?'h':'n',whole=small.toUpperCase();
+  let count=0;
+  [G.elites,Math.max(0,G.bosses-Number(G.clear)),Number(G.clear)].forEach((n,i)=>{
+    for(let j=0;j<n;j++)if(rnd()<MAP_CFG.rate[i]+MAP_CFG.step*(G.grade-1))count++;
+  });
+  m[small]+=count;m[whole]+=Math.floor(m[small]/MAP_CFG.pieces);m[small]%=MAP_CFG.pieces;
+  SECT.save();return count;
+}
+function mapOpen(k,rnd=Math.random){
+  const m=bagOf().map;
+  if(!['N','H'].includes(k)||!(m[k]>0))return null;
+  m[k]--;
+  const high=k==='H',gold=(50000+Math.floor(rnd()*100001))*(high?2:1),lines=['은자 +'+fmt(gold)];
+  store.set('gh-gold',String(ACC.gold+gold));rlGold('map',gold);
+  if(rnd()<(high?.5:.3)){
+    const n=1+Math.floor(rnd()*3);addScroll(n);
+    lines.push('비급 조각 +'+n);
+  }
+  if(rnd()<.05){store.set('gh-geum',String(ACC.geum+10));lines.push('금자 +10');}
+  if(rnd()<MAP_CFG.elixir[Number(high)]){
+    const els=Object.keys(qiElements),id=qiItem(3,els[Math.floor(rnd()*els.length)]);
+    const to=bagGive({t:'cs',k:id,n:1,x:0});
+    lines.push(CSM[id].n+(to==='mail'?' (우편)':''));
+  }
+  SECT.save();return lines;
+}

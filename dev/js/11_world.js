@@ -4,10 +4,18 @@ const WMD={"patch": {"plain": ["assets/92c9c6698878.webp"], "river": ["assets/09
 const WT={},WS={},WT2={};   // WT = 물웅덩이 조각, WT2 = 바닥
 // 바닥: 테마별 512px 타일 한 장을 T2(월드) 크기로 반복
 const T2=320;
-const wmapP=(async()=>{const ok=im=>!im.failed;   // 못 불러온 맵 그림은 빼고 바탕색으로 그린다
-  for(const m in WMD.patch){const L=(await Promise.all(WMD.patch[m].map(loadImg))).filter(ok);if(L.length)WT[m]=L;}
-  for(const k in WMD.spr){const im=await loadImg(WMD.spr[k]);if(ok(im))WS[k]=im;}
-  for(const m in WMD.tiles2){const im=await loadImg(WMD.tiles2[m]);if(ok(im))WT2[m]=im;}})();
+async function loadWorldImages(){const ok=im=>!im.failed;   // 못 불러온 맵 그림은 빼고 바탕색으로 그린다
+  const loadSet=(paths,out)=>Promise.all(Object.entries(paths).map(async ([k,path])=>{
+    const im=await loadImg(path);if(ok(im))out[k]=im;
+  }));
+  await Promise.all([
+    ...Object.entries(WMD.patch).map(async ([m,paths])=>{
+      const images=(await Promise.all(paths.map(loadImg))).filter(ok);
+      if(images.length)WT[m]=images;
+    }),
+    loadSet(WMD.spr,WS),loadSet(WMD.tiles2,WT2)
+  ]);
+}
 const COL={tree1:[.16,.94],tree2:[.16,.94],tree_pink:[.16,.94],rock_big:[.38,.72],rock_moss:[.38,.7],rock_s0:[.4,.72],rock_s1:[.38,.72],rock_s2:[.4,.72],bush1:[.33,.75],bush2:[.33,.75],bush3:[.33,.75],bush4:[.33,.75],bamboo:[.26,.92],stump:[.38,.62],srock1:[.38,.66],srock2:[.38,.66],waterfall:[.42,.64],fallrock:[.4,.64],pond1:[.43,.56],pond2:[.43,.58],rock49:[.38,.7],banner1:[.18,.95],banner2:[.18,.95],lantern1:[.25,.93],lantern2:[.25,.93]};
 const MAPS4={
  plain:{name:'평야',out:'#2c4721',pt:.7,n:200,nd:520,

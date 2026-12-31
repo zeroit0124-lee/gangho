@@ -18,16 +18,17 @@ const PLOTB=['main','lib','inn','train','bank','dorm','elix','arm','quest','cave
 const QUESTS=[{id:'bandit',n:'산적 소탕',dur:1800,need:1,gold:700,bl:1},{id:'escort',n:'표국 호위',dur:7200,need:5,gold:3000,bl:2},{id:'cult',n:'마교 잠입',dur:28800,need:12,gold:11000,bl:3,rare:1}];
 const CAVE=[{h:4,pt:1},{h:8,pt:2},{h:12,pt:3}],CAVEM=[1,1,.85,.7],STMAX={hp:3,ng:5,wu:10},BUSY=['quest','cave'];
 const qRate=(q,Q)=>Math.max(.25,Math.min(.98,.6+.06*(q.lv-Q.need)));
-const CAVE_XPH=200,QUEST_XPH=400,DMAXLV=30;
+const CAVE_XPH=200,QUEST_XPH=400,DMAXLV=50;
 const DNAMES=['청풍','운학','백리','소연','진무','한설','월영','태호','서린','무진','청아','혜운','도경','하린','석현','유월'];
 const dneed=l=>Math.floor((l<10?DNEED_LO:1)*120*Math.pow(l,1.5));   // Lv1~9 는 절반(16:10)
 var SECT={d:null,load(){if(this.d)return this.d;let d=null;try{d=JSON.parse(store.get('gh-sect2')||'null');}catch(_){}d=d||{};d.b=Object.assign({main:1,lib:0,train:0,inn:0,dorm:0,bank:0,quest:0,cave:0},d.b||{});d.cash=d.cash||0;d.up=d.up||null;d.t=d.t||SNOW();d.rt=d.rt||'';d.rp=d.rp||0;this.d=d;if(typeof sectMig3==='function')sectMig3(d);return d;},
   save(){if(typeof eqwNote==='function')eqwNote();store.set('gh-sect2',JSON.stringify(this.d));},cap(){const S=this.load();return Math.max(dormCap(S.lv.dorm),S.capMin|0);}};   // 정원은 저장하지 않고 늘 계산
-function discGain(q,ex){const cap=capLv(q);q.exp+=xgain(ex);let up=0;while(q.lv<cap&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;lvGrow(q);}if(q.lv>=cap)q.exp=0;return up;}
-const libTargets=()=>Object.keys(MUG).filter(k=>(MUG[k].frag||MUG[k].ref)&&!DISC.own(k));   // 조각으로 여는 무공 전부(비전 + 절세)
+function discGain(q,ex){qiTick(q);const cap=capLv(q);q.exp+=xgain(ex);let up=0;while(q.lv<cap&&q.exp>=dneed(q.lv)){q.exp-=dneed(q.lv);q.lv++;up++;}if(q.lv>=cap)q.exp=0;return up;}
+
 function sectTick(){const S=SECT.load(),D=DISC.load(),now=SNOW();let done=null;
   asgClean();sectSync(S);{const f=bFinish(S,now);if(f.length)done=f;}
   const hr=Math.max(0,Math.min(now-S.t,48*3600000))/3600000;S.t=Math.max(S.t,now);if(now<S.t-60000)S.t=now;
+  for(const q of D.list)qiTick(q,now);
   sectTick2(S,D,hr);
   for(const q of D.list){if(q.post&&!BUSY.includes(q.post)&&!(BLD[q.post].slots&&BLD[q.post].slots[S.b[q.post]|0]))q.post=null;}
   SECT.save();DISC.save();if(done)devToast('',done.map(k=>BDEF[k].n+' Lv'+S.lv[k]).join(' · ')+' 공사 완료!');return done;}
@@ -35,7 +36,7 @@ let sectSel=null;   // 열려 있는 건물(null = 전경)
 /* 끝난 협행 하나의 보상. 받기 버튼과 「모두 받기」가 함께 쓴다 */
 function qClaim(q){const D=DISC.load(),Q=QUESTS.find(x=>x.id===q.mis.id),ok=Math.random()<q.mis.rate,g=Math.round(Q.gold*(1+.05*(q.lv-1))*(ok?1:.5)*(1+(DISC.head()?0.05:0))),out={ok,gold:g,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(g)};
   store.set('gh-gold',String(ACC.gold+g));rlGold('quest',g);
-  if(ok&&Q.rare){const ts=libTargets();if(ts.length&&Math.random()<.3){const t=ts[(Math.random()*ts.length)|0],m=MUG[t];if(m.ref){const L=MG.load();L.frag[m.ref]=(L.frag[m.ref]|0)+1;MG.save();}else D.frag[t]=(D.frag[t]|0)+1;out.frag=1;out.msg+=' · '+m.n+' 비급 조각 +1';}}
+  if(ok&&Q.rare&&Math.random()<.3){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   const xp=Math.round(QUEST_XPH*Q.dur/3600);discGain(q,xp);out.msg+=' · 경험치 +'+fmt(xgain(xp));q.post=null;q.mis=null;DISC.save();SND.sfx(ok?'sfx_reward':'sfx_hurt');return out;}
 /* 결과 화면의 「다음 목표」 한 줄. 먼저 sectTick() 으로 판 중에 끝난 공사를 반영한다.
    순서: 첫 모집 무료 → 정원이 찼으면 제자원 → 가장 싼 건설·승급·모집 → 공사 칸이 다 찼으면 남은 시간 */

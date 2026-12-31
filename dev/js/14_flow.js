@@ -25,16 +25,16 @@ function dash(){if(state!=='play'||P.dashCh<=0)return;P.dashCh--;if(P.dashCd<=0)
 const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다']};
 /* 판 보상은 한 판에 한 번만 (G.rew) */
 /* 통과한 파 = 쓰러진 파 − 1. 지금 판 구조에는 100파 클리어가 없다 */
-function runPay(){const passed=Math.max(0,G.wave-1);let s=0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
-  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*RUN.g)+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss)*RUN.g*DROP_X),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*RUN.g)};}
+function runPay(){const passed=G.clear?100:Math.max(0,G.wave-1);const mult=GRADE_REWARD[G.grade],own=G.fighter?.k==='head'?G.fighter.q:null;let s=G.clear?RUN.clear:0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
+  return{passed,gold:Math.round((s+G.elites*RUN.elite+G.bosses*RUN.boss)*mult*(1+perOf(own,'gold')))+G.skipN*SKIP_GOLD,frag:Math.round((G.elites*RUN.frag.elite+G.bosses*RUN.frag.boss+(G.clear?RUN.frag.clear:0))*mult*DROP_X*(1+perOf(own,'frag'))),xp:Math.round((passed*RUN.xp.wave+G.elites*RUN.xp.elite+G.bosses*RUN.xp.boss)*mult)};}
 function runReward(rec){
   const pay=runPay(),gg=pay.gold,sc=pay.frag;
   store.set('gh-gold',String(ACC.gold+gg));store.set('gh-scroll',String(ACC.scroll+sc));store.set('gh-aexp',String(ACC.aexp+xgain(rec.score)));SND.sfx('sfx_reward');rlGold('run',gg);
   const g=runGrowth(),box=$('#oreward'),END=runEnd();box.textContent='';
   const cell=(label,val)=>{const e=document.createElement('span');e.textContent=label+' ';if(label.length>5||String(val).length>14)e.className='wide';const b=document.createElement('b');b.textContent=val;e.append(b);box.append(e);};
-  cell('은자','+'+fmt(gg));if(sc)cell('비급 조각','+'+fmt(sc));
-  for(const [k,n] of Object.entries(G.frags||{}))cell((MGNEW[k]?MGNEW[k].name:MUG[k].n)+' 조각','+'+n);
-  if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));if(g.lg.length)cell('자질 성장',g.lg.map(x=>JLN[x.k]+' +'+x.n).join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
+  const maps=mapDrops();if(maps)cell('장보도 조각','+'+maps);cell('은자','+'+fmt(gg));
+  const extraScroll=Object.values(G.frags||{}).reduce((a,b)=>a+b,0);if(sc+extraScroll)cell('비급 조각','+'+fmt(sc+extraScroll));
+  if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
   for(const [a,b] of END)cell(a,b);
   rlRun(rec,pay,g?g.add:0);if(G.wave>=1){msBest(G.wave);msHit('fight');msHit('boss',G.bosses);}
   const goal=nextGoal();if(goal){const e=document.createElement('span');e.className='rsNext';e.textContent=goal;box.append(e);}
@@ -49,8 +49,8 @@ const ultBusy=()=>!!(G.ultH||G.ultD);
 function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK||1));}
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
 /* 필살기의 판 밖 합: 제자는 주공격과 같은 값(숙련·장비·특성·장로), 기본 호법은 없음 */
-const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:P.ld.cs[0].out}):S;
-function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv25에 열립니다','#ffd36b',1.6);return;}
+const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:Math.min(OUT_CAP,(1+P.ld.cs[0].out)*(1+P.ultPow)-1)}):S;
+function ultimate(){if(state!=='play'||G.ult<100||ultBusy())return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv.'+SLOT_LV.ult+'에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
   ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
   const n=ULTN[P.sect];banner(n[0],n[1]);
@@ -71,10 +71,21 @@ function updateUlt(dt,rdt){
       if(u.n<=0){G.ultD=null;const cx2=P.x+ca*150,cy2=P.y+sa*150;SND.sfx('sfx_poison_burst');sfx({k:'d_cloud',x:cx2,y:cy2+40,sc:1.5,dur:1.1,g:1});query(cx2,cy2,100,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-cx2,e.y-cy2)>100+e.r)continue;damage(e,90*atkMul(),e.x-cx2,e.y-cy2,300,true,true,true,ultSrc(SRC_UD));}}}}
 }
 function togglePause(){if(state==='play'){state='pause';document.querySelectorAll('#pause .mwAsk').forEach(e=>e.remove());show('#pause',true);$('#resumeBtn').focus();}else if(state==='pause'){state='play';show('#pause',false);}}
-async function startGame(){await assetsP;await wmapP;await mapP;await passetsP;await fxP;await massetsP;await bassetsP;const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
+// 첫 화면이 준비된 뒤 전투 자료를 미리 읽고, 빠른 출전도 같은 요청을 기다린다.
+let battleAssets;
+function prepareBattle(){
+  return battleAssets??=Promise.all([passetsP,mapP,loadBaseSprites(),loadWorldImages(),loadEffects(),loadMonsters(),loadBosses()]);
+}
+window.addEventListener('load',()=>setTimeout(prepareBattle,0),{once:true});
+let startingBattle=false;
+async function startGame(){
+  if(startingBattle)return;
+  startingBattle=true;
+  try{await prepareBattle();}finally{startingBattle=false;}
+  const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?(eqWeapon(F.q.eq)==='sword'?'hwasan':'dang'):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);buildWorld(huntId());
   $('#ultHz').textContent=P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[P.sect==='dang'?'sk_ultd2':'sk_ult_h']+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();startWave();if(G.pendingLv>0)openLevelUp();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
-function showOver(){$('#over h2').textContent=G.reaper?'30분 생존 · 천마에게 쓰러지다':'강호에 쓰러지다';$('#over .seal').textContent=G.reaper?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
+function showOver(){$('#over h2').textContent=G.clear?'100파 돌파 · 승리':'강호에 쓰러지다';$('#over .seal').textContent=G.clear?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
   const rec={name:G.name,sect:P.disc?'disc':P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};
   const st=[['생존',mmss(rec.time)],['처치',fmt(rec.kills)],['레벨',rec.lv],['보스 격파',rec.bosses]];
   $('#ostats').innerHTML=st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');$('#oscore').textContent=fmt(rec.score);
