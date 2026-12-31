@@ -210,4 +210,4 @@ U06 Claude a4aca2f 2026-12-31 기본 호법 금분세수 dev/js/35_mig·39_munwo
 U16 Claude a4aca2f 2026-12-31 신수레이드 주간 순위 설계 docs/server/RAID_SERVER.md·raid_dev.sql. 설계 완료, gangho-dev 적용.
 U16 Claude d0dbbd0 2026-12-31 신수레이드 주간 순위 연결 dev/js/51_raidnet(신규)·50_raid·49_duel·49_duelnet·48_quest·99_test, dev/index.html, tests/raid_net.py 및 문서. 완료, 테스트 서버 반영.
 U17 Claude db0f0c1 2026-12-31 로비 재정리 dev/js/41_lobby, dev/index.html 및 문서. 완료, 테스트 서버 반영.
-U17 Claude aa1d46f 2027-01-01 공지·출석 달력, 임무 완료 단추, 행낭 소지품 화면, 로비 새 배경, 레이드 전장 그림 교정 dev/js/52_notice(신규)·48_quest·45_bag·41_lobby·40_ui·50_raid, dev/index.html, dev/assets, tests/news.py 및 문서. 완료, 테스트 서버 반영 대기.
+U17 Claude aa1d46f 2027-01-01 공지·출석 달력, 임무 완료 단추, 행낭 소지품 화면, 로비 새 배경, 레이드 전장 그림 교정 dev/js/52_notice(신규)·48_quest·45_bag·41_lobby·40_ui·50_raid, dev/index.html, dev/assets, tests/news.py 및 문서. 완료, 테스트 서버 반영.
