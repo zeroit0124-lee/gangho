@@ -168,3 +168,4 @@ U18/U03 1초식 검 이펙트의 진하기와 크기는 37_fx MAIN_FX 하나로 
 U16/U18 테스트 육성 도구는 99_test의 devMaxDisc·devOpenArts·devMaxStudy·devLib이고 GH_DEV일 때만 정의된다. 다음 작업은 대련이며 규칙 제안은 승인 전이다.
 U16 대련은 dev/js/49_duel.js 하나. duelStat이 36_loadout 계산을 빌리고, duelPlay가 결과를 먼저 저장한 뒤 같은 씨앗으로 화면을 보여 준다. 신수레이드는 duelNew/duelStepB를 재사용한다. 유저 대련·주간 순위는 서버 승인 전.
 U16 대련 순위는 49_duel duelNext·duelAtRank·duelBot·duelWeek. 상대 기록은 {name, lv, at}이고 duelTeam이 전투 값으로 바꾼다. 유저 배치도 같은 모양으로 넣는다. 서버 단계에서는 테스트용 표 분리와 능력치 조작 검증이 필요하다.
+U16 대련 서버는 docs/server/duel_dev.sql(미적용)·duel_dev.test.mjs. 운영 gh_submit에는 p_ver 인자가 없어 V2 랭킹 전송이 실패하므로 운영 반영 전에 고쳐야 한다.

@@ -200,3 +200,4 @@ U18/U03 Claude 082dff8 2026-12-31 검 이펙트 진하기 dev/js/37_fx, dev/inde
 U16/U18 Claude 8f72584 2026-12-31 테스트 육성 도구 dev/js/99_test·47_lib, dev/index.html, tests/max_buildings.js 및 문서. 완료, 테스트 서버 반영.
 U16 Claude ee44200 2026-12-31 대련 dev/js/49_duel(신규)·39·41·48·99, dev/index.html, dev/assets/duel-arena.webp, tests/duel.py 및 문서. 완료, 테스트 서버 반영.
 U16 Claude 1c8c175 2026-12-31 대련 순위 dev/js/49_duel·48_quest·99_test, dev/index.html, tests/duel.py 및 문서. 완료, 테스트 서버 반영.
+U16 Claude f3fb886 2026-12-31 유저 간 대련 서버 설계 docs/server 3개 및 문서. 설계 완료, 데이터베이스 적용 승인 대기.
