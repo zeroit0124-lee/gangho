@@ -194,4 +194,4 @@ U02 Claude 6701ec4 2026-12-31 임명 칸 테두리 통일, 천고기재 카드 �
 U18/U03 Claude 7679c38 2026-12-31 찌르기 삼각형, 소요검 발동형 dev/js 34·36·37_combat·37_fx, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영.
 U18/U03 Claude 08dffa9 2026-12-31 찌르기 그림 dev/js 01·37_fx, dev/assets, dev/index.html 및 문서. 완료, 테스트 서버 반영.
 U18/U03 Claude 21e0625 2026-12-31 찌르기 축소, 매화산개 꽃잎 dev/js 34·37_combat·37_fx, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영.
-U18/U03 Claude a15d8eb 2026-12-31 태극·만월영·뇌운진 이펙트 dev/js 01·12·13·14·31·34·37_combat·37_fx, dev/assets 3장, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영 대기.
+U18/U03 Claude a15d8eb 2026-12-31 태극·만월영·뇌운진 이펙트 dev/js 01·12·13·14·31·34·37_combat·37_fx, dev/assets 3장, dev/index.html, tests 및 문서. 완료, 테스트 서버 반영.
