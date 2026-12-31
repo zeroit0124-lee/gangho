@@ -4,7 +4,7 @@ function slotOpen(lv){return{cs:SLOT_LV.cs.map(l=>lv>=l?1:0),ex:lv>=SLOT_LV.ex?1
 /* 호법 고정 구성(저장 안 함) */
 function heroLoadout(s){
   if(s==='dang')return{cs:['bd','md','gt',MG.unl('mist')?'mist3':'cj'],ex:null,si:null,mv:'csb',ult:'w'};
-  return{cs:['sj','iyc','ygs3',MG.unl('tjh')?'tjh3':MG.unl('moon')?'moon3':null],ex:null,si:null,mv:'csb',ult:'w'};}
+  return{cs:['sj','iyc','ygs',MG.unl('tjh')?'tjh3':MG.unl('moon')?'moon3':null],ex:null,si:null,mv:'csb',ult:'w'};}
 const SD_DEF={atk:{n:'심득·공격',hz:'攻',d:'판 안 공격 +6%'},qk:{n:'심득·쾌',hz:'快',d:'공격 간격 -5%'},spd:{n:'심득·보법',hz:'步',d:'이동 속도 +5%'},mag:{n:'심득·흡기',hz:'吸',d:'구슬 끌어당김 +20%'}};
 const sdLv=k=>(P&&P.ld&&P.ld.sd[k])||0;
 function inK(){return 0.04*(P.lv-1)+P.bonus+(P.bonusLd||0)+0.06*sdLv('atk')+(G.buffs.atk>0?0.5:0);}   // 판 안 공통 합
@@ -57,7 +57,6 @@ function ldRecalc(){const L=P.ld,b=L.base;
   P.formCrit=traits.극+(bonus.crit||0)+perOf(who,'crit');
   P.dmgTake*=1-(bonus.guard||0);
   P.artCount=bonus.count||0;
-  P.artReach=1+(bonus.reach||0);
   P.cdK/=(1+(T.swift||0))*(1+trait.speed)*(1+perOf(who,'speed'))*(1+.015*P.jl.sb)*(1+traits.쾌+(bonus.speed||0));
   P.natureArea=1+traits.환+(bonus.area||0);
   P.plife*=P.natureArea;

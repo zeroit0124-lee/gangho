@@ -14,7 +14,7 @@ var MUG={
  mh:{n:'매화검법',g:2,t:'ext',ln:'sword',hz:'梅',c:'#ff9ac0',cost:3,buy:['geum',3],d:'꽃잎 검기가 원형으로 퍼져 주변을 벤다'},
  py:{n:'폭우이화',g:2,t:'ext',ln:'dagger',hz:'針',c:'#dfe7f0',cost:3,buy:['geum',3],d:'바늘을 부채꼴로 쏟아낸다'},
  gj:{ic:'mi_EX01',n:'금종조',g:2,t:'ext',hz:'鐘',c:'#ffd36b',cost:3,buy:['geum',4],d:'주기적으로 피해 1회를 막는 금빛 보호막'},
- ygs:{n:'어검술',g:2,t:'ext',ln:'sword',ic:'sk_fly_h',cost:3,buy:['geum',3],up:['hwasan',2],d:'베기마다 비검이 날아가 꿰뚫는다'},
+ ygs:{n:'어검술',g:2,t:'ext',ln:'sword',ic:'sk_fly_h',cost:3,buy:['geum',3],up:['hwasan',2],d:'공격마다 비검이 날아가 꿰뚫는다'},
  yb:{n:'연환비도',g:2,t:'ext',ln:'dagger',ic:'sk_bounce_d',cost:3,buy:['geum',3],up:['dang',6],d:'맞힌 비도가 다음 적에게 튕긴다'},
  nj:{n:'뇌전일섬',g:3,t:'ext',ln:'sword',hz:'雷',c:'#8fd0ff',cost:4,frag:5,unlock:['gold',1500],d:'번개 검기가 적 사이를 튀며 연쇄 피해'},
  hy:{n:'혈영보',g:3,t:'ext',hz:'血',c:'#ff6070',cost:3,frag:5,unlock:['gold',1500],d:'대시 경로에 핏빛 잔상이 남아 적을 벤다'},

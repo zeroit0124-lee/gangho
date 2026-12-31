@@ -7,7 +7,7 @@ function hitFx(e,d,kx,ky,src){
   if(P.poison&&P.ld.w==='sword'&&src===P.ld.baseS){
     e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;
   }
-  if(EXTRA_CS[src.id]&&(!MOVED[src.id]||src.id==='ygs3')||src.id==='iyc')
+  if(EXTRA_CS[src.id]&&!MOVED[src.id]||src.id==='iyc'||src.id==='ygs')
     skillBurst("spark:"+src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
   const D=ET[e.t],boss=!!D.boss,el=!!D.elite,M=MOT[src.mot||'mvhit'];
   if(e.pom&&!(e.brk>0)&&src.po){e.po-=src.po*(src.ult?3:1);if(e.po<=0){e.po=0;e.brk=BRK_T;e.stun=Math.max(e.stun||0,BRK_T);}}
@@ -17,12 +17,16 @@ function hitFx(e,d,kx,ky,src){
 
 /* ---------- 주초식(기본 공격) ---------- */
 let hookLock=0;
+/* 공통 초식 어검술: 기본 공격마다 비검. 검과 암기 모두 쓴다 (사용자 12/31) */
+const FLY_HIT=.5;   // 비검 한 자루 피해 = 기본 공격 1타의 절반
+function flySwords(a0){for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;
+  G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:mainHit()*FLY_HIT*P.flyM});}}
 function mainHitHook(B){if(B.w!=='sword')return;
   if(P.ny)discLeaf();
-  if(P.fly){const a0=Math.atan2(P.dy,P.dx);for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea*P.artReach,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:44*atkMul()*P.flyM});}}
+  flySwords(Math.atan2(P.dy,P.dx));
   if(P.dbl&&!hookLock&&B.def.basic==='thrust'){hookLock=1;thrustMain(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:P.ld.iycS.inLv}));hookLock=0;}
 }
-/* 찌르기 1초식(유성검법·매화검법·어검술·뇌전일섬). 유성검법만 앞으로 파고든다 */
+/* 찌르기 1초식(유성검법·매화검법·뇌전일섬). 유성검법만 앞으로 파고든다 */
 function thrustMain(S){let landed=false;const L=140*RS*S.m.area,HW=40*RS/2,dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx),hit=mainHit();P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});
   query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);
   for(const e of tmp.slice()){if(e.dead)continue;const ex=e.x-P.x,ey=e.y-P.y,t=Math.max(0,Math.min(L,ex*dx+ey*dy));if(Math.hypot(ex-dx*t,ey-dy*t)>HW+e.r*0.8)continue;landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
@@ -85,7 +89,7 @@ function dashFx(when){
 function artBolt(S,a,form,hit,key){
   const home=form==='hunt'||form==='venom',speed=home?420:620;
   G.np.push({x:P.x,y:P.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-    life:(home?1.4:.65)*P.natureArea*(key==='ygs'?P.artReach:1),r:(form==='wave'?21:form==='fan'?8:12)*S.m.area,
+    life:(home?1.4:.65)*P.natureArea,r:(form==='wave'?21:form==='fan'?8:12)*S.m.area,
     pierce:home||form==='poison'?1:form==='fan'?2:999,dmg:hit,hits:[],sh:'qi',
     home,psn:form==='venom'||form==='poison',src:S,artKey:key,form});
 }

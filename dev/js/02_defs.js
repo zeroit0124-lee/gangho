@@ -36,7 +36,7 @@ const UPS={
  hwasan:[
   {name:'검기 확장',ic:'sk_range_h',hz:'廣',d:()=>`타격 반경 ${Math.round(P.range)} → ${Math.round(P.range*1.08)}`,ap:()=>{P.range*=1.08;}},
   {name:'쾌검',ic:'sk_fast_h',hz:'快',d:()=>`타격 간격 ${P.swing.toFixed(2)}초 → ${(P.swing*0.92).toFixed(2)}초`,ap:()=>{P.swing*=0.92;}},
-  {name:'어검술',ic:'sk_fly_h',hz:'御',d:()=>`베기마다 비검 ${P.fly||0}자루 → ${(P.fly||0)+1}자루, 관통 ${P.fly?2+P.fly:0} → ${3+(P.fly||0)}명`,ap:()=>{P.fly=(P.fly||0)+1;}},
+  {name:'어검술',ic:'sk_fly_h',hz:'御',d:()=>`공격마다 비검 ${P.fly||0}자루 → ${(P.fly||0)+1}자루, 관통 ${P.fly?2+P.fly:0} → ${3+(P.fly||0)}명`,ap:()=>{P.fly=(P.fly||0)+1;}},
   {name:'이연참',ic:'sk_dbl_h',hz:'連',d:()=>`벨 때 ${Math.round(Math.min(.75,.15*P.dbl)*100)}% → ${Math.round(Math.min(.75,.15*(P.dbl+1))*100)}% 확률로 한 번 더 벤다 (막타 제외)`,ap:()=>{P.dbl++;}},
   {name:'월하난무',ic:'sk_moon',hz:'月',lock:'moon',max:5,d:()=>`달빛 검기 ${P.moon?(2+P.moon)+'줄기 → ':''}${3+P.moon}줄기 (주기 단축)`,ap:()=>{P.moon++;}},
   {name:'태극혜검',ic:'sk_neigong',hz:'劍',lock:'tjh',max:5,d:()=>`태극 검진 ${P.tjh?(P.tjh+' → '):''}${P.tjh+1}단계 (범위·지속 증가, 주기 단축)`,ap:()=>{P.tjh++;}},
