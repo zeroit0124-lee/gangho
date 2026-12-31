@@ -2,14 +2,14 @@
    모두 gh-sect2(SECT.d) 안: mail·mseq·ms·mat(재료, 2b 건물에서 씀)·titles. 새 저장 키 없음 */
 const MAIL={keep:30,got:7,max:100,warn:3},DAY_MS=86400000;
 const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail'],duel:['대련','mission'],bag:['행낭','mail']};
-const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['hy','금창약','#ffb070'],['cure','요상단','#ff9ac0']];
+const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['jung','신수의 정수','#c9a0ff'],['hy','금창약','#ffb070'],['cure','요상단','#ff9ac0']];
 const MSIC={mission:'assets/ui_mission.webp',attendance:'assets/ui_attendance.webp',mail:'assets/ui_mail.webp'};
 
 /* ===== 우편 ===== */
 function mailList(S){S=S||SECT.load();if(!Array.isArray(S.mail))S.mail=[];return S.mail;}
 /* 30일 지난 안 받은 우편, 받은 지 7일 지난 우편을 지운다. 바뀌면 true */
 /* 물건(장비·소모품·약초·철광석)이 든 안 받은 우편은 기한으로도 상한으로도 지우지 않는다 */
-const mailGoods=m=>!m.got&&!!(m.r.item||m.r.hy||m.r.cure||m.r.herb||m.r.ore);
+const mailGoods=m=>!m.got&&!!(m.r.item||m.r.hy||m.r.cure||m.r.herb||m.r.ore||m.r.jung);
 /* 안 받은 금자·은자 우편은 상한(100통)으로만 안 지운다. 30일 기한은 그대로 */
 const mailKeep=m=>mailGoods(m)||!m.got&&Object.values(m.r).some(Boolean);
 const mailLive=(m,now=SNOW())=>!m.got&&(mailKeep(m)||now<m.exp);
@@ -28,7 +28,7 @@ function mailGive(m){const r=m.r,S=SECT.load();
   if(r.gold){store.set('gh-gold',String(ACC.gold+r.gold));rlGold(m.src==='gift'?'mail':m.src==='bag'?'bag':'mis',r.gold);}
   if(r.geum)store.set('gh-geum',String(ACC.geum+r.geum));
   if(r.scroll)store.set('gh-scroll',String(ACC.scroll+r.scroll));
-  for(const k of ['herb','ore'])if(r[k])bagOf(S).mat[k]+=r[k];
+  for(const k of ['herb','ore','jung'])if(r[k])bagOf(S).mat[k]+=r[k];
   if(r.titles){S.titles=S.titles||[];for(const t of r.titles)if(!S.titles.includes(t))S.titles.push(t);}
   for(const it of mailItems(r))bagAdd(it);
   m.got=SNOW();}
