@@ -71,7 +71,7 @@ window.audit=async()=>{
  for(const ids of [['sj'],['bd']]){
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
    const sword=ids[0]==='sj';
-   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=30;
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=30;
    q.eq=newEq(sword?'sword':'dagger');q.eq.cs=[...ids,null,null];
    for(const id of ids)DISC.load().own[id]=1;
    ldBuild({k:'head',q});
@@ -107,7 +107,7 @@ window.audit=async()=>{
    const key=ids[0];
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
    const d=CS_DEF[key],sword=d.w==='sword';
-   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;q.eq=newEq(sword?'sword':'dagger');
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=50;q.eq=newEq(sword?'sword':'dagger');
    const slots=d.role==='main'?ids:[q.eq.cs[0],...ids];
    q.eq.cs=slots.concat(Array(5-slots.length).fill(null));
    for(const id of slots)DISC.load().own[id]=1;
@@ -149,13 +149,13 @@ window.audit=async()=>{
  for(const w of ['sj','yus','bd']){P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');q.lv=50;q.eq=newEq(CS_DEF[w].w);q.eq.cs=[w,'ygs',null,null,null];DISC.load().own.ygs=1;ldBuild({k:'head',q});P.ld.cs[1].lv=2;ldRecalc();
   Object.assign(P,{dx:1,dy:0,inv:99,cd:0});G.enemies=[];G.proj=[];G.spawnLeft=0;buildGrid();csUpdate(.01);if(G.proj.filter(p=>p.fs).length!==P.fly||P.fly<2)throw Error('flying sword '+w);}
  // 베기 반경 안 120도는 맞고 뒤와 밖은 안 맞는다. 원형 베기 반경도 같다
- {P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.tal2=[];q.lv=1;q.eq=newEq('sword');ldBuild({k:'head',q});
+ {P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.tal2=[];q.lv=1;q.eq=newEq('sword');ldBuild({k:'head',q});
   Object.assign(P,{dx:1,dy:0,inv:99,cd:99,targets:9});const hit=(deg,d)=>{G.enemies=[];G.rings=[];P.ld.artHits=0;const e=spawnEnemy('wolf');Object.assign(e,{hp:1e7,r:1,x:P.x+Math.cos(deg*Math.PI/180)*d,y:P.y+Math.sin(deg*Math.PI/180)*d});buildGrid();swingHwasan();return e.hp<1e7;};
   const r=P.range;if(!hit(0,r-2)||!hit(57,r-2)||!hit(-57,r-2)||hit(66,r-2)||hit(180,20)||hit(0,r+4))throw Error('slash area');
   G.enemies=[];P.ld.artHits=2;weaponHit();if(Math.abs(G.rings.at(-1).r1-r)>.01)throw Error('spin radius');}
  for(const key of Object.keys(SETS)){
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
-   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.lv=50;
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=50;
    q.eq=newEq(CS_DEF[key].w);q.eq.cs[0]=key;
    DISC.load().own[key]=1;
    ldBuild({k:'head',q});
