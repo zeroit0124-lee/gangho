@@ -22,7 +22,7 @@ RULES=r"""()=>{
  ok(caveStart(a.id,8)&&postOf(a)==='cave'&&S.trn.filter(x=>x!=null).length===5,'separate');
  // 모든 건물이 장문전 레벨일 때 정원으로 모든 자리를 채운다(수련은 겸직)
  for(let m=1;m<=30;m++){for(const k of BKEYS)S.lv[k]=k==='main'||unlockLv(k)<=m?m:0;const L=S.lv;
-  const need=3+DANG_B.filter(k=>L[k]).length+openWorks().length+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;{const pool=dormCap(L.inn)-3-openWorks().length-caveSlots();ok(m>=20?go-pool<=2:go<=pool,'mission pool '+m+' '+go+' '+pool);};ok(need<=dormCap(L.inn),'enough at '+m+' '+need);if(m===30)ok(need===18,'full');}
+  const need=3+DANG_B.filter(k=>L[k]).length+openWorks().length+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;{const pool=dormCap(L.inn)-3-openWorks().length-caveSlots();ok(go<=pool-(m>=20?3:0),'mission pool '+m+' '+go+' '+pool);};ok(need<=dormCap(L.inn),'enough at '+m+' '+need);if(m===30)ok(need===18,'full');}
  for(const k of BKEYS)S.lv[k]=30;ok(seatLv('lib','job',2)===30&&seatLv('train','trn',3)===20,'open level');
  // 수련 겸직: 협행·폐관·부상 동안 칸은 남고 수련만 멈춘다
  {S.cave2=[];const c=D.list[5],xp=()=>{const v=c.exp,l=c.lv;sectTick2(S,D,.01);return c.exp!==v||c.lv!==l;};ok(S.trn[0]===c.id&&xp(),'training');
@@ -39,10 +39,10 @@ RULES=r"""()=>{
   DISC.setHead(h.id);DISC.setGuard('hwasan',g);const seat=(a,q)=>ok(asgSet(a,q.id),'seat '+a.t);
   seat({t:'wk',b:'bank',i:0},w);seat({t:'dang',b:'inn'},c1);seat({t:'elder',b:'elder',i:0},e1);seat({t:'trn',b:'train',i:0},t1);
   ok([h,g,w].every(q=>qbCan(q)&&pyoWhy(q,'near'))&&[c1,e1,l1,t1].every(q=>!qbCan(q)),'who can go');
-  qbData(S).cards=[{id:1,k:'bandit'}];const eff=dangEff('inn'),rate=libTotal();ok(qbStart(1,[c1.id,e1.id,l1.id])&&pyoStart('near',[t1.id]),'sent');
+  qbData(S).cards=[{id:1,k:'bandit'},{id:2,k:'near'}];const eff=dangEff('inn'),rate=libTotal();ok(!qbStart(1,[c1.id,e1.id,l1.id])&&qbStart(1,[c1.id,e1.id])&&pyoStart('near',[t1.id]),'sent');
   sectTick();SECT.save();const x=t1.exp,l=t1.lv;sectTick2(S,D,.01);
   ok(S.dang.inn===c1.id&&S.elder[0]===e1.id&&S.trn[0]===t1.id,'seats kept');near(dangEff('inn'),eff,'chief works');near(libTotal(),rate,'research works');ok(t1.exp!==x||t1.lv!==l,'training goes on');
-  ok([c1,e1,l1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
+  ok([c1,e1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
   S.qb.run[0].until=1;const o=qbClaim(S.qb.run[0],()=>0);ok(o&&S.dang.inn===c1.id,'returned');S.pyo=[];S.qb.run=[];S.dang={};S.wk={};S.elder=[null,null,null];DISC.setHead(null);D.pos.guard=null;for(const q of D.list)q.post=null;}
  // 장원: 생산은 Lv1·6·12에 열리고, 옛 세 건물 저장은 가장 높은 레벨·당주·일꾼·재료를 이어받는다
  {ok(BKEYS.length===9&&!BDEF.herb&&!BDEF.mine&&!BDEF.dorm,'nine buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}

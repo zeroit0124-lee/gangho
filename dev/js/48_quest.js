@@ -41,9 +41,9 @@ const mailTakeAll=()=>mailTake(null);
 const ATT7=[{gold:3000},{herb:20,ore:20},{geum:5},{gold:5000},{scroll:10},{hy:2,cure:2},{geum:10,gold:10000}];
 const qOpen=()=>(SECT.load().lv.quest|0)>0,never=()=>false;   // 대련은 2c
 const MS_DEF={
-  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'협행 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:never},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
+  d:[{k:'fight',n:'전투 2판',need:2,r:{gold:1000}},{k:'send',n:'협의당 임무 1번 보내기',need:1,r:{gold:1000},open:qOpen},{k:'arena',n:'대련 1번',need:1,r:{scroll:5},open:never},{k:'rc',n:'모집 1번',need:1,r:{gold:800}}],
   dAll:{geum:2,gold:2000},
-  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'협행 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:never},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
+  w:[{k:'att',n:'출석 5일',need:5,r:{gold:5000}},{k:'fight',n:'전투 15판',need:15,r:{gold:10000}},{k:'boss',n:'보스 10마리',need:10,r:{scroll:30}},{k:'send',n:'협의당 임무 5번',need:5,r:{gold:5000},open:qOpen},{k:'arena',n:'대련 10번',need:10,r:{scroll:20},open:never},{k:'rc',n:'모집 5번',need:5,r:{herb:30,ore:30}}],
   wAll:{geum:10,gold:10000}};
 const msVisible=p=>MS_DEF[p].filter(x=>!x.open||x.open());
 /* 스토리 */
@@ -96,13 +96,13 @@ function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};con
   for(const c of STORY)for(const s of c.steps)if(!M.st[s.id]&&s.ok()){M.st[s.id]=1;n++;const r=Object.assign({},s.r);if(GEUM_UP[s.id]){r.geum-=GEUM_UP[s.id];if(!r.geum)delete r.geum;}addR(sum,r);}
   if(n){M.new=n;mailSend({src:'story',title:'스토리 보상 '+n+'건',r:sum});}return true;}
 /* 첫 협행 전에는 게시판에 Lv1 도 갈 수 있는 산적 소탕이 한 장은 있게 (첫날 안내가 막히지 않게) */
-function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>QB_DEF[x.k].need<=1))return false;c[0].k='bandit';return true;}
+function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>x.k==='bandit'))return false;c[0].k='bandit';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
   try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
     const sig=JSON.stringify([mailUnread(),S.ms.new,nextTodo()&&nextTodo().n]);if(ch||sig!==msSig){msSig=sig;msPaint();}}
   finally{msBusy=false;}}
-/* 셈: fight(판 끝) · boss · send(협행 보내기) · rc(모집) · arena */
+/* 셈: fight(판 끝) · boss · send(협행·호위 보내기) · rc(모집) · arena */
 function msHit(kind,n){if(n===undefined)n=1;if(!n)return;const S=SECT.load();msInit(S);msRoll(S);const M=S.ms;
   M.d.n[kind]=(M.d.n[kind]|0)+n;M.w.n[kind]=(M.w.n[kind]|0)+n;if(kind==='send')M.sent=1;msComplete(S);SECT.save();msPaint();}
 function msBest(w){const S=SECT.load();msInit(S);if(w>(S.ms.best|0)){S.ms.best=w;SECT.save();}}
@@ -127,7 +127,7 @@ function tdRecruit(id,n,guide){if(!sectFounded()||!(SECT.load().lv.inn|0))return
   if(!w)return todo(id,n,()=>{buildingView.inn='inn';goSect('inn');});
   if(w!=='은자 부족')return null;return guide?tdGold(id):mailHas('gold')?todo(id,'우편 받기',mailOpen):null;}
 function tdSend(id,n){if(!(SECT.load().lv.quest|0))return null;const sl=qbSlots(),B=qbData(),L=DISC.load().list;
-  if(sl.used<sl.run&&B.cards.some(c=>L.some(q=>!qbCan(q)&&q.lv>=QB_DEF[c.k].need)))return todo(id,n,()=>goSect('quest'));
+  if(sl.used<sl.run&&B.cards.some(c=>L.some(q=>!qbCan(q)&&qbFit(q,c.k))))return todo(id,n,()=>goSect('quest'));
   return svCount().quest?todo(id,'협행 보상 받기',()=>goSect(null)):null;}
 const STEP_TD={
   g1:id=>tdFight(id,'첫 전투 치르기'),

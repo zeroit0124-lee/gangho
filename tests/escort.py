@@ -23,21 +23,32 @@ NEW = r"""o=>{
 }"""
 RULES = r"""o=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},S=SECT.load(),D=DISC.load(),free=()=>D.list.filter(q=>!qbCan(q)).map(q=>q.id);
- ok(qbSlots().used===1&&pyoSlots().run===qbSlots().run&&qbSlots().run===3,'shared');
- qbData(S).cards=[1,2,3].map(id=>({id:900+id,k:'bandit'}));
+ ok(qbSlots().used===1&&pyoSlots().run===qbSlots().run&&qbSlots().run===2,'shared');ok([1,10,20,30].map(l=>slotsOf('quest','run',l)+'x'+slotsOf('quest','team',l)).join()==='2x1,2x2,3x2,3x2','teams');
+ // 경지 조건: 협행은 한 명만, 호위는 모두. 주화입마는 못 간다. 갈 수 없는 등급은 게시판에 안 나온다
+ {const [a,b]=D.list,z=[a,b].map(q=>[q.lv,q.rlm]),set=(q,l,r)=>{q.lv=l;q.rlm=r;};
+  for(const [k,l,r] of [['bandit',1,0],['horse',11,1],['cult',21,2],['bounty',31,3]]){set(a,l,r);ok(qbFit(a,k),'fit '+k);if(r){set(a,l-1,r-1);ok(!qbFit(a,k),'low '+k);}}
+  set(a,21,2);set(b,5,0);ok(Math.abs(qbFail('cult',[a,b])-.15)<1e-9&&Math.abs(qbFail('cult',[a])-.25)<1e-9&&!pyoWhy(a,'far')&&pyoWhy(b,'mid')==='이류 필요','rates');
+  a.deviation=true;ok(qbCan(a)==='주화입마','deviation');a.deviation=false;
+  const keep=JSON.stringify(S.qb),lv=S.lv.quest,all=D.list.map(q=>[q.lv,q.rlm]);S.lv.quest=30;const kinds=new Set();for(const [l,r,max] of [[5,0,0],[15,1,1],[25,2,2],[35,3,3]]){D.list.forEach(q=>set(q,l,r));const seen=new Set();for(let i=0;i<150;i++){S.qb.at=0;qbRefresh(S,SNOW());S.qb.cards.forEach(c=>(kinds.add(c.k),seen.add(msDef(c.k).rlm)));}ok(Math.max(...seen)===max&&seen.size===max+1,'board '+max);}
+  ok(kinds.size===7,'mixed board '+[...kinds]);D.list.forEach((q,i)=>set(q,...all[i]));S.qb=JSON.parse(keep);S.lv.quest=lv;[a,b].forEach((q,i)=>set(q,...z[i]));}
+ S.lv.quest=20;S.b.quest=3;
+ qbData(S).cards=['bandit','bandit','mid','near'].map((k,i)=>({id:901+i,k}));ok(!pyoStart('far',[free()[0]])&&!qbStart(903,[free()[0]]),'board only');
  ok(qbStart(901,[free()[0]])&&pyoStart('mid',[free()[0]]),'both kinds');
  ok(!qbStart(902,[free()[0]])&&!pyoStart('near',[free()[0]]),'full slots block both');
  const r=S.pyo[0];r.until=1;const g=ACC.gold,p=pyoClaim(r);ok(p.gold===1234&&ACC.gold===g+1234&&!pyoClaim(r),'old escort paid once');
  const q=D.list[0];q.tal2=[];const base=pyoGold('near',[q]);q.tal2=['pyosa'];ok(pyoGold('near',[q])>base,'pyosa');q.tal2=[];
  D.pos.head=D.list[1].id;const h0=pyoGold('near',[q]);D.list[1].tal2=['gyeongse'];ok(pyoGold('near',[q])>h0,'gyeongse');D.pos.head=null;
- const n=Math.round(1000*lvv('quest','rew',15)*1.3*(1+missionEff([q,D.list[2]])));q.personality='인덕';D.list[2].personality='인덕';ok(pyoGold('near',[q,D.list[2]])===n,'reward unchanged');
- S.pyo[0].until=1;S.qb.run[0].until=1;const out=svCollect();ok(out.pyo===1&&out.quest===1,'collect all');ok(svCanResend(),'resend available');
- // 협행 카드는 3장, 자동 배치·파견은 협행부터 채우고 남은 칸에 호위를 보낸다. 칸이나 제자가 없으면 아무것도 하지 않는다
+ const n=Math.round(1000*lvv('quest','rew',20)*1.6*(1+missionEff([q,D.list[2]])));q.personality='인덕';D.list[2].personality='인덕';ok(pyoGold('near',[q,D.list[2]])===n,'reward unchanged');
+ S.pyo[0].until=1;S.qb.run[0].until=1;const out=svCollect();ok(out.pyo===1&&out.quest===1,'collect all');S.qb.cards=[{id:950,k:'far'}];ok(!svCanResend(),'no such escort');S.qb.cards=[{id:951,k:'mid'}];ok(svCanResend(),'resend available');
+ // 협행과 호위가 섞인 카드 3장을 자동 배치·파견이 한 번에 보낸다. 칸이나 제자가 없으면 아무것도 하지 않는다
  {const keep=JSON.stringify([S.pyo,S.qb,S.pyoLast,S.lv.quest]);S.pyo=[];S.qb.run=[];S.qb.at=0;qbRefresh(S,SNOW());ok(S.qb.cards.length===3,'three cards');S.qb.cards.push({id:1,k:'bandit'});qbRefresh(S,SNOW());ok(S.qb.cards.length===3,'old board trimmed');
-  S.qb.cards=[{id:801,k:'bandit'},{id:802,k:'bandit'}];const n=free().length,o=missionSendAll(),used=[...S.qb.run,...S.pyo].flatMap(r=>r.qs);
-  ok(o.quest===Math.min(2,n)&&o.quest+o.pyo===Math.min(3,n)&&new Set(used).size===used.length,'send all '+JSON.stringify([n,o]));const z=missionSendAll();ok(!z.quest&&!z.pyo,'nothing left');
+  S.qb.cards=[{id:801,k:'bandit'},{id:802,k:'near'},{id:803,k:'bandit'}];const n=free().length,o=missionSendAll(),used=[...S.qb.run,...S.pyo].flatMap(r=>r.qs);
+  ok(o.quest+o.pyo===Math.min(3,n)&&(n<3||o.pyo===1&&!S.qb.cards.length)&&new Set(used).size===used.length,'send all '+JSON.stringify([n,o]));const z=missionSendAll();ok(!z.quest&&!z.pyo,'nothing left');
+  // 어려운 협행을 자격 있는 제자에게 먼저 맡기고, 두 번째 자리는 약한 제자로 채운다
+  {const v=D.list.map(q=>[q.lv,q.rlm]);S.pyo=[];S.qb.run=[];const ids=free();D.list.forEach(q=>{q.lv=5;q.rlm=0;});const ace=D.list.find(q=>q.id===ids[0]);ace.lv=25;ace.rlm=2;S.qb.cards=[{id:811,k:'bandit'},{id:812,k:'cult'},{id:813,k:'bandit'}];missionSendAll();
+   const c=S.qb.run.find(r=>r.k==='cult');ok(c&&c.qs.includes(ace.id)&&S.qb.run.length>=2,'hard first '+JSON.stringify(S.qb.run.map(r=>r.k+r.qs.length)));D.list.forEach((q,i)=>[q.lv,q.rlm]=v[i]);}
   [S.pyo,S.qb,S.pyoLast,S.lv.quest]=JSON.parse(keep);}
- S.qb.cards=[];ok(svResend()>=1&&S.pyo.length>=1,'resend escort');
+ S.qb.cards=[{id:952,k:'mid'}];ok(svResend()>=1&&S.pyo.length>=1&&!S.qb.cards.length,'resend escort');
 }"""
 
 
@@ -71,10 +82,10 @@ def main():
             page.evaluate("()=>{sectSel=null;sectRender();}")
             grid = page.locator("#svBody").inner_text()
             assert "표국" not in grid and "협의당" in grid
-            page.evaluate("()=>{sectSel='quest';sectRender();}")
+            page.evaluate("()=>{const c=qbData().cards;['bandit','near','horse'].forEach((k,i)=>c[i]={id:700+i,k});sectSel='quest';sectRender();}")
             text = page.locator("#svBody").inner_text()
-            assert "협행 게시판" in text and "호위 · 늘 받을 수 있음" in text and "근거리 호위" in text
-            assert page.locator("#svBody .pyoCard").count() == 3 and page.locator("#svBody .pyoRun").count() == 1
+            assert "임무 게시판" in text and "늘 받을 수 있음" not in text and "근거리 호위" in text
+            assert page.locator("#svBody .pyoCard").count() == 1 and page.locator("#svBody .qbCard").count() == 3 and page.locator("#svBody .pyoRun").count() == 1
             assert page.locator("#svBody").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
             card = page.locator("#svBody .pyoCard").first
             card.scroll_into_view_if_needed()

@@ -40,7 +40,7 @@ def check(browser,url,size):
       D.pos.head=null;S.dang={};
       for(const q of [a,b,c])q.tal2=[];
       bag.mat.ore=bag.mat.hy=bag.mat.herb=10000;t.store.set('gh-gold','1000000');
-      t.sectTick2(S,D,12);t.qbData().cards[0].k='bandit';
+      t.sectTick2(S,D,12);['bandit','near','bandit'].forEach((k,i)=>t.qbData().cards[i].k=k);
       if(!t.caveStart(a.id,8))throw Error('dispatch');
       // Keep the final four disciples free for treatment tests.
       for(const q of D.list.slice(-4))q.lv=31;
@@ -51,7 +51,7 @@ def check(browser,url,size):
         assert card.locator('.qbGo').is_disabled()
         card.locator('.missionTeam button').first.click()
         page.locator('.asgSheet .asgCand').first.click()
-        assert card.locator('.missionTeam button').count()==4 and card.locator('.missionTeam button').last.inner_text()=='출발' and page.locator('#svBody .missionAuto').count()==1
+        assert card.locator('.missionTeam button').count()==3 and card.locator('.missionTeam button').last.inner_text()=='출발' and page.locator('#svBody .missionAuto').count()==1
         assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
         card.locator('.qbGo').click()
     # Additional building controls
@@ -168,7 +168,7 @@ def check(browser,url,size):
     # A repeat must claim only its own run and dispatch exactly the same party.
     run("""
       const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
-      const cards=t.qbData().cards;cards[0].k=cards[1].k='bandit';
+      const cards=t.qbData().cards;cards.splice(0,9,{id:601,k:'bandit'},{id:602,k:'bandit'});
       if(!t.qbStart(cards[0].id,[q.id]))throw Error('repeat setup');
       t.qbData().run[0].until=1;t.uiTest('quest');
     """)
@@ -176,7 +176,7 @@ def check(browser,url,size):
         if k=='pyo':
             run("""
               const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
-              if(!t.pyoStart('near',[q.id]))throw Error('escort setup');
+              t.qbData().cards.splice(0,9,{id:603,k:'near'},{id:604,k:'near'});if(!t.pyoStart('near',[q.id]))throw Error('escort setup');
               t.pyoData()[0].until=1;t.uiTest('quest');
             """)
         page.locator('#svBody').get_by_text('받고 재출발',exact=True).click()

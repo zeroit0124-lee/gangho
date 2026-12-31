@@ -62,7 +62,7 @@ CASE = r"""async()=>{
  diff('sinui',chief('elix'),injMs,(a,c)=>Math.abs(c/a-.5)<.001);diff('jeryeon',chief('arm'),()=>armSec(1),(a,c)=>c<a);diff('jeryeon',wk('mine'),()=>prodRate('hy'),(a,c)=>c>a);
  {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',g:0,w:'sword',until:1};return armClaim(0,()=>.05).item.g;});ok(a===0&&c===1,'singong');}
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);
- {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',head,pick,(a,c)=>c>a);}
+ {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',q=>{head(q);D.list.push(person(2,{lv:35,rlm:3}));},pick,(a,c)=>c>a);}
  const miss=Object.keys(LIFE_DEF).filter(k=>!tested.has(k));ok(!miss.length,'coverage '+miss);
  // 무기 체질의 숙련과 공통 초식
  {const sword=person(1,{tal:'geomche'}),dag=person(2,{tal:'cheonsu',eq:newEq('dagger')}),none=person(3),nd=person(4,{eq:newEq('dagger')}),r=(q,b,id)=>pfMul(q,id)/pfMul(b,id);
