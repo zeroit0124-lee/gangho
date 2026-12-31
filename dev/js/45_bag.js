@@ -1,7 +1,7 @@
 /* ---------- 2b 행낭·장비 (DESIGN §3-4·§6-4, PLAN §3-11·§4-7). 진짜 값은 SECT.d.bag(gh-sect2 안), 장착 장비는 제자의 q.eqp ----------
    42_bdef 다음에 읽는다(sectDefaults 가 bagInit 을 부름). 화면 함수는 부를 때만 다른 파일을 쓴다. */
 const BAG={cap:30,step:10,max:100,price:10,stack:99};
-const ITIC={hoebok:'assets/2dbddf7eab82.webp',haedok:'assets/593956233bd4.webp',gongryeok:'assets/93c35a5c1a62.webp',sansam:'assets/82f7bc0cd62c.webp',herb:'assets/d55f6fa3a495.webp',ore:'assets/95b5b6f8d7ba.webp',
+const ITIC={jung:'assets/raid-orb.webp',hoebok:'assets/2dbddf7eab82.webp',haedok:'assets/593956233bd4.webp',gongryeok:'assets/93c35a5c1a62.webp',sansam:'assets/82f7bc0cd62c.webp',herb:'assets/d55f6fa3a495.webp',ore:'assets/95b5b6f8d7ba.webp',
   a:'assets/e9bf9b9f33f1.webp',c:'assets/eb2eee2fb35c.webp',frag:'assets/01c32431254f.webp',map:'assets/191d84f4295b.webp',danro:'assets/d6c770dfeff8.webp',
   chiryo:'assets/f87c4b00e54a.webp',sohwan:'assets/64a2c0c9f1f6.webp',daehwan:'assets/322f05c056fb.webp',hy:'assets/e4035b7e20fd.webp'};   // 요상단·소환단·대환단·현철은 색만 바꾼 임시 그림
 /* 소모품. slot = 전투 칸에 넣을 수 있음. 수치는 PLAN §3-9, 극품은 ×1.5 */
@@ -32,7 +32,7 @@ const itIcon=it=>it.t==='cs'?ITIC[it.k]:it.p==='w'?SKI[icOf(MAIN_OF[it.w||'sword
 
 /* 행낭 준비. 2a 에서 우편으로 받아 S.mat 에 쌓아 둔 것은 옮긴다(약초·철광석 = 재료, hy = 금창약, cure = 요상단). 여러 번 불러도 같다 */
 function bagInit(S){const B=S.bag||(S.bag={it:[],mat:{},map:{n:0,h:0,N:0,H:0},ld:[null,null],cap:BAG.cap,seq:0});
-  B.mat.herb=B.mat.herb|0;B.mat.ore=B.mat.ore|0;B.mat.hy=B.mat.hy|0;
+  B.mat.herb=B.mat.herb|0;B.mat.ore=B.mat.ore|0;B.mat.hy=B.mat.hy|0;B.mat.jung=B.mat.jung|0;
   const m=S.mat;if(m){B.mat.herb+=m.herb|0;B.mat.ore+=m.ore|0;
     for(const [old,k] of [['hy','hoebok'],['cure','chiryo']])if(m[old]|0)bagPut(B,{t:'cs',k,x:0,n:m[old]|0},true);delete S.mat;}
   return B;}
@@ -101,7 +101,7 @@ function bagCell(it,q){const b=btn_('bagCell'+(it.t==='eq'?' g'+it.g:'')+(bagPar
   b.append(el_('small',null,it.t==='eq'?EQ_GN[it.g]+' '+eqNum(it):'×'+it.n));if(it.t==='cs'&&it.x)b.append(el_('em',null,'극품'));b.setAttribute('aria-label',itName(it)+(it.t==='cs'?' '+it.n+'개':''));return b;}
 function matRows(){const S=SECT.load(),B=bagOf(S),box=el_('div','matList');
   const row=(ic,n,v)=>{const r=el_('div','matRow');r.append(itImg(ITIC[ic]),el_('span',null,n),el_('b',null,v));box.append(r);};
-  row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));row('frag','비급 조각',fmt(ACC.scroll));
+  row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));if(B.mat.jung)row('jung','신수의 정수',fmt(B.mat.jung));row('frag','비급 조각',fmt(ACC.scroll));
   if(B.map.n||B.map.h||B.map.N||B.map.H){row('map','장보도 조각','일반 '+B.map.n+'/5 · 상급 '+B.map.h+'/5');row('map','완성 장보도','일반 '+B.map.N+' · 상급 '+B.map.H);}
   for(const k of ['N','H'])if(B.map[k]>0)box.append(btn_('svBtn',(k==='H'?'상급':'일반')+' 보물 찾기',()=>{
     const lines=mapOpen(k);if(lines){mwRender();lobbyInfo();mwAsk(lines.join(' · '));}
