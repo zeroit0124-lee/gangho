@@ -168,31 +168,35 @@ const wkList=b=>(SECT.load().wk[b]||[]).slice(0,SLOTS[b].wk?slotsOf(b,'wk',workL
 const WK_UP=.2;
 function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(WK_UP+(hasLife(q,'sangjae')?.5:0)),0));}
 /* ---------- 협의당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
-const QB_DEF={bandit:{n:'산적 소탕',dur:1800,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,need:8,gold:[1500,3500],fail:.15,w:30},
-  cult:{n:'마교 잠입',dur:28800,need:15,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,need:20,gold:[6000,10000],fail:.3,w:10,min:10}};
-const QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
+/* rlm = 필요 경지(한 명만 충족하면 출발), need = 그 경지의 첫 레벨(실패율 계산용) (사용자 12/31) */
+const QB_DEF={bandit:{n:'산적 소탕',dur:1800,rlm:0,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,rlm:1,need:11,gold:[1500,3500],fail:.15,w:30},
+  cult:{n:'마교 잠입',dur:28800,rlm:2,need:21,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,rlm:3,need:31,gold:[6000,10000],fail:.3,w:10,min:10}};
+/* 게시판에는 협행(QB_DEF)과 호위(PYO_DEF)가 섞여 나온다 (사용자 12/31). w = 나올 비중 */
+const msDef=k=>QB_DEF[k]||PYO_DEF[k],qbFit=(q,k)=>rlmOf(q)>=msDef(k).rlm,rlmName=i=>REALM[i][1];
+const QB_CARDS=3,QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
 const qbData=(S=SECT.load())=>S.qb||(S.qb={at:0,seq:0,cards:[],run:[],back:[],lastN:1});
-/* 게시판 갱신: 시각 구간이 바뀌면 새 카드 4장. 바꿨으면 true */
-function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.at&&qbWin(B.at)===qbWin(now))return false;
-  const eye=roleTalent('quest','cheonri'),pool=Object.entries(QB_DEF).filter(([,d])=>L>=(d.min||1)).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
-  B.cards=[0,1,2,3].map(()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
+/* 게시판 갱신: 시각 구간이 바뀌면 새 카드 3장. 바꿨으면 true */
+function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.cards.length>QB_CARDS)B.cards.length=QB_CARDS;if(B.at&&qbWin(B.at)===qbWin(now))return false;
+  // 보낼 수 있는 제자 가운데 가장 높은 경지로 갈 수 있는 등급까지만 나온다
+  const top=Math.max(0,...DISC.load().list.filter(q=>DISC.head()!==q&&!DISC.guardSlot(q)).map(rlmOf)),eye=roleTalent('quest','cheonri'),pool=Object.entries({...QB_DEF,...PYO_DEF}).filter(([,d])=>L>=(d.min||1)&&d.rlm<=top).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
+  B.cards=Array.from({length:QB_CARDS},()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
 const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
 const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':q.post;
 const qbOld=()=>DISC.load().list.filter(q=>q.post==='quest'&&q.mis);   // 옛 화면·옛 저장에서 보낸 협행(옛 규칙으로 받는다)
 const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length+pyoData().length};};
-/* 실패율: 기본 − 2%p × (최고 Lv − 필요 Lv) − 인원(2명 5 · 3명 10%p), 최소 5%. 기본 0% 는 0 */
-const qbFail=(k,qs)=>{const d=QB_DEF[k];return d.fail?Math.max(.05,d.fail-.02*(Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.05,.1][qs.length]):0;};
+/* 실패율: 기본 − 2%p × (최고 Lv − 필요 경지 첫 Lv, 0 이상) − 인원(2명 10%p), 최소 5%. 기본 0% 는 0 */
+const qbFail=(k,qs)=>{const d=QB_DEF[k];return d.fail?Math.max(.05,d.fail-.02*Math.max(0,Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.1][qs.length]):0;};
 /* 협의당에는 당주가 없다. 보낸 제자 중 신법 효율(+명사)이 가장 높은 한 명과 장문인이 협행 시간과 호위 은자를 맡는다 (사용자 12/31) */
 const missionEff=qs=>dangEff('quest')+mentorBonus('quest')+Math.max(0,...qs.map(q=>officerEff(q,'quest')+(hasLife(q,'myeongsa')?.1:0)));
-const qbDur=(k,qs)=>Math.round(QB_DEF[k].dur*[1,1,.8,.65][Math.max(1,qs.length)]/(1+missionEff(qs)));   // 초
+const qbDur=(k,qs)=>Math.round(QB_DEF[k].dur*[1,1,.65][Math.max(1,qs.length)]/(1+missionEff(qs)));   // 초
 const qbMul=()=>lvv('quest','rew',SECT.load().lv.quest|0);
 /* 협행·호위에 보낼 수 없는 까닭. 장문인·호법·일꾼만 빼고 직책이 있어도 겸해서 간다 (사용자 12/31) */
-function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(injLeft(q))return injWhy(q);if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';
+function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.deviation)return'주화입마';if(injLeft(q))return injWhy(q);if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';
   const r=asgRole(q.id);return r?.t==='wk'?roleName(r):'';}
 function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load(),i=B.cards.findIndex(c=>c.id===cid),sl=qbSlots();
   const qs=ids.map(id=>D.list.find(q=>q.id===id));if(i<0||sl.used>=sl.run||!qs.length||qs.length>sl.team||new Set(ids).size!==ids.length||qs.some(q=>!q||qbCan(q)))return false;
-  const k=B.cards[i].k;if(Math.max(...qs.map(q=>q.lv))<QB_DEF[k].need)return false;
+  const k=B.cards[i].k;if(!QB_DEF[k]||!qs.some(q=>qbFit(q,k)))return false;
   const run={cid,k,qs:ids.slice(),until:SNOW()+qbDur(k,qs)*1000,fail:qbFail(k,qs),rew:qbMul()};
   B.cards.splice(i,1);B.run.push(run);B.lastN=qs.length;B.back=B.back.filter(id=>!ids.includes(id));SECT.save();DISC.save();msHit('send');return true;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
@@ -210,7 +214,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
     const back=q=>{const i=B.back.indexOf(q.id);return i<0?99:i;};
     const av=D.list.filter(q=>!qbCan(q)).sort((a,b)=>back(a)-back(b)||b.lv-a.lv||jl(b).sb-jl(a).sb);
     const size=Math.min(sl.team,B.lastN||1,av.length);if(!size)break;let best=null;
-    for(const c of B.cards){const need=QB_DEF[c.k].need,team=av.slice(0,size);if(!team.some(q=>q.lv>=need)){const x=av.find(q=>q.lv>=need);if(!x)continue;team[size-1]=x;}
+    for(const c of B.cards){if(!QB_DEF[c.k])continue;const team=av.slice(0,size);if(!team.some(q=>qbFit(q,c.k))){const x=av.find(q=>qbFit(q,c.k));if(!x)continue;team[size-1]=x;}
       const f=qbFail(c.k,team);if(!best||f<best.f)best={f,c,team};}
     if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */
@@ -308,7 +312,7 @@ const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
 const LV_ANCH={inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,800,2000,4000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]},elder:{mul:[1,1.16,1.33,1.5]}};
-const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,3,4],team:[1,2,3]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,2,3]},elix:{pots:[1,2,3]}};
+const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,2,3],team:[1,2,2]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,2,3]},elix:{pots:[1,2,3]}};
 function lvv(k,name,L){const a=LV_ANCH[k][name];if(L<1)return 0;L=Math.min(BMAX,L);const x=[1,10,20,30];let i=0;while(i<2&&L>x[i+1])i++;return a[i]+(a[i+1]-a[i])*(L-x[i])/(x[i+1]-x[i]);}
 // 값이 4개인 칸은 마지막 값을 Lv30에 연다
 const slotsOf=(k,name,L)=>{const a=SLOTS[k][name];return L<1?0:L>=BMAX&&a.length>3?a[3]:a[tierOf(L)-1];};

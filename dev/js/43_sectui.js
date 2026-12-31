@@ -80,8 +80,8 @@ function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
     out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
-/* 모두 다시 보내기: 호위(직전과 같은 계약·사람) → 협행 → 연단·제작(직전 투입을 재료가 있으면) */
-function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).slice()){const sl=pyoSlots();if(sl.used>=sl.run)break;
+/* 모두 다시 보내기: 호위(게시판에 같은 호위가 있으면 직전 사람) → 협행 → 연단·제작(직전 투입을 재료가 있으면) */
+function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).slice()){const sl=pyoSlots();if(sl.used>=sl.run)break;if(!qbData().cards.some(c=>c.k===last.k))continue;
     const D=DISC.load(),free=q=>!pyoWhy(q,last.k),want=Math.min(last.qs.length,sl.team);
     const team=last.qs.map(id=>D.list.find(q=>q.id===id)).filter(q=>q&&free(q)).slice(0,want);
     if(team.length<want)team.push(...D.list.filter(q=>!team.includes(q)&&free(q)).sort((a,b)=>hasLife(b,'pyosa')-hasLife(a,'pyosa')||b.lv-a.lv).slice(0,want-team.length));
@@ -90,7 +90,7 @@ function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).sli
 function elixRepeat(skip){let n=0;const E=elixData();for(let i=0;i<potN();i++){const sz=E.last[i];if(E.pots[i]||!sz)continue;const why=brewBlock(sz,i);if(why)skip.push(why);else if(brewStart(sz,i))n++;}return n;}
 function armRepeat(skip){let n=0;const A=armData();for(let i=0;i<armSlots();i++){const j=A.last[i];if(A.jobs[i]||!j)continue;const why=armBlock(j.p,j.g);if(why)skip.push(why);else if(armStart(j.p,j.g,j.w,i))n++;}return n;}
 function svCanResend(){const S=SECT.load(),sl=qbSlots(),p=pyoSlots(),E=elixData(),A=armData(S);
-  return!!((S.lv.quest|0)&&sl.used<sl.run&&qbData(S).cards.length)||(p.used<p.run&&!!(S.pyoLast||[]).length)||E.last.some((v,i)=>i<potN()&&v&&!E.pots[i])||A.last.some((v,i)=>i<armSlots()&&v&&!A.jobs[i]);}
+  return!!((S.lv.quest|0)&&sl.used<sl.run&&qbData(S).cards.some(c=>QB_DEF[c.k]))||(p.used<p.run&&(S.pyoLast||[]).some(x=>qbData(S).cards.some(c=>c.k===x.k)))||E.last.some((v,i)=>i<potN()&&v&&!E.pots[i])||A.last.some((v,i)=>i<armSlots()&&v&&!A.jobs[i]);}
 function svResend(){sectTick();const skip=[],pyo=pyoRepeat(skip),quest=qbAutoSend(),elix=elixRepeat(skip),arm=armRepeat(skip);SND.sfx('sfx_click');
   const sent=[['협행',quest],['호위',pyo],['연단',elix],['제작',arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
   const why={};for(const w of skip)why[w]=(why[w]||0)+1;const sk=skip.length?'건너뜀 '+skip.length+': '+Object.keys(why).join(' · '):'';
