@@ -1,7 +1,7 @@
 /* ---------- 2a: 우편 (PLAN §0-7) · 임무 (PLAN §0-6, ECONOMY §5) · 다음 할 일 ----------
    모두 gh-sect2(SECT.d) 안: mail·mseq·ms·mat(재료, 2b 건물에서 씀)·titles. 새 저장 키 없음 */
 const MAIL={keep:30,got:7,max:100,warn:3},DAY_MS=86400000;
-const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail'],bag:['행낭','mail']};
+const MAIL_SRC={att:['출석','attendance'],daily:['임무','mission'],weekly:['임무','mission'],story:['임무','mission'],gift:['선물','mail'],duel:['대련','mission'],bag:['행낭','mail']};
 const RW=[['geum','금자','#f0c75a'],['gold','은자','#cfd3dc'],['scroll','비급 조각','#7fd0a0'],['herb','약초','#7fd0a0'],['ore','철광석','#9fc3ff'],['hy','금창약','#ffb070'],['cure','요상단','#ff9ac0']];
 const MSIC={mission:'assets/ui_mission.webp',attendance:'assets/ui_attendance.webp',mail:'assets/ui_mail.webp'};
 
@@ -99,7 +99,7 @@ function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};con
 function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>x.k==='bandit'))return false;c[0].k='bandit';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
-  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
+  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=duelWeek(S)||ch;ch=mailSweep()||ch;if(ch)SECT.save();
     const sig=JSON.stringify([mailUnread(),S.ms.new,nextTodo()&&nextTodo().n]);if(ch||sig!==msSig){msSig=sig;msPaint();}}
   finally{msBusy=false;}}
 /* 셈: fight(판 끝) · boss · send(협행·호위 보내기) · rc(모집) · arena */

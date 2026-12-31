@@ -23,16 +23,24 @@ RULES=r"""()=>{
   // 같은 씨앗은 같은 결과, 한쪽 체력이 모두 0이면 끝
   const gold=+t.store.get('gh-gold')||0,pf=L[0].pf.mh||0,r=t.duelPlay('team',()=>.37),B=t.duelRun(t.duelNew(r.mine,r.foe,r.seed));
   ok(B.win===r.win&&B.U.some(u=>u.side===(r.win?1:0))&&B.U.filter(u=>u.side===(r.win?1:0)).every(u=>u.dead&&u.hp===0),'replay');ok(r.mine.form==='mh','form in fight');
-  const X=t.duelData(S);ok(+t.store.get('gh-gold')-gold===(r.win?1500:500)&&X.team.s===(r.win?1010:990)&&X.n===1&&X.team.w+X.team.l===1,'pay '+[gold,t.store.get('gh-gold'),JSON.stringify(X),r.win]);ok(L[0].pf.mh>pf,'proficiency');
+  const X=t.duelData(S);ok(+t.store.get('gh-gold')-gold===(r.win?1500:500)&&X.n===1&&X.team.wn===1&&X.team.w+X.team.l===1&&X.team.rank===(r.win&&r.foe.rank<101?r.foe.rank:101),'pay');ok(L[0].pf.mh>pf,'proficiency');
   ok(S.ms.d.n.arena===1,'mission');
   t.duelAuto('solo');for(let i=0;i<4;i++)ok(t.duelPlay('solo'),'solo '+i);ok(t.duelLeft()===0&&t.duelPlay('solo')===null,'daily');X.day--;ok(t.duelLeft()===5,'next day');
   // 진법 효과: 같은 다섯 명과 상대로 여러 번 겨루면 발동한 쪽이 더 이긴다
-  X.team.s=1040;const mine=form=>({at:t.duelAt('team').map(q=>q&&t.duelStat(q)),form}),foe=t.duelFoe('team',mine().at.filter(Boolean)),win=f=>{let n=0;for(let i=0;i<60;i++)n+=t.duelRun(t.duelNew(mine(f),foe,i*31+7)).win;return n;};
+  X.team.rank=64;const mine=form=>({at:t.duelAt('team').map(q=>q&&t.duelStat(q)),form}),power=r=>t.duelTeam(t.duelBot('team',r)).power,my=mine().at.filter(Boolean).reduce((n,u)=>n+t.duelPower(u),0);
+  let near=100;while(near>1&&power(near-1)<my*1.03)near--;const foe=t.duelTeam(t.duelBot('team',near)),win=f=>{let n=0;for(let i=0;i<60;i++)n+=t.duelRun(t.duelNew(mine(f),foe,i*31+7)).win;return n;};
   const w0=win(null),w1=win('mh');ok(w1>w0,'form effect '+w0+' '+w1);
-  // 약한 상대·센 상대
-  const rate=s=>{X.team.s=s;const f=t.duelFoe('team',mine().at.filter(Boolean));let n=0;for(let i=0;i<30;i++)n+=t.duelRun(t.duelNew(mine(null),f,i*17+1)).win;return[n,f];};
-  const [e]=rate(900),[h,strong]=rate(1200);ok(e>=25&&h<=8,'ladder '+e+' '+h);ok(strong.form&&strong.at.filter(Boolean).length===5,'foe form');
-  X.team.s=1000;X.n=0;t.DISC.save();t.SECT.save();
+  // 순위: 앞뒤 10명, 앞 순위를 이기면 그 자리, 져도 그대로
+  let up=0;for(const rank of [101,60,5,1])for(let i=0;i<60;i++){X.solo.rank=rank;X.solo.w=i;const r=t.duelNext('solo');ok(r!==rank&&Math.abs(r-rank)<=10&&r>=1&&r<=101,'near '+rank+' '+r);if(rank===60&&r<60)up++;}ok(up>30&&up<54,'up '+up);
+  X.solo.rank=50;ok(t.duelAtRank('solo',49)===49&&t.duelAtRank('solo',50)===0&&t.duelAtRank('solo',51)===50&&t.duelAtRank('solo',101)===100,'order');
+  // 임의 문파: 이름이 겹치지 않고, 순위가 높을수록 세고, 내 문파 보정에 영향받지 않는다
+  ok(new Set(Array.from({length:100},(_,i)=>t.duelBotName(i+1))).size===100,'names');const pw=[100,70,40,20,1].map(power);ok(pw.every((v,i)=>!i||v>pw[i-1]*1.1),'ladder '+pw);
+  const b1=JSON.stringify(t.duelTeam(t.duelBot('team',3))),st=D.study;D.study={mh:10,tjh:10,sj:10,tlm:10};ok(JSON.stringify(t.duelTeam(t.duelBot('team',3)))===b1,'neutral');D.study=st;ok(t.duelTeam(t.duelBot('team',3)).form&&t.duelTeam(t.duelBot('team',30)).form,'bot form');
+  // 주간 보상: 한 번만, 참가한 유형만
+  const M=()=>S.mail.filter(m=>m.src==='duel');X.solo.rank=1;X.solo.wn=1;X.team.rank=80;X.team.wn=4;X.wk='2000-01-03';ok(t.duelWeek(S)&&!t.duelWeek(S),'once');
+  let ml=M();ok(ml.length===1&&ml[0].r.gold===50000&&ml[0].r.scroll===30&&ml[0].r.titles[0]==='천하제일인'&&X.solo.rank===1&&X.solo.wn===0,'solo prize');
+  X.team.wn=5;X.wk='2000-01-03';t.duelWeek(S);ml=M();ok(ml.length===2&&ml[1].r.gold===3000&&!ml[1].r.scroll,'team prize');
+  X.solo.rank=101;  X.team.rank=101;X.n=0;t.DISC.save();t.SECT.save();
 }"""
 
 def check(browser,url,size):
@@ -46,6 +54,7 @@ def check(browser,url,size):
     host.locator('.duelJin').click();host.locator('.duelBookRow').filter(has_text='매화진').get_by_role('button').click()
     assert host.locator('.duelCell.jin').count()==3
     assert page.evaluate("()=>{const d=document.querySelector('#duelM').getBoundingClientRect(),b=document.querySelector('.duelGo').getBoundingClientRect();return b.bottom<=d.bottom+1&&b.right<=d.right+1;}")
+    host.get_by_text('순위표').click();assert '101위' in host.locator('.duelRanks .me').inner_text();host.get_by_text('닫기').click()
     host.locator('.duelGo').click();page.wait_for_timeout(2600)
     name=host.locator('.duelBar').all_inner_texts();assert len(name)==2 and '상대' in name[1]
     assert host.locator('.duelUnit').count()==10 and not errors,errors
