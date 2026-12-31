@@ -213,4 +213,4 @@ U17 Claude db0f0c1 2026-12-31 로비 재정리 dev/js/41_lobby, dev/index.html �
 U17 Claude aa1d46f 2027-01-01 공지·출석 달력, 임무 완료 단추, 행낭 소지품 화면, 로비 새 배경, 레이드 전장 그림 교정 dev/js/52_notice(신규)·48_quest·45_bag·41_lobby·40_ui·50_raid, dev/index.html, dev/assets, tests/news.py 및 문서. 완료, 테스트 서버 반영.
 U16/U17 Claude 0e29a87 2027-01-01 상점 네 곳·코인·경험치책·청심단·절세 비급 조각, 명인록 주간 시즌 dev/js/53_shop·54_rank(신규)·41_lobby·45_bag·48_quest·49_duel·49_duelnet·50_raid·51_raidnet·52_notice, dev/index.html, dev/assets, docs/server, tests 및 문서. 완료, 테스트 서버 반영.
 U16 Claude fe744fb 2027-01-01 천마레이드 설계 docs/CHEONMA_RAID.md. 설계 완료, 구현은 승인 대기.
-U16 Claude 675498b 2027-01-01 천마레이드(상대 5·무공 25·상성·보상) dev/js/55_cheonma(신규)·01_assets·10_battle·12_update·13_render·14_flow·41_lobby·42_bdef·46_run·52_notice, dev/index.html, dev/assets/cm-*, tests/cheonma(신규) 및 문서. 완료, 테스트 서버 반영 대기.
+U16 Claude 675498b 2027-01-01 천마레이드(상대 5·무공 25·상성·보상) dev/js/55_cheonma(신규)·01_assets·10_battle·12_update·13_render·14_flow·41_lobby·42_bdef·46_run·52_notice, dev/index.html, dev/assets/cm-*, tests/cheonma(신규) 및 문서. 완료, 테스트 서버 반영.
