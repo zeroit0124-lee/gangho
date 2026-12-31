@@ -47,7 +47,7 @@ RULES=r"""()=>{
  // 장원: 생산은 Lv1·6·12에 열리고, 옛 세 건물 저장은 가장 높은 레벨·당주·일꾼·재료를 이어받는다
  {ok(BKEYS.length===9&&!BDEF.herb&&!BDEF.mine&&!BDEF.dorm,'nine buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
   S.lv.bank=5;S.b.bank=1;ok(prodRate('herb')===0&&!asgSet({t:'wk',b:'herb',i:0},a.id),'herb locked');S.lv.bank=12;ok(prodRate('hy')>0&&near(prodRate('ore'),lvv('mine','ore',12),'ore')===undefined,'mine open');
-  near(bdCost('bank',1),4000,'cost');S.dang={bank:a.id};a.jl={gn:18,ch:9,sb:5,ng:5,os:5,ss:5};near(dangEff('bank'),.1,'os');near(dangEff('herb'),.18,'ch');near(dangEff('mine'),.36,'gn');
+  near(bdCost('bank',1),4000,'cost');ok([1,10,20,30].map(l=>lvv('bank','gold',l)).join()==='300,1600,5000,10000','silver table');S.dang={bank:a.id};a.jl={gn:18,ch:9,sb:5,ng:5,os:5,ss:5};near(dangEff('bank'),.1,'os');near(dangEff('herb'),.18,'ch');near(dangEff('mine'),.36,'gn');
   const o=JSON.parse(JSON.stringify(S));o.lv.bank=8;o.lv.herb=14;o.lv.mine=3;o.dang={mine:b.id};o.ups=[{k:'mine',to:15,until:9e15},{k:'bank',to:9,until:9e15},{k:'inn',to:9,until:9e15}];o.wk={herb:[a.id,null],mine:[null,b.id]};o.prod={ore:7,hy:1,herb:9,sh:0};o.cash=55;
   sectDefaults(o);ok(o.lv.bank===15&&o.lv.herb===undefined&&o.dang.bank===b.id&&o.ups.length===1&&o.wk.herb[0]===a.id&&o.wk.mine[1]===b.id&&o.prod.ore===7&&o.cash===55,'old save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'once');
   S.wk={mine:[b.id,null]};S.lv.bank=11;asgClean();ok(S.wk.mine[0]===null,'closed seat cleared');
@@ -56,7 +56,7 @@ RULES=r"""()=>{
  // 협의당은 당주가 없고 보낸 제자의 신법이 시간·호위 은자를 맡는다. 일꾼 한 명은 옛 두 명과 같은 효과다
  {const [p,q]=D.list;p.jl={gn:5,ch:5,sb:18,ng:5,os:5,ss:5};q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};p.tal2=q.tal2=[];p.personality=q.personality='의협심';S.dang={};S.wk={};
   near(missionEff([p,q]),.36,'best only');near(missionEff([q]),.1,'five');near(missionEff([]),0,'none');ok(qbDur('bandit',[p])===Math.round(1800/1.36)&&pyoGold('near',[p])>pyoGold('near',[q]),'body art');
-  q.tal2=['myeongsa'];near(missionEff([q]),.2,'mentor');q.tal2=[];S.lv.bank=30;const g=bankRate(),h=prodRate('hy');S.wk={bank:[p.id],mine:[q.id]};near(bankRate()-g,800,'worker');q.tal2=['jeryeon'];near(prodRate('hy')-h,2.4,'smith');q.tal2=[];S.wk={};p.jl=q.jl;}
+  q.tal2=['myeongsa'];near(missionEff([q]),.2,'mentor');q.tal2=[];S.lv.bank=30;const g=bankRate(),h=prodRate('hy');S.wk={bank:[p.id],mine:[q.id]};near(bankRate()-g,2000,'worker');q.tal2=['jeryeon'];near(prodRate('hy')-h,2.4,'smith');q.tal2=[];S.wk={};p.jl=q.jl;}
  // 객잔: 정원과 모집이 한 레벨을 쓰고, 옛 초빙관·제자원 저장은 높은 레벨과 정원 하한을 이어받는다
  {S.lv.inn=10;S.b.inn=1;ok(SECT.cap()===14,'cap by inn');near(bdCost('inn',1),2000,'inn cost');S.lv.inn=30;
   const o=JSON.parse(JSON.stringify(S));o.lv.inn=4;o.lv.dorm=11;o.capMin=16;o.free=2;o.dang={inn:a.id};o.ups=[{k:'dorm',to:12,until:9e15},{k:'inn',to:5,until:9e15},{k:'train',to:9,until:9e15}];

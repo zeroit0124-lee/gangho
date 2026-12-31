@@ -172,3 +172,5 @@ U14 Claude 6528821 2026-12-31 협행 화면 배치 조정 dev/js 42·44, dev/ind
 U14 Claude 완료. 다음 항목과 함께 테스트 서버 반영.
 U14 Claude 29e0eac 2026-12-31 임무 경지 조건, 팀 1~2명, 협행·호위 통합 게시판 dev/js 42·43·44·47_pyo·48, dev/index.html, tests 및 문서. 열린 PR 없음.
 U14 Claude 완료. 테스트 서버 반영.
+U13 Claude 39eec2d 2026-12-31 장원 은자 상향 dev/js/42, dev/index.html, tests/merge.py 및 문서. 열린 PR 없음.
+U13 Claude 완료. 테스트 서버 반영.

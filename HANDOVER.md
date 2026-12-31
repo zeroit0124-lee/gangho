@@ -147,3 +147,4 @@ U06/U10 객잔의 건물 키는 inn이다. S.lv.dorm은 없고 정원은 dormCap
 U06/U08 연구 칸(S.lib2, post=lib)은 없다. 옛 저장은 47_lib libRetire가 비우고 남은 숙련 연구를 완료한다. 조각은 libTotal, 동시 연구 수는 libN이다. 협행·호위의 직책 효과는 42_bdef missionEff(보낸 제자)로 계산한다. 일꾼 기본 효과는 WK_UP이다.
 U14 협의당 일괄 파견은 44_blds missionSendAll, 게시판 장수는 42_bdef QB_CARDS다. qbAutoSend(true)는 인원을 남은 칸에 고르게 나누고, 인자가 없으면 「모두 다시 보내기」용으로 직전 인원을 쓴다.
 U14 게시판 카드 S.qb.cards에는 협행(QB_DEF)과 호위(PYO_DEF) 키가 함께 들어간다. 공통 정의는 msDef, 경지 검사는 qbFit이다. pyoStart도 게시판 카드가 있어야 하고 카드를 쓴다.
+U13 장원 은자 표는 42_bdef LV_ANCH.bank.gold다. 난이도·경제 재측정 때 협의당 수입과 함께 본다.
