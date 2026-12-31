@@ -20,4 +20,5 @@
 - Python 3, Playwright, Chromium, Node.js 사용. python3 tests/u00.py 및 python3 tests/martial_audit.py 실행. 기존 검증 내역은 TEST_REPORT.md 참고.
 - 별도 배포 ZIP은 압축 해제 후 루트에서 같은 서버 명령으로 실행하고 / 에 접속한다. index.html, assets/, js/, .nojekyll만 게시한다. js/03_env.js는 GH_DEV=true로 고정해 운영 서버 기능을 끄고 저장 키를 분리했다. 테스트 보상 배율이 적용된다. 운영 배포 금지.
 - 재생성 시 dev/index.html, dev/assets, dev/js를 빈 배포 폴더에 복사하고 복사본 js/03_env.js의 GH_DEV를 true로 고정하고 빈 .nojekyll을 추가한다. 개발 원본은 변경하지 않는다.
-- 기존 비공개 테스트 사이트 https://gangho-v2-test.lonebeak256.chatgpt.site/ 에 v171 반영. 별도 GitHub gangho-v2 저장소 생성은 권한 오류로 보류했다. GitHub Pages 및 자동 배포 미설정. 배포 시에는 테스트 ZIP의 내용만 사용한다.
+- 테스트 서버는 https://zeroit0124-lee.github.io/gangho/dev/ 이며 main의 dev 폴더에서 서비스된다. 2026-12-31 사용자 승인으로 V2(ba41671)로 교체했다(main c2e166c, 이전 버전 3b0cf17). 갱신할 때는 main의 dev 폴더만 바꾸고 루트 index.html과 assets는 건드리지 않는다. looks.html은 올리지 않는다. 갱신마다 사용자 승인을 받는다.
+- 기존 비공개 테스트 사이트 https://gangho-v2-test.lonebeak256.chatgpt.site/ 에 v171 반영. 별도 GitHub gangho-v2 저장소 생성은 권한 오류로 보류했다. 자동 배포 미설정. 배포 시에는 테스트 ZIP의 내용만 사용한다.
