@@ -93,8 +93,8 @@ begin
     if jsonb_array_length(q->'eq'->'cs') > 5 then return null; end if;
     for k, e in select key, value from jsonb_each(case when jsonb_typeof(q->'eqp') = 'object' then q->'eqp' else '{}'::jsonb end) loop
       if jsonb_typeof(e) = 'null' then continue; end if;
-      if k not in ('w','a','c') or jsonb_typeof(e) <> 'object' or not coalesce(public._dev_duel_int(e->'g', 0, 1), false) or coalesce(e->'en', '0'::jsonb) <> '0'::jsonb then return null; end if;   -- 지금 만들 수 있는 하급·중급만
-      if e ? 'v' and not coalesce(public._dev_duel_int(e->'v', 1, case k when 'w' then case when e->>'g' = '0' then 9 else 18 end when 'a' then case when e->>'g' = '0' then 7 else 14 end else case when e->>'g' = '0' then 5 else 9 end end), false) then return null; end if;
+      if k not in ('w','a','c') or jsonb_typeof(e) <> 'object' or not coalesce(public._dev_duel_int(e->'g', 0, 2), false) or coalesce(e->'en', '0'::jsonb) <> '0'::jsonb then return null; end if;   -- 지금 만들 수 있는 하급·중급·명품만
+      if e ? 'v' and not coalesce(public._dev_duel_int(e->'v', 1, (case k when 'w' then array[9,18,24] when 'a' then array[7,14,19] else array[5,9,13] end)[(e->>'g')::int + 1]), false) then return null; end if;
     end loop;
     n := n + 1; s := s + lv;
   end loop;

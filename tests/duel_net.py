@@ -12,7 +12,7 @@ SETUP=r"""()=>{const t=__t,D=t.DISC.load(),S=t.SECT.load(),ok=(c,m)=>{if(!c)thro
   t.duelAt('team').forEach((q,i)=>{if(q)ok(pick(t.duelStat(q))===pick(t.duelStat(R[i],true)),'same '+i);});ok(JSON.stringify(snap).length<12000,'size');
   // 이상한 기록: 오류 없이 게임의 범위 안으로
   const evil=t.duelClean({name:'가'.repeat(99),lv:1e9,at:[{n:'<img src=x onerror=alert(1)>',lv:999,rlm:9,apt:'constructor',jl:{gn:1e9,ch:-5},pf:{mh:1e9,__proto__:1},tal:'toString',tal2:'x',per:'__proto__',eq:{cs:['hasOwnProperty','zz','sj',{},7],ex:'x',si:'y',mv:'z',secrets:['q']},eqp:{w:{g:9,v:1e9},c:{g:1,v:50,op:{k:'hp'}}},look:{robe:'x'},b:{study:{mh:999},el:99,hs:'x',wpn:'x'}},5,'x']});
-  const e=evil.at[0];ok(evil.at.length===9&&evil.name.length===12&&e.lv===50&&e.rlm===4&&e.jl.gn===18&&e.jl.ch===1&&e.eq.cs[0]==='sj'&&!e.eq.cs[2]&&e.tal===null&&e.personality===null&&e.eqp.w.v===18&&!e.eqp.c&&e.b.study.mh===10&&e.b.el===.25&&e.b.hs===null,'clean '+JSON.stringify(e));
+  const e=evil.at[0];ok(evil.at.length===9&&evil.name.length===12&&e.lv===50&&e.rlm===4&&e.jl.gn===18&&e.jl.ch===1&&e.eq.cs[0]==='sj'&&!e.eq.cs[2]&&e.tal===null&&e.personality===null&&e.eqp.w.g===2&&e.eqp.w.v===24&&!e.eqp.c&&e.b.study.mh===10&&e.b.el===.25&&e.b.hs===null,'clean '+JSON.stringify(e));
   const u=t.duelTeam(evil,true);ok(Number.isFinite(u.power)&&u.power>0,'finite');t.duelClean(null??{});}"""
 
 def check(browser,url,size):

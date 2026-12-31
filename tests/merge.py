@@ -73,10 +73,15 @@ RULES=r"""()=>{
   ok(armOdds('n').fail===0&&armStart('w','n','sword')&&fin(0).item.g===0&&A.bad===0&&armOdds('n').fail===.3,'sure after two');
   {const m=Math.random,E=elixData();S.lv.elix=1;E.bad=0;armStart('w','s','sword');A.jobs[0].until=1;E.pots[0]={sz:'dan',f:1,root:false,until:1};const h=B.herb,r=B.ore;Math.random=()=>0;try{o=svCollect();}finally{Math.random=m;}
    ok(o.broke===2&&!o.arm&&!o.elix&&B.herb-h===10&&B.ore-r===10,'collect failures');A.bad=0;E.bad=0;}
-  S.lv.arm=30;const g=[];for(let i=0;i<11;i++){A.jobs[0]={p:'w',k:'s',w:'dagger'};const it=fin(.99).item;ok(it.v===undefined&&eqVal(it)===[18,30][it.g-2],'old special value');g.push(it.g);}ok(g.join('')==='22222222232'&&A.miss===1,'old pity '+g);
+  S.lv.arm=30;const g=[];for(let i=0;i<11;i++){A.jobs[0]={p:'w',k:'s',w:'dagger'};const it=fin(.99).item;ok(eqVal(it)===(it.g===2?24:30),'old special value');g.push(it.g);}ok(g.join('')==='22222222232'&&A.miss===1,'old pity '+g);
   set(9999,999,9999999);
-  const nm={w:['철검','강철검'],a:['철갑','강철갑'],c:['청옥패','백옥패']},rg={w:[[5,9],[11,18]],a:[[4,7],[9,14]],c:[[3,5],[6,9]]};
-  for(const p of ['w','a','c'])for(const x of [0,1]){const got=new Set();for(let i=0;i<400;i++)got.add(eqRoll(p,x));const [a,b]=rg[p][x];ok(Math.min(...got)===a&&Math.max(...got)===b&&got.size===b-a+1,'range '+p+x);
+  // 명품제작: 철방 Lv20, 정수 20개. 실패 없이 명품이 나오고 실패 보정은 건드리지 않는다. 모두 다시 만들기에는 들어가지 않는다
+  S.lv.arm=19;B.jung=45;set(500,30,99999);ok(armBlock('w','m')==='철방 Lv20 필요'&&!armStart('w','m','sword'),'best lock');S.lv.arm=20;A.bad=1;
+  ok(armStart('w','m','sword')&&B.jung===25&&B.ore===420&&B.hy===24&&ACC.gold===84999&&armSec('m')<=28800,'best pay');{const o=fin(0);ok(!o.fail&&o.item.g===2&&o.item.v===19&&A.bad===1&&eqName(o.item)==='청강검','best made');}
+  ok(armStart('c','m',null)&&fin(.999).item.v===13&&B.jung===5&&armBlock('a','m')==='신수의 정수 부족','best again');{const sk=[];A.last=[{p:'w',k:'m',w:'sword'},null,null];B.jung=99;ok(armRepeat(sk)===0&&B.jung===99,'no repeat');A.last=[null,null,null];}A.bad=0;S.lv.arm=30;
+  const base=[eqVal({p:'w',g:2}),eqVal({p:'a',g:2}),eqVal({p:'c',g:2})];ok(base.join()==='21,17,11','old best value');
+  const nm={w:['철검','강철검','청강검'],a:['철갑','강철갑','현철갑'],c:['청옥패','백옥패','자옥패']},rg={w:[[5,9],[11,18],[19,24]],a:[[4,7],[9,14],[15,19]],c:[[3,5],[6,9],[10,13]]};
+  for(const p of ['w','a','c'])for(const x of [0,1,2]){const got=new Set();for(let i=0;i<400;i++)got.add(eqRoll(p,x));const [a,b]=rg[p][x];ok(Math.min(...got)===a&&Math.max(...got)===b&&got.size===b-a+1,'range '+p+x);
    ok(eqName({t:'eq',p,g:x,w:'sword',en:0})===nm[p][x],'name '+p+x);}
   ok(eqName({t:'eq',p:'w',g:1,w:'dagger',en:0})==='강철비도'&&eqName({t:'eq',p:'w',g:3,w:'sword',en:0})==='신병 검','names');
   bagOf(S).it=[];for(const it of [{p:'w',g:0,w:'sword',v:9},{p:'a',g:0},{p:'c',g:0,op:{k:'spd'},en:1},{p:'w',g:1,w:'sword',v:12}])bagPut(bagOf(S),{t:'eq',en:0,...it});bagPut(bagOf(S),{t:'cs',k:'hoebok',x:0,n:2});const o0=B.ore;
