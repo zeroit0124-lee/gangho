@@ -85,6 +85,8 @@ function eqKind(id){const m=MUG[id],d=CS_DEF[id]||SIM_DEF[id];const a=[gradeName
   if(d&&d.el)a.push(EL_N[d.el]);if(d&&d.yy)a.push(YY_N[d.yy]);if(m.cost)a.push('내공 '+m.cost);return a.join(' · ');}
 /* 고른 칸의 후보 목록 화면. host 에 그리고, redraw 로 다시 그린다 */
 function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
+  /* 오른쪽 위 ✕: 아무것도 바꾸지 않고 상태창으로 */
+  {const x=btn_('pickX','✕',()=>{eqSlot=null;eqSel=undefined;SND.sfx('sfx_click');redraw();});x.setAttribute('aria-label','무공 선택 닫기');host.append(x);}
   if(i===8){const u=ultOf(eqWeapon(E)),t=el_('h4','eqTitle','필살기'),bar=el_('div','eqInfo'),im=el_('img'),tx=el_('div'),b=btn_('sbtn eqAct','장착 중');b.disabled=true;im.alt='';im.src=SKI[u.ic];
     t.append(el_('small',null,' 주공격 무기에 따라 정해집니다'));tx.append(el_('b',null,u.n),el_('span',null,u.d));bar.append(im,tx,b);
     host.append(t,bar,el_('p','mwNote','검 · '+ULTN.hwasan[0]+' / 암기 · '+ULTN.dang[0]+'. 기세가 가득 차면 전투에서 쓸 수 있습니다.'));return;}

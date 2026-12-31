@@ -210,18 +210,18 @@ function buildingContent(body,k,lv,view){
 /* 장문인 재능으로 적용 중인 장문전 효과 */
 const headBonusText=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+'%':'',hasLife(q,'gyeongse')?'생산 +'+GYE_UP*100+'%':''].filter(Boolean).join(' · ');
 const lifeTxt=q=>talents(q).map(k=>LIFE_DEF[k]).join('·');
-function cardInfo(a,q){const tal=q.tal?'◆ '+TAL_DEF[q.tal].n:'',life=lifeTxt(q);
-  if(a.t==='trn'){const left=pfLeft(q),B=trainBonus(q);return[left===null?'숙련 모두 S':'다음 숙련까지 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B),[tal,life].filter(Boolean).join(' · ')];}
-  if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],eldInfo(q,a.i),[tal,life].filter(Boolean).join(' · ')];
-  if(a.t==='wk')return[wkText(a.b,q),[tal,life].filter(Boolean).join(' · ')];
-  if(a.b==='bank')return[chiefAb('bank').map(x=>JLN[x]+' '+jl(q)[x]).join(' · '),'효율 '+openWorks().map(w=>WORK[w].n+' +'+Math.round(officerEff(q,w)*100)+'%').join(' · '),[tal,life].filter(Boolean).join(' · ')];
+function cardInfo(a,q){
+  if(a.t==='trn'){const left=pfLeft(q),B=trainBonus(q);return[left===null?'숙련 모두 S':'다음 숙련까지 '+Math.max(.1,Math.ceil(left*10-1e-6)/10)+'판',teachTxt(B)];}
+  if(a.t==='elder')return['Lv'+q.lv+' · '+realm(q)[1],eldInfo(q,a.i)];
+  if(a.t==='wk')return[wkText(a.b,q)];
+  if(a.b==='bank')return[chiefAb('bank').map(x=>JLN[x]+' '+jl(q)[x]).join(' · '),'효율 '+openWorks().map(w=>WORK[w].n+' +'+Math.round(officerEff(q,w)*100)+'%').join(' · ')];
   const top=Object.keys(q.pf||{}).filter(id=>MUG[id]).sort((x,y)=>pfRank(q,y)-pfRank(q,x)||q.pf[y]-q.pf[x])[0];
-  return[JLN[BDEF[a.b].ab]+' '+abOf(q,a.b)+' · 효율 +'+Math.round(officerEff(q,a.b)*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_UP*100+'%':'')+(a.b==='train'?' · 심성 '+jl(q).ss+' · 체질 '+jl(q).ch:''),[tal,life].filter(Boolean).join(' · '),a.b==='train'?top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음':''];}
+  return[JLN[BDEF[a.b].ab]+' '+abOf(q,a.b)+' · 효율 +'+Math.round(officerEff(q,a.b)*100)+'%'+(a.b==='lib'&&hasLife(q,'hakjae')?' · 조각 +'+HAK_UP*100+'%':'')+(a.b==='train'?' · 심성 '+jl(q).ss+' · 체질 '+jl(q).ch:''),a.b==='train'?top?MUG[top].n+' '+RANKN[pfRank(q,top)]:'숙련 없음':''];}
 function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().list.find(q=>q.id===id);
   const b=btn_('asgSlot'+(q&&lifeFit(q,a)?' fit':''),null,()=>{SND.sfx('sfx_click');if(tap)tap();else if(q)slotMenu(a,q);else candSheet(a);});b.dataset.slot=a.t+'-'+a.b+(a.t==='dang'?'':'-'+a.i);
   b.append(el_('small',null,label));
   if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));
-  for(const t of extra||[])if(t)b.append(el_('em',null,t));
+  for(const t of extra||[])if(t)b.append(el_('em',null,t));if(q&&lifeFit(q,a))b.append(el_('em','fitTag','재능 적합'));
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
 const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?ELD_SEAT[a.i].n:'수련생');
 /* 임명 판은 문파(#sectM)와 문원(#mwM) 두 곳에서 열린다 */

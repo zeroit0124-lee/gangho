@@ -57,9 +57,14 @@ const combatNames={
   iron:'철혈',resolve:'불굴',spirit:'기세충천',veteran:'백전노장',fury:'전투본능',calm:'침착'
 };
 Object.assign(LIFE_DEF,combatNames);
+/* 전투 재능 설명. 값은 전투가 쓰는 COMBAT_CFG 를 그대로 읽는다 */
+const COMBAT_TXT={instinct:'회피 +#%p',sharp:'치명타 확률 +#%p',vital:'치명타 피해 +#%p',swift:'공격 속도 +#%',light:'이동 속도 +#%',stout:'최대 생명력 +#%',iron:'상태이상 저항 +#%p (지금은 보스 바닥 공격의 둔화를 막음)',
+  resolve:'생명력 30% 이하일 때 받는 피해 −#%',spirit:'기세 획득 +#%',veteran:'보스에게 주는 피해 +#%',fury:'생명력 30% 이하일 때 피해 +#%',calm:'받는 피해 −#%'};
+const combatTxt=k=>{const line=TAL_LINES[talFamily(k)],n=v=>+(v*100).toFixed(1);
+  if(line)return(talFamily(k)==='sword'?'검':'암기')+' 피해 +'+n(COMBAT_CFG.weapon[line.indexOf(k)])+'% · 폐관수련으로 성장: '+line.map((id,i)=>LIFE_DEF[id]+' '+n(COMBAT_CFG.weapon[i])+'%').join(' → ');
+  return COMBAT_TXT[k].replace('#',n(COMBAT_CFG[k]))+(k==='veteran'?' · 대장로이면 보너스 +2%':'');};
 for(const k of Object.keys(combatNames)){
-  const line=TAL_LINES[talFamily(k)];
-  LIFE_INFO[k]=[line?'성장형':'고정형',(line?line.map(id=>LIFE_DEF[id]).join(' → ')+' · ':'')+'전투 효과 (임시)'+(k==='veteran'?' · 대장로이면 보너스 +2%':'')];
+  LIFE_INFO[k]=['출전',combatTxt(k)];
 }
 const recruitTalents=Object.keys(LIFE_DEF).filter(k=>{
   const line=TAL_LINES[talFamily(k)];
