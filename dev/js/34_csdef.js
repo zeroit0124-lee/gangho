@@ -359,12 +359,12 @@ const SECRET={
   shield:['금강호신','gj','#ffd36b','20초마다 공격을 한 번 막고 충격파로 밀어냄'],
   reflect:['반탄진기','ggb','#ff8a5a','맞으면 받은 피해의 30%와 기본 공격만큼의 충격파를 되돌림'],
   swiftStep:['무영보법','csb','#8fd0ff','경공 재사용 -20% · 떠난 자리의 잔상이 벰']};
-/* 그림 아이콘이 아직 없어 글자로 보이는 것 (GPT 그림 대기) */
-const HZ_ICON=['hmd','s_hmd','mbd','s_mbd','nrb','s_nrb','prg','s_prg','hpg','s_hpg','nhc','s_nhc','cmd','s_cmd','hwd','s_hwd','akc','s_akc','bbj','s_bbj','yyj','s_yyj','jwg','s_jwg','bng','s_bng','sil','s_sil','yug','s_yug','cpg','s_cpg','tj','s_tj','csj','s_csj','my','s_my','gk','s_gk','bm','s_bm','pr','s_pr','nh','s_nh','pu','s_pu','hm','s_hm','gw','s_gw','gs','s_gs','ps','s_ps','gc','s_gc','ms','s_ms','mk','lh','dch','cdp','odj','s_mk','s_lh','s_dch','s_cdp','s_odj'];
+/* 아이콘 그림(GPT 2027-01-02, docs/ICON_REQUEST.md 시트 1~10). SKI['mg_'+id] 로 쓴다 */
+const ICON_ART=new Set('tj tj2 tj3 s_tj csj csj2 csj3 s_csj my my2 my3 s_my gk gk2 gk3 s_gk bm bm2 bm3 s_bm pr pr2 pr3 s_pr bbj bbj2 bbj3 s_bbj yyj yyj2 yyj3 s_yyj nh nh2 nh3 s_nh pu pu2 pu3 s_pu hm hm2 hm3 s_hm gw gw2 gw3 s_gw prg prg2 prg3 s_prg gs gs2 gs3 s_gs ps ps2 ps3 s_ps gc gc2 gc3 s_gc ms ms2 ms3 s_ms nrb nrb2 nrb3 s_nrb cmd cmd2 cmd3 s_cmd hwd hwd2 hwd3 s_hwd hmd hmd2 hmd3 s_hmd akc akc2 akc3 s_akc nhc nhc2 nhc3 s_nhc lh lh2 lh3 s_lh mk mk2 mk3 s_mk jwg jwg2 jwg3 s_jwg bng bng2 bng3 s_bng sil sil2 sil3 s_sil yug yug2 yug3 s_yug cpg cpg2 cpg3 s_cpg hpg hpg2 hpg3 s_hpg dch dch2 dch3 s_dch cdp cdp2 cdp3 s_cdp odj odj2 odj3 s_odj mbd mbd2 mbd3 s_mbd ppb pjb odh tez mdk jws cms ultf eqf0 eqf1 eqf2'.split(' ')),icArt=k=>'assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
 const secretArt=id=>SETS[SECRET[id][1]]?SECRET[id][1]:null;   // 1초식이어야 하는 무공. 없으면 늘 힘을 낸다
 const secretOn=(E,id)=>!secretArt(id)||setOf(E.cs[0])===secretArt(id);
 /* 새 아이콘(GPT 2027-01-01): 심법 13, 비전 18, 강기 */
-for(const k of ['yk','yk2','yk3','yr','yr2','yr3','bs','bs2','bs3','ults','eqs0','eqs1','eqs2','dm','dm2','dm3','gp','gp2','gp3','pd','pd2','pd3','ultb','eqb0','eqb1','eqb2','bgg','tbg','jcg','mmh','hbg','yhg','smj','bsm','weg','tes','syy','tys','tdg','aura',...Object.keys(SECRET).filter(k=>!HZ_ICON.includes(k))])SKI['mi_n_'+k]='assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
+for(const k of ['yk','yk2','yk3','yr','yr2','yr3','bs','bs2','bs3','ults','eqs0','eqs1','eqs2','dm','dm2','dm3','gp','gp2','gp3','pd','pd2','pd3','ultb','eqb0','eqb1','eqb2','bgg','tbg','jcg','mmh','hbg','yhg','smj','bsm','weg','tes','syy','tys','tdg','aura',...Object.keys(SECRET).filter(k=>!ICON_ART.has(k))])SKI['mi_n_'+k]='assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
 const OLD_IDS=new Set(Object.keys(MUG));
 // 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.
 const MAIN_OF={sword:[],dagger:[],blade:[],spear:[],fist:[]};
@@ -391,7 +391,7 @@ async function loadFormSheet(rows,index){
     });
   });
 }
-function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+function mkHzIcon(k,m){if(ICON_ART.has(k)){SKI['mg_'+k]=icArt(k);return;}const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
   const gr=g.createRadialGradient(48,40,6,48,48,60);gr.addColorStop(0,'#3a3226');gr.addColorStop(1,'#120f0b');g.fillStyle=gr;g.fillRect(0,0,96,96);
   g.strokeStyle=m.c;g.globalAlpha=.55;g.lineWidth=3;g.strokeRect(5,5,86,86);g.globalAlpha=1;g.fillStyle=m.c;g.shadowColor=m.c;g.shadowBlur=14;
   g.font='bold 58px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.hz,48,52);SKI['mg_'+k]=c.toDataURL();}
@@ -443,7 +443,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     CS_DEF[id]=csd(d.w,d.gr,'atk','new',null,mot,0,dmg,cd,'area');
 
     CS_DEF[id].nature=FORMS[form][4];if(d.sub)CS_DEF[id].sub=d.sub;
-    add(id,'cs',d.gr,n,({hmd2:'河',hmd3:'臨',mbd2:'暗',mbd3:'殺',nrb2:'伐',nrb3:'賊',prg2:'激',prg3:'江',hpg2:'浪',hpg3:'溢',nhc2:'蛟',nhc3:'風',cmd2:'斬',cmd3:'焰',hwd2:'元',hwd3:'霹',akc2:'珠',akc3:'陣',bbj2:'寒',bbj3:'凍',yyj2:'火',yyj3:'爆',jwg2:'臨',jwg3:'穹',bng2:'影',bng3:'閃',sil2:'落',sil3:'虹',yug2:'回',yug3:'海',cpg2:'舞',cpg3:'廊',tj2:'環',tj3:'步',csj2:'沙',csj3:'嶽',my2:'連',my3:'掌',gk2:'風',gk3:'佛',bm2:'魔',bm3:'震',pr2:'潛',pr3:'飛',nh2:'掃',nh3:'打',pu2:'雲',pu3:'旋',hm2:'環',hm3:'鎭',gw2:'醉',gw3:'吼',gs2:'劈',gs3:'回',ps2:'碎',ps3:'裂',gc2:'日',gc3:'混',ms2:'虎',ms3:'群',mk2:'波',mk3:'歸',lh2:'連',lh3:'貫',dch2:'亂',dch3:'追',cdp2:'魂',cdp3:'斷',odj2:'龍',odj3:'蔓'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',HZ_ICON.includes(base)?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
+    add(id,'cs',d.gr,n,({hmd2:'河',hmd3:'臨',mbd2:'暗',mbd3:'殺',nrb2:'伐',nrb3:'賊',prg2:'激',prg3:'江',hpg2:'浪',hpg3:'溢',nhc2:'蛟',nhc3:'風',cmd2:'斬',cmd3:'焰',hwd2:'元',hwd3:'霹',akc2:'珠',akc3:'陣',bbj2:'寒',bbj3:'凍',yyj2:'火',yyj3:'爆',jwg2:'臨',jwg3:'穹',bng2:'影',bng3:'閃',sil2:'落',sil3:'虹',yug2:'回',yug3:'海',cpg2:'舞',cpg3:'廊',tj2:'環',tj3:'步',csj2:'沙',csj3:'嶽',my2:'連',my3:'掌',gk2:'風',gk3:'佛',bm2:'魔',bm3:'震',pr2:'潛',pr3:'飛',nh2:'掃',nh3:'打',pu2:'雲',pu3:'旋',hm2:'環',hm3:'鎭',gw2:'醉',gw3:'吼',gs2:'劈',gs3:'回',ps2:'碎',ps3:'裂',gc2:'日',gc3:'混',ms2:'虎',ms3:'群',mk2:'波',mk3:'歸',lh2:'連',lh3:'貫',dch2:'亂',dch3:'追',cdp2:'魂',cdp3:'斷',odj2:'龍',odj3:'蔓'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',ICON_ART.has(base)?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
   }
   for(const [id,[from,d]] of Object.entries(MOVED)){
     const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];
@@ -465,7 +465,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
   for(const [id,[n,,c,d]] of Object.entries(SECRET)){
-    add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),HZ_ICON.includes(id)?undefined:'mi_n_'+id);
+    add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),ICON_ART.has(id)?undefined:'mi_n_'+id);
     MUG[id].cost=0;
   }
   set('tc',{n:'태백공',hz:'白'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공·○○심결 (사용자 2027-01-01 「다듬자」)

@@ -4,14 +4,14 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 SETUP=r"""()=>{const D=DISC.load(),S=SECT.load();S.ver=3;S.founded=1;S.b.train=1;S.lv.train=1;S.lv.main=5;D.list.length=0;for(const k in MUG)D.own[k]=1;
   for(let i=0;i<2;i++){const q=__t.rcNew(D,'gi');q.lv=33;q.tal=null;q.eq.cs=[...SETS[i?'tlm':'mh'].slice(1),null,null];q.eq.si='gg';q.rlm=__t.rlmOf(q);D.list.push(q);}DISC.save();SECT.save();}"""
 RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load(),gold=()=>+store.get('gh-gold')||0;await prepareBattle();
-  // 상대: 판을 끝낼 때까지 그대로, 끝나면 바로 전 상대는 안 나온다
-  const d=cmData(),f0=d.foe;for(let i=0;i<20;i++)ok(cmData().foe===f0,'fixed');for(let i=0;i<40;i++){const b=cmData().foe;cmPay(b,1,false,0);ok(cmData().foe!==b,'no repeat');}
+  // 상대: 고른 그대로 남는다
+  const d=cmData();for(const k of CM.order){d.foe=k;cmPay(k,1,false,0);ok(cmData().foe===k&&d.op[k]===1,'keeps');}
   ok(CM.order.every(k=>CM_F[k].a.length===5&&CM_A[k].length===5),'25 arts');
   // 보상: 승리, 첫 승리, 다음 단계, 패배는 깎은 만큼 은자만
   let g=gold(),c=coinOf().n,s=+store.get('gh-scroll')||0;let r=cmPay('monk',1,true,1,()=>.99);ok(r.gold===2000&&r.scroll===5&&r.first===30&&r.coin===1&&r.open===2&&gold()===g+2000&&coinOf().n===c+1&&(+store.get('gh-scroll'))===s+35,'win');
-  r=cmPay('monk',1,true,1,()=>.99);ok(!r.first&&!r.open&&d.open===2,'once');r=cmPay('monk',2,false,.5);ok(r.gold===2000&&!r.scroll&&!r.coin&&d.open===2,'lose');
-  const Z=CM.st.length;ok(Z===7&&CM.st.every((x,i)=>!i||x[1]>CM.st[i-1][1]&&x[2]>CM.st[i-1][2]),'seven');d.open=Z;const j=bagOf().mat.jeol|0;r=cmPay('monk',Z,true,1,()=>.05);ok(r.jeol===1&&(bagOf().mat.jeol|0)===j+1&&!r.title,'jeol');for(const k of ['sword','heaven','blood'])ok(!cmPay(k,Z,true,1,()=>.9).title,'not yet');ok(cmPay('poison',Z,true,1,()=>.9).title===CM.title&&S.titles.filter(t=>t===CM.title).length===1&&!cmPay('poison',Z,true,1,()=>.9).title,'title');
-  d.n=3;ok(cmLeft()===0,'limit');d.day='2000-01-01';ok(cmLeft()===3&&cmData().open===7,'next day');
+  r=cmPay('monk',1,true,1,()=>.99);ok(!r.first&&!r.open&&d.op.monk===2&&CM.order.slice(1).every(k=>d.op[k]===1),'once');r=cmPay('monk',2,false,.5);ok(r.gold===2000&&!r.scroll&&!r.coin&&d.op.monk===2,'lose');r=cmPay('sword',1,true,1,()=>.99);ok(!r.first&&r.open===2&&d.op.sword===2&&d.op.heaven===1,'each foe');
+  const Z=CM.st.length;ok(Z===7&&CM.st.every((x,i)=>!i||x[1]>CM.st[i-1][1]&&x[2]>CM.st[i-1][2]),'seven');for(const k of CM.order)d.op[k]=Z;const j=bagOf().mat.jeol|0;r=cmPay('monk',Z,true,1,()=>.05);ok(r.jeol===1&&(bagOf().mat.jeol|0)===j+1&&!r.title,'jeol');for(const k of ['sword','heaven','blood'])ok(!cmPay(k,Z,true,1,()=>.9).title,'not yet');ok(cmPay('poison',Z,true,1,()=>.9).title===CM.title&&S.titles.filter(t=>t===CM.title).length===1&&!cmPay('poison',Z,true,1,()=>.9).title,'title');
+  d.n=3;ok(cmLeft()===0,'limit');d.day='2000-01-01';ok(cmLeft()===3&&cmData().op.monk===7,'next day');
   // 상성
   const enter=(foe,q,st=3)=>{newGame('t');G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);cmBuild(foe,st);G.haedok=1;state='play';P.traits=null;return G.cm.b;},[sw,da]=D.list,X=(src)=>{const e=G.cm.b,h=e.hp;damage(e,100,1,0,0,false,false,true,src);const v=h-e.hp;e.hp=h;return v;};
   const base=q=>{enter('blood',q);return X(P.ld.baseS);},bs=base(sw),bd=base(da),near=(a,b)=>Math.abs(a/b-1)<.02;
@@ -21,7 +21,7 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   ok(CM.order.every(k=>cmHp(k,1,'dagger')<cmHp(k,1,'sword')*.75)&&cmHp('heaven',1,'dagger')<cmHp('blood',1,'dagger'),'hp');
   // 기본 호법은 초식이 낮은 단계로 시작한다. 마지막 단계가 바뀌어 격파 기록은 새로 세고 칭호는 남는다
   for(const [s_,n] of Object.entries(CM.hero)){newGame('t');const k=sect;sect=s_;G.fighter={k:'hero',s:s_};newGame('t');G.fighter={k:'hero',s:s_};mgApply();hpInit(G.fighter);ldBuild(G.fighter);cmBuild('blood',1);ok(P.ld.cs.filter(Boolean).every(x=>x.lv===n),'guard '+s_);sect=k;}
-  {const o=S.cm;S.cm={n:0,open:4,st:4,first:15,beat:3,last:null,day:msDates().day};ok(cmData().beat===0&&S.cm.open===4&&S.cm.first===15,'old record');S.cm=o;}
+  {const o=S.cm;S.cm={n:0,open:4,st:4,first:15,beat:3,last:null,day:msDates().day};ok(cmData().beat===0&&CM.order.every(k=>S.cm.op[k]===1)&&S.cm.first===15&&S.cm.open===undefined,'old record');S.cm=o;}
   // 모양
   enter('monk',sw);const at=(z,x,y)=>cmIn({x:0,y:0,...z},x,y);ok(at({k:'c',r:50},49,0)&&!at({k:'c',r:50},51,0)&&!at({k:'safe',r:50},10,0)&&at({k:'safe',r:50},60,0)&&at({k:'l',a:0,len:100,w:40},90,19)&&!at({k:'l',a:0,len:100,w:40},90,21)&&!at({k:'l',a:0,len:100,w:40},-30,0)&&at({k:'f',a:3.1,h:.5,r:80},-70,-5)&&!at({k:'f',a:3.1,h:.5,r:80},70,0),'shapes');
   // 모든 무공: 예고 전에는 안 맞고, 모두 끝까지 돈다. 비무대를 벗어나지 않는다
@@ -44,14 +44,15 @@ def check(browser,url,size):
     assert m.locator('.raidAtk p').count()==6 and page.evaluate("()=>CM_F[cmData().foe].n") in m.inner_text() and m.locator('.cmSt button:not(:disabled)').count()==7
     assert page.evaluate("()=>{const d=document.querySelector('#cmM').getBoundingClientRect(),b=document.querySelector('#cmM .duelGo').getBoundingClientRect();return b.bottom<=d.bottom+1&&b.right<=d.right+1&&b.height>=40;}")
     m.locator('.msBack').click();b.click();assert page.evaluate("()=>cmData().foe")==foe
-    m.locator('.cmWho button').nth(2).click();assert m.locator('.cmWho [aria-pressed=true]').count()==1
+    page.evaluate("()=>{cmData().op.blood=3;cmRender();}");m.locator('.cmFoe button').nth(3).click();assert page.evaluate("()=>cmData().foe")=='blood' and m.locator('.cmSt button:not(:disabled)').count()==3 and '혈마' in m.locator('.raidTop').inner_text();page.screenshot(path=f'/tmp/w/ui/cm_{size[0]}.png');foe='blood'
+    m.locator('.cmWho:not(.cmFoe) button').nth(2).click();assert m.locator('.cmWho:not(.cmFoe) [aria-pressed=true]').count()==1
     m.locator('.cmSt button').first.click();m.locator('.duelGo').click();page.wait_for_function("()=>!!(G.cm&&state==='play')");page.wait_for_timeout(1500)
     assert '천마레이드 1단계' in page.locator('#hunt').inner_text() and page.evaluate("()=>cmData().n===1&&G.cm.left<180&&G.cm.left>170&&G.wave===0")
-    # 그만두면 깎은 만큼만, 다음 상대로 바뀐다
+    # 그만두면 깎은 만큼만, 고른 상대는 그대로
     n=page.evaluate("()=>JSON.stringify(SECT.load().ms?.d?.n||{})");page.evaluate("()=>{G.cm.b.hp=G.cm.b.mhp*.5;}");page.locator('#pauseBtn').click();page.locator('#quitBtn').click();page.get_by_text('포기',exact=True).click()
     r=page.locator('#cmR');r.locator('.cmCard').wait_for();t=r.inner_text();assert '패배' in t and '깎은 체력' in t and '은자 +' in t and '비급' not in t,t
     assert page.evaluate("()=>JSON.stringify(SECT.load().ms?.d?.n||{})")==n
-    r.get_by_text('다음 비무 2/3').click();assert m.is_visible() and page.evaluate("()=>cmData().foe")!=foe
+    r.get_by_text('다음 비무 2/3').click();assert m.is_visible() and page.evaluate("()=>cmData().foe")==foe
     # 이기면 승리 화면, 로비로
     m.locator('.duelGo').click();page.wait_for_function("()=>!!(G.cm&&state==='play')");page.evaluate("()=>{P.inv=99;G.cm.b.hp=1;const o=G.cm.F;damage(G.cm.b,999,0,0,0,false,false,true,{id:'x',w:'sword',po:0,rh:0});}")
     page.wait_for_function("()=>state==='over'");t=r.inner_text();assert '승리' in t and '무훈 코인 +1' in t,t

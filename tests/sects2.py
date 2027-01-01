@@ -17,7 +17,7 @@ RULES=r"""async()=>{await prepareBattle();for(const k in SND)if(typeof SND[k]===
   // 표풍신법: 끝나면 빨라졌다가 돌아온다. 팔진보: 떠난 자리의 적이 느려지고 다친다
   make(['sj'],[],'ppb');const c0=cdMul();ok(P.ppb>0&&!galeOn(),'wind off');dash();tick(.5);ok(galeOn()&&cdMul()<c0*.95,'wind on');tick(3);ok(!galeOn()&&Math.abs(cdMul()-c0)<1e-9,'wind over');
   make(['sj'],[],'pjb');e=foe(-30);const x0=P.x;dash();tick(.7);ok(P.x>x0&&e.hp<1e7&&e.slT>0&&G.sz.some(z=>z.k==='jin'),'jin');const h=e.hp;tick(4);const h2=e.hp;ok(h2<h&&!G.sz.some(z=>z.k==='jin'),'jin runs');tick(1);ok(e.hp===h2,'jin ends');state='title';
-  for(const k in DEV_TOOLS)devTool(k);ok(cmData().open===CM.st.length&&raidData().n===0,'tools');}"""
+  for(const k in DEV_TOOLS)devTool(k);ok(CM.order.every(k=>cmData().op[k]===CM.st.length)&&raidData().n===0,'tools');}"""
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path=which('chromium'))
