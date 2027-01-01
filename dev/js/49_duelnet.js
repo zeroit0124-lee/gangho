@@ -1,10 +1,10 @@
 /* ---------- 유저 간 대련 (테스트 서버 전용, docs/server/DUEL_SERVER.md) ----------
-   운영과 분리된 gangho-dev 프로젝트의 함수만 부른다(대련 6개, 신수레이드 4개, 명인록 2개). 연결되지 않으면 49_duel 의 이 기기 순위로 돈다. */
+   운영과 분리된 gangho-dev 프로젝트의 함수만 부른다(대련 6개, 신수레이드 4개, 명인록 2개, 약탈 5개). 연결되지 않으면 49_duel 의 이 기기 순위로 돈다. */
 const DUEL_SRV={url:'https://renvllubxbrgznnwvpmn.supabase.co/rest/v1/rpc/',key:'sb_publishable_IUnxgvc2VANUMlm-uPFZoA_pXHNoW6n',ms:8000};
 const duelNetOn=()=>GH_DEV&&(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]duelnet=1(&|$)/.test(location.search));
 const NET={st:'off',b:{},sent:{},log:[]};   // st: off 꺼짐 · load 확인 중 · ok 연결 · err 연결 안 됨
 async function netRpc(fn,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),DUEL_SRV.ms);
-  try{const r=await fetch(DUEL_SRV.url+(/^(raid|rank|fight)_/.test(fn)?'dev_':'dev_duel_')+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
+  try{const r=await fetch(DUEL_SRV.url+(/^(raid|rank|fight|loot)_/.test(fn)?'dev_':'dev_duel_')+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
 /* 이 기기의 대련 이름과 열쇠. 이름이 이미 쓰이고 있으면 숫자를 붙인다 */
 const netCut=(s,n)=>[...String(s)].slice(0,n).join('');
 const netName=()=>store.get('gh-duelname')||netCut(ACC.id||'무명객',8);
@@ -15,8 +15,8 @@ async function netCall(fn,args={}){for(let i=0;i<4;i++){const j=await netRpc(fn,
 
 /* ---------- 배치 기록 ----------
    올리는 것: 레벨·경지·자질 합·장착 무공과 숙련·재능·성격·장비·외형, 그리고 우리 문파의 연구·대장로·장문인 심법·주무기 보정(b) */
-function duelSnap(m){const D=DISC.load(),S=SECT.load(),h=DISC.head(),used=new Set();
-  return duelAt(m).length===1?[null,null,null,null,null,one(duelAt(m)[0]),null,null,null]:duelAt(m).map(q=>q&&one(q));
+function duelSnap(m,at=duelAt(m)){const D=DISC.load(),S=SECT.load(),h=DISC.head(),used=new Set();
+  return at.length===1?[null,null,null,null,null,one(at[0]),null,null,null]:at.map(q=>q&&one(q));
   function one(q){if(!q)return null;let n=netCut(q.n,8);while(used.has(n))n=netCut(n,7)+'2';used.add(n);
     const e=q.eq,ids=[...e.cs,e.ex,e.si,e.mv].filter(Boolean),pf={},study={};for(const id of ids){if(q.pf?.[id])pf[id]=+(+q.pf[id]).toFixed(3);for(const k of [id,setOf(id)])if(D.study?.[k])study[k]=D.study[k];}
     const eqp={};for(const p of ['w','a','c']){const it=q.eqp?.[p];if(it){eqp[p]={g:it.g|0,p};if(it.v)eqp[p].v=it.v;if(it.w)eqp[p].w=it.w;if(it.op)eqp[p].op={k:it.op.k};}}
