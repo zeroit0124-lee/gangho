@@ -71,8 +71,8 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;if(e.cm&&!(d=
     d*=1+T.weapon;
   }
   const vital=crit&&P.critK>1&&!src?.dot;   // 검의 치명타 = 급소
-  if(e.def&&src!==SRC_BLEED)d*=1-e.def*(e.sapT>0?1-P.sap:1)*(1-(vital?1:src?.pen??P.pen??0));   // 강적 방어력. 창은 일부를 꿰뚫고 검의 치명타는 무시한다
-  d*=simHit(e);if(P.sap&&!(src&&src.dot))simSap(e);
+  if(e.def&&src!==SRC_BLEED)d*=1-e.def*(e.sapT>0?1-P.sap:1)*(e.shT>0?1-AXE.def*e.shr:1)*(1-(vital?1:src?.pen??P.pen??0));   // 강적 방어력. 창은 일부를 꿰뚫고 검의 치명타는 무시한다
+  d*=simHit(e)*(e.shT>0?1+AXE.dmg*e.shr:1);if(P.sap&&!(src&&src.dot))simSap(e);
   if(e.brk>0)d*=1.2;if(e.vulT>0)d*=1.3;if(e.frz>0){d*=1.3;e.frz=0;}
   SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});const dk=d*((P&&P.dmgK)||1)*(P.yin&&e.yinT>0?1+P.yin:1);if(P.yin&&!(src&&src.dot))e.yinT=P.yinDur;e.hp-=dk;e.flash=0.09;e.sq=0.16;
   if(melee)for(let i=0;i<3;i++)part(e.x+rand(-6,6),e.y+rand(-6,6),rand(-90,90),rand(-90,90),0.2,'#ffffff',2);
@@ -99,7 +99,7 @@ function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.
    case 'magnet':for(const g of G.gems){g.mag=true;g.fast=true;}ring(P.x,P.y,10,320,0.6,'#5ad1e6');break;
    default:G.buffs[it.k]=15;}
 }
-const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*gMul('atk')*((e&&e.dmg)||1)*(e&&e.sapT>0?1-P.sap:1);   // e.dmg: 15분 이후 강해진 일반 적 ×2
+const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*gMul('atk')*((e&&e.dmg)||1)*(e&&e.sapT>0?1-P.sap:1)*(P.simU?.foe&&e&&e.pT>0?1-P.simU.foe:1);   // e.dmg: 15분 이후 강해진 일반 적 ×2
 const hitKind=e=>ET[e.t].boss?'boss':ET[e.t].elite?'elite':'mob';
 function heal(v,quiet){if(v<=0||P.hp<=0)return;if(stOn('inner'))v*=ST.inner.heal;v*=P.healK||1;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */

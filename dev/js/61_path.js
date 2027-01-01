@@ -34,14 +34,14 @@ const alignLoot=name=>{const s=sideOf(name);return s==='evil'||s==='rogue'?0:s?A
 function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(r.loot.quell?r.ok?ALIGN.lair:0:alignLoot(r.site.name),S);if(r.trade){const s=sideOf(r.site.name);return alignAdd(s==='rogue'?0:s==='evil'?-ALIGN.trade:ALIGN.trade,S);}if(r.site.raid)return alignAdd(ALIGN.lootOther,S);if(r.ok&&(r.site.k==='band'||r.site.k==='horse'))return alignAdd(ALIGN.lair,S);return 0;}
 
 /* ---------- 화면 ---------- */
-const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'넓고 무겁게 베어 크게 밀쳐냄',spear:'멀리 찌르고 방어력을 꿰뚫음'};
+const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'도는 크게 밀쳐내고, 대부는 방어력을 깎음',spear:'창은 방어력을 꿰뚫고, 봉은 길고 넓게 휘두름'},PATH_WN=k=>({blade:'도·대부',spear:'창·봉'})[k]||WPN[k].n;
 const PATH_EL={none:'모든 초식 피해',metal:'공격·이동 속도',wood:'생명력 회복',water:'외공·경공·필살기 강화',fire:'피해',earth:'받는 피해 감소',yin:'적이 받는 피해 증가',yang:'피해·속도·방어 고루'};
 /* 고르는 칸. st = {el, w:[]} 를 그 자리에서 바꾼다 */
 function pathPick(host,st){const box=el_('div','pathBox'),note=el_('p','fdNote'),els=el_('div','fdWpns pathEls'),ws=el_('div','fdWpns');
   const draw=()=>{els.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===st.el)));ws.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(st.w.includes(b.dataset.k))));
-    note.textContent='';note.append(st.el?qiElements[st.el]+' · '+PATH_EL[st.el]:'문파가 익힐 내공 하나를 고르세요',el_('br'),st.w.length?st.w.map(k=>WPN[k].n+' · '+PATH_TXT[k]).join(' / '):'무기 두 가지를 고르세요. 암기는 누구나 씁니다');};
+    note.textContent='';note.append(st.el?qiElements[st.el]+' · '+PATH_EL[st.el]:'문파가 익힐 내공 하나를 고르세요',el_('br'),st.w.length?st.w.map(k=>PATH_WN(k)+' · '+PATH_TXT[k]).join(' / '):'무기 두 가지를 고르세요. 암기는 누구나 씁니다');};
   els.setAttribute('role','radiogroup');els.setAttribute('aria-label','내공');for(const k of Object.keys(PATH_EL)){const b=btn_(null,qiElements[k],()=>{st.el=k;SND.sfx('sfx_click');draw();});b.dataset.k=k;b.setAttribute('role','radio');els.append(b);}
-  ws.setAttribute('role','group');ws.setAttribute('aria-label','무기 두 가지');for(const k of WPN_K)if(k!==PATH.base){const b=btn_(null,WPN[k].n,()=>{const i=st.w.indexOf(k);if(i>=0)st.w.splice(i,1);else{if(st.w.length>=PATH.w)st.w.shift();st.w.push(k);}SND.sfx('sfx_click');draw();});b.dataset.k=k;b.setAttribute('role','checkbox');ws.append(b);}
+  ws.setAttribute('role','group');ws.setAttribute('aria-label','무기 두 가지');for(const k of WPN_K)if(k!==PATH.base){const b=btn_(null,PATH_WN(k),()=>{const i=st.w.indexOf(k);if(i>=0)st.w.splice(i,1);else{if(st.w.length>=PATH.w)st.w.shift();st.w.push(k);}SND.sfx('sfx_click');draw();});b.dataset.k=k;b.setAttribute('role','checkbox');ws.append(b);}
   box.addEventListener('click',()=>{const e=box.parentElement?.querySelector('.fdErr');if(e)e.textContent='';});
   box.append(el_('div','fdLab','내공 (1가지)'),els,el_('div','fdLab','무기 (2가지) · 먼저 고른 것이 주무기'),ws,note);host.append(box);draw();return box;}
 const pathErr=st=>!st.el?'내공을 하나 고르세요':st.w.length!==PATH.w?'무기를 두 가지 고르세요':'';
@@ -53,5 +53,5 @@ function pathAsk(){const S=SECT.load(),p=pathOf(S),host=$('#sectM');if(!pathFree
 function pathRow(host){const S=SECT.load(),p=pathOf(S),n=alignNum(S),a=alignOf(n),c=el_('div','pathCard'),h=el_('div','pathHead'),b=el_('b',null,ALIGN_N[a]);b.style.color=ALIGN_C[a];h.append(el_('span',null,'성향'),b,el_('small',null,(n>0?'+':'')+n));
   const bar=el_('div','pathBar'),i=el_('i');i.style.left=(n+ALIGN.max)/(2*ALIGN.max)*100+'%';bar.append(i);bar.setAttribute('role','img');bar.setAttribute('aria-label','마 −100, 정 +100 가운데 '+n);
   const ends=el_('div','pathEnds');ends.append(el_('span',null,'마'),el_('span',null,'중립'),el_('span',null,'정'));
-  const f=el_('div','pathFoot');f.append(el_('span',null,p?qiElements[p.el]+' 내공 · '+pathWeapons(S).map(k=>WPN[k].n).join('·'):'내공과 무기를 아직 고르지 않았습니다'));if(pathFree(S))f.append(btn_('svBtn'+(p?'':' red'),p?'다시 고르기':'고르기',pathAsk));
+  const f=el_('div','pathFoot');f.append(el_('span',null,p?qiElements[p.el]+' 내공 · '+pathWeapons(S).map(PATH_WN).join(', '):'내공과 무기를 아직 고르지 않았습니다'));if(pathFree(S))f.append(btn_('svBtn'+(p?'':' red'),p?'다시 고르기':'고르기',pathAsk));
   c.append(h,bar,ends,f,el_('small','pathTip','산채 토벌은 정, 정파 약탈은 마 쪽으로 움직입니다. ±'+ALIGN.cut+'을 넘으면 정파나 마도가 됩니다.'));host.append(c);}

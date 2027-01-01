@@ -9,6 +9,7 @@ function hitFx(e,d,kx,ky,src){
   }
   if(EXTRA_CS[src.id]&&!MOVED[src.id]&&src.id!=='odj3'||src.id==='iyc'||src.id==='ygs')
     skillBurst("spark:"+src.id,e.x,e.y,25,.19,Math.atan2(ky,kx));
+  if(CS_DEF[src.id]?.sub==='axe')axeShred(e);
   const D=ET[e.t],boss=!!D.boss,el=!!D.elite,M=MOT[src.mot||'mvhit'];
   if(e.pom&&!(e.brk>0)&&src.po){e.po-=src.po*(src.ult?3:1);if(e.po<=0){e.po=0;e.brk=BRK_T;e.stun=Math.max(e.stun||0,BRK_T);}}
   if(!(e.brk>0)){if(M.st&&!boss)e.stun=Math.max(e.stun||0,M.st*(el?.5:1));
@@ -60,6 +61,7 @@ function weaponHit(){
   if(++L.artHits<3)return;
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
+  if(L.baseS?.def.sub){L.baseS.def.sub==='staff'?staffThird():axeThird();return;}
   if(L.w==='blade'){bladeThird();return;}
   if(L.w==='spear'){spearThird();return;}
   const radius=P.range*(P.sec.edge?2:1),hit=mainHit();
