@@ -200,7 +200,7 @@ function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())
 function rcNew(D,apt){
   const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n));let k=D.list.length+1;while(used.includes('제자'+k))k++;
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
-  const q={id,n,lv:1,exp:0,eq:newEq(WPN_K[(Math.random()*WPN_K.length)|0]),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{sex:Math.random()<.5?'m':'f',robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
+  const q={id,n,lv:1,exp:0,eq:newEq((w=>w[(Math.random()*w.length)|0])(pathWeapons())),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{sex:Math.random()<.5?'m':'f',robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
   initPersonality(q);return q;}
 const rcPending=()=>DISC.load().offers||[];
 function rcDo(paid,count=1){

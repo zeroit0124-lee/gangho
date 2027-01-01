@@ -1,17 +1,18 @@
 /* ---------- 2a: 문파 화면. 지금은 문파 창설 창 + 첫 무료 모집 (PLAN §4-1, 시안 S2_A7) ---------- */
 const WPNS=[...WPN_K.map(w=>[w,WPN[w].n]),[null,'없음']];   // 무공이 있는 무기만
 const FD_NAME=/^[가-힣A-Za-z0-9]{2,8}$/;
-let fdName='',fdWpn=null,fdGot=null;
-function fdOpen(){fdName='';fdWpn=null;fdGot=null;show('#fdM',true);fdRender();}
+let fdName='',fdWpn=null,fdGot=null,fdPath={el:null,w:[]};
+function fdOpen(){fdName='';fdWpn=null;fdPath={el:null,w:[]};fdGot=null;show('#fdM',true);fdRender();}
 /* 첫 무료 모집: 천재 1(신화 특성 확정) + 일반 Lv1 확률 2. 빈 정원만큼 입문, 나머지는 무료 모집권.
    확정 천재는 정원이 차 있어도 입문(이 한 번만) */
 function fdFirstRecruit(S){const D=DISC.load(),c=rcState(),n=Math.max(1,Math.min(FIRST_RC,SECT.cap()-D.list.length)),got=[];
-  for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i){q.tal=mythTal();fitWeapon(q);}D.list.push(q);got.push(q.id);}
+  for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i){q.tal=mythTal(Math.random,null,pathWeapons(S));fitWeapon(q);}D.list.push(q);got.push(q.id);}
   S.free=(S.free|0)+FIRST_RC-n;c.f=1;return got;}
 /* 창설을 한 번에 저장. 이미 창설했거나 이름이 틀리면 null */
-function fdFound(name,wpn,lot){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
+function fdFound(name,wpn,lot,path){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
   S.lv.main=Math.max(1,S.lv.main|0);S.lv.inn=Math.max(1,S.lv.inn|0);S.name=name;S.wpn=wpn||null;S.founded=SNOW();unlockSeen(S);sectMirror(S);
   if(lot!=null)gMapSettle(lot);
+  if(path&&pathOk(path.el,path.w))pathSet(path.el,path.w,S);
   const got=fdFirstRecruit(S);DISC.save();SECT.save();lobbyInfo();return got;}
 function fdTalText(q){const t=q.tal&&TAL_DEF[q.tal];if(t&&t.r>=2)return'◆ '+t.n+(t.r===3?'(전설)':'(신화)');
   const l=talents(q);return l.length>1?l.map(k=>LIFE_DEF[k]).join('·'):l.length?'재능 · '+LIFE_DEF[l[0]]:t?'◆ '+t.n:'재능 없음';}
@@ -32,14 +33,13 @@ function fdForm(host){const back=btn_('fdBack','‹',()=>show('#fdM',false));bac
   const box=el_('form','fdBox');box.noValidate=true;box.append(el_('h2',null,'문파 창설'));
   const lab=el_('label',null,'문파 이름 (2~8자)'),inp=el_('input');inp.type='text';inp.maxLength=8;inp.value=fdName;inp.autocomplete='off';inp.id='fdName';lab.append(inp);
   const err=el_('p','fdErr');err.setAttribute('role','alert');inp.addEventListener('input',()=>{fdName=inp.value;err.textContent='';});
-  const grid=el_('div','fdWpns');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label','주무기');
-  for(const [k,n] of WPNS){const b=btn_(null,n,()=>{fdWpn=k;SND.sfx('sfx_click');grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(k===fdWpn));grid.append(b);}
-  const note=el_('p','fdNote','주무기 무공 피해 +5%, 다른 무기 무공 −3%');note.append(el_('br'),document.createTextNode('30일에 한 번 바꿀 수 있습니다'));
+  const note=el_('p','fdNote','주무기 무공 피해 +5%, 다른 무기 무공 −3% · 처음 7일 안에 한 번 다시 고를 수 있습니다');
   const go=el_('button','fdGo','강호에서 자리 고르기 ›');go.type='submit';
   box.addEventListener('submit',e=>{e.preventDefault();if(!FD_NAME.test(inp.value.trim())){err.textContent='한글·영문·숫자 2~8자로 적어 주세요';inp.focus();return;}
-    inp.blur();const name=inp.value.trim();gMapChoose({name,done:l=>{if(LNET.rows.some(r=>r.lot===l))return false;const got=fdFound(name,fdWpn,l);if(!got){show('#mapM',false);show('#fdM',false);return;}
+    const pe=pathErr(fdPath);if(pe){err.textContent=pe;err.scrollIntoView({block:'nearest'});return;}
+    inp.blur();const name=inp.value.trim();gMapChoose({name,done:l=>{if(LNET.rows.some(r=>r.lot===l))return false;const got=fdFound(name,fdPath.w[0]||null,l,fdPath);if(!got){show('#mapM',false);show('#fdM',false);return;}
       fdGot=got;SND.sfx('sfx_construction');gwGo(...gwLot(l));setTimeout(()=>{show('#mapM',false);SND.sfx('sfx_level_up');fdRender();},1100);}});});
-  box.append(lab,err,el_('div','fdLab','주무기'),grid,note,go);host.append(back,box);}
+  box.append(lab);pathPick(box,fdPath);box.append(note,err,go);host.append(back,box);}
 window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdGot)fdRender();});
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */

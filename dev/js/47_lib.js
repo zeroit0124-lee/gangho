@@ -68,7 +68,7 @@ function mupRush(){
 const mupTxt=o=>studyName(o.k)+(o.ok?' 강화 성공 +'+o.level:' 강화 실패 · +'+o.level+' 유지 · 다음 성공률 '+mupRate(o.k)+'%');
 function study(k,rnd=Math.random){
   const S=SECT.load(),D=DISC.load();
-  if(!S.lv.lib||!MUG[k])return null;
+  if(!S.lv.lib||!MUG[k]||!pathOpen(k,S))return null;
   const amount=studyCost(k);
   if(!amount||ACC.scroll<amount)return null;
   const ids=studyOptions(k),jobs=studyJobs(S);
@@ -124,7 +124,7 @@ function studyPanel(host,upgrade=false){
     tab.dataset.type=key;tab.setAttribute('aria-pressed',String(key===studyFilter));filters.append(tab);
   }
   host.append(filters,el_('p','bdStat','보유 비급 조각 '+fmt(ACC.scroll)+' · '+(upgrade?'강화 '+(up?1:0)+'/1 · 실패하면 단계는 그대로, 다음 성공률 +'+LIB_TUNE.pity*100+'%p':'연구 중 '+jobs.length+'/'+libN())));
-  const keys=libGroups();if(!upgrade)keys.push(...Object.keys(SECRET));
+  const keys=libGroups();if(!upgrade)keys.push(...Object.keys(SECRET));{const S=SECT.load();for(let i=keys.length-1;i>=0;i--)if(!pathSeen(keys[i],S))keys.splice(i,1);}
   keys.sort((a,b)=>(up?.k===b)-(up?.k===a)||mugGr(MUG[a])-mugGr(MUG[b]));   // 강화 중인 무공은 맨 위
   for(const k of keys){
     if(studyFilter!=='all'&&studyType(k)!==studyFilter&&up?.k!==k)continue;
@@ -134,8 +134,8 @@ function studyPanel(host,upgrade=false){
     const job=upgrade?(up?.k===k?up:null):jobs.find(j=>j.k===k),ready=upgrade&&job&&mupDone(),amount=studyCost(k,upgrade);
     const have=ACC.scroll;
     const fee='비급 조각 '+fmt(have)+'/'+amount;
-    const locked=SECRET[k]&&!full&&!studyOptions(k).length;
-    const condition=locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
+    const off=!upgrade&&!full&&!pathOpen(k),locked=off||SECRET[k]&&!full&&!studyOptions(k).length;
+    const condition=off?'우리 문파가 고르지 않은 무공':locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
     title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));
     for(const id of ids){
       const known=DISC.own(id);

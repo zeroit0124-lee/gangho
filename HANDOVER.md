@@ -218,3 +218,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 main 1b451c0 에 dev 반영(사용자 승인): 도, 심법 이름. 테스트용 DB(gangho-dev)에 명인록 도 부문 적용(rank_blade_dev, 함수 본문의 무기 목록만 바꾸는 방식, 결과는 rank_blade_dev.sql 과 같음). 앞의 「승인 대기」를 대체한다.
 2027-01-01 창의 전투 처리는 dev/js/60_spear.js, 값은 34_csdef 의 THRUST·FORMS·SPEAR_PEN. 방어력은 10_battle 의 EN_DEF(적마다 e.def), 관통은 P.pen 또는 공격원 src.pen. 대부의 방어력 감소는 e.def 를 낮추는 방식으로 붙이면 된다. 명인록 창 부문은 docs/server/rank_spear_dev.sql 을 테스트 서버에 적용해야 서버에 기록된다(승인 대기).
 2027-01-01 main 1a2fabf 에 dev 반영(사용자 승인): 강적 방어력, 창. 테스트용 DB 명인록 창 부문 적용(rank_spear_dev). 공격 간격은 rawCd(무공 고유)와 swingCd(사거리 보정 포함)로 나뉜다.
+2027-01-01 main 45e614c 에 dev 반영(사용자 승인): 검 특색, 공격 속도 보정, 대련 균형, 심법 이름. 문파의 길과 성향은 dev/js/61_path.js. 연구 가능은 pathOpen, 보이는지는 pathSeen 으로 판단한다. 새 무기를 WPN 에 더하면 창설 화면에 저절로 나오므로 PATH_TXT 에 설명 한 줄을 더한다. 새 이름난 문파는 GW_SECT 맨 뒤와 SIDE_OF 에 더한다.

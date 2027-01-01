@@ -87,11 +87,12 @@ const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?tal
 const talWeapon=k=>WPN_K.find(w=>TAL_DEF[k]?.fx[w])||null;
 const lifeWeapon=k=>TAL_LINES[talFamily(k)]?talFamily(k):null;
 /* w 를 주면 그 무기와 맞지 않는 무기 체질은 뺀다(벌모세수) */
-const mythTal=(rnd=Math.random,w=null)=>{const L=talPool(2).filter(k=>!w||!talWeapon(k)||talWeapon(k)===w);return L[Math.floor(rnd()*L.length)];};
+const mythTal=(rnd=Math.random,w=null,ws=null)=>{const L=talPool(2).filter(k=>!talWeapon(k)||(!w||talWeapon(k)===w)&&(!ws||ws.includes(talWeapon(k))));return L[Math.floor(rnd()*L.length)];};
 /* 서로 다른 생활 재능 목록 */
-function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=recruitTalents.slice(),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
+function rollLife(apt,rnd=Math.random){const [sure,p]=LIFE_ROLL[apt]||LIFE_ROLL.beom,n=sure+(rnd()<p?1:0),L=recruitTalents.filter(k=>!lifeWeapon(k)||pathWeapons().includes(lifeWeapon(k))),o=[];while(o.length<n)o.push(L.splice(Math.floor(rnd()*L.length),1)[0]);return o;}
 /* 모집한 제자에게 자질·특성·재능을 한 번 굴려 붙인다 */
-function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return fitWeapon(q);}
+function rollDisc(q,paid){q.jl=rollJl(q.apt);for(let i=0;i<30;i++){q.tal=rollTal(q.apt,paid);if(!talWeapon(q.tal)||pathWeapons().includes(talWeapon(q.tal)))break;q.tal=null;}   // 문파가 고른 무기에 맞는 체질만
+  q.tal2=rollLife(q.apt);q.life=q.tal2[0]||null;return fitWeapon(q);}
 /* 초빙한 제자의 무기를 특성에 맞춘다. 선천 → 먼저 뽑은 무기 재능 → 원래 무기 순. 어긋난 무기 재능은 다른 재능으로 바꾼다 (사용자 12/31) */
 function fitWeapon(q,rnd=Math.random){
   const w=talWeapon(q.tal)||q.tal2.map(lifeWeapon).find(Boolean)||eqWeapon(q.eq);

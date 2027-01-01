@@ -30,7 +30,7 @@ def check(b,url,size):
         fn=r.url.split('/rpc/')[1];a=json.loads(r.post_data);j=dict(status='ok',rows=[],prizes=[])
         if 'loot' in fn:calls.append((fn,a))
         if fn=='dev_loot_log':j['rows']=T['log'];T['log']=[]
-        if fn=='dev_loot_map':j['rows']=[dict(user='다른이',name='<b>방</b>',lot=T['near'],lv=18,gate=8,def_n=2,def_lv=30)]
+        if fn=='dev_loot_map':j['rows']=[dict(user='다른이',name='<b>방</b>',lot=T['near'],lv=21,gate=8,def_n=2,def_lv=30)]
         if fn=='dev_loot_put':j['lot']=T['home']
         if fn=='dev_loot_start':j.update(id='00000000-0000-0000-0000-000000000001',seed=7,mine=a['p_at'],gate=8,gain=dict(gold=1234,herb=3,ore=0,hy=0));j['def']=[None]*9
         if fn=='dev_loot_end':
