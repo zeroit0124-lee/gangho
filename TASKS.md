@@ -218,4 +218,4 @@ U16 Claude efc2750 2027-01-01 상태이상 8가지·피독단·요상단 전투 
 U15 Claude 548266c 2027-01-01 장비 강화 개방 dev/js/45_bag·47_arm·43_sectui·52_notice, dev/index.html, tests/enhance(신규)·u15·sect 및 문서. 완료, 테스트 서버 반영.
 U16 Claude 9810d8c 2027-01-01 천마레이드 거리 견제(끌어당김·상태이상) dev/js/55_cheonma, dev/index.html, tests/cheonma 및 문서. 완료, 테스트 서버 반영.
 U16/U18 Claude 8e50a46 2027-01-01 정예 사냥터 틀과 북해 dev/js/57_field(신규)·10_battle·11_world·12_update·13_render·14_flow·41_lobby·52_notice·56_status, dev/index.html, dev/assets/ef-north-*, tests/field(신규)·balance_levels 및 문서. 완료, 테스트 서버 반영. 남만·혈곡·독지·천산은 다음.
-U16 Claude 1af2c14 2027-01-01 정예 사냥터 남만·혈곡·독지·천산 dev/js/57_field, dev/index.html, dev/assets/ef-*, tests/field 및 문서. 진행 중.
+U16 Claude 1af2c14 2027-01-01 정예 사냥터 남만·혈곡·독지·천산 dev/js/57_field, dev/index.html, dev/assets/ef-*, tests/field·balance_levels, 52_notice 및 문서. 완료, 테스트 서버 반영 대기.

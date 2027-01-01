@@ -6,7 +6,7 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   // 일반은 그대로: 100파, 배율, 몹
   begin(3);ok(waveMax()===100&&gMul('hp')===1.7&&gMul('atk')===1.6&&gMul('rew')===1.7,'plain mult');startWave();ok(G.spawnLeft===12&&ET[pickType(1)],'plain wave');
   // 잠김: 정예를 골라도 일반 사냥터. 일반 2등급으로는 안 열리고 3등급 100파로 열린다
-  store.set('gh-hunt','north');ok(huntId()==='plain'&&!efCan('north'),'locked');begin(2);G.clear=true;ok(!efUnlock(),'grade 2');begin(3);G.clear=false;ok(!efUnlock(),'not clear');G.clear=true;ok(efUnlock()&&!efUnlock()&&huntId()==='north'&&efCan('north')&&!efCan('south'),'open');
+  store.set('gh-hunt','north');ok(huntId()==='plain'&&!efCan('north'),'locked');begin(2);G.clear=true;ok(!efUnlock(),'grade 2');begin(3);G.clear=false;ok(!efUnlock(),'not clear');G.clear=true;ok(efUnlock()&&!efUnlock()&&huntId()==='north'&&efCan('north')&&efCan('south')&&!efCan('none'),'open');
   // 단계: 앞 단계를 이기면 다음
   store.set('gh-eg','3');ok(efMax('north')===1&&efStage('north')===1,'stage lock');await efLoad('north');
   for(const k of ['wolf','guard','spirit','elite','boss'])ok(MSPR['ef_north_'+k].move[0].n.width>50,'art '+k);ok(MAPS4.north.obs.every(([k])=>WS[k]&&COL[k])&&WT2.north,'world art');
@@ -20,14 +20,26 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   // 상태이상: 둔화·내상만, 일반 < 정예 < 보스
   P.resist=0;const rate=x=>{let n=0;for(let i=0;i<600;i++){P.st={};P.stRe={};stFoe(x);const k=Object.keys(P.st);ok(k.every(s=>s==='slow'||s==='inner'),'kind');n+=k.length;}return n/600;};const r=[{t:'ef_north_wolf'},{t:'elite',sk:'ef_north_elite'},{t:'boss',sk:'ef_north_boss'}].map(rate);ok(Math.abs(r[0]-.1)<.05&&Math.abs(r[1]-.5)<.08&&Math.abs(r[2]-.75)<.08,'rate '+r);
   // 이기면 정수는 단계만큼 하루 두 번, 다음 단계가 열린다. 지면 없다
-  const j=()=>bagOf().mat.jung|0,j0=j();G.clear=false;ok(!efFinish().length,'lose');G.clear=true;let o=efFinish();ok(j()===j0+1&&efMax('north')===2&&o.length===2,'win');efFinish();efFinish();ok(j()===j0+2,'twice a day');S.ef.day='2000-01-01';efFinish();ok(j()===j0+3,'next day');
+  const j=()=>bagOf().mat.jung|0,j0=j();G.clear=false;ok(!efFinish().length,'lose');G.clear=true;let o=efFinish();ok(j()===j0+1&&efMax('north')===2&&o.length===3,'win');efFinish();efFinish();ok(j()===j0+2,'twice a day');S.ef.day='2000-01-01';efFinish();ok(j()===j0+3,'next day');
+  // 나머지 네 곳: 그림·몹·보스·상태이상·특산
+  const Z={south:['warrior','hunter','panther','conf','burn'],blood:['cult','corpse','bat','bleed','inner'],toxic:['snake','toad','leper','psn','burn'],thunder:['ape','hawk','bandit','shock','seal']};
+  for(const id in Z){const F=EF[id],ks=Z[id].slice(0,3),st=Z[id].slice(3);S.ef.st[id]=2;await efLoad(id);ok([...ks,'elite','boss'].every(k=>MSPR[efKey(id,k)].move[0].n.width>50)&&MSPR[efKey(id,'boss')].pat.length===4,'art '+id);ok([...MAPS4[id].obs,...MAPS4[id].dec].every(([k])=>WS[k])&&MAPS4[id].obs.every(([k])=>COL[k])&&WT2[id],'world '+id);
+    newGame('t');G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);store.set('gh-eg','3');efStart(id);buildWorld(id);state='play';P.resist=0;ok(WM.id===id&&WM.obs.length>200,'map '+id);
+    const mobs=new Set();for(let i=0;i<300;i++)mobs.add(efPick());ok([...mobs].sort().join()===ks.map(k=>efKey(id,k)).sort().join(),'mobs '+id);ok(at(50).join()===efKey(id,'boss')&&G.boss.nm===F.boss[0],'boss '+id);
+    const got=new Set();for(let i=0;i<300;i++){P.st={};P.stRe={};stFoe({t:'boss',sk:efKey(id,'boss')});Object.keys(P.st).forEach(k=>got.add(k));}ok([...got].sort().join()===[...st].sort().join(),'status '+id+[...got]);ok(efPrizeTxt(F,3).length>5,'text');G.clear=true;}
+  // 특산: 3단계, 추가 특산은 확률(0=당첨, .99=꽝)
+  const win=(id,r)=>{G.ef={id,st:3,pat:0};G.clear=true;S.ef.day='2000-01-01';return efFinish(()=>r);},M=bagOf().mat,sc=()=>+store.get('gh-scroll')||0;let h0=M.herb|0,c0=bagCount('sansam');win('south',.99);ok((M.herb|0)===h0+30&&bagCount('sansam')===c0,'herb');win('south',0);ok((M.herb|0)===h0+60&&bagCount('sansam')===c0+1,'sansam');
+  let s0=sc(),j1=M.jeol|0;win('blood',.99);ok(sc()===s0+9&&(M.jeol|0)===j1,'scroll');win('blood',0);ok((M.jeol|0)===j1+1,'jeol');
+  const qn=t=>Object.keys(qiElements).reduce((a,e)=>a+bagCount(qiItem(t,e)),0),q1=qn(1),q2=qn(2);win('toxic',.99);ok(qn(1)===q1+1&&qn(2)===q2,'qi');win('toxic',0);ok(qn(1)===q1+2&&qn(2)===q2+1,'qi2');const o0=M.ore|0,y0=M.hy|0;win('thunder',.99);ok((M.ore|0)===o0+30&&(M.hy|0)===y0+2,'ore');
+  // 하루 횟수는 다섯 곳 합계
+  const o1=M.ore;G.ef.id='north';efFinish();G.ef.id='thunder';efFinish();ok(M.ore===o1,'shared day');G.ef.id='north';G.wave=50;
   ok(runPay().passed===50&&runPay().gold>0,'pay');state='title';store.set('gh-hunt','plain');S.ef={open:0,st:{},n:0};SECT.save();DISC.save();}"""
 
 def check(browser,url,size):
     page=browser.new_page(viewport=dict(width=size[0],height=size[1]));page.set_default_timeout(20000);errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)));page.goto(url,timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);lobbyInfo();huntOpen();}");m=page.locator('#huntM');assert m.locator('.huntRow').count()==4
-    m.locator('.huntTab').nth(1).click();assert m.locator('.huntRow').count()==5 and m.locator('.huntRow:disabled').count()==4 and m.locator('.huntOk').is_disabled() and '100파' in m.locator('.huntOk').inner_text()
+    m.locator('.huntTab').nth(1).click();assert m.locator('.huntRow').count()==5 and m.locator('.huntRow:disabled').count()==0 and m.locator('.huntOk').is_disabled() and '100파' in m.locator('.huntOk').inner_text()
     m.get_by_text('테스트 · 정예 모두 열기').click();assert m.locator('.huntGr:disabled').count()==0;m.locator('.huntGr').nth(1).click();t=m.inner_text();assert '둔화 · 내상' in t and '요상단' in t and '신수의 정수 2개' in t,t
     page.wait_for_timeout(500);page.screenshot(path=f'/tmp/field{size[0]}.png');m.locator('.huntOk').click();assert '북해 · 정예 2단계' in page.locator('#lzHunt:visible,#pzHunt:visible').inner_text()
     page.evaluate("()=>startGame()");page.wait_for_function("()=>state==='play'");page.wait_for_timeout(1500);assert page.evaluate("()=>G.ef.id==='north'&&G.ef.st===2&&WM.id==='north'") and '북해 · 정예 2단계' in page.locator('#hunt').inner_text()
@@ -35,6 +47,9 @@ def check(browser,url,size):
     assert page.evaluate("()=>store.get('gh-best')")==best
     page.locator('#homeBtn').click();page.evaluate("()=>huntOpen()");assert m.locator('.huntTab').nth(1).get_attribute('aria-pressed')=='true';m.locator('.huntTab').nth(0).click();m.locator('.huntOk').click()
     page.evaluate("()=>startGame()");page.wait_for_function("()=>state==='play'");assert page.evaluate("()=>!G.ef&&WM.id==='plain'&&waveMax()===100")
+    for i,n in enumerate(['남만','혈곡','독지','천산'],1):
+        page.evaluate("()=>{G.ef=null;state='title';show('#over',false);show('#lobby',true);huntOpen();}");m.locator('.huntTab').nth(1).click();m.locator('.huntRow').nth(i).click();assert m.evaluate("e=>e.scrollWidth<=innerWidth+1");ok=m.locator('.huntOk');assert n+' · 정예' in ok.inner_text();ok.click()
+        page.evaluate("()=>startGame()");page.wait_for_function("()=>state==='play'");assert page.evaluate("()=>WM.m.name")==n
     assert not errors,errors;page.close()
 
 if __name__=="__main__":

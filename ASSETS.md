@@ -32,3 +32,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2027-01-01 상점 아이콘 coin-duel·coin-raid·item-book1·item-book2·item-calmdan·item-jeol.webp(96×96). ChatGPT 생성 원본의 초록 배경을 지우고 줄여 사용.
 - 천마레이드 `cm-monk·cm-sword·cm-heaven·cm-blood·cm-poison.webp`(각 256×256 6칸: 대기·걷기·준비·공격·필살·쓰러짐), `cm-fx.webp`(손바닥·주먹·비검·마기 기둥·손톱·파도): ChatGPT 생성, 2027-01-01. 비무대는 duel-arena.webp 재사용.
 - 북해 `ef-north-*.webp`(몹 셋·정예·보스 각 4칸, 지형 소품 7, 얼음 기둥, 바닥 타일): ChatGPT 생성, 2027-01-01. 게임 크기로 줄여 저장.
+- 남만·혈곡·독지·천산 `ef-south|blood|toxic|thunder-*.webp`(북해와 같은 구성): ChatGPT 생성, 2027-01-01. 게임 크기로 줄여 저장. 남만·혈곡·독지 바닥은 이음매를 겹쳐 360px 반복 타일로 가공.

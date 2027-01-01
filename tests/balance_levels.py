@@ -1,6 +1,6 @@
 """레벨별 무공 난이도 자동 측정. python3 -B tests/balance_levels.py [저장소 경로] [반복 수] [레벨:무공(:1=3초식 제외),...] [등급,...]
 예: python3 -B tests/balance_levels.py . 3 10:syg,20:syg,30:syg 1,3,5
-적이 나오는 속도는 실제 시간, 전투는 GAME_SPEED 로 실제와 같게 돌린다. 장비 강화는 레벨에 맞춰 넣는다(레벨:무공:0 이면 강화 없음). 등급 11·12·13 은 정예 북해 1·2·3단계(51 = 50파 통과).
+적이 나오는 속도는 실제 시간, 전투는 GAME_SPEED 로 실제와 같게 돌린다. 장비 강화는 레벨에 맞춰 넣는다(레벨:무공:0 이면 강화 없음). 등급 11·12·13 은 정예 북해 1·2·3단계, 21~ 남만, 31~ 혈곡, 41~ 독지, 51~ 천산(51파 = 50파 통과).
 화면을 그리지 않는 봇이며 사람 실력이 아니라 비교용이다."""
 import json
 import sys
@@ -27,7 +27,7 @@ RUN = r"""async([kind,grade,seed])=>{
  if(CS_DEF[art].w==='dagger')q.tal2=q.tal2.map(k=>k.replace('sword','dagger'));
  D.list=[q];D.pos={head:1,elder:[]};
  if(bl>=20){for(let i=2;i<5;i++)D.list.push({...structuredClone(q),id:i});S.elder=[2,bl>=20?3:null,bl>=30?4:null];}
- newGame('t');G.fighter=false?{k:'hero',s:'hwasan'}:{k:'head',q};if(false){D.list=[];D.pos={head:null,elder:[]};D.study={};for(const k of BKEYS)S.lv[k]=1;}sect=CS_DEF[art].w==='dagger'?'dang':'hwasan';if(true)discApply(q);hpInit(G.fighter);ldBuild(G.fighter);if(grade>10){await efLoad('north');store.set('gh-eg',String(grade-10));efData().open=1;efData().st.north=3;buildWorld('north');efStart('north');}else{buildWorld('plain');G.grade=grade;}state='play';startWave();
+ newGame('t');G.fighter=false?{k:'hero',s:'hwasan'}:{k:'head',q};if(false){D.list=[];D.pos={head:null,elder:[]};D.study={};for(const k of BKEYS)S.lv[k]=1;}sect=CS_DEF[art].w==='dagger'?'dang':'hwasan';if(true)discApply(q);hpInit(G.fighter);ldBuild(G.fighter);if(grade>10){const id=['north','south','blood','toxic','thunder'][(grade/10|0)-1];await efLoad(id);store.set('gh-eg',String(grade%10));efData().open=1;efData().st[id]=3;buildWorld(id);efStart(id);}else{buildWorld('plain');G.grade=grade;}state='play';startWave();
  const out=P.ld.cs[0].out,hp=P.maxHp;let n=0,flee=0;const dt=1/30;
  for(;n<90000&&state!=='over'&&state!=='dying'&&!G.clear;n++){
    if(state==='lvup'){choose(0);continue;}
