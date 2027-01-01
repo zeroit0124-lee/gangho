@@ -1,13 +1,15 @@
 /* ---------- 상점 (사용자 2027-01-01): 일반(은자) · 금자 · 무훈 코인(대련과 레이드에서 얻는다) ----------
    칸마다 1~3개만 있고, 다 사면 품절. 일반·금자는 매일 0시, 무훈은 월요일 0시에 다시 채워진다. 실제 결제는 없다.
-   물품: [번호, 주는 것, 가격, 재고]. 주는 것 = mat(재료)·scroll·cs(소모품)·qi(영약 등급, 속성은 고른다)·title(한 번만). 번호는 바꾸지 않는다(구매 기록에 쓴다) */
+   물품: [번호, 주는 것, 가격, 재고]. 주는 것 = mat(재료)·scroll·cs(소모품)·qi(영약 등급, 속성은 고른다)·title(한 번만). 번호는 바꾸지 않는다(구매 기록에 쓴다).
+   뒤에 붙는 것 = 채워지는 때('wk' 면 매일 상점에서도 한 주에 한 번), 묶음(같은 묶음은 합쳐서 재고만큼) */
 const SHOP={
   silver:{n:'일반 상점',tab:'일반',cur:'gold',per:'day',L:[
     ['book',{cs:'book1',n:1},5000,1],['hoebok',{cs:'hoebok',n:1},500,3],['chiryo',{cs:'chiryo',n:1},1500,2],['haedok',{cs:'haedok',n:1},1000,2],['sohwan',{cs:'sohwan',n:1},3000,1],
     ['herb',{mat:'herb',n:10},1000,3],['ore',{mat:'ore',n:10},1000,3],['hy',{mat:'hy',n:1},3000,1],['sansam',{cs:'sansam',n:1},10000,1]]},
   gold:{n:'금자 상점',tab:'금자',cur:'geum',per:'day',L:[
     ['book',{cs:'book1',n:1},3,2],['calm',{cs:'calmdan',n:1},10,1],['hy',{mat:'hy',n:1},2,3],['sansam',{cs:'sansam',n:1},5,2],
-    ['daehwan',{cs:'daehwan',n:1},3,1],['scroll',{scroll:1,n:10},5,1]]},
+    ['daehwan',{cs:'daehwan',n:1},3,1],['scroll',{scroll:1,n:10},5,1],
+    ['guard8',{cs:'guard8',n:1},30,1,'day','guard'],['guard24',{cs:'guard24',n:1},80,1,'day','guard'],['move',{cs:'movepass',n:1},300,1,'wk']]},
   honor:{n:'무훈 상점',tab:'무훈',cur:'coin',per:'wk',L:[
     ['book2',{cs:'book2',n:1},12,3],['jeol',{mat:'jeol',n:1},20,3],['scroll',{scroll:1,n:10},10,3],['gong',{cs:'gongryeok',n:1},5,3],
     ['jung',{mat:'jung',n:5},15,3],['hy',{mat:'hy',n:3},8,3],['qi2',{qi:2,n:1},45,1],['qi3',{qi:3,n:1},120,1],
@@ -31,19 +33,20 @@ const jeolLeft=()=>Object.keys(ART_SECT).filter(k=>mugGr(MUG[groupSkills(k)[0]])
 function jeolOpen(){const m=bagOf().mat,n=m.jeol|0;if(!n||jeolLeft().length)return null;m.jeol=0;addScroll(n*JEOL.scroll);SECT.save();lobbyInfo();return'비급 조각 +'+n*JEOL.scroll;}
 
 /* 재고: 날짜가 앞으로 갈 때만 다시 채운다 */
-function shopData(S=SECT.load()){const d=S.shop||(S.shop={b:{}}),t=msDates();if(!d.day||t.day>d.day){d.day=t.day;for(const k in SHOP)if(SHOP[k].per==='day')d.b[k]={};}if(!d.wk||t.wk>d.wk){d.wk=t.wk;for(const k in SHOP)if(SHOP[k].per==='wk')d.b[k]={};}return d;}
+function shopData(S=SECT.load()){const d=S.shop||(S.shop={b:{}}),t=msDates();if(!d.day||t.day>d.day){d.day=t.day;for(const k in SHOP)if(SHOP[k].per==='day')d.b[k]={};}if(!d.wk||t.wk>d.wk){d.wk=t.wk;for(const k in SHOP)if(SHOP[k].per==='wk')d.b[k]={};else delete d.b[k+'wk'];}return d;}
+const shopBox=(k,x)=>x[4]==='wk'&&SHOP[k].per==='day'?k+'wk':k;
 const shopItem=(k,id)=>SHOP[k]?.L.find(x=>x[0]===id);
 const shopHas=g=>!!g.title&&(SECT.load().titles||[]).includes(g.title);
-const shopLeft=(k,id)=>{const x=shopItem(k,id);return shopHas(x[1])?0:Math.max(0,x[3]-((shopData().b[k]||{})[id]|0));};
+const shopLeft=(k,id)=>{const x=shopItem(k,id);return shopHas(x[1])?0:Math.max(0,x[3]-SHOP[k].L.filter(y=>y===x||x[5]&&y[5]===x[5]).reduce((n,y)=>n+((shopData().b[shopBox(k,y)]||{})[y[0]]|0),0));};
 const shopName=g=>g.title?'칭호 「'+g.title+'」':g.scroll?'비급 조각':g.qi?['','하급','중급','상급'][g.qi]+' 영약':g.mat?{herb:'약초',ore:'철광석',hy:'현철',jung:'신수의 정수',jeol:'절세 비급 조각'}[g.mat]:CSM[g.cs].n;
 const shopDesc=g=>g.title?'한 번만 살 수 있습니다':g.scroll?'무공 연구와 강화에 씁니다':g.qi?'내공 +'+[0,1,10,30][g.qi]+'년 · 속성 선택':g.mat?{herb:'의약당 재료',ore:'철방 재료',hy:'철방 특수·명품제작 재료',jung:'철방 명품제작 재료',jeol:JEOL.need+'개로 절세 무공 하나를 익힙니다'}[g.mat]:CSM[g.cs].d(0);
 const shopIcon=g=>g.title?ITIC.coin:g.scroll?ITIC.frag:g.qi?ITIC[qiItem(g.qi,'none')]:ITIC[g.mat||g.cs];
 function shopBlock(k,id){const x=shopItem(k,id);if(!x)return'없는 물건';if(!shopLeft(k,id))return shopHas(x[1])?'보유 중':'품절';const [n,have]=SHOP_CUR[SHOP[k].cur];if(have()<x[2])return n+' 부족';const g=x[1];return(g.cs||g.qi)&&!bagFits([{t:'cs',k:g.cs||qiItem(g.qi,'none'),x:0,n:g.n}])?'행낭 가득':'';}
 /* el = 영약의 속성 */
-function shopBuy(k,id,el){const why=shopBlock(k,id);if(why)return false;const [,g,price]=shopItem(k,id),c=SHOP[k].cur,S=SECT.load(),B=bagOf(S);if(g.qi&&!QI_POOL.includes(el))return false;
+function shopBuy(k,id,el){const why=shopBlock(k,id);if(why)return false;const it=shopItem(k,id),[,g,price]=it,bx=shopBox(k,it),c=SHOP[k].cur,S=SECT.load(),B=bagOf(S);if(g.qi&&!QI_POOL.includes(el))return false;
   if((g.cs||g.qi)&&!bagAdd({t:'cs',k:g.cs||qiItem(g.qi,el),x:0,n:g.n}))return false;
   if(c==='gold'){store.set('gh-gold',String(ACC.gold-price));rlGold('shop',-price);}else if(c==='geum')store.set('gh-geum',String(ACC.geum-price));else coinOf(S).n-=price;
-  if(g.mat)B.mat[g.mat]=(B.mat[g.mat]|0)+g.n;if(g.scroll)addScroll(g.n);if(g.title)(S.titles||=[]).push(g.title);const b=shopData(S).b;(b[k]||={})[id]=(b[k][id]|0)+1;SECT.save();lobbyInfo();return true;}
+  if(g.mat)B.mat[g.mat]=(B.mat[g.mat]|0)+g.n;if(g.scroll)addScroll(g.n);if(g.title)(S.titles||=[]).push(g.title);const b=shopData(S).b;(b[bx]||={})[id]=(b[bx][id]|0)+1;SECT.save();lobbyInfo();return true;}
 
 /* ---------- 화면 ---------- */
 const shopBody=msScreen('shopM','상점');let shopTab='silver';
@@ -54,8 +57,8 @@ function shopRender(){if(!$('#shopM').classList.contains('on'))return;const T=SH
   const top=el_('div','shopTop'),money=el_('b',null,cn+' '+fmt(have())),{day,wk}=msDates(),end=T.per==='day'?Date.parse(day+'T00:00:00+09:00')+DAY_MS:Date.parse(wk+'T00:00:00+09:00')+7*DAY_MS;if(T.cur==='coin')money.prepend(itImg(ITIC.coin));
   top.append(money,el_('small',null,'새 물건까지 '+durTxt(Math.max(60,Math.ceil((end-SNOW())/60000)*60))));body.append(top);
   if(T.cur==='coin')body.append(el_('p','sd','대련 승리 '+COIN.duel.win+'개 · 패배 '+COIN.duel.lose+'개, 신수레이드와 천마레이드 단계마다 '+COIN.raid.tier[0]+'~'+COIN.raid.tier.at(-1)+'개, 주간 순위 보상 '+COIN.raid.week.at(-1)[1]+'~'+COIN.duel.week[0][1]+'개'));
-  const grid=el_('div','shopGrid');for(const [id,g,price,max] of T.L){const left=shopLeft(shopTab,id),why=shopBlock(shopTab,id),out=!left,c=btn_('shopCell'+(out?' out':''),null,()=>shopAsk(shopTab,id));c.dataset.id=id;c.disabled=out;
-    c.append(itImg(shopIcon(g)),el_('b',null,shopName(g)+(g.n>1?' ×'+g.n:'')),el_('small',null,shopDesc(g)),el_('em',null,out?why:'남음 '+left+'/'+max),el_('span','shopPrice'+(why&&!out?' no':''),cn+' '+fmt(price)));if(out)c.append(el_('i','shopOut',why));c.setAttribute('aria-label',shopName(g)+' '+cn+' '+price+(out?' '+why:' 남음 '+left));grid.append(c);}
+  const grid=el_('div','shopGrid');for(const [id,g,price,max,per] of T.L){const left=shopLeft(shopTab,id),why=shopBlock(shopTab,id),out=!left,c=btn_('shopCell'+(out?' out':''),null,()=>shopAsk(shopTab,id));c.dataset.id=id;c.disabled=out;
+    c.append(itImg(shopIcon(g)),el_('b',null,shopName(g)+(g.n>1?' ×'+g.n:'')),el_('small',null,shopDesc(g)),el_('em',null,out?why:(per==='wk'?'이번 주 ':'')+'남음 '+left+'/'+max),el_('span','shopPrice'+(why&&!out?' no':''),cn+' '+fmt(price)));if(out)c.append(el_('i','shopOut',why));c.setAttribute('aria-label',shopName(g)+' '+cn+' '+price+(out?' '+why:' 남음 '+left));grid.append(c);}
   body.append(grid);const cols=el_('div','msCols');cols.append(tabs,body);shopBody.append(msHead('shopM',T.n),cols);body.scrollTop=y;}
 /* 사기 전 확인. 영약은 속성을 고른다 */
 function shopAsk(k,id){const [,g,price]=shopItem(k,id),host=$('#shopM'),why=shopBlock(k,id),cn=SHOP_CUR[SHOP[k].cur][0];if(why){devToast('',why);return;}

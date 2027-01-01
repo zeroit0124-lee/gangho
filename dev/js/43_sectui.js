@@ -11,11 +11,13 @@ function fdFirstRecruit(S){const D=DISC.load(),c=rcState(),n=Math.max(1,Math.min
 /* 창설을 한 번에 저장. 이미 창설했거나 이름이 틀리면 null */
 /* 본섭에서 처음 시작할 때 우편으로 주는 재화 (사용자 2027-01-02 06:45) */
 const START_GIFT={gold:100000,geum:1000};
+/* 문파가 있으면 한 번만 보낸다. 이미 세운 문파도 들어올 때 받는다. 테스트 규칙은 따로 지급한다 */
+function startGift(S=SECT.load()){if(DEV_RULE||!S.founded||S.gift0)return false;S.gift0=1;if(mailList(S).some(m=>m.r?.geum===START_GIFT.geum))return false;mailSend({src:'gift',title:'강호에 오신 것을 환영합니다',r:{...START_GIFT}});return true;}
 function fdFound(name,wpn,lot,path){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
   S.lv.main=Math.max(1,S.lv.main|0);S.lv.inn=Math.max(1,S.lv.inn|0);S.name=name;S.wpn=wpn||null;S.founded=SNOW();unlockSeen(S);sectMirror(S);
   if(lot!=null)gMapSettle(lot);
   if(path&&pathOk(path.el,path.w))pathSet(path.el,path.w,S);
-  if(!DEV_RULE)mailSend({src:'gift',title:'강호에 오신 것을 환영합니다',r:{...START_GIFT}});   // 문파를 세울 때 한 번뿐. 테스트 규칙은 따로 지급한다
+  startGift(S);
   const got=fdFirstRecruit(S);DISC.save();SECT.save();lobbyInfo();return got;}
 function fdTalText(q){const t=q.tal&&TAL_DEF[q.tal];if(t&&t.r>=2)return'◆ '+t.n+(t.r===3?'(전설)':'(신화)');
   const l=talents(q);return l.length>1?l.map(k=>LIFE_DEF[k]).join('·'):l.length?'재능 · '+LIFE_DEF[l[0]]:t?'◆ '+t.n:'재능 없음';}
