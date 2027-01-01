@@ -7,8 +7,8 @@ const BUNLOCK2={1:['inn','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],10
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
-/* 문파 정원: 객잔 Lv1·10·20·30 에 10·16·18·20명 (사용자 2027-01-01: Lv10 14→16). 모든 자리와 의사당 두 팀, 관문 방어를 함께 채운다 */
-const DORM_BASE=10,dormCap=L=>{L=Math.max(0,Math.min(BMAX,L|0));return DORM_BASE+Math.floor(Math.min(10,L)*6/10)+Math.floor(Math.min(10,Math.max(0,L-10))/5)+Math.floor(Math.max(0,L-20)/5);};
+/* 문파 정원: 객잔 Lv1·10·20·30 에 10·16·22·24명 (사용자 2027-01-01: 세 팀에 맞춰 늘림). 모든 자리와 의사당 세 팀, 관문 방어를 함께 채운다 */
+const DORM_BASE=10,dormCap=L=>{L=Math.max(0,Math.min(BMAX,L|0));return DORM_BASE+Math.floor(Math.min(10,L)*6/10)+Math.floor(Math.min(10,Math.max(0,L-10))*6/10)+Math.floor(Math.max(0,L-20)/5);};
 const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};

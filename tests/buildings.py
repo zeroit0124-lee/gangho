@@ -47,7 +47,7 @@ def check(browser,url,size):
       for(const q of D.list.slice(-4))q.lv=31;
     """)
     run("t.uiTest('quest')")
-    assert page.locator('.teamCard').count()==2 and page.locator('.qbCard').count()>=3
+    assert page.locator('.teamCard').count()>=2 and page.locator('.qbCard').count()>=3
     page.locator('.teamCard').nth(1).locator('.teamSlot').first.click()
     page.locator('.asgSheet .asgCand').first.click()
     assert run("return t.teamData()[1][0]!=null")

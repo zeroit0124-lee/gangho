@@ -43,7 +43,7 @@ function fdForm(host){const back=btn_('fdBack','‹',()=>show('#fdM',false));bac
 window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdGot)fdRender();});
 
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
-const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'두 팀을 짜고, 강호 지도에 생기는 협행과 호위를 맡습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
+const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'팀을 짜고, 강호 지도에 생기는 협행과 호위를 맡습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
   elix:'다친 제자를 치료하고 약과 영단을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'대장로는 전투, 내전 장로는 생산과 제작, 외전 장로는 협행을 돕습니다. 전수와 벌모세수도 합니다.',
 gate:'지도에 남은 산적과 마적이 쳐들어올 때 막습니다. 방어 인원을 배치하세요.',
 inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
@@ -104,7 +104,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
     return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st','');}
   if(k==='train'){const d=[...cave2(S).map(c=>c.until),...caveOld().map(q=>q.mis.until)].filter(t=>now>=t).length,n=caveLv()?D.list.filter(canBreak).length:0;
     return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st','수련 '+S.trn.filter(x=>x!=null).length+'/'+slotsOf(k,'trn',lv));}
-  if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',(L=>L.length?L.join('·')+' 중':'')([studyJobs(S).length&&'연구',mupOf(S).job&&'강화'].filter(Boolean)));   // 쉬는 중이면 아무것도 없다 (사용자 2027-01-01)
+  if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib'){const u=mupOf(S).job,L=[...studyJobs(S).map(j=>['연구',j.until]),...(u?[['강화',u.until]]:[])].sort((a,b)=>a[1]-b[1])[0];return L?tmEl('span','st tm',L[1],L[0]+' ⏱ '):el_('span','st','');}   // 쉬는 중이면 아무것도 없다 (사용자 2027-01-01)
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st','장로 '+eldList().length+'/'+eldN(S));
   if(k==='gate')return gateData(S).raid?tmEl('span','st tm',S.gate.raid.until,'⚔ '):el_('span','st','방어 '+gateTeam().length+'/'+gateSeats());

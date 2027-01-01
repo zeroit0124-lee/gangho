@@ -3,7 +3,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 
 RULES=r"""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9,m+' '+a+' '+b),D=DISC.load(),S=SECT.load();
- ok([1,10,20,30].map(dormCap).join()==='10,16,18,20'&&dormCap(0)===10,'capacity');
+ ok([1,10,20,30].map(dormCap).join()==='10,16,22,24'&&dormCap(0)===10,'capacity');
  ok([1,9,10,20,29,30].map(l=>slotsOf('train','trn',l)).join()==='2,2,3,4,4,5','trainees');
  ok(DANG_B.length===6&&!DANG_B.some(k=>['main','quest','elder','gate'].includes(k)),'chief buildings');
  S.founded=1;for(const k of BKEYS)S.lv[k]=30;

@@ -6,7 +6,7 @@ const pathOf=(S=SECT.load())=>S.path||null;
 const pathWeapons=(S=SECT.load())=>{const p=pathOf(S);return p?[...p.w,PATH.base]:WPN_K.slice();};
 const pathOk=(el,w)=>!!qiElements[el]&&Array.isArray(w)&&w.length===PATH.w&&new Set(w).size===PATH.w&&w.every(k=>WPN[k]&&k!==PATH.base);
 /* 장경각에서 연구할 수 있는가. 공통 초식·외공·경공과 토납법은 누구나 */
-function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);
+function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);if(!SECRET[k]&&bookOpen(g,S))return true;
   if(SIM_DEF[g])return g==='tn'||qiFamily(g)===p.el;const d=CS_DEF[g];return!d||!!d.common||pathWeapons(S).includes(d.w);}
 /* 보이는가: 연구할 수 있거나, 이미 익혔거나(처음부터 아는 입문은 그 무기를 쓰는 제자가 있을 때만) */
 function pathSeen(k,S=SECT.load()){if(pathOpen(k,S))return true;const D=DISC.load(),own=id=>!!D.own?.[id]&&MUG[id]?.g!==0;if(SECRET[k])return own(k)||!!secretArt(k)&&pathSeen(secretArt(k),S);
@@ -31,7 +31,7 @@ const sideOf=name=>GW_SECT.some(s=>s[0]===name)?SIDE_OF[name]||'nine':null;
 /* 약탈: 마도·새외와 사파를 치면 그대로, 구파일방·세가를 치면 크게, 그 밖의 문파는 조금 마 쪽으로 */
 const alignLoot=name=>{const s=sideOf(name);return s==='evil'||s==='rogue'?0:s?ALIGN.loot:ALIGN.lootOther;};
 /* 지도에서 돌아왔을 때 */
-function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(alignLoot(r.site.name),S);if(r.ok&&(r.site.k==='band'||r.site.k==='horse'))return alignAdd(ALIGN.lair,S);return 0;}
+function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(r.loot.quell?r.ok?ALIGN.lair:0:alignLoot(r.site.name),S);if(r.trade){const s=sideOf(r.site.name);return alignAdd(s==='rogue'?0:s==='evil'?-ALIGN.trade:ALIGN.trade,S);}if(r.site.raid)return alignAdd(ALIGN.lootOther,S);if(r.ok&&(r.site.k==='band'||r.site.k==='horse'))return alignAdd(ALIGN.lair,S);return 0;}
 
 /* ---------- 화면 ---------- */
 const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'넓고 무겁게 베어 크게 밀쳐냄',spear:'멀리 찌르고 방어력을 꿰뚫음'};

@@ -70,11 +70,11 @@ function study(k,rnd=Math.random){
   const S=SECT.load(),D=DISC.load();
   if(!S.lv.lib||!MUG[k]||!pathOpen(k,S))return null;
   const amount=studyCost(k);
-  if(!amount||ACC.scroll<amount)return null;
+  if(!amount||(ART_SECT[k]?bookHave(k):ACC.scroll)<amount)return null;
   const ids=studyOptions(k),jobs=studyJobs(S);
   if(!ids.length||jobs.length>=libN(S)||jobs.some(j=>j.k===k))return null;
   const id=ids[Math.floor(rnd()*ids.length)];
-  store.set('gh-scroll',String(ACC.scroll-amount));
+  if(ART_SECT[k])bookPay(k,amount,S);else store.set('gh-scroll',String(ACC.scroll-amount));   // 문파 무공은 그 무공의 조각으로
   const start=SNOW();
   jobs.push({k,id,amount,start,until:start+Math.round(studyHours(k)*3600000)});
   SECT.save();return id;
@@ -96,7 +96,7 @@ function finishStudies(S=SECT.load()){
     if(ref){MG.load().unl[ref]=1;MG.save();}
     D.own[id]=1;
   }
-  if(changed){DISC.save();SECT.save();}
+  if(changed){bookSettle(S);DISC.save();SECT.save();}
 }
 function studyRush(job){
   if(!studyJobs().includes(job))return false;
@@ -132,8 +132,8 @@ function studyPanel(host,upgrade=false){
     row.dataset.skill=k;
     const level=studyLevel(k),ids=groupSkills(k),owned=ids.filter(id=>DISC.own(id)),full=owned.length===ids.length;
     const job=upgrade?(up?.k===k?up:null):jobs.find(j=>j.k===k),ready=upgrade&&job&&mupDone(),amount=studyCost(k,upgrade);
-    const have=ACC.scroll;
-    const fee='비급 조각 '+fmt(have)+'/'+amount;
+    const art=!upgrade&&ART_SECT[k],have=art?bookHave(k):ACC.scroll;
+    const fee=(art?art+' 조각 ':'비급 조각 ')+fmt(have)+'/'+amount;
     const off=!upgrade&&!full&&!pathOpen(k),locked=off||SECRET[k]&&!full&&!studyOptions(k).length;
     const condition=off?'우리 문파가 고르지 않은 무공':locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
     title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));

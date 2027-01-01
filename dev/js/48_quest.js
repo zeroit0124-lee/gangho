@@ -29,6 +29,7 @@ function mailGive(m){const r=m.r,S=SECT.load();
   if(r.geum)store.set('gh-geum',String(ACC.geum+r.geum));
   if(r.scroll)store.set('gh-scroll',String(ACC.scroll+r.scroll));
   for(const k of ['herb','ore','jung'])if(r[k])bagOf(S).mat[k]+=r[k];if(r.iron)bagOf(S).mat.hy+=r.iron;   // 우편의 hy 는 금창약이라 현철은 iron
+  if(r.book)for(const k in r.book)bookAdd(k,r.book[k],S);
   coinOf(S).n+=(r.coin|0)+(r.cduel|0)+(r.craid|0);   // cduel·craid = 합치기 전 우편
   if(r.titles){S.titles=S.titles||[];for(const t of r.titles)if(!S.titles.includes(t))S.titles.push(t);}
   for(const it of mailItems(r))bagAdd(it);
@@ -141,7 +142,7 @@ function tdRecruit(id,n,guide){if(!sectFounded()||!(SECT.load().lv.inn|0))return
   if(w!=='은자 부족')return null;return guide||msHas('gold')?tdGold(id):mailHas('gold')?todo(id,'우편 받기',mailOpen):null;}
 function tdSend(id,n){const S=SECT.load();if(!(S.lv.quest|0))return null;const M=gMapData(S);
   if(teamFree()>=0&&DISC.load().list.some(q=>!qbCan(q))){if(!teamData(S).some((_,i)=>i<gMapTeams()&&teamQs(i).length))return todo(id,'의사당 팀 편성',()=>goSect('quest'));
-    if(M.sites.some(s=>!GMAP_K[s.k].solo&&!gMapBusy(M,s.id)&&[0,1].some(i=>i<gMapTeams()&&gMapParty(s,teamQs(i)).some(q=>gMapFit(q,s)))))return todo(id,n,gMapOpen);}
+    if(M.sites.some(s=>!GMAP_K[s.k].solo&&!gMapBusy(M,s.id)&&[0,1,2].some(i=>i<gMapTeams()&&gMapParty(s,teamQs(i)).some(q=>gMapFit(q,s)))))return todo(id,n,gMapOpen);}
   return svCount().quest?todo(id,'임무 보상 받기',()=>goSect(null)):null;}
 const STEP_TD={
   g1:id=>tdFight(id,'첫 전투 치르기'),
@@ -164,7 +165,7 @@ function nextTodo(){const S=SECT.load(),M=S.ms;if(!M)return null;const unfounded
 function msDue(){const S=SECT.load(),now=SNOW();if(S.ups.some(u=>u.until<=now)||sectFounded()&&(gMapData(S).at!==qbWin(now)||S.map.runs.some(r=>now>=r.until)))sectTick();}
 
 /* ===== 화면 ===== */
-function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}
+function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}for(const k in r.book||{}){const s=el_('span',null,bookTxt(k,r.book[k])),i=el_('i');i.style.background='#f0c75a';s.prepend(i);box.append(s);}
   if(r.item)box.append(el_('span',null,itName(r.item)+(r.item.n>1?' ×'+r.item.n:'')));
   for(const t of r.titles||[])box.append(el_('span','msTitle','칭호 「'+t+'」'));return box;}
 function msScreen(id,label){const m=el_('section','screen modal msScr');m.id=id;m.setAttribute('aria-label',label);const body=el_('div','msWrap');m.append(body,el_('div','z-toast'));$('#stage').append(m);return body;}

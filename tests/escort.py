@@ -74,7 +74,7 @@ def main():
             body = page.locator("#svBody")
             text = body.inner_text()
             assert "임무 게시판" not in text and "1팀" in text and "2팀" in text and "지도에 생긴 임무 4" in text or "지도에 생긴 임무 5" in text, text
-            assert page.locator("#svBody .teamCard").count() == 2 and page.locator("#svBody .pyoRun").count() == 1
+            assert page.locator("#svBody .teamCard").count() == 3 and page.locator("#svBody .pyoRun").count() == 1
             assert body.evaluate("e=>e.scrollWidth<=e.clientWidth+2")
             body.locator(".teamSlot").first.click()
             page.locator(".asgSheet .asgCand").first.click()

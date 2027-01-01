@@ -27,10 +27,11 @@
  d.study.sj=prior;t.DISC.save();
  const old=S.lv.lib;S.lv.lib=30;
  const before=+t.store.get('gh-scroll');
+ S.book={dwg:60,moon:60};   // 문파 무공은 개별 조각
  for(const k of ['nj','dwg','moon']){
    if(!t.study(k,()=>0))throw Error('shared scroll '+k);
  }
- if(before-t.store.get('gh-scroll')!==40)throw Error('grade cost');
+ if(before-t.store.get('gh-scroll')!==15||S.book.dwg!==50||S.book.moon!==45)throw Error('grade cost');
  S.studies.forEach(j=>j.until=1);t.finishStudies();
  if(!t.MG.unl('moon')||!t.DISC.own('dwg'))throw Error('shared unlock');
  const next=t.study('dwg',()=>.99);

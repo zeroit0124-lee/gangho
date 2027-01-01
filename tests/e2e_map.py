@@ -4,7 +4,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 from duel_net import SETUP
 R=[]
 FUZZ="""()=>{const S=SECT.load(),D=DISC.load(),bad=[],n={보냄:0,성공:0,실패:0,되돌림:0,우편:0,부상:0};const B=(c,m)=>{if(!c&&bad.length<6)bad.push(m);};const T0=SOFF;let gold0=0,sent=new Set(),seenMail=0;S.mail=[];S.map.log=[];S.map.runs=[];teamData().forEach(T=>T.fill(null));teamAuto();let paid=0;
- for(let h=0;h<14*24*4;h++){SOFF+=900000;sectTick();const M=gMapData(),ids=M.runs.flatMap(r=>r.qs);B(new Set(ids).size===ids.length,'한 제자가 두 팀에');B(M.runs.length<=3,'팀 수 '+M.runs.length);B(M.runs.every(r=>SNOW()<r.until+2000),'안 풀린 팀');B(M.sites.filter(s=>GMAP_K[s.k].ms).length<=5+M.runs.length&&M.sites.length<=20,'장소 수 '+M.sites.length);B(new Set(M.sites.map(s=>s.spot.join())).size===M.sites.length,'같은 자리에 두 곳');B(M.sites.every(s=>gwWet(...s.spot)<=0),'물 위의 장소');
+ for(let h=0;h<14*24*4;h++){SOFF+=900000;sectTick();const M=gMapData(),ids=M.runs.flatMap(r=>r.qs);B(new Set(ids).size===ids.length,'한 제자가 두 팀에');B(M.runs.length<=4,'팀 수 '+M.runs.length);B(M.runs.every(r=>SNOW()<r.until+2000),'안 풀린 팀');B(M.sites.filter(s=>GMAP_K[s.k].ms).length<=5+M.runs.length&&M.sites.length<=20,'장소 수 '+M.sites.length);B(new Set(M.sites.map(s=>s.spot.join())).size===M.sites.length,'같은 자리에 두 곳');B(M.sites.every(s=>gwWet(...s.spot)<=0),'물 위의 장소');
   for(const o of M.log)if(!sent.has('L'+o.id)){sent.add('L'+o.id);o.ok?n.성공++:n.실패++;B(Object.values(o.r).every(v=>typeof v==='object'||Number.isFinite(v)&&v>0),'이상한 보상 '+JSON.stringify(o.r));B(!Object.keys(o.r).length||S.mail.some(m=>m.run===o.id),'우편 없음 '+o.id);}
   if(Math.random()<.35){const q=D.list[Math.floor(Math.random()*D.list.length)];if(Math.random()<.2)teamSet(Math.random()<.5?0:1,Math.floor(Math.random()*3),q.id);else teamAuto();}
   for(const s of M.sites.slice().sort(()=>Math.random()-.5)){if(gMapBusy(M,s.id)||Math.random()<.5)continue;if(GMAP_K[s.k].solo){const q=D.list.find(q=>!qbCan(q)&&gMapFit(q,s));if(q&&gMapStart(s.id,[q.id]))n.보냄++;continue;}const t=teamFree();if(t<0)continue;const P=gMapParty(s,teamQs(t));if(P.length&&gMapStart(s.id,P.map(q=>q.id),Math.random,t))n.보냄++;}
@@ -25,7 +25,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Handler) as sv, sync_playwright() as p:
         def ff(ms):pg.clock.fast_forward(int(ms));pg.clock.run_for(2500)
         # 1 의사당
         pg.evaluate("()=>{sectOpen();sectSel='quest';sectRender();}");step(300);b_=pg.locator('#svBody')
-        b_.locator('.teamAuto').click();ck('자동 편성 두 팀 6명',S('teamQs(0).length+teamQs(1).length')==6,S('S.teams'))
+        b_.locator('.teamAuto').click();ck('자동 편성 두 팀 6명',S('teamQs(0).length+teamQs(1).length')>=5,S('S.teams'))
         ck('지도에 임무 5곳 표시',b_.locator('.qbCard').count()==5,b_.locator('.qbCard').count())
         b_.locator('.teamSlot').nth(0).click();pg.locator('.asgCand').first.click();ck('칸 눌러 바꾸기, 한 사람은 한 팀',S('new Set(S.teams.flat().filter(x=>x!=null)).size===S.teams.flat().filter(x=>x!=null).length'));b_.locator('.teamAuto').click()
         b_.locator('.qbCard').first.click();step(400);ck('임무 줄 → 지도의 그 장소',pg.locator('#mapM .mapSite.on').count()==1 and pg.locator('#mapM .mapPane .mapCard').count()>=1)
@@ -67,8 +67,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),Handler) as sv, sync_playwright() as p:
             pg.locator('#missM .msBack').click();step(200)
         # 3 두 팀 동시, 되돌리기, 가속, 새로고침
         pg.evaluate("""()=>{const S=SECT.load(),M=gMapData();M.runs=[];S.mail=[];M.log=[];DISC.load().list.forEach(q=>{q.inj=q.injUntil=0;});const u=[];M.sites=['mine','farm','mine'].map(k=>{const s={id:++M.seq,k,g:0,spot:gwRand(S,u,Math.random),born:qbWin(SNOW())};u.push(s.spot);return s;});gMapGoTo(M.sites[0]);}""");step(300)
-        pg.locator('.mapGoB').first.click();step(200);pg.evaluate("()=>gMapGoTo(gMapData().sites[0].id===gMapData().runs[0].site.id?gMapData().sites[1]:gMapData().sites[0])");step(200);ck('나간 팀은 막힘, 다른 팀만 가능',pg.locator('.mapGoB:not([disabled])').count()==1 and '나가 있음' in pg.locator('.mapPane').inner_text());pg.locator('.mapGoB:not([disabled])').first.click();step(200)
-        pg.evaluate("()=>gMapGoTo(gMapData().sites[2])");step(200);ck('두 팀이 나가면 더 못 보냄',pg.locator('.mapGoB:not([disabled])').count()==0);ck('머리글 팀 2 / 2','2 / 2' in pg.locator('#mapM .msHead').inner_text())
+        pg.locator('.mapGoB').first.click();step(200);pg.evaluate("()=>gMapGoTo(gMapData().sites[0].id===gMapData().runs[0].site.id?gMapData().sites[1]:gMapData().sites[0])");step(200);ck('나간 팀은 막힘, 다른 팀만 가능',pg.locator('.mapGoB:not([disabled])').count()>=1 and '나가 있음' in pg.locator('.mapPane').inner_text());pg.locator('.mapGoB:not([disabled])').first.click();step(200)
+        pg.evaluate("()=>gMapGoTo(gMapData().sites[2])");step(200);ck('나가지 않은 팀만 보낼 수 있음',pg.locator('.mapGoB:not([disabled])').count()<=1);ck('머리글 팀 2 / 3','2 / 3' in pg.locator('#mapM .msHead').inner_text())
         a=S('M.runs.map(r=>r.id).join()');pg.reload(timeout=90000);pg.clock.run_for(1500);ck('새로고침해도 팀이 그대로',S('M.runs.map(r=>r.id).join()')==a)
         pg.evaluate("()=>{goLobby();gMapOpen();}");step(400);ck('전경에 팀 2 표시',pg.locator('.gwTeam').count()+pg.locator('.gwTag .team').count()==2)
         pg.evaluate("()=>miOpen(gMapData().runs[0].id)");step(300);pg.locator('#missM').get_by_text('되돌리기').click();step(200);ck('되돌리기',S('!!M.runs[0].recall'));

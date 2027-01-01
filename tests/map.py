@@ -21,8 +21,9 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
   ok(gMapStart(2,ids.slice(0,3),()=>.99)&&qbCan(A[0])==='출정 중'&&!gMapStart(2,[ids[3]])&&!gMapStart(1,[ids[0]]),'start');let M=S.map,r=M.runs[0];
   ok(r.leave-r.arr===300000&&r.until-r.leave===r.arr-r.at&&r.arr-r.at<=60*60000,'two way');
   const P=t=>gMapPos(r,t);ok(P(r.at).p===0&&P((r.at+r.arr)/2).p===.5&&P(r.arr+1).st==='act'&&Math.abs(P((r.leave+r.until)/2).p-.5)<1e-6&&P(r.until).st==='home','pos');ok(gMapClaim(r)===null,'early');
+  S.b.quest=2;S.lv.quest=10;   // 두 팀
   // 팀은 둘. 셋째는 없다. 팀 번호가 붙고, 나가 있는 팀으로는 못 보낸다
-  ok(!gMapStart(1,[ids[3]],Math.random,0)&&gMapStart(1,[ids[3]])&&r.team===0&&M.runs[1].team===1&&teamFree()===-1,'second');{M.sites.push(mk(9,'farm',3));const x=D.list.find(q=>!qbCan(q));ok(!x||!gMapStart(9,[x.id]),'third');M.sites.pop();}
+  ok(!gMapStart(1,[ids[3]],Math.random,0)&&gMapStart(1,[ids[3]])&&r.team===0&&M.runs[1].team===1&&teamFree()===-1,'second '+JSON.stringify([M.runs,teamFree(),S.lv.quest,ids,qbCan(A[3])]));{M.sites.push(mk(9,'farm',3));const x=D.list.find(q=>!qbCan(q));ok(!x||!gMapStart(9,[x.id]),'third');M.sites.pop();}S.lv.quest=20;
   // 이긴 곳은 복귀 길에 사라지고, 받을 때 은자와 경험치
   gMapTick(S,r.leave+1);ok(!M.sites.some(s=>s.id===2),'cleared');r.until=1;let g=ACC.gold,f=S.fame|0;const o=claim(r,()=>0);ok(o.ok&&ACC.gold-g===o.gold&&o.gold>=1500&&S.fame===f+3&&!qbCan(A[0]),'win '+JSON.stringify(o));
   // 농지는 약초
@@ -55,7 +56,7 @@ def check(b,url,size):
     page=b.new_context(viewport=dict(width=size[0],height=size[1]),service_workers='block').new_page();page.set_default_timeout(9000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(url,timeout=90000);page.evaluate(SETUP);page.reload(timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;lobbyInfo();}");pre='p' if size[1]>size[0] else 'l'
-    page.locator(f'#{pre}zMap').click();m=page.locator('#mapM');assert '0 / 2' in m.inner_text()
+    page.locator(f'#{pre}zMap').click();m=page.locator('#mapM');assert '0 / 3' in m.inner_text()
     # 전경: 지역 14곳. 우리 문파가 있는 지역을 누르면 내 문파가 가운데
     assert m.locator('.gwReg').count()==14 and m.locator('.gwReg.home').count()==1 and '우리 문파' in m.locator('.gwReg.home').inner_text() and not m.locator('.mapHome').is_visible()
     assert page.evaluate("""()=>{const v=document.querySelector('.gwOver').getBoundingClientRect(),L=[...document.querySelectorAll('.gwReg b')].map(e=>e.getBoundingClientRect());return L.every((a,i)=>a.left>=v.left-1&&a.right<=v.right+1&&L.every((b,j)=>j>=i||a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top));}""")
@@ -68,9 +69,9 @@ def check(b,url,size):
     m.locator('.gwReg.home').click()
     assert m.locator('.mapSite').count()==page.evaluate('gMapData().sites.filter(s=>gwRegAt(...s.spot)===gwV.reg).length')>1 and '청운문' in m.locator('.mapHome').inner_text()
     m.locator('[data-site="2"]').evaluate('e=>e.click()');assert '이류' in m.locator('.mapPane').inner_text() and m.locator('.mapGoB').count()==2 and '성공' in m.locator('.teamGo').first.inner_text()
-    m.locator('.mapGoB').first.click();assert m.locator('.mapTeam').count()==1 and m.locator('.mapRun').count()==1 and '가는 중' in m.locator('.mapTeam').inner_text() and '1 / 2' in m.inner_text() and '1팀' in m.locator('.runTag').inner_text() and m.locator('line.way').count()==1
+    m.locator('.mapGoB').first.click();assert m.locator('.mapTeam').count()==1 and m.locator('.mapRun').count()==1 and '가는 중' in m.locator('.mapTeam').inner_text() and '1 / 3' in m.inner_text() and '1팀' in m.locator('.runTag').inner_text() and m.locator('line.way').count()==1
     # 마음 수행은 한 명만 골라 보낸다
-    m.locator('[data-site="5"]').evaluate('e=>e.click()');m.locator('.mapSolo').click();m.locator('.asgCand').first.click();assert page.evaluate('gMapData().runs.length')==2 and '1 / 2' in m.inner_text();page.evaluate('()=>{gMapData().runs.pop();gMapRender();}')
+    m.locator('[data-site="5"]').evaluate('e=>e.click()');m.locator('.mapSolo').click();m.locator('.asgCand').first.click();assert page.evaluate('gMapData().runs.length')==2 and '1 / 3' in m.inner_text();page.evaluate('()=>{gMapData().runs.pop();gMapRender();}')
     page.evaluate("()=>{const r=gMapData().runs[0],d=r.arr-r.at;r.at-=d/2;r.arr-=d/2;r.leave-=d/2;r.until-=d/2;}");page.wait_for_timeout(600)
     page.evaluate('gwGo(...gwLot(gwHome()))');at=m.locator('.mapRun').evaluate('e=>[parseFloat(e.style.left),+e.dataset.hx,+e.dataset.tx]');assert min(at[1:])<at[0]<max(at[1:]),at
     # 지나온 길과 도착해서 싸우는 그림, 전경 위의 팀
