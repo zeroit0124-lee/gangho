@@ -1077,7 +1077,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .mapLand line.edge{stroke:#2a1608;stroke-width:9;stroke-dasharray:none;opacity:.35}.mapLand line.way{stroke:#fff1bd;stroke-width:5;stroke-dasharray:2 12;opacity:.95}.mapLand line.done{stroke:#ffb02e;stroke-width:5;stroke-dasharray:none;opacity:.95}
 .mapRun:not(.raid) canvas{width:150px;height:78px;left:-75px;top:-74px}.mapRun{z-index:4}.runTag{position:absolute;left:0;bottom:78px;transform:translateX(-50%) scale(var(--iz,1));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;padding:3px 9px;border-radius:9px;background:#1a110ced;border:1px solid #ffb02e;white-space:nowrap;font-family:"Noto Sans KR",sans-serif;line-height:1.25}.runTag b{font-size:11px;color:#ffe3a0}.runTag span{font-size:13px;font-weight:700;color:#fff}
 .runAct{position:absolute;left:52px;top:-84px;width:84px;height:auto;animation:runAct .7s ease-in-out infinite alternate}.runAct[hidden]{display:none}.mapRun.act .runTag{bottom:206px}@keyframes runAct{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-4px) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.runAct{animation:none}}
-.mapSite.ms b{border-color:#ffd24a;color:#ffe9a8;background:#3a2408ee}.gwTag .ms{background:#b07a12}
+.mapSite.ms b{border-color:#ffd24a;color:#ffe9a8;background:#3a2408ee}.gwTag .ms{background:#b07a12}.gwTag .storm{background:#6a3ae0;color:#fff}.stormCard{border-color:#8d6bff}.stormCard>b img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin-right:6px}.stormAt img{border-radius:50%;border:2px solid #b79bff;box-shadow:0 0 16px #8d5cff}.stormAt b{background:#3a1f8aee;border-color:#b79bff;color:#fff}.stormIc{width:84px;height:84px;border-radius:14px;border:2px solid #b79bff}
 .gwTeam{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;gap:4px;align-items:center;padding:3px 8px;border:1px solid #ffb02e;border-radius:9px;background:#1a110cf2;color:#fff;cursor:pointer;white-space:nowrap;font:700 11px/1.3 "Noto Sans KR",sans-serif}.gwTeam b{color:#ffe3a0;font-size:10.5px}.gwTeam.home{background:#8f1d17}
 .teamBox{display:flex;flex-direction:column;gap:8px}.teamCard{padding:9px 10px;border:1px solid #6e5a35;border-radius:12px;background:#1f150e;display:flex;flex-direction:column;gap:7px}.teamCard.lock{opacity:.65}.teamCard>b{font-size:15px;color:#f3d98a}.teamCard small,.teamGo small{font-weight:400;font-size:13px;color:#cdbb97}.teamCard>b{position:relative}.dangLine>.asgAutoB{margin-left:auto}.teamCard>b{padding-bottom:6px}.teamClear{position:absolute;right:-3px;top:-6px;min-height:34px!important;min-width:0!important;padding:3px 12px!important;font-size:13px}.teamRow{justify-content:center;background:none;border:0;margin:0;padding:0}.teamSlot.away{opacity:.6}
 .teamGo{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid #4a3c26}.teamGo>b{flex:1 1 0;min-width:0;line-height:1.4}.teamGo small{display:block}.teamGo .svBtn{flex:none;min-width:72px!important}.questMap{width:100%;min-height:48px;margin:8px 0}button.qbCard{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:44px}.qbCard .toMap{flex:none;color:#f3d98a;font-size:13px}.gwTag .team{background:#1a110cf2;border:1px solid #ffb02e;color:#ffe3a0}.gwTag .team.home{background:#8f1d17}
@@ -1369,74 +1369,75 @@ button.runTag{color:inherit;pointer-events:auto;cursor:pointer}@container stage 
   </section>
 </div>
 
-<script src="js/00_core.js?v=276"></script>
-<script src="js/01_assets.js?v=276"></script>
-<script src="js/02_defs.js?v=276"></script>
-<script src="js/03_env.js?v=276"></script>
-<script src="js/10_battle.js?v=276"></script>
-<script src="js/11_world.js?v=276"></script>
-<script src="js/12_update.js?v=276"></script>
-<script src="js/13_render.js?v=276"></script>
-<script src="js/14_flow.js?v=276"></script>
-<script src="js/20_net.js?v=276"></script>
-<script src="js/21_input.js?v=276"></script>
-<script src="js/30_martial.js?v=276"></script>
-<script src="js/31_disc.js?v=276"></script>
-<script src="js/32_sect.js?v=276"></script>
-<script src="js/33_look.js?v=276"></script>
-<script src="js/34_csdef.js?v=276"></script>
-<script src="js/35_mig.js?v=276"></script>
-<script src="js/42_bdef.js?v=276"></script>
-<script src="js/45_bag.js?v=276"></script>
-<script src="js/46_run.js?v=276"></script>
-<script src="js/47_cave.js?v=276"></script>
-<script src="js/47_lib.js?v=276"></script>
-<script src="js/47_pyo.js?v=276"></script>
-<script src="js/47_map.js?v=276"></script>
-<script src="js/47_gate.js?v=276"></script>
-<script src="js/47_world.js?v=276"></script>
-<script src="js/47_team.js?v=276"></script>
-<script src="js/47_mission.js?v=276"></script>
-<script src="js/47_prod.js?v=276"></script>
-<script src="js/47_arm.js?v=276"></script>
-<script src="js/47_elder.js?v=276"></script>
-<script src="js/47_ts.js?v=276"></script>
-<script src="js/36_loadout.js?v=276"></script>
-<script src="js/37_fx.js?v=276"></script>
-<script src="js/37_combat.js?v=276"></script>
-<script src="js/38_equipui.js?v=276"></script>
-<script src="js/39_munwon.js?v=276"></script>
-<script src="js/40_ui.js?v=276"></script>
-<script src="js/41_lobby.js?v=276"></script>
-<script src="js/43_sectui.js?v=276"></script>
-<script src="js/44_blds.js?v=276"></script>
-<script src="js/48_quest.js?v=276"></script>
-<script src="js/52_notice.js?v=276"></script>
-<script src="js/49_duel.js?v=276"></script>
-<script src="js/49_duelnet.js?v=276"></script>
-<script src="js/50_raid.js?v=276"></script>
-<script src="js/51_raidnet.js?v=276"></script>
-<script src="js/51_loot.js?v=276"></script>
-<script src="js/53_shop.js?v=276"></script>
-<script src="js/54_rank.js?v=276"></script>
-<script src="js/55_cheonma.js?v=276"></script>
-<script src="js/56_status.js?v=276"></script>
-<script src="js/57_field.js?v=276"></script>
-<script src="js/58_secret.js?v=276"></script>
-<script src="js/65_poison.js?v=276"></script>
-<script src="js/66_staff.js?v=276"></script>
-<script src="js/67_fist.js?v=276"></script>
-<script src="js/68_sword.js?v=276"></script>
-<script src="js/69_sects.js?v=276"></script>
-<script src="js/70_sects2.js?v=276"></script>
-<script src="js/71_sects3.js?v=276"></script>
-<script src="js/59_blade.js?v=276"></script>
-<script src="js/60_spear.js?v=276"></script>
-<script src="js/61_path.js?v=276"></script>
-<script src="js/62_trade.js?v=276"></script>
-<script src="js/63_wake.js?v=276"></script>
-<script src="js/64_siege.js?v=276"></script>
-<script src="js/90_main.js?v=276"></script>
-<script src="js/99_test.js?v=276"></script>
+<script src="js/00_core.js?v=277"></script>
+<script src="js/01_assets.js?v=277"></script>
+<script src="js/02_defs.js?v=277"></script>
+<script src="js/03_env.js?v=277"></script>
+<script src="js/10_battle.js?v=277"></script>
+<script src="js/11_world.js?v=277"></script>
+<script src="js/12_update.js?v=277"></script>
+<script src="js/13_render.js?v=277"></script>
+<script src="js/14_flow.js?v=277"></script>
+<script src="js/20_net.js?v=277"></script>
+<script src="js/21_input.js?v=277"></script>
+<script src="js/30_martial.js?v=277"></script>
+<script src="js/31_disc.js?v=277"></script>
+<script src="js/32_sect.js?v=277"></script>
+<script src="js/33_look.js?v=277"></script>
+<script src="js/34_csdef.js?v=277"></script>
+<script src="js/35_mig.js?v=277"></script>
+<script src="js/42_bdef.js?v=277"></script>
+<script src="js/45_bag.js?v=277"></script>
+<script src="js/46_run.js?v=277"></script>
+<script src="js/47_cave.js?v=277"></script>
+<script src="js/47_lib.js?v=277"></script>
+<script src="js/47_pyo.js?v=277"></script>
+<script src="js/47_map.js?v=277"></script>
+<script src="js/47_gate.js?v=277"></script>
+<script src="js/47_world.js?v=277"></script>
+<script src="js/47_team.js?v=277"></script>
+<script src="js/47_mission.js?v=277"></script>
+<script src="js/47_prod.js?v=277"></script>
+<script src="js/47_arm.js?v=277"></script>
+<script src="js/47_elder.js?v=277"></script>
+<script src="js/47_ts.js?v=277"></script>
+<script src="js/36_loadout.js?v=277"></script>
+<script src="js/37_fx.js?v=277"></script>
+<script src="js/37_combat.js?v=277"></script>
+<script src="js/38_equipui.js?v=277"></script>
+<script src="js/39_munwon.js?v=277"></script>
+<script src="js/40_ui.js?v=277"></script>
+<script src="js/41_lobby.js?v=277"></script>
+<script src="js/43_sectui.js?v=277"></script>
+<script src="js/44_blds.js?v=277"></script>
+<script src="js/48_quest.js?v=277"></script>
+<script src="js/52_notice.js?v=277"></script>
+<script src="js/49_duel.js?v=277"></script>
+<script src="js/49_duelnet.js?v=277"></script>
+<script src="js/50_raid.js?v=277"></script>
+<script src="js/51_raidnet.js?v=277"></script>
+<script src="js/51_loot.js?v=277"></script>
+<script src="js/53_shop.js?v=277"></script>
+<script src="js/54_rank.js?v=277"></script>
+<script src="js/55_cheonma.js?v=277"></script>
+<script src="js/56_status.js?v=277"></script>
+<script src="js/57_field.js?v=277"></script>
+<script src="js/58_secret.js?v=277"></script>
+<script src="js/65_poison.js?v=277"></script>
+<script src="js/66_staff.js?v=277"></script>
+<script src="js/67_fist.js?v=277"></script>
+<script src="js/68_sword.js?v=277"></script>
+<script src="js/69_sects.js?v=277"></script>
+<script src="js/70_sects2.js?v=277"></script>
+<script src="js/71_sects3.js?v=277"></script>
+<script src="js/72_storm.js?v=277"></script>
+<script src="js/59_blade.js?v=277"></script>
+<script src="js/60_spear.js?v=277"></script>
+<script src="js/61_path.js?v=277"></script>
+<script src="js/62_trade.js?v=277"></script>
+<script src="js/63_wake.js?v=277"></script>
+<script src="js/64_siege.js?v=277"></script>
+<script src="js/90_main.js?v=277"></script>
+<script src="js/99_test.js?v=277"></script>
 </body>
 </html>

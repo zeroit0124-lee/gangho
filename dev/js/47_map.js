@@ -150,13 +150,13 @@ function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=
   if(gwV.reg!=null){
   const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),at=1000+gwHome(S),[hx,hy]=gwPx(at);land.append(svg);
   const line=(e,spot,cls)=>{const [tx,ty]=gwPx(spot);Object.assign(e.dataset,{hx,hy,tx,ty});for(const c of cls?[cls]:['edge','way','done']){const l=document.createElementNS(NS,'line');for(const [k,v] of [['x1',hx],['y1',hy],['x2',c==='done'?hx:tx],['y2',c==='done'?hy:ty]])l.setAttribute(k,v);l.setAttribute('class',c);if(c==='done')l.dataset.run=e.dataset.run;svg.append(l);}land.append(e);};
-  lootSites(land);
+  lootSites(land);stormMark(land);
   const home=btn_('mapAt mapHome',null,()=>{show('#mapM',false);sectOpen();});{const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';home.append(im,el_('b',null,(S.name||'우리 문파')+' Lv'+Math.max(1,S.lv.main|0)));home.setAttribute('aria-label',(S.name||'우리 문파')+' 들어가기');}gMapPlace(home,at,[120,140,160,180][gMapStage()-1]);if(gwHere(at))land.append(home);
   for(const s of M.sites){if(!gwHere(s.spot))continue;const busy=gMapBusy(M,s.id),b=btn_('mapAt mapSite'+(gMapSel===s.id?' on':'')+(S.gate?.raid?.id===s.id?' raidOf':'')+(GMAP_K[s.k].ms?' ms':gMapFight(s)?' foe':''),null,()=>{gMapSel=gMapSel===s.id?null:s.id;SND.sfx('sfx_click');gMapRender();});b.dataset.site=s.id;
     const im=el_('img');im.src=gMapImg(GMAP_K[s.k].im||s.k);im.alt='';b.append(im);if(s.occ){const f=el_('img','occ');f.src=gMapImg('flag');f.alt='';b.append(f);}b.append(el_('b',null,GMAP_K[s.k].n+(gMapFight(s)||GMAP_K[s.k].ms?' · '+rlmName(s.g):'')));if(busy)b.append(el_('em',null,'출정 중'));else if(S.gate?.raid?.id===s.id)b.append(el_('em',null,'습격 중'));b.setAttribute('aria-label',gMapName(s)+(gMapFight(s)?' 필요 '+rlmName(s.g):''));gMapPlace(b,s.spot,92);land.append(b);}
   for(const r of M.runs){const e=el_('div','mapRun'),cv=el_('canvas');cv.width=150;cv.height=78;const tag=btn_('runTag',null,()=>miOpen(r.id)),ai=el_('img','runAct');ai.alt='';ai.hidden=true;tag.append(el_('b'),el_('span'));e.append(cv,ai,tag);e.dataset.run=r.id;line(e,r.site.spot);}
   {const r=S.gate?.raid;if(r){const e=el_('div','mapRun raid'),cv=el_('canvas');cv.width=74;cv.height=52;e.append(cv);e.dataset.run='raid';line(e,r.spot,'raid');}}}
-  const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{gateCards(pane,gMapRender);miNews(pane);gMapTeamPane(pane,M,now);lootCards(pane);}
+  const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{stormCard(pane);gateCards(pane,gMapRender);miNews(pane);gMapTeamPane(pane,M,now);lootCards(pane);}
   if(gwV.reg!=null){gwDraw();gMapWalk();}else{gwOverWalk(); if(!pane.children.length)pane.append(el_('p','sd','지역을 누르면 그곳의 지도가 열립니다.'));}pane.scrollTop=py;}
 /* 고른 곳: 내용과 팀 단추. 마음 수행은 제자를 한 명 고른다 */
 let villRaid=false;

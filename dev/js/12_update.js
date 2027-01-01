@@ -18,7 +18,7 @@ function update(dt,rdt){
   if(rdt===undefined)rdt=dt; // rdt: 실제 시간 (몹 리젠·웨이브·생존시간), dt: 느려진 게임 시간
   G.t+=rdt;G.ct+=dt;for(const k in G.buffs)if(G.buffs[k]>0)G.buffs[k]=Math.max(0,G.buffs[k]-dt);
   if(G.clear){showOver();return;}
-  if(!G.cm){G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<waveMax())startWave();}
+  if(G.storm)stormUpdate(rdt);else if(!G.cm){G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<waveMax())startWave();}
   if(G.spawnLeft>0){G.spawnCd-=rdt;while(G.spawnCd<=0&&G.spawnLeft>0){if(G.enemies.length>=MAXE){G.spawnCd=0.25;break;}spawnEnemy(G.ef?efPick():pickType(G.wave));G.spawnLeft--;G.spawnCd+=G.spawnGap;}}
   // 이동
   let mx=0,my=0;
@@ -49,7 +49,7 @@ function update(dt,rdt){
     e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;if(!d.fly&&e.t!=='magyo'&&!e.reaper)pushObs(e,e.r*0.7,(e.id&1?1:-1)*e.spd*dt*0.9);const kd=Math.min(1,dt*9);e.kx-=e.kx*kd;e.ky-=e.ky*kd;e.flash-=dt;if(e.sq>0)e.sq-=dt;if(Math.abs(dx)>4)e.face=dx<0?-1:1;}
   // 시체(사망 연출)·보스 패턴 장판
   {let j=0;for(const c of G.corpses){c.t+=dt;if(c.t<1.3)G.corpses[j++]=c;}G.corpses.length=j;}
-  {let j=0;for(const h of G.hazards){h.t+=dt;if(!h.hit&&h.t>=h.warn){h.hit=true;if(state==='play'&&P.inv<=0&&P.dashT<-0.1&&Math.hypot(P.x-h.x,P.y-h.y)<h.r){{const b=P.hp;hurt(enemyHit('pat'));if(Math.random()>=P.resist)P.slowLeft=1;if(P.hp<b)stFoe(h);}}}if(h.t<h.warn+0.6)G.hazards[j++]=h;}G.hazards.length=j;}
+  {let j=0;for(const h of G.hazards){h.t+=dt;if(!h.hit&&h.t>=h.warn){h.hit=true;if(h.storm)stormHit(h);if(state==='play'&&P.inv<=0&&P.dashT<-0.1&&Math.hypot(P.x-h.x,P.y-h.y)<h.r){{const b=P.hp;if(h.storm){G.storm.hit++;hurt(P.maxHp*STORM.hit);if(P.hp<b&&P.hp>0)stAdd('shock');}else{hurt(enemyHit('pat'));if(Math.random()>=P.resist)P.slowLeft=1;if(P.hp<b)stFoe(h);}}}}if(h.t<h.warn+0.6)G.hazards[j++]=h;}G.hazards.length=j;}
   buildGrid();
   // 겹침 방지
   for(const a of grid.values()){const n=Math.min(a.length,10);for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){const p=a[i],q=a[k];const dx=q.x-p.x,dy=q.y-p.y,rr=(p.r+q.r)*0.8,d2=dx*dx+dy*dy;if(d2<rr*rr&&d2>0.01){const d=Math.sqrt(d2),push=(rr-d)*0.5;const ux=dx/d,uy=dy/d;const wp=ET[p.t].boss?0.05:1,wq=ET[q.t].boss?0.05:1;p.x-=ux*push*wp;p.y-=uy*push*wp;q.x+=ux*push*wq;q.y+=uy*push*wq;}}}
