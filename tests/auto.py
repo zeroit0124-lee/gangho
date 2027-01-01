@@ -25,6 +25,13 @@ def check(browser,url,size):
     b.locator('.asgAutoB').click();assert page.evaluate("()=>JSON.stringify(SECT.load().wk)")==w
     # 팀 비우기
     page.evaluate("()=>{sectSel='quest';sectRender();}");b.locator('.teamClear').first.click();assert page.evaluate('()=>teamQs(0).length')==0;page.evaluate("()=>{teamAuto();sectRender();}");page.screenshot(path=f'/tmp/autoq{size[0]}.png')
+    # 의사당에서 연 출정 화면과 결과가 의사당 위에 보인다(가려지지 않는다). 안의 단추와 확인 창도 눌린다
+    top=lambda:page.evaluate("()=>document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.screen')?.id")
+    page.evaluate("()=>{store.set('gh-geum','500');const S=SECT.load();S.map={lot:gwFree()[6],at:0,qat:0,seq:0,sites:[],runs:[]};DISC.load().list.forEach(q=>{q.inj=q.injUntil=0;});sectTick();const s=gMapData().sites.find(s=>s.k==='mine'||s.k==='farm')||gMapData().sites[0];if(!gMapStart(s.id,teamQs(0).map(q=>q.id),Math.random,0))throw Error('start');sectRender();}")
+    b.locator('.miView').first.click();assert top()=='missM',top()
+    m=page.locator('#missM');m.locator('.wkRush').click();m.get_by_text('끝내기').click();page.wait_for_timeout(400);assert m.locator('.miStamp').is_visible();m.locator('.msBack').click();assert top()=='sectM'
+    b.locator('.miPast').first.click();assert top()=='missM' and m.locator('.miStamp').is_visible();m.locator('.msBack').click()
+    b.locator('.questMap').click();assert top()=='mapM'
     assert not errors,errors[:3];print(size,'PASS',flush=True);page.close()
 
 if __name__=='__main__':
