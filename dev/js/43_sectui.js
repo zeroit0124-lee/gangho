@@ -104,7 +104,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
     return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st',dots(0,gMapTeams()));}
   if(k==='train'){const d=[...cave2(S).map(c=>c.until),...caveOld().map(q=>q.mis.until)].filter(t=>now>=t).length,n=caveLv()?D.list.filter(canBreak).length:0;
     return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st',dots(S.trn.filter(x=>x!=null).length,slotsOf(k,'trn',lv)));}
-  if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',dots(studyJobs(S).length,libN(S)));
+  if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',(L=>L.length?L.join('·')+' 중':'')([studyJobs(S).length&&'연구',mupOf(S).job&&'강화'].filter(Boolean)));   // 쉬는 중이면 아무것도 없다 (사용자 2027-01-01)
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
   if(k==='gate')return gateData(S).raid?tmEl('span','st tm',S.gate.raid.until,'⚔ '):el_('span','st',dots(gateTeam().length,gateSeats()));
