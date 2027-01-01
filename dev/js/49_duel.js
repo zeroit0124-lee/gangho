@@ -10,12 +10,14 @@ const DUEL={open:4,day:5,sec:30,rage:.1,win:1500,lose:500,pf:[.25,.4],
   luck:.12,hit:5.6,hpLv:.04,area:1.15,one:2.2,artCd:4,reach:42,far:190,r:78};
 /* 대련 보정 (사용자 2027-01-01): 사냥 수치는 그대로 두고 대련·약탈에서만 무공마다 피해에 곱한다. 같은 등급끼리 겨룬 승률이 비슷하도록 잰 값이다.
    [개인전, 단체전]. 범위 초식은 여럿이 싸울 때 강해서 둘을 따로 둔다 */
-const DUEL_BAL={lh:[0.79,0.84],dch:[0.9,0.95],cdp:[0.97,0.99],odj:[1.39,1.1],sj:[0.82,0.89],ny:[0.99,0.98],mh:[0.9,0.84],yus:[0.75,0.78],nj:[0.87,0.86],moon:[1.03,0.83],tjh:[1.09,0.88],dwg:[0.84,0.82],syg:[0.91,0.86],mk:[1.07,0.89],bd:[1.05,1.1],yb:[1.11,1.36],shb:[1.36,1.05],py:[1.2,1.15],mist:[1.13,1.13],tlm:[1.07,1.06],dm:[1.14,1.04],gp:[1.1,0.93],pd:[1.22,1.06],yk:[0.88,0.98],yr:[0.94,0.97],bs:[1.13,0.93]},
+const DUEL_BAL={nh:[1.33,1.16],pu:[1.22,1.04],hm:[1.32,1.09],gw:[1.22,1.01],gs:[0.99,0.92],ps:[1.14,0.97],gc:[1.1,0.92],ms:[1.05,0.87],lh:[0.79,0.84],dch:[0.9,0.95],cdp:[0.97,0.99],odj:[1.39,1.1],sj:[0.82,0.89],ny:[0.99,0.98],mh:[0.9,0.84],yus:[0.75,0.78],nj:[0.87,0.86],moon:[1.03,0.83],tjh:[1.09,0.88],dwg:[0.84,0.82],syg:[0.91,0.86],mk:[1.07,0.89],bd:[1.05,1.1],yb:[1.11,1.36],shb:[1.36,1.05],py:[1.2,1.15],mist:[1.13,1.13],tlm:[1.07,1.06],dm:[1.14,1.04],gp:[1.1,0.93],pd:[1.22,1.06],yk:[0.88,0.98],yr:[0.94,0.97],bs:[1.13,0.93]},
   duelBal=k=>DUEL_BAL[setOf(k)]||[1,1];
 /* 진법 (사용자 12/31): 같은 무공(1초식)을 쓰는 제자가 정해진 자리에 서면 저절로 발동해 우리 편 모두에게 걸린다.
    칸 = 줄(위 0 · 중간 1 · 아래 2) × 3 + 깊이(0 뒤 · 1 가운데 · 2 앞) */
 const DUEL_FORM={
   sj:{n:'삼재진',c:[1,5,7],dmg:.1,take:.05},ny:{n:'낙엽진',c:[2,4,6],spd:.15},mh:{n:'매화진',c:[2,4,8],crit:.15},yus:{n:'유성진',c:[3,4,5],dmg:.15},
+  nh:{n:'나한진법',c:[1,4,7],take:.1,dmg:.03},pu:{n:'풍운진',c:[2,4,8],spd:.12,dodge:.04},hm:{n:'항마진',c:[1,2,4,7,8],dmg:.12,take:.12},gw:{n:'걸왕진',c:[1,3,4,5,7],spd:.14,dodge:.1},
+  gs:{n:'개산진',c:[2,5,8],dmg:.12},ps:{n:'파석진',c:[1,5,7],dmg:.08,take:.06},gc:{n:'개천진',c:[1,2,5,7,8],dmg:.18,crit:.06},ms:{n:'만수진',c:[0,2,4,5,8],dmg:.1,spd:.12},
   lh:{n:'육합검진',c:[2,5,7],crit:.06,spd:.05},dch:{n:'독침진',c:[0,3,7],spd:.08,dmg:.05},cdp:{n:'칠독진',c:[1,3,6],dmg:.12},odj:{n:'오독진',c:[0,1,3,4,6],dmg:.18,take:.05},
   mk:{n:'무극진',c:[1,3,7],crit:.08,dmg:.08},
   nj:{n:'뇌전진',c:[2,5,8],spd:.1,crit:.08},moon:{n:'월광진',c:[0,4,8],dodge:.12},dwg:{n:'단월진',c:[1,4,7],dmg:.15},syg:{n:'태청진',c:[2,3,8],spd:.08,dodge:.08},
@@ -62,7 +64,7 @@ function duelStat(q,npc=false){
       arts=L.cs.filter((S,i)=>S&&i&&S.def.role==='atk'&&S.def.dmg).map(S=>{const kind=['stab','line','hunt','venom','jab','drive'].includes(EXTRA_CS[S.id]?.[5])||['chh','nj2','yb2'].includes(S.id)?'one':'area';
         return{id:S.id,n:MUG[S.id].n,kind,cd:Math.max(DUEL.artCd,S.def.cd||5)*P.cdK,dmg:hit*mul(S)*DUEL[kind]};});
     const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps)*rawCd(B.id),iv:(w==='dagger'?1:.9*swingCd(B.id))*P.cdK,
-      take:P.dmgTake,vital:P.critK>1?1:0,crit:COMBAT_CFG.crit*(P.critK||1)+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),bal:duelBal(B.id),dodge:P.ignP||0,pen:P.pen||0,regen:P.regen||0,arts};
+      take:P.dmgTake,vital:P.critK>1?1:0,crit:COMBAT_CFG.crit*(P.critK||1)+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),bal:duelBal(B.id),dodge:P.ignP||0,pen:P.pen||(B.def.sub==='axe'?.45:0),regen:P.regen||0,arts};
     // 한 판 동안 터지는 심법 고유 효과와 비전은 대련에서 정해진 값으로 대신한다
     const X=P.simU?.duel||{},k=(X.dmg||1)*(DUEL_SIM.bal[P.ld.sim?.id]||1)*(1+(P.yin||0)*DUEL_SIM.yin)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=(X.hp||1)*(1+(P.ultPow||0)*DUEL_SIM.water);
     u.take*=(X.take||1)*(1-(P.sap||0)*DUEL_SIM.sap)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;

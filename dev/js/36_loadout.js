@@ -28,7 +28,7 @@ function ldBuild(F){
   const hero=F.k==='hero',q=hero?null:F.q,E=hero?heroLoadout(F.s):q.eq,open=hero?ALL_OPEN:slotOpen(q.lv);
   const mk=(k,i,id,op)=>{if(!id||!op||!MUG[id]||(!hero&&!DISC.own(id)))return null;const S=mkSlot(k,i,id,hero?0:pfRank(q,id));
     if(!hero&&k!=='cs')S.pw+=studyLevel(id)*LIB_TUNE.bonus;S.lv=k==='cs'&&i>0?(S.r>=3?2:S.r>=2?1:0):(S.r>=3?2:1);return S;};
-  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||(i>0&&d.role==='main'))return null;const slot=mk('cs',i,id,open.cs[i]);if(slot&&d.common)slot.w=w;return slot;});
+  const w=CS_DEF[E.cs[0]].w,cs=E.cs.map((id,i)=>{const d=CS_DEF[id];if(!d||(!d.common&&d.w!==w)||i>0&&!sameKind(E.cs[0],id)||(i>0&&d.role==='main'))return null;const slot=mk('cs',i,id,open.cs[i]);if(slot&&d.common)slot.w=w;return slot;});
   const L={who:hero?'hero':'head',q,w,cs,ex:mk('ex',0,E.ex,open.ex),sim:mk('sim',0,E.si,open.sim),mv:mk('mv',0,E.mv||'csb',1)||mk('mv',0,'csb',1),
     ultLock:open.ult?0:1,open,baseS:null,blMax:3,sd:{atk:0,qk:0,spd:0,mag:0},byId:{},iycS:null,ygsS:null,
     base:{range:P.range,swing:P.swing,targets:P.targets,mdmg:P.mdmg,rate:P.rate,cnt:P.cnt,ddm:P.ddm,pierce:P.pierce,plife:P.plife,dblB:P.dblB||0}};
@@ -84,8 +84,8 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(sp)P.pierce++;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
-  if(L.cs.some(S=>S&&S.w==='blade'&&S.m?.sp))P.targets+=2;
-  P.critK=critK(L.baseS?.id);P.pen=L.w==='spear'?SPEAR_PEN+(L.cs.some(S=>S&&S.w==='spear'&&S.m?.sp)?.1:0):L.w==='sword'&&L.baseS?.def.basic==='thrust'?THRUST_PEN:0;
+  if(L.cs.some(S=>S&&(S.w==='blade'||S.def.sub)&&S.m?.sp))P.targets+=2;
+  P.critK=critK(L.baseS?.id);P.pen=L.w==='spear'&&!L.baseS?.def.sub?SPEAR_PEN+(L.cs.some(S=>S&&S.w==='spear'&&S.m?.sp)?.1:0):L.w==='sword'&&L.baseS?.def.basic==='thrust'?THRUST_PEN:0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   const uni=simS&&SIM_UNI[simS.id];
   if(uni){const e=E(simS),s=uni.s||{};if(uni.tn)P.tnP=uni.tn/e;P.bonusLd+=(s.atk||0)*e;P.cdK/=1+(s.spd||0)*e;P.dmgTake*=1-(s.take||0)*e;P.formCrit+=(s.crit||0)*e;P.critX=(s.critX||0)*e;P.giK*=1+(s.gi||0)*e;if(uni.weakT)P.yinDur=uni.weakT;P.simU=uni;}
@@ -129,7 +129,7 @@ function upText(S){const n=S.lv+1;
     if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
     const fx=d.fx||S.id;if(fx==='yb'&&d.fx)return '튕김 +1';
     if(d.impl==='legacy'){if(UPSREF[fx])return UPS[UPSREF[fx][0]][UPSREF[fx][1]].d();if(NUPS[fx])return NUPS[fx].d();}
-    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':d.w==='blade'?'베는 적 +2':d.w==='spear'?'방어력 관통 +10%p':'관통 +1')})[n];}
+    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':d.w==='blade'||d.sub?'베는 적 +2':d.w==='spear'?'방어력 관통 +10%p':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(SIM_UNI[S.id]?.s||S.id==='tn'?' · 효과 ×'+LVM[n-1]:'');
   if(S.k==='mv')return '재사용 ×'+MV_CDM[n-1]+(S.id==='nwb'?' · 바람 자국':S.id==='ggb'?' · 땅울림':'');
   return '효과 ×'+LVM[n-1];}
@@ -145,9 +145,9 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
   else{cardApply({t:'fb'});text(P.x,P.y-40,FALLBACK.name,'#a6edc9',1.2);}}
 
 /* 공격 발동 */
-function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);bladeTick(dt);spearTick(dt);
+function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);bladeTick(dt);spearTick(dt);staffTick(dt);
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.def.basic==='slash'||B.def.basic==='chop')swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
+      if(B.def.basic==='slash'||['chop','swing','cleave'].includes(B.def.basic))swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
       P.cd=iv;}}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){
     if(S.def.on){   // 켜졌다 쉬는 초식: 사거리에 적이 있을 때 켜지고, 끝난 뒤부터 쉰다

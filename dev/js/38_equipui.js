@@ -42,7 +42,7 @@ function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL
 /* 칸에 넣을 수 있는 것: {id, own, r} (id null = 비우기) */
 function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
   if(i===0)ids=WPN_K.flatMap(w=>MAIN_OF[w]);
-  else if(i<5)ids=Object.keys(CS_DEF).filter(k=>(CS_DEF[k].w===w||CS_DEF[k].common)&&CS_DEF[k].role!=='main');
+  else if(i<5)ids=Object.keys(CS_DEF).filter(k=>(CS_DEF[k].w===w&&sameKind(E.cs[0],k)||CS_DEF[k].common)&&CS_DEF[k].role!=='main');
   else if(i===5)ids=Object.keys(EX_DEF);else if(i===6)ids=Object.keys(SIM_DEF);else if(i===7)ids=Object.keys(MV_DEF);else if(i===9)ids=['aura'];else if(i>=10)ids=Object.keys(SECRET).filter(k=>DISC.own(k));else return[];
   return ids.filter(k=>MUG[k]).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
 /* 새 장착표(저장 전). 다른 칸에 있으면 맞바꿈 */
@@ -53,7 +53,7 @@ function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
     if(j>=0)E.secrets[j]=E.secrets[i-10];
     E.secrets[i-10]=id;
   }else if(i>=5)E[SLOT_KEY[i]]=id;
-  else if(i===0){const w=CS_DEF[id].w;if(w!==eqWeapon(E))E.cs=[id,null,null,null,null];else{const j=E.cs.indexOf(id);if(j>0)E.cs[j]=null;E.cs[0]=id;}}
+  else if(i===0){if(!sameKind(E.cs[0],id))E.cs=[id,null,null,null,null];else{const j=E.cs.indexOf(id);if(j>0)E.cs[j]=null;E.cs[0]=id;}}
   else{const j=E.cs.indexOf(id);if(j>0&&j!==i)E.cs[j]=E.cs[i];E.cs[i]=id;}
   return E;}
 const eqCost=E=>[...E.cs.slice(1),E.ex,E.si,E.mv].reduce((n,k)=>n+((k&&MUG[k]&&MUG[k].cost)||0),0);
@@ -164,6 +164,6 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   const tx=el_('div');const nm=el_('b',null,sel.id?MUG[sel.id].n:'비우기');if(sel.id)nm.append(el_('small',null,' '+eqKind(sel.id)));tx.append(nm,el_('span',null,eqDesc(q,i,sel.id)));bar.append(tx);
   if(!sel.own)bar.append(mgBuyBtn(sel.id,redraw));
   else{const same=sel.id===cur,why=same?'장착 중':eqBlock(q,i,sel);
-    const b=btn_('sbtn eqAct',why||'장착',()=>{const next=eqWith(q,i,sel),wipe=i===0&&sel.id&&CS_DEF[sel.id].w!==eqWeapon(E)&&E.cs.slice(1).some(Boolean);
+    const b=btn_('sbtn eqAct',why||'장착',()=>{const next=eqWith(q,i,sel),wipe=i===0&&sel.id&&!sameKind(E.cs[0],sel.id)&&E.cs.slice(1).some(Boolean);
       const go=()=>{eqSave(q,next);refresh();};if(i===6)qiConfirm(q,sel.id,go);else if(wipe)mwAsk('무기가 바뀝니다. 초식2~5가 비워집니다. 바꿀까요?',go);else go();});b.disabled=!!why;bar.append(b);}
   host.append(bar);}

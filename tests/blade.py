@@ -3,8 +3,8 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 
 RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};
  const D=DISC.load(),S=SECT.load();
- ok(MAIN_OF.blade.join()==='dm,gp,pd'&&MAIN_OF.blade.map(k=>mugGr(MUG[k])).join()==='0,1,2','sets');
- for(const k of MAIN_OF.blade)for(const id of SETS[k].slice(1)){ok(CS_DEF[id].w==='blade'&&CS_DEF[id].natures.length&&MUG[id].d&&!/undefined/.test(MUG[id].d),id);ok((await fetch(SKI[icOf(id)])).ok,'icon '+id);}
+ ok(MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).join()==='dm,gp,pd'&&MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).map(k=>mugGr(MUG[k])).join()==='0,1,2','sets');
+ for(const k of MAIN_OF.blade.filter(k=>!CS_DEF[k].sub))for(const id of SETS[k].slice(1)){ok(CS_DEF[id].w==='blade'&&CS_DEF[id].natures.length&&MUG[id].d&&!/undefined/.test(MUG[id].d),id);ok((await fetch(SKI[icOf(id)])).ok,'icon '+id);}
  for(const k of ['mi_n_ultb','mi_n_eqb0','mi_n_eqb1','mi_n_eqb2'])ok((await fetch(SKI[k])).ok,k);ok(DISC.own('dm')&&!DISC.own('gp2'),'own');
  for(const k of Object.keys(WPN)){ok(EQ_WN[k]&&EQ_NAME[k].length===3&&TAL_LINES[k].length===3&&WPNS.some(w=>w[0]===k)&&studyTypes[k]&&RANK.fight.L.some(x=>x[0]===k),'weapon '+k);}
  ok(recruitTalents.includes('blade1')&&!recruitTalents.includes('blade2')&&combatTxt('blade1').startsWith('도 피해'),'talent');
@@ -23,7 +23,7 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();
  // 도는 검보다 멀리 밀쳐낸다
  const push=k=>{make([k,null,null,null,null]);P.cd=1e9;const t=foe(45,0);swingHwasan(true);for(let i=0;i<20;i++){P.cd=1e9;t.spd=0;update(1/30,1/30);}return t.x;};ok(push('dm')>push('sj')+15,'push');
  // 2·3초식과 비전
- for(const k of MAIN_OF.blade)for(const id of SETS[k].slice(2)){make([k,id,null,null,null]);P.cd=1e9;const S_=P.ld.cs[1];S_.lv=3;ldRecalc();const t=foe(70,0),v=t.hp;for(let i=0;i<30;i++){P.cd=1e9;update(1/30,1/30);}ok(t.hp<v,id);}
+ for(const k of MAIN_OF.blade.filter(k=>!CS_DEF[k].sub))for(const id of SETS[k].slice(2)){make([k,id,null,null,null]);P.cd=1e9;const S_=P.ld.cs[1];S_.lv=3;ldRecalc();const t=foe(70,0),v=t.hp;for(let i=0;i<30;i++){P.cd=1e9;update(1/30,1/30);}ok(t.hp<v,id);}
  for(const [sec,k] of [['s_dm','dm'],['s_gp','gp'],['s_pd','pd']]){const hit=s=>{make([k,null,null,null,null],{sec:s});P.cd=1e9;const t=foe(P.range*.6+78*Math.sqrt(P.range/90)*1.2+14,0),t2=foe(40,0),v=t.hp+t2.hp;bladeThird();for(let i=0;i<45;i++){P.cd=1e9;update(1/30,1/30);}return v-t.hp-t2.hp;};ok(hit([sec])>hit([]),sec);}
  // 필살기
  make(['pd',null,null,null,null]);P.ld.ultLock=0;P.cd=1e9;const u=foe(60,0),uv=u.hp;G.ult=100;ultimate();ok(G.ultB&&!G.ultH&&!G.ultD,'ult');for(let i=0;i<70;i++){P.cd=1e9;update(1/30,1/30);}ok(!G.ultB&&u.hp<uv&&ultOf('blade').n==='단악참','ult end');

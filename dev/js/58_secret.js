@@ -54,6 +54,7 @@ function secUpdate(dt){const U=P.simU;P.uniT=Math.max(0,(P.uniT||0)-dt);
   if(U?.k!=='earth')P.barrier=0;
   P.flowT=Math.max(0,(P.flowT||0)-dt);
   if((U?.k==='emperor'||U?.k==='demon')&&!P.uniT){P.uniT=.3;let n=0;for(const e of query(P.x,P.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=U.r+e.r){n++;if(U.k==='demon')simSap(e);}P.empN=n;}
+  if(U?.k==='venom'&&!P.uniT){P.uniT=1;for(const e of query(P.x,P.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=U.r+e.r)addPoison(e);}
   const Q=G.secQ.splice(0,8);
   for(const q of Q){
     if(!q.boom){const a=Math.atan2(P.y-q.y,P.x-q.x);secDart(a,q.dmg*1.2,q.x,q.y,{ret:1,pierce:4,life:Math.min(.9,Math.hypot(P.x-q.x,P.y-q.y)/470),weaponDart:false});continue;}

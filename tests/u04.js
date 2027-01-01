@@ -2,11 +2,11 @@
  const t=window.__t;
  if(t.MUG.ygs.gr!==2||t.studyCost('ygs')!==15)throw Error('어검술 절세');
  const entries=Object.values(t.CS_DEF);
- if(entries.length!==85||entries.some(d=>!['쾌','중','환'].includes(d.nature)))throw Error('nature coverage');
+ if(entries.length!==109||entries.some(d=>!['쾌','중','환'].includes(d.nature)))throw Error('nature coverage');
  const mix=t.natureBonus(['sx','iyc','sj','leaf'].map(id=>({def:t.CS_DEF[id]})));
  if(mix.쾌!==.1||mix.중!==.05||mix.환!==.05)throw Error('nature stacks');
  if(entries.some(d=>d.el||d.yy||!d.natures.length||d.natures.length>2))throw Error('element or nature');
- if(Object.keys(t.SETS).length!==26||entries.filter(d=>d.common).length!==7)throw Error('art totals');
+ if(Object.keys(t.SETS).length!==34||entries.filter(d=>d.common).length!==7)throw Error('art totals');
  if(t.mainArtState(['bd','cj','gt']).active||t.mainArtState(['sj','iyc','byt','cj']).active)throw Error('common set');
  const sample=t.natureBonus(['sj','tsap','sx','bud','iyc'].map(id=>({def:t.CS_DEF[id]})));
  if(sample.극!==.03||sample.중!==.1||sample.쾌!==.1||sample.환!==.05)throw Error('dual traits');
