@@ -35,6 +35,16 @@ with sync_playwright() as pw:
   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'
   # 오른쪽 위 ✕: 다른 무공을 골라 놓아도 장착은 바뀌지 않고 상태창으로 돌아간다
   page.evaluate("()=>{show('#mwM',true);mwSel={k:'q',id:DISC.load().list.at(-1).id};mwOpen('st');}")
+  # 칸을 골라도 위 칸이 작아지지 않고, 고른 칸이 늘 보인다
+  if h>w:
+   wide=page.evaluate("()=>document.querySelector('#mwBody .eqGrid').clientWidth")
+   size=set()
+   for i in range(12):
+    page.evaluate("n=>{eqSlot=n;eqSel=undefined;mwRender();}",i)
+    r=page.evaluate("""n=>{const g=document.querySelector('#mwBody .eqGrid'),s=g.children[n],b=s.getBoundingClientRect(),p=document.querySelector('#mwBody').getBoundingClientRect(),c=document.querySelector('#mwBody .dual').getBoundingClientRect(),m=document.querySelector('#mwBody .mwCard').getBoundingClientRect();return{w:Math.round(b.width),sel:s.classList.contains('sel'),top:b.top>=p.top,bot:document.querySelector('.eqInfo').getBoundingClientRect().bottom<=p.bottom+1,full:Math.abs(m.width-c.width)<2};}""",i)
+    assert r['sel'] and r['top'] and r['bot'] and r['full'],(i,r);size.add(r['w'])
+   assert len(size)==1 and size.pop()*5>wide*.9,(size,wide)
+   page.evaluate("()=>{eqSlot=null;mwRender();}")
   for i in [0,1,6,8]:
    page.locator('.eqSlot').nth(i).click()
    x=page.locator('.pickX');assert x.count()==1

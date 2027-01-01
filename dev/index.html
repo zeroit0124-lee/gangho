@@ -627,7 +627,7 @@ button.mwFace{cursor:pointer}.mwFace small{font-size:11px;color:var(--mute)}
 .active .artIcon{border:1px solid #f5c15b}.artIcon img{width:100%;height:100%;object-fit:contain}
 .eqGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.eqGrid .eqSlot{overflow-wrap:anywhere}.eqGrid .eqLk{word-break:keep-all;text-align:center;line-height:1.2}.eqGrid>.eqSlot>.eqRk{top:15px}.eqGrid .eqSlot img,.eqGrid .eqNone{max-width:100%;height:auto;aspect-ratio:1}
 .eqSlot,.eqCand{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border:1px solid #b8913f;border-radius:10px;background:#140e09;color:#f6ead0;font:inherit;cursor:pointer}
-.eqSlot:disabled{cursor:default;color:#f6ead0}.eqSlot.sel,.eqCand.sel{border:3px solid #ffcf4a;background:#3a2214}
+.eqSlot:disabled{cursor:default;color:#f6ead0}.eqSlot.sel,.eqCand.sel{border-color:#ffcf4a;box-shadow:inset 0 0 0 2px #ffcf4a;background:#3a2214}
 .eqSlot.lock{border-style:dashed;border-color:#6e5a35}.eqSlot.lock img{filter:grayscale(1) brightness(.5)}
 .eqSlot small{font-size:10px;color:#d8c79c}.eqSlot img,.eqCand img,.eqNone{width:48px;height:48px;border-radius:6px;object-fit:cover}
 .eqNone{display:grid;place-items:center;font-style:normal;font-size:22px;color:#8a7e66;border:1px dashed #6e5a35;box-sizing:border-box}
@@ -946,15 +946,15 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .formUnavailable img{opacity:.4}
 .formRows .eqRk{font-size:10px;pointer-events:none}
 @container stage (orientation:portrait){
- .mwBody>.dual.pick:has(.formRows){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
- .dual.pick:has(.formRows)>.mwCard:first-child{flex:none;padding:6px;gap:4px}
- .dual.pick:has(.formRows) .eqGrid>:nth-child(n+6){display:none}
- .dual.pick:has(.formRows) .eqGrid .eqSlot{padding:3px 0}
- .dual.pick:has(.formRows) .eqGrid .eqRkN{display:none}
- .dual.pick .eqList:has(.formRows){flex:1 1 0;min-height:0;min-width:0;gap:5px;padding:6px}
- .dual.pick .formRows{flex:1 1 0;min-height:100px;overflow:auto;scrollbar-width:thin}
- .dual.pick .eqList:has(.formRows) .eqInfo{position:static;flex:none}
- .dual.pick .eqList:has(.formRows) .eqInfo img{display:none}
+ .mwBody>.dual.pick:has(.eqList){display:flex;flex-direction:column;align-items:stretch;flex:1 1 0;min-height:0}
+ .dual.pick:has(.eqList)>.mwCard:first-child{flex:none;padding:6px;gap:4px}
+ .dual.pick:has(.formRows) .eqGrid>:nth-child(n+6),.dual.pick:has(.eqList):not(:has(.formRows)) .eqGrid>:nth-child(-n+5){display:none}
+ .dual.pick:has(.eqList) .eqGrid .eqSlot{padding:3px 0}
+ .dual.pick:has(.eqList) .eqGrid .eqRkN{display:none}
+ .dual.pick .eqList{flex:1 1 0;min-height:0;min-width:0;gap:5px;padding:6px}
+ .dual.pick .eqCands{flex:1 1 0;min-height:72px;align-content:start;overflow:auto;scrollbar-width:thin}
+ .dual.pick .eqList .eqInfo{position:static;flex:none}
+ .dual.pick .eqCands~.eqInfo img{display:none}
 }
 /* 신수레이드 */
 .raidTop{display:flex;gap:6px;align-items:center;min-height:150px;padding:8px 10px 8px 4px;border:1px solid #8a6d35;border-radius:10px;background:#1a110c center 30%/cover no-repeat;text-shadow:0 1px 3px #000}.raidTop canvas{width:140px;height:140px;flex:none;filter:drop-shadow(0 6px 5px #000a)}.raidTop>div{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px}.raidTop small{color:#d8c79c}.raidN{font:800 22px "Nanum Myeongjo",serif;color:#ffe2a0}.raidBest{color:#f3d98a}
