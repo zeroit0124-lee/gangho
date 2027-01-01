@@ -125,7 +125,7 @@ function paintTrail(key,family,t,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(bladeFrame(frame,family),x,y,w,h);ctx.restore();
 }
-const underFx=f=>f.fx==='bud'||f.fx==='nj3'||f.fx==='shb3'||f.fx==='tlmnet';   // 몸을 가리지 않게 발밑에 그리는 범위 이펙트
+const underFx=f=>f.fx==='bud'||f.fx==='nj3'||f.fx==='shb3'||f.fx==='tlmnet'||f.fx?.startsWith('slam:');   // 몸을 가리지 않게 발밑에 그리는 범위 이펙트
 const BLADE_EDGE=[76,87,95,105,108];
 // 기본 베기는 몸을 가리지 않게 위로 벨 때 캐릭터 뒤에 그린다
 const bladeBehind=f=>f.fx==='sj'&&!f.shape?.width&&Math.sin(f.angle)<-.38;
@@ -137,7 +137,7 @@ function drawBlade(f,k,t){
   const frame=sheet.fr[Math.min(sheet.fr.length-1,Math.floor(phase*sheet.fr.length))];
   const family=f.shape?.family==='tjh'?f.shape.flip?'tjB':'tjA':f.shape?.family||'sj';   // 태극혜검은 붉은 검과 푸른 검이 번갈아 나간다
   ctx.imageSmoothingEnabled=false;
-  ctx.globalAlpha=(spin||line?1:MAIN_FX.a)*Math.min(1,k*4);
+  ctx.globalAlpha=(spin||line?1:CHOP[f.shape?.family]?.9:MAIN_FX.a)*Math.min(1,k*4);
   if(spin){
     const w=r*2.08,h=w*sheet.ch/sheet.cw;
     ctx.drawImage(frame,-w/2,2-h/2,w,h);
@@ -150,7 +150,7 @@ function drawBlade(f,k,t){
     }
   }else{
     // 칼날 바깥쪽은 판정 반경에, 안쪽은 몸 앞에 맞춘다. 원본 프레임마다 다른 칼날 끝을 기준으로 놓는다.
-    const sx=r*.86/107,sy=r*2*Math.sin(SLASH.half)/71,front=r*(.88+.12*phase);
+    const sx=r*.86/107,sy=r*2*Math.sin(Math.min(1.5,f.shape?.half||SLASH.half))/71,front=r*(.88+.12*phase);
     if(f.shape?.flip)ctx.scale(1,-1);
     ctx.drawImage(bladeFrame(frame,family),front-BLADE_EDGE[sheet.fr.indexOf(frame)]*sx,-37*sy,sheet.cw*sx,sheet.ch*sy);
     if(family==='ny'){
@@ -204,7 +204,8 @@ function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
   const base=setOf(f.fx);
-  if(f.fx==='thrust'){drawThrust(f,k,t);
+  if(f.fx.startsWith('slam:')){drawSlam(f,r,k,t);
+  }else if(f.fx==='thrust'){drawThrust(f,k,t);
   }else if(f.fx==='yus3'){
     const reach=r*(1-k**4);
     paintTrail('h_burst','yus',t,-reach,-reach*.85,2*reach,1.55*reach);

@@ -57,7 +57,7 @@ function lbMake(pre,k){
   rail.append(...lbMake('p','act'));const t=pv.querySelector('.z-toast');lbMake('p','sys').reverse().forEach((b,i)=>{b.style.setProperty('--i',i);pv.insertBefore(b,t);});for(const e of [lbMake('p','rank'),rail])pv.insertBefore(e,t);pv.querySelector('.p2ic.sndT').hidden=true;
 })();
 /* 선택한 출전 인물 그리기: 호법은 문파 검객, 장문인은 염색한 모습 */
-function lbHeroLook(){const F=fighter();return F.k!=='head'?[F.s,null]:[eqWeapon(F.q.eq)==='sword'?'hwasan':'dang',F.q.look||{robe:'blue',hair:'blk'}];}
+function lbHeroLook(){const F=fighter();return F.k!=='head'?[F.s,null]:[bodyOf(F.q),F.q.look||{robe:'blue',hair:'blk'}];}
 function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.head(),open=sectFounded();
   document.querySelectorAll('.lbSlot').forEach(b=>{const pk=b.dataset.pk;b.setAttribute('aria-pressed',String(pk===on));b.classList.toggle('lock',pk==='head'&&!h);
     const cv=b.querySelector('canvas');if(pk==='head'){const g=cv.getContext('2d');g.clearRect(0,0,192,192);b.setAttribute('aria-label',h?'장문인 '+h.n:'장문인 (잠김)');b.querySelector('b').textContent=h?h.n+(pk===on?' Lv'+h.lv:''):'장문인';if(h)lbFace(cv,{k:'q',id:h.id});}else{const q=DISC.guard(pk),nm=pk==='hwasan'?'무당':'당문',g=cv.getContext('2d');g.clearRect(0,0,192,192);b.setAttribute('aria-label',nm+' 호법'+(q?' '+q.n:''));b.querySelector('b').textContent=q?q.n+(pk===on?' Lv'+q.lv:''):nm;lbFace(cv,q?{k:'q',id:q.id}:{k:'hero',s:pk});}});
@@ -65,7 +65,7 @@ function lobbyPick(){const F=fighter(),on=F.g||(F.k==='head'?'head':F.s),h=DISC.
   const txt=window.efCan&&efHuntTxt()||MAPS4[huntId()].name+' 사냥터 · 강호 '+huntGrade()+'등급 ▾';for(const id of ['#lzHunt','#pzHunt'])$(id).textContent=txt;
   for(const id of ['#lmSect','#pmSect'])$(id).classList.toggle('locked',!open);requestAnimationFrame(fitCards);if(window.raidBadge)raidBadge();if(window.cmBadge){cmBadge();lbGates();gMapBadge();}}
 /* 3칸 초상: 선 자세의 윗부분 */
-function lbFace(cv,p){const draw=()=>{const q=p.k==='q'?mwQ(p):null,body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
+function lbFace(cv,p){const draw=()=>{const q=p.k==='q'?mwQ(p):null,body=q?bodyOf(q):p.s,S=PSPR[body];if(!S){passetsP.then(draw);return;}
     drawDiscPortrait(cv,q?dyeCanvas(null,body,q.look||{robe:'blue',hair:'blk'}):S.idle[0].n,body,true);};draw();}
 /* ---------- 사냥터 선택 ---------- */
 let huntSel='plain',huntEl=0;

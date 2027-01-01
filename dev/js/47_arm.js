@@ -50,7 +50,7 @@ function armPick(items,cur,set){const r=el_('div','armPick');for(const [k,t,off]
 function costRows(c){const B=bagOf(),r=el_('div','armCost'),row=(n,need,have)=>{const e=el_('div','armNeed'+(have<need?' short':''));e.append(el_('b',null,n+' '+fmt(need)),el_('small',null,'보유 '+fmt(have)));r.append(e);};
   if(c.ore)row('철광석',c.ore,B.mat.ore);if(c.hy)row('현철',c.hy,B.mat.hy);if(c.jung)row('신수의 정수',c.jung,B.mat.jung);row('은자',c.silver,ACC.gold);return r;}
 const armThing=(p,w)=>p==='w'?EQ_WN[w]:EQ_PN[p];
-function armMake(host,k){const cols=el_('div','armCols'),P_=el_('div'),R=el_('div');cols.append(P_,R);host.append(cols);const L=SECT.load().lv.arm|0,A=armData(),K=ARM_KIND[k];if(L<(K.open||0))return armMake((cols.remove(),host),armK='n');if(L<ARM_PART[armP])armP='w';if(!armW){const q=fighter().q;armW=q&&q.eq&&eqWeapon(q.eq)==='dagger'?'dagger':'sword';}
+function armMake(host,k){const cols=el_('div','armCols'),P_=el_('div'),R=el_('div');cols.append(P_,R);host.append(cols);const L=SECT.load().lv.arm|0,A=armData(),K=ARM_KIND[k];if(L<(K.open||0))return armMake((cols.remove(),host),armK='n');if(L<ARM_PART[armP])armP='w';if(!armW){const q=fighter().q;armW=q&&q.eq?eqWeapon(q.eq):'sword';}
   P_.append(el_('div','sh','제작 종류'),armPick(Object.keys(ARM_KIND).map(x=>[x,armLab(ARM_KIND[x].n,ARM_KIND[x].open||0),L<(ARM_KIND[x].open||0)]),k,v=>armK=v));
   P_.append(el_('div','sh','부위'),armPick(Object.keys(ARM_PART).map(p=>[p,armLab(EQ_PN[p],ARM_PART[p]),L<ARM_PART[p]]),armP,v=>armP=v));
   if(armP==='w')P_.append(el_('div','sh','종류'),armPick(Object.keys(EQ_WN).map(k=>[k,EQ_WN[k]]),armW,v=>armW=v));

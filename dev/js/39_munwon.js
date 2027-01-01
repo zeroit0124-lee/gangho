@@ -33,13 +33,13 @@ function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gC
   {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */
-function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)==='sword'?'hwasan':'dang'):p.s,S=PSPR[body];if(!S){
+function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?bodyOf(q):p.s,S=PSPR[body];if(!S){
       const ctx=cv.getContext('2d');ctx.fillStyle='#eddbb5';ctx.textAlign='center';ctx.fillText('불러오는 중',cv.width/2,cv.height/2);
       passetsP.then(()=>{if(PSPR[body])draw();});return;}
     const g=cv.getContext('2d');
     if(S.failed&&(!q||HERO_IMG['hero-head']?.failed)){
       g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#eddbb5';g.textAlign='center';
-      g.fillText(body==='hwasan'?'검객':'암기술사',cv.width/2,cv.height/2);return;
+      g.fillText(Object.values(WPN).find(x=>x.body===body).who,cv.width/2,cv.height/2);return;
     }
     const fr=q||S.failed?dyeCanvas(S.idle[0].n,body,q?.look||{robe:'blue',hair:'blk'}):S.idle[0].n;drawDiscPortrait(cv,fr,body);};draw();}
 function mwRender(){const host=$('#mwBody');if(!$('#mwM').classList.contains('on'))return;const keep=host.querySelector('.mwBody'),y=keep?keep.scrollTop:0,cand=host.querySelector('.eqCands'),cy=cand?cand.scrollTop:0;mwGuideHome();host.textContent='';
@@ -87,16 +87,16 @@ function mwCodex(body,sub=mwDexSub){const tabs=el_('div','mwSubTabs');tabs.setAt
   const group=(title,rows)=>{body.append(el_('h4','eqTitle',title));const g=el_('div','mwDex');for(const r of rows)g.append(r);body.append(g);};
   const row=(src,name,tag,desc)=>{const r=el_('div','mwDexRow'),im=el_('img');im.src=src;im.alt='';const t=el_('div'),b=el_('b',null,name);b.append(el_('small',null,' '+tag));t.append(b,el_('span',null,desc));r.append(im,t);return r;};
   if(sub==='ult'){
-    group('필살기 · 제자 Lv.'+SLOT_LV.ult+' 개방',['sword','dagger'].map(w=>{
+    group('필살기 · 제자 Lv.'+SLOT_LV.ult+' 개방',WPN_K.map(w=>{
       const u=ultOf(w);
-      return row(SKI[u.ic],u.n,w==='sword'?'검':'암기',u.d);
+      return row(SKI[u.ic],u.n,WPN[w].n,u.d);
     }));
     body.append(el_('p','mwNote','주무기에 따라 자동 장착됩니다. 기세가 100%일 때 사용할 수 있습니다.'));
     return;
   }
   const ordered=ids=>ids.sort((a,b)=>mugGr(MUG[a])-mugGr(MUG[b]));
   const mu=(id,extra)=>row(SKI[icOf(id)],MUG[id].n,eqKind(id)+(extra?' · '+extra:'')+(DISC.own(id)?' · 보유':' · 미보유'),MUG[id].d);
-  for(const [w,n] of [['sword','검'],['dagger','암기']])group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)][0]+' · '+artLabel(setOf(k)))));
+  for(const [w,n] of WPN_K.map(w=>[w,WPN[w].n]))group('초식 · '+n,ordered(Object.keys(CS_DEF).filter(k=>CS_DEF[k].w===w&&!CS_DEF[k].common&&MUG[k])).map(k=>mu(k,SETS[setOf(k)][0]+' · '+artLabel(setOf(k)))));
   group('공통 초식',Object.keys(COMMON_CS).map(id=>mu(id,'공통')));group('강기·비전',['aura',...Object.keys(SECRET)].map(k=>mu(k)));
   group('외공',ordered(Object.keys(EX_DEF)).map(k=>mu(k)));group('심법',ordered(Object.keys(SIM_DEF).filter(k=>MUG[k])).map(k=>mu(k)));group('경공',ordered(Object.keys(MV_DEF)).map(k=>mu(k)));
   for(const [s,n] of [['hwasan','무당'],['dang','당문']])group('호법 기술 · '+n,SKLIST[s].filter(entry=>entry[2]!=='필살기').map(([ic,nm,tag,ds])=>row(SKI[ic],nm,tag,ds)));}
@@ -200,7 +200,7 @@ function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())
 function rcNew(D,apt){
   const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n));let k=D.list.length+1;while(used.includes('제자'+k))k++;
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
-  const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{sex:Math.random()<.5?'m':'f',robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
+  const q={id,n,lv:1,exp:0,eq:newEq(WPN_K[(Math.random()*WPN_K.length)|0]),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{sex:Math.random()<.5?'m':'f',robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
   initPersonality(q);return q;}
 const rcPending=()=>DISC.load().offers||[];
 function rcDo(paid,count=1){
@@ -241,7 +241,7 @@ function offerRow(q,full){
     const row=el_('div','offerRow'),front=gradeCard({candidate:q},'rc',120,150,q.n);
     const back=el_('span','offerBack'),stats=el_('span','offerStats');
     for(const [k,v] of Object.entries(jl(q)))stats.append(el_('span',null,(k==='ng'?'내공 자질':JLN[k])+' '+v));
-    back.append(el_('b',null,q.n+' · '+APT[q.apt]),el_('span',null,eqWeapon(q.eq)==='sword'?'검객':'암기술사'),stats,
+    back.append(el_('b',null,q.n+' · '+APT[q.apt]),el_('span',null,WPN[eqWeapon(q.eq)].who),stats,
       el_('span',null,'성격 · '+q.personality),
       el_('span',null,TAL_DEF[q.tal]?.n||'선천 체질 없음'),
       el_('span',null,talents(q).map(k=>LIFE_DEF[k]).filter(Boolean).join(' · ')||'재능 없음'));

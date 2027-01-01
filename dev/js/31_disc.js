@@ -53,7 +53,7 @@ const NUPS={
  nj:{name:'뇌전일섬',ic:'mi_nj',max:5,d:()=>`번개가 ${P.nj?(3+P.nj)+'명 → ':''}${4+(P.nj||0)}명까지 튄다 (피해 증가, 주기 단축)`,ap:()=>{P.nj=(P.nj||0)+1;}},
  hy:{name:'혈영보',ic:'mi_hy',max:5,d:()=>`대시 잔상 ${P.hy?P.hy+'단계 → ':''}${(P.hy||0)+1}단계 (피해·지속 증가)`,ap:()=>{P.hy=(P.hy||0)+1;}}};
 /* 제자 출전: 외형·이름·레벨/오성 보너스·기본 약화값 (무공은 36_loadout) */
-function discApply(C0){P.disc=1;PSPR.disc=buildDiscSpr(P.sect,C0.look||{});P.dname=C0.n+' Lv'+C0.lv;const st=C0.st||{};P.dmgK=newbieK(C0.lv);P.bonus+=.02*(C0.lv-1)+.03*(st.wu|0);
+function discApply(C0){P.disc=1;PSPR.disc=buildDiscSpr(bodyOf(C0),C0.look||{});P.dname=C0.n+' Lv'+C0.lv;const st=C0.st||{};P.dmgK=newbieK(C0.lv);P.bonus+=.02*(C0.lv-1)+.03*(st.wu|0);
   if(P.sect==='hwasan'){P.range=58;P.swing=0.8;P.targets=2;P.mdmg=0.85;}else{P.rate=1.0;P.ddm=0.85;}}
 function discDrop(e,d){const D=DISC.load();for(const k of ['nj','hy']){if(DISC.own(k))continue;const m=MUG[k];if(m.ln&&m.ln!==P.ld.w)continue;const p=(d.boss?0.4:d.elite?0.12:0)*(1+perOf(P.ld.q,'frag'));
   const n=p?dropN(p):0;if(n){addScroll(n);G.frags=G.frags||{};G.frags[k]=(G.frags[k]|0)+n;text(e.x,e.y-e.r-54,'비급 조각 +'+n,'#ff9ab0');SND.sfx('sfx_pickup');}}}

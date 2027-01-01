@@ -6,7 +6,7 @@ const el_=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.classNam
 const btn_=(cls,text,fn)=>{const b=el_('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 const slotId=(E,i)=>i>=10?E.secrets?.[i-10]||null:i<5?E.cs[i]||null:i===8?null:E[SLOT_KEY[i]];
 /* 필살기: 주공격 무기로 정해진다 (ANSWERS 12/27 18:56). 새 필살기가 생기면 여기서 고른다 */
-const ultOf=w=>w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:ULTN.dang[0],d:ULTN.dang[1],ic:'sk_ultd2'};
+const ultOf=w=>w==='blade'?{n:ULTN.blade[0],d:ULTN.blade[1],ic:'mi_n_ultb'}:w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:ULTN.dang[0],d:ULTN.dang[1],ic:'sk_ultd2'};
 const slotLv=i=>i<5?SLOT_LV.cs[i]:i===5?SLOT_LV.ex:i===6?SLOT_LV.sim:i===8?SLOT_LV.ult:i===9?31:i>=10?SLOT_LV.bj:1;
 const bjOpen=q=>!!q&&(q.lv>=SLOT_LV.bj||(q.rlm|0)>=BJ_RLM);
 /* 10칸 격자(윗줄 공격 5칸, 아랫줄 5칸). 비전 칸은 누르면 안내만(2a 에는 장착할 것이 없음). o = {q(제자, 호법이면 null), E(장착), sel(고른 칸), pick(칸 누름; 없으면 보기만), src(숙련 배지 누름)} */
@@ -19,7 +19,7 @@ function mainArtSlot(q,E){
     const img=el_('img');img.alt='';img.src=SKI[icOf(art.key)];icon.append(img);
   }
   const title=art?.active?art.name:'빈칸';
-  const weapon=eqWeapon(E)==='sword'?'원형 베기':'팔방 비도';
+  const weapon=WPN[eqWeapon(E)].third;
   const hint=(art?.active?art.effect:art?art.ids.map(id=>MUG[id].n).join(' · '):'같은 무공 초식 3개 장착')
     +' / 1초식 3회 적중 시 '+weapon;
   info.append(el_('b',null,'주무공 · '+title),el_('small',null,hint));
@@ -41,7 +41,7 @@ function slotGrid(o){const g=el_('div','eqGrid'),q=o.q,open=q?slotOpen(q.lv):ALL
   return g;}
 /* 칸에 넣을 수 있는 것: {id, own, r} (id null = 비우기) */
 function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
-  if(i===0)ids=[...MAIN_OF.sword,...MAIN_OF.dagger];
+  if(i===0)ids=WPN_K.flatMap(w=>MAIN_OF[w]);
   else if(i<5)ids=Object.keys(CS_DEF).filter(k=>(CS_DEF[k].w===w||CS_DEF[k].common)&&CS_DEF[k].role!=='main');
   else if(i===5)ids=Object.keys(EX_DEF);else if(i===6)ids=Object.keys(SIM_DEF);else if(i===7)ids=Object.keys(MV_DEF);else if(i===9)ids=['aura'];else if(i>=10)ids=Object.keys(SECRET).filter(k=>DISC.own(k));else return[];
   return ids.filter(k=>MUG[k]).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
@@ -89,12 +89,12 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   {const x=btn_('pickX','✕',()=>{eqSlot=null;eqSel=undefined;SND.sfx('sfx_click');redraw();});x.setAttribute('aria-label','무공 선택 닫기');host.append(x);}
   if(i===8){const u=ultOf(eqWeapon(E)),t=el_('h4','eqTitle','필살기'),bar=el_('div','eqInfo'),im=el_('img'),tx=el_('div'),b=btn_('sbtn eqAct','장착 중');b.disabled=true;im.alt='';im.src=SKI[u.ic];
     t.append(el_('small',null,' 주공격 무기에 따라 정해집니다'));tx.append(el_('b',null,u.n),el_('span',null,u.d));bar.append(im,tx,b);
-    host.append(t,bar,el_('p','mwNote','검 · '+ULTN.hwasan[0]+' / 암기 · '+ULTN.dang[0]+'. 기세가 가득 차면 전투에서 쓸 수 있습니다.'));return;}
+    host.append(t,bar,el_('p','mwNote',WPN_K.map(w=>WPN[w].n+' · '+ultOf(w).n).join(' / ')+'. 기세가 가득 차면 전투에서 쓸 수 있습니다.'));return;}
   const cands=slotCands(q,i),sim=E.si&&SIM_DEF[E.si];
   const bonus=id=>sim&&CS_DEF[id]?simBonus(sim,1,1,CS_DEF[id]):0;
   let list=cands.filter(c=>c.id);
   const forms=i<5,first=i===0;
-  const options=first?[['all','전체'],['sword','검법'],['dagger','암기'],['own','보유']]:
+  const options=first?[['all','전체'],...WPN_K.map(w=>[w,WPN[w].art]),['own','보유']]:
     forms?[['all','전체'],['family','무공'],['common','공통'],['own','보유']]:
     [['all','전체'],['pf','숙련순'],['gr','등급순']];
   if(!options.some(([k])=>k===eqFilter))eqFilter='all';
@@ -130,10 +130,10 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
       for(const id of common)strip.append(buttons.get(id));
       grid.append(el_('b','formHeading','공통 초식'),strip);
     }
-    for(const w of ['sword','dagger']){
+    for(const w of WPN_K){
       const keys=MAIN_OF[w].filter(k=>SETS[k].slice(1).some(id=>buttons.has(id)));
       if(!keys.length)continue;
-      grid.append(el_('b','formHeading',w==='sword'?'검법':'암기'));
+      grid.append(el_('b','formHeading',WPN[w].art));
       if(first){
         const strip=el_('div','firstStrip');
         for(const key of keys){

@@ -1,6 +1,6 @@
 /* ---------- 1단계: 저장 변환(gh-mg2 ver 2) · 출전 인물 · 직위 · 자질 ---------- */
 const NOFIGHT={procedure:'시술 중',quest:'협행 중',cave:'폐관수련 중',pyo:'호위 중',map:'출정 중'};          // 연무장 배치는 출전 가능
-const newEq=w=>legacyMirror({v:2,cs:[w==='dagger'?'bd':'sj',null,null,null,null],ex:null,si:'tn',mv:'csb',ult:null,bj:null});
+const newEq=w=>legacyMirror({v:2,cs:[WPN[w]?.basic||'sj',null,null,null,null],ex:null,si:'tn',mv:'csb',ult:null,bj:null});
 const eqWeapon=eq=>{const k=eq&&eq.cs&&eq.cs[0];return (CS_DEF[k]&&CS_DEF[k].w)||(eq&&CS_DEF[eq.main]&&CS_DEF[eq.main].w)||'sword';};
 const sigOf=eq=>eq.main+'|'+(eq.ext||[]).join(',')+'|'+eq.sim;
 /* 옛 클라이언트용 거울(main/ext/sim): 옛 id 만 담는다 */
@@ -90,11 +90,11 @@ function discMigrate(d){let ch=false;
     if(!q.eq||q.eq.v!==2){migSafe(q,q.eq||{main:'sj',ext:[],sim:'tn'},null);ch=true;}
     else if(q.eq.sig!==sigOf(q.eq)){migSafe(q,q.eq,q.eq);ch=true;}
     if(!CS_DEF[q.eq.cs[0]]?.basic){   // 공통이 된 어검술이 1번 칸에 있으면 빈 보조 칸으로 옮긴다
-      const k=q.eq.cs[0],i=q.eq.cs.indexOf(null,1);q.eq.cs[0]=CS_DEF[k]?.w==='dagger'?'bd':'sj';if(CS_DEF[k]&&i>0&&!q.eq.cs.includes(k))q.eq.cs[i]=k;legacyMirror(q.eq);ch=true;}
+      const k=q.eq.cs[0],i=q.eq.cs.indexOf(null,1);q.eq.cs[0]=WPN[CS_DEF[k]?.w]?.basic||'sj';if(CS_DEF[k]&&i>0&&!q.eq.cs.includes(k))q.eq.cs[i]=k;legacyMirror(q.eq);ch=true;}
     if(q.eq.cs.some((k,i)=>i&&CS_DEF[k]?.basic)){q.eq.cs=q.eq.cs.map((k,i)=>i&&CS_DEF[k]?.basic?null:k);legacyMirror(q.eq);ch=true;}   // 1초식은 1번 칸 전용
     if(q.eq.secrets?.length>SECRET_N){q.eq.secrets=q.eq.secrets.filter(Boolean).slice(0,SECRET_N);ch=true;}   // 비전 5칸 → 2칸: 앞에서부터 두 개를 남긴다. 익힌 비전은 그대로
     if(!q.qi){qiInit(q);ch=true;}if(!q.pf){q.pf={};ch=true;}
-    if(q.look&&!SEX_N[q.look.sex]){q.look.sex=eqWeapon(q.eq)==='sword'?'m':'f';ch=true;}}   // 성별은 무기와 따로 저장한다. 옛 제자는 지금 보이는 모습 그대로
+    if(q.look&&!SEX_N[q.look.sex]){q.look.sex=eqWeapon(q.eq)==='dagger'?'f':'m';ch=true;}}   // 성별은 무기와 따로 저장한다. 옛 제자는 지금 보이는 모습 그대로
   /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
   const gd=d.pos.guard;if(gd)for(const s of ['hwasan','dang']){const id=gd[s];if(id==null)continue;if(!d.list.some(q=>q.id===id)||id===d.pos.head||(s==='dang'&&id===gd.hwasan)){gd[s]=null;ch=true;}}
   if(ch){if(!store.get('gh-mig2'))store.set('gh-mig2',new Date().toISOString());DISC.save();}
