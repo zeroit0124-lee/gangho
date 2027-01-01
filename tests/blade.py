@@ -3,7 +3,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 
 RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};
  const D=DISC.load(),S=SECT.load();
- ok(MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).join()==='dm,gp,pd,cmd,hwd'&&MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).map(k=>mugGr(MUG[k])).join()==='0,1,2,2,2','sets');
+ ok(MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).join()==='dm,gp,pd,hmd,cmd,hwd'&&MAIN_OF.blade.filter(k=>!CS_DEF[k].sub).map(k=>mugGr(MUG[k])).join()==='0,1,2,2,2,2','sets');
  for(const k of MAIN_OF.blade.filter(k=>!CS_DEF[k].sub))for(const id of SETS[k].slice(1)){ok(CS_DEF[id].w==='blade'&&CS_DEF[id].natures.length&&MUG[id].d&&!/undefined/.test(MUG[id].d),id);ok(SKI[icOf(id)]?.startsWith('data:')||(await fetch(SKI[icOf(id)])).ok,'icon '+id);}
  for(const k of ['mi_n_ultb','mi_n_eqb0','mi_n_eqb1','mi_n_eqb2'])ok((await fetch(SKI[k])).ok,k);ok(DISC.own('dm')&&!DISC.own('gp2'),'own');
  for(const k of Object.keys(WPN)){ok(EQ_WN[k]&&EQ_NAME[k].length===3&&TAL_LINES[k].length===3&&WPNS.some(w=>w[0]===k)&&studyTypes[k]&&RANK.fight.L.some(x=>x[0]===k),'weapon '+k);}

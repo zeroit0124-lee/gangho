@@ -3,7 +3,7 @@
    경공은 37_combat dashFx 가 mvWind 를 부른다. 수치는 임시값 */
 const MV2={wind:{t:2.5,spd:.25,haste:.12},jin:{t:3,r:88,tick:.5,dmg:.45}};
 /* 물결: 앞으로 밀려가며 적을 뒤로 민다 */
-function seaWave(S,a,hit,k=1,push=300){const p=swWave(a,S,hit,'hpg',k,1.2);p.vx*=.75;p.vy*=.75;fistCone(a,.75,190*Math.sqrt(S.m.area),(e,x,y,d)=>{if(e.reaper||ET[e.t].boss)return;const v=ET[e.t].elite?push*.3:push,l=d||1;e.kx=x/l*v;e.ky=y/l*v;});return p;}
+function seaWave(S,a,hit,k=1,push=300,fam='hpg'){const p=swWave(a,S,hit,fam,k,1.2);p.vx*=.75;p.vy*=.75;fistCone(a,.75,190*Math.sqrt(S.m.area),(e,x,y,d)=>{if(e.reaper||ET[e.t].boss)return;const v=ET[e.t].elite?push*.3:push,l=d||1;e.kx=x/l*v;e.ky=y/l*v;});return p;}
 Object.assign(CSF,{
   /* 파랑연격 · 해일 */
   hpg2(S){for(let i=0;i<4;i++)later(i*.11,()=>{thrustOne(S,'hpg',stA()+(i%2?.14:-.14),stHit(S));SND.sfx('sfx_sword_slash',{vol:.35,rate:1.35});});},

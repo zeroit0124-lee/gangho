@@ -17,7 +17,7 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
   ok(tradeStart(r,'tjh',[F()[0]]),'again');R=S.map.runs[0];R.at-=60000;gMapRecall(R);home(R);ok(bookOf('tjh')===n&&amityOf('무당파')===10,'recall nothing');
   S.amity['무당파']={v:60,at:SNOW()};ok(tradeN(r)===n+1,'friend');S.amity['무당파'].at-=10*864e5;ok(amityOf('무당파')===40,'decay');
   // 무공이 아직 없는 문파는 비급 조각
-  let s0=ACC.scroll;ok(tradeStart(row('녹림'),null,[F()[0]]),'plain');home(S.map.runs[0]);ok(ACC.scroll>=s0+2,'scrolls');
+  const keep=SECT_ART['녹림'];delete SECT_ART['녹림'];let s0=ACC.scroll;ok(tradeStart(row('녹림'),null,[F()[0]]),'plain');home(S.map.runs[0]);ok(ACC.scroll>=s0+2,'scrolls');SECT_ART['녹림']=keep;ok(GW_SECT.every(s=>SECT_ART[s[0]]?.length),'every sect teaches');
   // 연구: 문파 무공은 개별 조각만, 모자란 절세는 절세 비급 조각이 대신
   store.set('gh-scroll','9999');S.book={tjh:10};ok(!study('tjh'),'need own');for(const id of groupSkills('yus'))delete D.own[id];for(const k of Object.keys(MG.load().unl))if(groupSkills('yus').some(i=>MUG[i].ref===k))delete MG.d.unl[k];ok(!study('mh')&&study('yus'),'base by scroll');S.studies=[];bagOf(S).mat.jeol=7;ok(study('tjh')&&!S.book.tjh&&bagOf(S).mat.jeol===2&&ACC.scroll===9994,'pay');
   S.studies.forEach(j=>j.until=1);finishStudies();ok(artLeft('tjh')===2,'one of three');for(const id of groupSkills('tjh'))D.own[id]=1;S.book.tjh=6;s0=ACC.scroll;ok(bookSettle()===6&&ACC.scroll===s0+6&&!S.book.tjh,'rest one to one');bookAdd('tjh',3);ok(ACC.scroll===s0+9,'later one to one');

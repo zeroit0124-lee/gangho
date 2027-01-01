@@ -39,9 +39,11 @@ Object.assign(CSF,{
 function axeThrow(a,S,dmg,fam){G.sz.push({k:'gale',axe:1,x:P.x,y:P.y,vx:Math.cos(a)*330,vy:Math.sin(a)*330,r:40*Math.sqrt(S.m.area),t:1.2,n:0,dmg,src:S,fam});SND.sfx('sfx_dart',{vol:.6,rate:.6});}
 /* 3타째: 봉은 한 바퀴 휘두르기, 대부는 내려찍어 방어력을 더 깎기 */
 function staffThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),R=P.range*(S.s_hm?1.35:1.05);staffSpin(B,R,hit*1.3,B.id,S.s_hm?420:0);
+  if(S.s_prg)darkThird(S,B,hit,stA());
   if(S.s_nh)later(.2,()=>staffSpin(B,R*1.15,hit*.9,'nh'));if(S.s_pu)for(const o of [-.5,.5])stGale(stA()+o,B,hit*.35,'pu');
   if(S.s_hm){ring(P.x,P.y,14,R,.4,'#ffd070');for(const e of query(P.x,P.y,R,[]))if(!e.dead&&!e.reaper&&!ET[e.t].boss)e.stun=Math.max(e.stun||0,ET[e.t].elite?.3:.6);}
   if(S.s_gw)stSpots(200,6).forEach((e,i)=>slamAt(e.x,e.y,44,.05+i*.07,hit*.6,'gw',B,.2));}
 function axeThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=stA(),r=80*Math.sqrt(P.range/90)*(S.s_gs?1.4:1),d=P.range*.6,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
   bladeSlam(x,y,r,hit*1.4,B.id,B,.5);if(S.s_gs)for(const e of query(x,y,r,[]))if(Math.hypot(e.x-x,e.y-y)<=r+e.r)axeShred(e,2);
+  if(S.s_nrb)darkThird(S,B,hit,a);
   if(S.s_ps)bladeRift(a,hit*.6,'ps',B,4,44);if(S.s_gc)for(const i of [1,2])slamAt(x,y,r*(1+i*.3),i*.2,hit*.7,'gc',B,.4);if(S.s_ms)for(const o of [-.6,0,.6])stGale(a+o,B,hit*.3,'ms',{v:240});}
