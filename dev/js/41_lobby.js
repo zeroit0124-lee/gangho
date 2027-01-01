@@ -8,7 +8,7 @@ const huntId=()=>{const v=store.get('gh-hunt');return HUNT.includes(v)||window.e
 const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],['Shop','상점',()=>PV2.m_shop],['Duel','대련',()=>LBIC.arena]];   // 연맹은 만들 때 다시 넣는다
 /* 단추는 쓸 수 있게 됐을 때 나타난다 (사용자 2027-01-01). 처음 열리면 누를 때까지 「새」 표시 */
 const LB_OPEN={Map:()=>sectFounded(),Mw:()=>sectFounded(),Shop:()=>sectFounded(),Bag:()=>sectFounded(),Rank:()=>sectFounded(),Duel:()=>!duelLock(),Raid:()=>!raidLock(),Cm:()=>!cmLock()};
-const LB_IDS={Map:['#lzMap','#pzMap'],Mw:['#lmMw','#pmMw'],Shop:['#lmShop','#pmShop'],Bag:['#lzBag','#pzBag'],Rank:['#pzRankB'],Duel:['#lmDuel','#pmDuel'],Raid:['#lzRaid','#pzRaid'],Cm:['#lzCm','#pzCm']};
+const LB_IDS={Map:['#lzMap','#pzMap'],Mw:['#lmMw','#pmMw'],Shop:['#lmShop','#pmShop'],Bag:['#lzBag','#pzBag'],Rank:['#lzRankB','#pzRankB'],Duel:['#lmDuel','#pmDuel'],Raid:['#lzRaid','#pzRaid'],Cm:['#lzCm','#pzCm']};
 function lbGates(){let seen;try{seen=JSON.parse(store.get('gh-lbseen'));}catch(_){}
   const open=Object.keys(LB_OPEN).filter(k=>LB_OPEN[k]());if(!Array.isArray(seen)){seen=open;store.set('gh-lbseen',JSON.stringify(seen));}   // 이미 하던 사람에게는 표시하지 않는다
   for(const k in LB_IDS)for(const id of LB_IDS[k]){const b=$(id);if(!b)continue;b.hidden=!open.includes(k);let n=b.querySelector('.lbNew');const on=open.includes(k)&&!seen.includes(k);
@@ -42,9 +42,12 @@ function lbMake(pre,k){
   at(lbMake('l','pick'),'left:36%;top:62.5%;width:26%');
   at(lbMake('l','hunt'),'left:34.6%;top:80.5%;width:25.8%;height:10%');
   lbMake('l','item').forEach((b,i)=>at(b,'left:'+(61.6+i*5.8)+'%;bottom:2%;width:5.2%'));
-  {const b=lbMake('l','map');b.append(el_('b','railT','지도'));at(b,'left:10.6%;top:18.5%');}   // 가로: 왼쪽 단추 줄 옆
   at(lbMake('l','bag'),'left:78.4%;top:1.6%;width:4.2%');
   lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(82.9+i*4.3)+'%;top:2%;width:3.9%'));
+  /* 가로도 세로와 같은 차례(사용자 2027-01-01): 왼쪽 줄 지도·임무·행낭·명인록, 아래 문파·문원·상점·대련, 오른쪽 레이드·사냥터·전투 시작. 자리는 index.html 「가로 로비」 */
+  {const rk=btn_('lzRankB',null,()=>{renderBoards();show('#rankM',true);});rk.id='lzRankB';rk.setAttribute('aria-label','강호 명인록');const im=el_('img');im.src=PV2.s_trophy;im.alt='';rk.append(im);
+    [[lbMake('l','map'),'지도'],[$('#lzMs'),'임무'],[$('#lzBag'),'행낭'],[rk,'명인록']].forEach(([b,n],i)=>{b.classList.add('lzRail');b.style.setProperty('--i',i);b.append(el_('b','railT',n));lz.insertBefore(b,toast);});
+    lz.querySelectorAll('.lbMenu').forEach((b,i)=>b.style.setProperty('--i',i));}
   /* 세로: 아래에서부터 쌓는 한 칸(화면이 짧아도 겹치지 않게) */
   const col=el_('div','pzCol'),rail=el_('div','pzRail'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
   const rank=btn_('pzRankB',null,()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';rank.setAttribute('aria-label','강호 명인록');{const im=el_('img');im.src=PV2.s_trophy;im.alt='';rank.append(im);}

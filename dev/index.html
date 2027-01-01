@@ -1012,7 +1012,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .pv2 .p2scr{left:66cqw;top:23cqw;height:4.6cqw;border-width:1px;width:31cqw;box-sizing:border-box;margin:0}.pv2 .p2scr span{display:none}.pv2 .p2scr img{height:6.4cqw}.pv2 .p2scr b{margin-left:auto;font:700 3.1cqw "Noto Sans KR",sans-serif}
 .pv2>.lbSys,.pv2 .p2ic.sndT{top:4cqw!important;width:10.4cqw!important;height:max(42px,10.4cqw);min-width:0!important;min-height:42px!important;display:flex;align-items:center;justify-content:center;border:1px solid #b98a34;border-radius:10px;background:linear-gradient(#2b1c12,#120b08)}.pv2>.lbSys img,.pv2 .p2ic.sndT img{width:26px;height:26px;object-fit:contain}
 .pzRail{position:absolute;left:2.5cqw;top:35cqw;z-index:3;display:flex;flex-direction:column;gap:2.6cqw}.pv2 .pzRail .railB{position:relative;left:auto;right:auto;top:auto;width:max(46px,12.5cqw);height:max(46px,12.5cqw);display:block;padding:0;border:1px solid #b98a34;border-radius:12px;background:linear-gradient(#4a1712,#1a0c08);box-shadow:0 2px 6px #0008}.pzRail .railB>img{width:100%;height:100%;object-fit:contain;border:0;border-radius:11px}.pzRail #pzRankB>img{padding:14%;box-sizing:border-box}
-.lz>.lbMapB{position:absolute;width:52px;height:52px;padding:0;border:0;background:none;cursor:pointer}.lbMapB img{width:100%;height:100%;object-fit:contain;display:block}
+
 .railT{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:1px 7px;border-radius:7px;background:#1a110cee;color:#f3d98a;font:700 11px/1.35 "Noto Sans KR",sans-serif;white-space:nowrap}
 .pv2 .pzCol{top:33cqw}#lzCal img{box-sizing:border-box;padding:9%;border:1px solid #b98a34;border-radius:16%;background:#17110d}
 @container stage (orientation:landscape) and (min-height:561px){.lz>.r_lzGold{left:48.2%!important}.lz>.r_lzGeum{left:58%!important}.lz>.r_lzScroll{left:67.8%!important}.lz>.lzi[data-ui=logo]{left:27.5%!important}}
@@ -1073,6 +1073,18 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .bagOwn .bagJeol,.bagJeol{grid-column:1/-1;white-space:normal}
 .huntMul:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}@container stage (orientation:landscape){.huntMul:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bdBody>.trnGrid{flex-wrap:nowrap;margin:0 0 10px}.bdBody>.trnGrid>.asgSlot{flex:1 1 0;min-width:0;max-width:130px}.dangLine>.asgAutoB{margin:0}
+/* 가로 로비 자리 (세로와 같은 차례) */
+#lobby .lz>.lzpanel{display:none}
+#lobby .lz>button.lzRail{position:absolute;left:.6%!important;right:auto!important;top:calc(17% + var(--i)*16.2%)!important;width:auto!important;min-width:0!important;min-height:0!important;height:max(13%,44px)!important;aspect-ratio:1;padding:0;border:1px solid #b98a34;border-radius:12px;background:linear-gradient(#4a1712,#1a0c08);box-shadow:0 2px 6px #0008;cursor:pointer}
+#lobby .lz>button.lzRail[hidden]{display:none}#lobby .lz>button.lzRail:not([hidden]){display:block}
+#lobby .lz>button.lzRail>img{width:100%;height:100%;object-fit:contain;border-radius:11px;display:block}#lobby .lz>#lzRankB>img{padding:14%;box-sizing:border-box}
+#lobby .lz>button.lbMenu{left:calc(.4% + var(--i)*9.7%)!important;top:auto!important;bottom:1%;width:9.4%!important;height:15.6%!important}
+#lobby .lz>canvas#lzHero{left:36%!important;top:25%!important;width:28%!important;height:38%!important;margin-top:0}
+#lobby .lz>div#pick3{left:37%!important;top:63%!important;width:26%!important;margin-top:0}
+#lobby .lz>button#lzNext{left:33%!important;width:34%!important;top:12.5%!important;bottom:auto!important;height:44px!important;min-height:44px}
+#lobby .lz>button#lzCm,#lobby .lz>button#lzRaid{left:auto!important;right:1.5%;width:10%;top:17%}#lobby .lz>button#lzCm{top:41%}
+#lobby .lz>button#lzHunt{left:auto!important;right:.6%;width:25.6%!important;top:auto!important;bottom:18.5%;height:44px!important;font-size:max(12px,1.3cqw)}
+#lobby .lz>button.lbItem{width:max(44px,6.4%)!important;min-width:44px;bottom:2%!important;top:auto!important}#lobby .lz>button#lzItem1{left:58.6%!important}#lobby .lz>button#lzItem2{left:66.2%!important}
 </style>
 </head>
 <body>
@@ -1349,7 +1361,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/38_equipui.js?v=241"></script>
 <script src="js/39_munwon.js?v=241"></script>
 <script src="js/40_ui.js?v=241"></script>
-<script src="js/41_lobby.js?v=245"></script>
+<script src="js/41_lobby.js?v=246"></script>
 <script src="js/43_sectui.js?v=244"></script>
 <script src="js/44_blds.js?v=241"></script>
 <script src="js/48_quest.js?v=242"></script>
@@ -1360,7 +1372,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/51_raidnet.js?v=241"></script>
 <script src="js/51_loot.js?v=244"></script>
 <script src="js/53_shop.js?v=241"></script>
-<script src="js/54_rank.js?v=232"></script>
+<script src="js/54_rank.js?v=246"></script>
 <script src="js/55_cheonma.js?v=242"></script>
 <script src="js/56_status.js?v=237"></script>
 <script src="js/57_field.js?v=240"></script>
