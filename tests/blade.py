@@ -16,7 +16,7 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();
  const foe=(x,y,hp=1e7)=>{const e=spawnEnemy('bandit');e.x=x;e.y=y;e.hp=e.mhp=hp;e.spd=0;buildGrid();return e;},run=n=>{for(let i=0;i<n;i++)update(1/30,1/30);};
  // 검보다 느리고 넓다. 옆 75도에 있는 적은 검으로는 못 벤다
  const side=cs=>{make([cs,null,null,null,null]);const a=75*Math.PI/180,e=foe(Math.cos(a)*70,Math.sin(a)*70),h=e.hp;swingHwasan(true);return e.hp<h;};ok(!side('sj')&&side('dm'),'arc');
- make(['sj',null,null,null,null]);const sw=P.swing,rg=P.range;make(['dm',null,null,null,null]);ok(P.swing>sw*1.15&&P.range>rg&&P.sect==='hwasan'&&P.ld.w==='blade','slow wide');
+ make(['sj',null,null,null,null]);const sw=P.swing,rg=P.range;make(['dm',null,null,null,null]);ok(P.swing>sw*1.05&&P.range>rg&&P.sect==='hwasan'&&P.ld.w==='blade','slow wide');
  // 3타 = 내려찍기와 기절, 공통 초식도 쓴다
  const e=foe(P.range*.6,0),h=e.hp;weaponHit();weaponHit();ok(!e.stun&&e.hp===h,'two');weaponHit();ok(e.hp<h&&e.stun>=.35,'slam');
  make(['dm','iyc','ygs','gt','md']);for(const s of P.ld.cs)if(s)s.lv=1;ldRecalc();ok(P.dbl&&P.fly&&P.ld.cs.every(s=>s.w==='blade'),'common');

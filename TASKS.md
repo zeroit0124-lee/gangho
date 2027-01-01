@@ -236,4 +236,4 @@ U19 Claude 2027-01-01 화면 전체 배치 점검·수정 dev/js/47_team·47_gat
 U19 Claude 2027-01-01 심법 8속성×3등급(12개 추가)·고유 효과, 비전무공 개편·이펙트·아이콘 dev/js/34_csdef·36_loadout·38_equipui·47_lib·57_secret(신규)·전투 훅, dev/assets/mi-n-*, tests/secret(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 새 무기 「도」(단문도법·광풍쾌도·패도무쌍) dev/js 무공·전투·장비·재능·대련·도감, dev/assets, tests 및 문서. 심법 이름 정리 포함. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 강적 방어력 규칙, 새 무기 「창」 dev/js 무공·전투·장비·재능·대련·도감, dev/js/60_spear(신규), dev/assets, tests/spear(신규) 및 문서. 완료. 테스트 서버 반영.
-U19 Claude 2027-01-01 대련 1:1 무공 균형 조정 dev/js/49_duel, tests 및 문서. 진행 중.
+U19 Claude 2027-01-01 대련 무공 균형 조정과 짧은 사거리 공격 속도 보정 dev/js/49_duel·34_csdef, tests/balance_duel(신규) 및 문서. 완료. 테스트 서버 반영 대기.

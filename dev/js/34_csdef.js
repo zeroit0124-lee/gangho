@@ -165,7 +165,7 @@ const setOf=id=>ART_OF[id]||id;
 /* 1초식은 1번 칸 전용 기본 공격으로 통일한다: 검은 베기·찌르기, 암기는 던지기 (사용자 12/31) */
 const BASIC={slash:['sj','ny','moon','tjh','dwg','syg'],thrust:['yus','mh','nj','yk','yr','bs'],throw:['bd','yb','shb','py','mist','tlm'],chop:['dm','gp','pd']};
 /* 도의 1초식: 느리지만 넓고 무겁다. cd = 베는 간격 배수, dmg = 피해 배수, half = 좌우 반각, reach = 사거리 배수, n = 더 베는 적 */
-const CHOP={dm:{cd:1.2,dmg:1.4,half:1.4,reach:1.65,n:5,d:'느리고 묵직하게 앞을 넓게 베어 밀쳐낸다'},gp:{cd:.88,dmg:1,half:1.25,reach:1.5,n:4,d:'가볍게 몰아치며 앞을 베어 밀쳐낸다'},pd:{cd:1.8,dmg:1.1,half:1.55,reach:1.7,n:4,d:'앞쪽 반원을 통째로 쓸어 멀리 밀쳐낸다'}};
+const CHOP={dm:{cd:1.05,dmg:1.4,half:1.4,reach:1.65,n:5,d:'느리고 묵직하게 앞을 넓게 베어 밀쳐낸다'},gp:{cd:.88,dmg:1,half:1.25,reach:1.5,n:4,d:'가볍게 몰아치며 앞을 베어 밀쳐낸다'},pd:{cd:1.8,dmg:1.1,half:1.55,reach:1.7,n:4,d:'앞쪽 반원을 통째로 쓸어 멀리 밀쳐낸다'}};
 const BASIC_DMG={slash:45,thrust:39,throw:20,chop:70},BASIC_GRADE=[1,1.15,1.3];
 /* 베기 범위: 기본 사거리 배율과 좌우 반각. 세 번째 원형 베기도 같은 반경이다 (사용자 12/31) */
 const SLASH={reach:1.3,half:Math.PI/3};
@@ -179,7 +179,12 @@ const THRUST={yus:{len:193,w:36,hits:[[0,0,1]],d:'길고 큰 일격으로 꿰뚫
   bs:{len:290,w:38,cd:1.25,hits:[[0,0,1.6]],d:'하늘을 가르듯 크고 길게 내지른다'},
   yk2:{len:240,w:26},yk3:{len:280,w:38},yr2:{len:225,w:24},bs2:{len:600,w:36},sp3:{len:430,w:34}};
 /* 무기 공격 간격 배수 */
-const swingCd=id=>CHOP[id]?.cd||THRUST[id]?.cd||1;
+const rawCd=id=>CHOP[id]?.cd||THRUST[id]?.cd||1;
+/* 사거리가 짧을수록 공격 속도를 더 준다 (사용자 2027-01-01). 기준 120 안쪽만, 닿는 거리가 0에 가까우면 +30%. 암기는 대상이 아니다. 임시값 */
+const REACH_HASTE={ref:120,max:.3,base:58};
+const basicReach=id=>THRUST[id]?THRUST[id].len*RS:REACH_HASTE.base*(CHOP[id]?.reach||SLASH.reach);
+const reachHaste=id=>CS_DEF[id]?.w==='dagger'?0:Math.max(0,1-basicReach(id)/REACH_HASTE.ref)*REACH_HASTE.max;
+const swingCd=id=>rawCd(id)/(1+reachHaste(id));
 const SPEAR_PEN=.5;   // 창이 꿰뚫는 방어력 (사용자 2027-01-01)
 /* 켜졌다 쉬는 초식 {초식: {on 지속, tick 타격 간격, cd 끝난 뒤 쉬는 초, dmg}} */
 const PULSE={syg3:{on:3,tick:.25,cd:5,dmg:10},gp3:{on:2,tick:.25,cd:6,dmg:18}};
@@ -302,7 +307,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   for(const kind in BASIC)for(const id of BASIC[kind]){
     const d=CS_DEF[id];
     Object.assign(d,{role:'main',impl:'base',basic:kind,pf:null,mot:kind,rh:0,cd:0,dmg:+(BASIC_DMG[kind]*BASIC_GRADE[d.gr]*(CHOP[id]?.dmg||1)).toFixed(1),lv3:kind==='throw'?'cnt':'area'});
-    MUG[id].d=THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind];
+    MUG[id].d=(THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind])+(reachHaste(id)>=.01?' · 짧은 사거리로 공격 속도 +'+Math.round(reachHaste(id)*100)+'%':'');
   }
   for(const [nature,{ids}] of Object.entries(NATURES)){
     for(const id of ids)CS_DEF[id].nature=nature;
