@@ -215,3 +215,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 심법 고유 효과와 비전의 전투 처리는 dev/js/58_secret.js, 값은 34_csdef 의 SIM_UNI·SECRET. 처치 효과는 G.secQ 에 세웠다가 처리한다(kill 안에서 목록을 훑지 않는다). 새 비전 이펙트는 secThird 에 한 줄로 더한다.
 2027-01-01 main e2c990d 에 dev 반영(사용자 승인): 심법 24종·비전무공 18종.
 2027-01-01 도의 전투 처리는 dev/js/59_blade.js, 값은 34_csdef 의 WPN·CHOP·FORMS·SECRET. 새 무기를 더할 때는 WPN 에 한 줄 더하고 WPN_K 를 쓰는 곳을 따른다(sectOf 는 근접·암기 전투 계열). 명인록 도 부문은 docs/server/rank_blade_dev.sql 을 테스트 서버에 적용해야 서버에 기록된다(승인 대기, 그전에는 기기 기록만).
+2027-01-01 main 1b451c0 에 dev 반영(사용자 승인): 도, 심법 이름. 테스트용 DB(gangho-dev)에 명인록 도 부문 적용(rank_blade_dev, 함수 본문의 무기 목록만 바꾸는 방식, 결과는 rank_blade_dev.sql 과 같음). 앞의 「승인 대기」를 대체한다.
