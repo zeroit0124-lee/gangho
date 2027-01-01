@@ -34,7 +34,7 @@ const alignLoot=name=>{const s=sideOf(name);return s==='evil'||s==='rogue'?0:s?A
 function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(r.loot.quell?r.ok?ALIGN.lair:0:alignLoot(r.site.name),S);if(r.trade){const s=sideOf(r.site.name);return alignAdd(s==='rogue'?0:s==='evil'?-ALIGN.trade:ALIGN.trade,S);}if(r.site.raid)return alignAdd(ALIGN.lootOther,S);if(r.ok&&(r.site.k==='band'||r.site.k==='horse'))return alignAdd(ALIGN.lair,S);return 0;}
 
 /* ---------- 화면 ---------- */
-const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'도는 크게 밀쳐내고, 대부는 방어력을 깎음',spear:'창은 방어력을 꿰뚫고, 봉은 길고 넓게 휘두름'},PATH_WN=k=>({blade:'도·대부',spear:'창·봉'})[k]||WPN[k].n;
+const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'도는 크게 밀쳐내고, 대부는 방어력을 깎음',spear:'창은 방어력을 꿰뚫고, 봉은 길고 넓게 휘두름',fist:'짧고 빠르며 내공 속성의 효과를 크게 받음'},PATH_WN=k=>({blade:'도·대부',spear:'창·봉'})[k]||WPN[k].n;
 const PATH_EL={none:'모든 초식 피해',metal:'공격·이동 속도',wood:'생명력 회복',water:'외공·경공·필살기 강화',fire:'피해',earth:'받는 피해 감소',yin:'적이 받는 피해 증가',yang:'피해·속도·방어 고루'};
 /* 고르는 칸. st = {el, w:[]} 를 그 자리에서 바꾼다 */
 function pathPick(host,st){const box=el_('div','pathBox'),note=el_('p','fdNote'),els=el_('div','fdWpns pathEls'),ws=el_('div','fdWpns');

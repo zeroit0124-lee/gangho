@@ -4,7 +4,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-6,m+' '+a+' '+b);await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};
  // 여덟 속성 × 세 등급이 하나씩, 이름·설명·그림이 모두 다르다
  const SECT_SIM=['odh','tez','mdk','jws','cms'],seen={};for(const [k,s] of Object.entries(SIM_DEF)){if(SECT_SIM.includes(k))continue;const t=(s.yy||s.el)+s.gr;ok(!seen[t],'dup '+t);seen[t]=k;}ok(Object.keys(seen).length===24,'24');
- const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===37&&new Set(all.map(k=>MUG[k].n)).size===66&&new Set(all.map(k=>SKI[icOf(k)])).size===66,'names icons');
+ const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===43&&new Set(all.map(k=>MUG[k].n)).size===72&&new Set(all.map(k=>SKI[icOf(k)])).size===72,'names icons');
  for(const k of all){const u=SKI[icOf(k)],r=u.startsWith('data:')?{ok:true}:await fetch(u);ok(r.ok&&MUG[k].d&&!/undefined|NaN/.test(MUG[k].d),'asset '+k);}
  for(const [a] of Object.entries(SETS))ok(Object.values(SECRET).some(s=>s[1]===a),'secret of '+a);
  const D=DISC.load();D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));D.study={};
@@ -17,7 +17,7 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.
  // 회전 베기 범위 2배
  for(const [s,want] of [[[],false],[['edge'],true]]){make('sj',null,s);const e=foe(P.range*1.6,0),h=e.hp;P.ld.artHits=2;weaponHit();ok((e.hp<h)===want,'edge range '+want);}
  // 3타 비전은 모두 실제로 피해를 준다
- const crit0=COMBAT_CFG.crit;COMBAT_CFG.crit=0;for(const [id,[n,a]] of Object.entries(SECRET)){if(!SETS[a]||['edge','s_yus','s_syg','rain','s_yb','s_tlm','s_bs','s_hm','s_gs'].includes(id))continue;const run=s=>{make(a,null,s);P.cd=1e9;P.dx=1;P.dy=0;const e=foe(95,0),h=e.hp;({staff:staffThird,axe:axeThird,blade:bladeThird,spear:spearThird}[kindOf(a)]||secThird)();for(let i=0;i<60;i++)update(1/30,1/30),P.cd=1e9;return h-e.hp;};ok(run([id])>run([]),n);}
+ const crit0=COMBAT_CFG.crit;COMBAT_CFG.crit=0;for(const [id,[n,a]] of Object.entries(SECRET)){if(!SETS[a]||['edge','s_yus','s_syg','rain','s_yb','s_tlm','s_bs','s_hm','s_gs','s_tj','s_gk'].includes(id))continue;const run=s=>{make(a,null,s);P.cd=1e9;P.dx=1;P.dy=0;const e=foe(95,0),h=e.hp;({staff:staffThird,axe:axeThird,fist:fistThird,blade:bladeThird,spear:spearThird}[kindOf(a)]||secThird)();for(let i=0;i<60;i++)update(1/30,1/30),P.cd=1e9;return h-e.hp;};ok(run([id])>run([]),n);}
  COMBAT_CFG.crit=crit0;
  // 유성폭은 가까운 적 하나에게도 터진다
  {const c=COMBAT_CFG.crit;COMBAT_CFG.crit=0;const f=s=>{make('yus',null,s);P.dx=1;P.dy=0;const e=foe(45,0),h=e.hp;thrustMain(P.ld.baseS);return h-e.hp;};{const a=f(['s_yus']),b=f([]);ok(a>b*1.3,'yus near '+a+' '+b+Object.keys(P.sec));};COMBAT_CFG.crit=c;}

@@ -2,7 +2,7 @@
 from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 from duel_net import SETUP
 RULES=r"""async()=>{await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load(),q=D.list.find(q=>!q.deviation),ST=['nh','pu','hm','gw'],AX=['gs','ps','gc','ms'];
-  ok(WPN_K.length===4&&ST.every(k=>CS_DEF[k].w==='spear'&&groupSkills(k).every(i=>kindOf(i)==='staff'))&&AX.every(k=>CS_DEF[k].w==='blade'&&groupSkills(k).every(i=>kindOf(i)==='axe'))&&kindOf('yk')==='spear'&&kindOf('dm')==='blade','kinds');
+  ok(WPN_K.length===5&&ST.every(k=>CS_DEF[k].w==='spear'&&groupSkills(k).every(i=>kindOf(i)==='staff'))&&AX.every(k=>CS_DEF[k].w==='blade'&&groupSkills(k).every(i=>kindOf(i)==='axe'))&&kindOf('yk')==='spear'&&kindOf('dm')==='blade','kinds');
   for(const k of [...ST,...AX])ok(DUEL_FORM[k]&&DUEL_BAL[k]&&Object.values(SECRET).some(s=>s[1]===k)&&groupSkills(k).every(i=>MUG[i].d&&!/undefined/.test(MUG[i].d)),'def '+k);
   ok(DISC.own('nh')&&DISC.own('gs')&&ART_SECT.gw==='개방'&&ART_SECT.ms==='야수궁'&&ART_SECT.odh==='오독문'&&wakeLine(['nh'])==='staff'&&wakeLine(['gs'])==='axe'&&wakeLine(['yk'])==='spear','place');ok(wakeTxt('hm').includes('봉으로')&&wakeTxt('gc').includes('대부로')&&wakeTxt('mist').includes('독공으로'),'josa');
   // 닿는 거리: 검 베기 < 검 찌르기 < 봉 < 창

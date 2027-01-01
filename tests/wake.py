@@ -2,7 +2,7 @@
 from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 from duel_net import SETUP
 RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load(),clear=k=>{for(const id of groupSkills(k)){delete D.own[id];const r=MUG[id].ref;if(r)delete MG.load().unl[r];}};S.path=null;S.wake={};S.studies=[];store.set('gh-scroll','999');S.lv.lib=20;
-  const A=Object.values(WAKE_ART).map(([k])=>k);ok(A.join()==='mk,nj,tlm,mist,pd,bs,hm,gc'&&A.every(k=>CS_DEF[k].gr===2&&!ART_SECT[k]),'six');for(const k of A)clear(k);
+  const A=Object.values(WAKE_ART).map(([k])=>k);ok(A.join()==='mk,nj,tlm,mist,pd,bs,hm,gc,my'&&A.every(k=>CS_DEF[k].gr===2&&!ART_SECT[k]),'six');for(const k of A)clear(k);
   ok(wakeLine(['sj'])==='slash'&&wakeLine(['yus'])==='thrust'&&wakeLine(['bd','yb2'])==='throw'&&wakeLine(['bd','chh'])==='poison'&&wakeLine(['dm'])==='blade'&&wakeLine(['yk'])==='spear'&&!wakeLine([]),'line');
   ok(wakeGain(4)===0&&wakeGain(50,1)===5&&wakeGain(100,5)===14&&wakeGain(200,1)===10,'gain');
   for(const [l,[k]] of Object.entries(WAKE_ART)){ok(!wakeOk(k)&&!study(k),'locked '+k);let o=wakeAdd(l,60);ok(!o.done&&o.now===60&&!wakeOk(k),'sixty');o=wakeAdd(l,60);ok(o.done&&o.now===100&&DISC.own(k)&&!DISC.own(groupSkills(k)[1])&&wakeOk(k)&&!wakeAdd(l,5),'awake '+k);
