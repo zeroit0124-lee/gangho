@@ -18,12 +18,15 @@ const gMapName=s=>s.name||(s.occ?'빼앗긴 ':'')+GMAP_K[s.k].n;
 /* 토벌하지 않으면 자원을 빼앗고 쳐들어오는 소굴 */
 const gMapLair=s=>!!GMAP_K[s.k].foe&&!GMAP_K[s.k].ms;
 const gMapBusy=(M,id)=>M.runs.some(r=>r.site.id===id&&!r.recall&&!r.settled);
+let gMapHomeing=false;
+/* 일을 마친 곳은 지도에서 사라진다 */
+function gMapSettled(M,r,now){if(r.settled||r.recall||now<Math.min(r.leave,r.until))return false;r.settled=1;if(r.ok||GMAP_K[r.site.k].ms)M.sites=M.sites.filter(s=>s.id!==r.site.id);return true;}
 /* 팀이 끝낸 곳을 지우고, 6시간마다(한국 0·6·12·18시) 새로 채운다. 12시간이 지난 곳은 사라진다.
    산적·마적이 남아 있으면 농지·철광을 빼앗는다 → 먼저 토벌하면 막을 수 있다 */
 function gMapTick(S=SECT.load(),now=SNOW(),rnd=Math.random){if(!S.founded&&S.ver===3)return false;const M=gMapData(S);let ch=false;
   {const fix=x=>Array.isArray(x)||x>=1000?x:gwRand(S,[],rnd)||1000+gwHome(S);if(M.sites.some(s=>!Array.isArray(s.spot))){M.sites=M.sites.filter(s=>Array.isArray(s.spot)||M.runs.some(r=>r.site.id===s.id));for(const s of M.sites)s.spot=fix(s.spot);ch=true;}for(const r of M.runs)r.site.spot=fix(r.site.spot);if(S.gate?.raid)S.gate.raid.spot=fix(S.gate.raid.spot);}   // 한 장짜리 지도의 옛 저장
   for(const r of M.runs)if(r.team==null&&!r.solo){r.team=[0,1].find(i=>!M.runs.some(x=>x.team===i))??2;ch=true;}   // 팀 편성 전에 보낸 팀
-  for(const r of M.runs)if(!r.settled&&!r.recall&&now>=Math.min(r.leave,r.until)){r.settled=1;if(r.ok||GMAP_K[r.site.k].ms)M.sites=M.sites.filter(s=>s.id!==r.site.id);ch=true;}
+  for(const r of M.runs.slice()){if(gMapSettled(M,r,now))ch=true;if(now>=r.until&&!gMapHomeing){gMapHomeing=true;try{gMapClaim(r);}finally{gMapHomeing=false;}ch=true;}}   // 돌아온 팀은 저절로 풀린다
   if(gateTick(S,now,rnd))ch=true;
   const win=qbWin(now),q=(S.lv.quest|0)>0;if(M.at===win&&(!q||M.qat===win))return ch;
   const used=()=>[...M.sites,...M.runs.map(r=>r.site)].filter(s=>Array.isArray(s.spot)).map(s=>s.spot),pickOf=(P_)=>{let x=rnd()*P_.reduce((a,c)=>a+c[1],0),i=0;while(i<P_.length-1&&x>=P_[i][1])x-=P_[i++][1];return P_[i][0];};
@@ -68,17 +71,23 @@ function gMapRecall(r){const now=SNOW();if(r.recall||r.loot||now>=r.arr)return f
 /* 길에서의 자리 0(문파)~1(목적지), 지금 하는 일 */
 function gMapPos(r,now=SNOW()){if(now>=r.until)return{p:0,st:'home'};if(r.recall)return{p:r.p*(r.until-now)/Math.max(1,r.until-r.recall),st:'back'};
   if(now<r.arr)return{p:(now-r.at)/(r.arr-r.at),st:'go'};if(now<r.leave)return{p:1,st:'act'};return{p:(r.until-now)/(r.until-r.leave),st:'back'};}
-function gMapClaim(r,rnd=Math.random){const S=SECT.load(),M=gMapData(S),i=M.runs.indexOf(r);if(i<0||SNOW()<r.until)return null;gMapTick(S);const D=DISC.load(),team=r.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean);M.runs.splice(i,1);
-  const out={ok:!!r.ok,gold:0,msg:gMapName(r.site)+' · '};if(r.recall){SECT.save();return{...out,ok:true,recall:1,msg:'팀이 되돌아왔습니다'};}
-  const K=GMAP_K[r.site.k],up=r.up||[1,1],P_=r.loot?{}:gMapPrize(r.site,r.rew,up),xp=Math.round((QUEST_XPH*(r.arr-r.at)*2+(K.esc?PYO_XPH:QUEST_XPH)*(K.h?K.h*3600000:GMAP_ACT*1000))/3600000*up[1]),got=[];
-  if(r.loot){Object.assign(out,lootPay(r,S));if(r.ok)got.push(lootTxt(out));}
-  else if(K.esc){out.gold=r.gold|0;store.set('gh-gold',String(ACC.gold+out.gold));rlGold('pyo',out.gold);got.push('은자 +'+fmt(out.gold));}
-  else if(P_.gold){out.gold=Math.round((P_.gold[0]+rnd()*(P_.gold[1]-P_.gold[0]))*(r.ok?1:.3)*perTeam(team,'gold','quest'));store.set('gh-gold',String(ACC.gold+out.gold));rlGold('quest',out.gold);got.push('은자 +'+fmt(out.gold));}
-  else if(r.ok)for(const k of ['herb','ore','hy'])if(P_[k]){bagOf(S).mat[k]+=P_[k];out[k]=P_[k];got.push(prodTxt({[k]:P_[k]}));}
-  if(r.ok&&K.ms&&!K.esc){const t=msExtra(r.site.k,team,S,rnd,out).slice(3);if(t)got.push(t);}if(!r.ok){for(const q of team)injure(q,'quest');got.push('부상');}
-  for(const q of team)discGain(q,xp);got.push('경험치 +'+fmt(xgain(xp)));if(r.ok)S.fame=(S.fame|0)+(gMapFight(r.site)||K.solo?3:1);
-  out.msg+=(gMapFight(r.site)?r.ok?r.loot?'약탈 성공! ':(K.win||'토벌')+' 성공! ':'패배… ':'')+got.join(' · ');SECT.save();DISC.save();return out;}
-const gMapDone=(S=SECT.load())=>S.map?S.map.runs.filter(r=>SNOW()>=r.until).length:0;
+/* 돌아온 팀 하나: 재화는 우편으로, 경험치·부상·명성은 바로. 결과는 기록에 남긴다 */
+function gMapClaim(r,rnd=Math.random){const S=SECT.load(),M=gMapData(S),i=M.runs.indexOf(r),now=SNOW();if(i<0||now<r.until)return null;gMapSettled(M,r,now);const D=DISC.load(),team=r.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean);M.runs.splice(i,1);
+  const out={ok:!!r.ok,gold:0,r:{}};if(r.recall){SECT.save();return{...out,ok:true,recall:1};}
+  const K=GMAP_K[r.site.k],up=r.up||[1,1],P_=r.loot?{}:gMapPrize(r.site,r.rew,up),xp=Math.round((QUEST_XPH*(r.arr-r.at)*2+(K.esc?PYO_XPH:QUEST_XPH)*(K.h?K.h*3600000:GMAP_ACT*1000))/3600000*up[1]),R=out.r;
+  if(r.loot){if(r.ok)for(const k of LOOT_M)if(r.loot.gain[k])R[k==='hy'?'iron':k]=r.loot.gain[k];}
+  else if(K.esc)R.gold=r.gold|0;
+  else if(P_.gold)R.gold=Math.round((P_.gold[0]+rnd()*(P_.gold[1]-P_.gold[0]))*(r.ok?1:.3)*perTeam(team,'gold','quest'));
+  else if(r.ok)for(const k of ['herb','ore','hy'])if(P_[k])R[k==='hy'?'iron':k]=P_[k];
+  if(r.ok&&K.ms&&!K.esc)msExtra(r.site.k,team,S,rnd,out,R);
+  const qs=team.map(q=>({id:q.id,n:q.n,lv:q.lv,hurt:r.ok?0:1}));if(!r.ok)for(const q of team)injure(q,'quest');team.forEach((q,i)=>{const u=discGain(q,xp);if(u)qs[i].up=u;});
+  if(r.ok)S.fame=(S.fame|0)+(gMapFight(r.site)||K.solo?3:1);
+  const o={id:r.id,at:r.until,site:{k:r.site.k,g:r.site.g,occ:r.site.occ,name:r.site.name},ok:r.ok?1:0,team:r.team,qs,r:R,xp:xgain(xp)};if(r.solo)o.solo=1;if(r.loot)o.loot=1;if(out.per!=null)o.per=1;
+  M.log=[o,...(M.log||[])].slice(0,MI.log);for(const k in R)if(!R[k])delete R[k];
+  if(Object.keys(R).length)mailSend({src:'map',title:miTitle(o)+' '+miWin(o)+(r.ok?' 성공':' 실패'),r:{...R},run:r.id});
+  out.gold=R.gold|0;out.xp=o.xp;SECT.save();DISC.save();if($('#lobby').classList.contains('on')&&!miOn())devToast('',miTitle(o)+' 귀환 · '+miWin(o)+(r.ok?' 성공':' 실패')+(Object.keys(R).length?' · 보상은 우편으로':''));return out;}
+/* 아직 보지 않은 결과 */
+const gMapDone=(S=SECT.load())=>(S.map?.log||[]).filter(o=>!o.seen).length;
 
 /* ---------- 지도 화면 ---------- */
 let gMapList=false,gMapBody_=null,gMapSel=null,gMapIv=0;
@@ -127,6 +136,7 @@ function gMapFoe(e,t){const r=gateData().raid,d=e.dataset;if(!r)return;const p=M
 const GMAP_ST={go:'가는 중',act:'도착',back:'돌아오는 중',home:'귀환'};
 function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}if(gMapPick)return;if(gwV.reg!=null)gMapWalk();else gwOverWalk();const now=SNOW();let over=false;
   gMapBody_.querySelectorAll('[data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
+  if(gMapData().runs.some(r=>now>=r.until))over=true;
   for(const e of gMapBody_.querySelectorAll('.mapTeam')){const r=gMapData().runs.find(r=>r.id===+e.dataset.run);if(r&&gMapPos(r).st!==e.dataset.st)over=true;}
   if(over){sectTick();gMapRender();}}
 const gMapImg=n=>'assets/map-'+n+'.webp';
@@ -139,9 +149,9 @@ function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=
   const home=btn_('mapAt mapHome',null,()=>{show('#mapM',false);sectOpen();});{const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';home.append(im,el_('b',null,(S.name||'우리 문파')+' Lv'+Math.max(1,S.lv.main|0)));home.setAttribute('aria-label',(S.name||'우리 문파')+' 들어가기');}gMapPlace(home,at,[120,140,160,180][gMapStage()-1]);if(gwHere(at))land.append(home);
   for(const s of M.sites){if(!gwHere(s.spot))continue;const busy=gMapBusy(M,s.id),b=btn_('mapAt mapSite'+(gMapSel===s.id?' on':'')+(GMAP_K[s.k].ms?' ms':gMapFight(s)?' foe':''),null,()=>{gMapSel=gMapSel===s.id?null:s.id;SND.sfx('sfx_click');gMapRender();});b.dataset.site=s.id;
     const im=el_('img');im.src=gMapImg(GMAP_K[s.k].im||s.k);im.alt='';b.append(im);if(s.occ){const f=el_('img','occ');f.src=gMapImg('flag');f.alt='';b.append(f);}b.append(el_('b',null,GMAP_K[s.k].n+(gMapFight(s)||GMAP_K[s.k].ms?' · '+rlmName(s.g):'')));if(busy)b.append(el_('em',null,'출정 중'));b.setAttribute('aria-label',gMapName(s)+(gMapFight(s)?' 필요 '+rlmName(s.g):''));gMapPlace(b,s.spot,92);land.append(b);}
-  for(const r of M.runs){const e=el_('div','mapRun'),cv=el_('canvas');cv.width=150;cv.height=78;const tag=el_('div','runTag'),ai=el_('img','runAct');ai.alt='';ai.hidden=true;tag.append(el_('b'),el_('span'));e.append(cv,ai,tag);e.dataset.run=r.id;line(e,r.site.spot);}
+  for(const r of M.runs){const e=el_('div','mapRun'),cv=el_('canvas');cv.width=150;cv.height=78;const tag=btn_('runTag',null,()=>miOpen(r.id)),ai=el_('img','runAct');ai.alt='';ai.hidden=true;tag.append(el_('b'),el_('span'));e.append(cv,ai,tag);e.dataset.run=r.id;line(e,r.site.spot);}
   {const r=S.gate?.raid;if(r){const e=el_('div','mapRun raid'),cv=el_('canvas');cv.width=74;cv.height=52;e.append(cv);e.dataset.run='raid';line(e,r.spot,'raid');}}}
-  const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{gateCards(pane,gMapRender);gMapTeamPane(pane,M,now);lootCards(pane);}
+  const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{gateCards(pane,gMapRender);miNews(pane);gMapTeamPane(pane,M,now);lootCards(pane);}
   if(gwV.reg!=null){gwDraw();gMapWalk();}else{gwOverWalk(); if(!pane.children.length)pane.append(el_('p','sd','지역을 누르면 그곳의 지도가 열립니다.'));}pane.scrollTop=py;}
 /* 고른 곳: 내용과 팀 단추. 마음 수행은 제자를 한 명 고른다 */
 function gMapSitePane(P_,s){const K=GMAP_K[s.k],fight=gMapFight(s),c=el_('div','mapCard'),h=el_('b',null,gMapName(s)+' ');h.append(el_('small',null,gMapPrizeTxt(s)+gMapNeedTxt(s)));c.append(h);
@@ -152,8 +162,8 @@ function gMapSitePane(P_,s){const K=GMAP_K[s.k],fight=gMapFight(s),c=el_('div','
   c.append(btn_('svBtn mapX','닫기',()=>{gMapSel=null;gMapRender();}));P_.append(c);}
 function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r);if(!gMapList&&st!=='home')continue;const row=el_('div','mapCard mapTeam'),b=el_('b',null,(r.solo?'':(r.team+1)+'팀 · ')+gMapName(r.site)+' '),names=r.qs.map(id=>(tsFind(id)||{n:'?'}).n).join('·'),sm=el_('small',null,names+' · '+(r.recall&&st!=='home'?'되돌아오는 중':st==='act'?gMapFight(r.site)&&!GMAP_K[r.site.k].ms?'전투 중':(GMAP_K[r.site.k].act||'일하')+(GMAP_K[r.site.k].act?' 중':'는 중'):GMAP_ST[st])+(st==='back'&&!r.recall&&gMapFight(r.site)?r.ok?' · 승리':' · 패배':''));row.dataset.run=r.id;row.dataset.st=st;
     if(st!=='home'){sm.append(' · ');sm.append(tmEl('span',null,r.until,'귀환까지 '));}b.append(sm);row.append(b);const act=el_('div','asgBtns');
-    if(st==='home')act.append(btn_('svBtn red mapGet','받기',()=>{const o=gMapClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);gMapRender();lobbyInfo();perAsk($('#mapM'));}));
-    else{if(st==='go'&&!r.recall&&!r.loot)act.append(btn_('svBtn mapBack','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');gMapRender();}}));act.append(rushBtn(r,gMapName(r.site)+' · '+names,'팀이 바로 돌아옵니다',$('#mapM'),gMapRender));}
+    act.append(btn_('svBtn miView','보기',()=>miOpen(r.id)));
+    {if(st==='go'&&!r.recall&&!r.loot)act.append(btn_('svBtn mapBack','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');gMapRender();}}));act.append(rushBtn(r,gMapName(r.site)+' · '+names,'팀이 바로 돌아옵니다',$('#mapM'),gMapRender));}
     row.append(act);P_.append(row);}
   if(!gMapList)return;P_.append(btn_('svBtn teamEditB','팀 편성',()=>teamSheet()));const t=el_('p','sd','산채, 철광과 의사당 임무는 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
 /* 로비 지도 단추: 습격이 오는 중이면 「습격」, 돌아온 팀이 있으면 그 수 */

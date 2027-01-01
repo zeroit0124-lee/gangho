@@ -67,7 +67,7 @@ const lockSlot=(label,t)=>{const d=el_('div','asgSlot lock');d.append(el_('small
 /* 의사당: 팀 편성 + 나가 있는 팀 + 지도에 생긴 임무 (사용자 2027-01-01) */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
 function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.append(el_('p','sd','팀을 짜 두고 강호 지도에서 장소를 눌러 보냅니다. 토벌, 채굴, 협행, 호위, 약탈을 이 두 팀이 맡습니다.'));if(!lv)return;
-  const B=qbData(),M=gMapData(S),now=SNOW(),done=(name,sub,btn)=>{const r=el_('div','srow'),b=el_('b',null,name+' ');b.append(sub);r.append(b);if(btn)r.append(btn);P_.append(r);};
+  if((S.map?.runs||[]).some(r=>SNOW()>=r.until))sectTick();const B=qbData(),M=gMapData(S),now=SNOW(),done=(name,sub,btn)=>{const r=el_('div','srow'),b=el_('b',null,name+' ');b.append(sub);r.append(b);if(btn)r.append(btn);P_.append(r);};
   teamCards(P_,sectRender);P_.append(btn_('svBtn red questMap','강호 지도에서 보내기',()=>{show('#sectM',false);gMapOpen();}));
   const solo=M.runs.find(r=>r.solo);if(solo){const end=now>=solo.until,sub=el_('small',null,(tsFind(solo.qs[0])||{n:'?'}).n+(end?' · 귀환!':' · '));if(!end)sub.append(tmEl('span',null,solo.until,'귀환까지 '));done('마음 수행',sub,teamRunBtn(solo,sectRender));}
   for(const r of B.run){const names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),end=now>=r.until;
@@ -77,6 +77,7 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   for(const q of qbOld()){const Q=QUESTS.find(x=>x.id===q.mis.id),end=now>=q.mis.until,sub=el_('small',null,end?'귀환! '+q.n:q.n+' · ');if(!end)sub.append(tmEl('span',null,q.mis.until,'남은 '));
     done(Q.n,sub,end?btn_('svBtn red qbGet','받기',()=>{const o=qClaim(q);devToast('',q.n+' '+o.msg);sectRender();lobbyInfo();}):rushBtn(q.mis,Q.n+' · '+q.n,QB_NOTE(1)));}
   escortRuns(P_);
+  if(M.log?.length){P_.append(el_('div','sh','지난 출정'));for(const o of M.log.slice(0,5)){const b=btn_('srow miPast',null,()=>miOpen(o.id)),t=el_('b',null,miTitle(o)+' ');t.append(el_('small',null,miWin(o)+(o.ok?' 성공':' 실패')+' · '+ago(o.at)+(o.seen?'':' · 새 결과')));b.append(t,el_('span','toMap','결과 ›'));P_.append(b);}}
   const L=M.sites.filter(s=>GMAP_K[s.k].ms&&!gMapBusy(M,s.id)),head=el_('div','sh','지도에 생긴 임무 '+L.length+' · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
   for(const s of L){const b=btn_('srow qbCard',null,()=>{show('#sectM',false);gMapOpen();if(gwChosen())gMapGoTo(s);});b.dataset.k=s.k;const t=el_('b',null,gMapName(s)+' ');t.append(el_('small',null,GW_REG[gwRegAt(...s.spot)].n+' · '+gMapPrizeTxt(s)+gMapNeedTxt(s)));b.append(t,el_('span','toMap','지도 ›'));P_.append(b);}
   if(!L.length)P_.append(el_('p','sd','맡지 않은 임무가 없습니다.'));

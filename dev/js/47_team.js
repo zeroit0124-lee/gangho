@@ -17,8 +17,8 @@ function teamAuto(){const T=teamData(),n=gMapTeams(),def=gateData().def,L=DISC.l
 function teamPick(title,why,done,note,off){const box=sheetBox(title),list=el_('div','asgList');if(off)box.append(btn_('svBtn','빼기',()=>{sheetClose();off();}));
   for(const q of DISC.load().list.slice().sort((a,b)=>b.lv-a.lv)){if(why(q))continue;const r=asgRole(q.id),b=btn_('asgCand',null,()=>{sheetClose();done(q);});b.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+' '+rlmName(rlmOf(q))+' · 신법 '+jl(q).sb+(r?' · '+roleName(r)+' 겸직':'')+(hasLife(q,'pyosa')?' · 표사':'')+(note&&note(q)?' · '+note(q):'')));list.append(b);}
   if(!list.children.length)list.append(el_('p','sd','고를 수 있는 제자가 없습니다.'));box.append(list);}
-/* 나가 있는 팀의 단추: 받기 또는 금자 가속 */
-function teamRunBtn(r,redraw,host){return SNOW()>=r.until?btn_('svBtn red mapGet','받기',()=>{const o=gMapClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);redraw();lobbyInfo();perAsk(host);}):rushBtn(r,gMapName(r.site)+' · '+r.qs.map(id=>(tsFind(id)||{n:'?'}).n).join('·'),'팀이 바로 돌아옵니다',host||$('#sectM'),redraw);}
+/* 나가 있는 팀의 단추: 진행 화면과 금자 가속 */
+function teamRunBtn(r,redraw,host){const a=el_('div','asgBtns');a.append(btn_('svBtn miView','진행 보기',()=>miOpen(r.id)),rushBtn(r,gMapName(r.site)+' · '+r.qs.map(id=>(tsFind(id)||{n:'?'}).n).join('·'),'팀이 바로 돌아옵니다',host||$('#sectM'),()=>{sectTick();redraw();}));return a;}
 /* 편성 화면: 의사당과 지도(의사당을 짓기 전)가 함께 쓴다 */
 function teamCards(P_,redraw,host){const n=gMapTeams(),now=SNOW(),hd=el_('div','dangLine');hd.append(el_('div','sh','팀 편성'),btn_('svBtn teamAuto','⚡ 자동 편성',()=>{const k=teamAuto();SND.sfx('sfx_click');devToast('',k?'쉬는 팀을 새로 짰습니다':'모든 팀이 나가 있습니다');redraw();}));P_.append(hd);
   const box=el_('div','teamBox');for(let t=0;t<2;t++){const c=el_('div','teamCard'+(t>=n?' lock':'')),r=t<n&&teamRun(t),h=el_('b',null,(t+1)+'팀 ');if(t>=n){h.append(el_('small',null,'🔒 의사당을 지으면 열립니다'));c.append(h);box.append(c);continue;}

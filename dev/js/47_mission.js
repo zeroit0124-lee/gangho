@@ -1,0 +1,42 @@
+/* ---------- 출정 화면과 결과 (사용자 2027-01-01) ----------
+   돌아온 팀은 저절로 풀리고 보상은 우편으로 온다(47_map gMapClaim). 지난 결과는 SECT.d.map.log 에 열 번까지 남는다:
+   {id, at, site:{k,g,occ,name}, ok, loot, solo, team, qs:[{id,n,lv,up,hurt}], r:우편 보상, xp, per, seen} */
+const MI={log:10,w:640,h:320};
+const miBgOf=(r,st)=>{const k=r.site.k;return st==='go'||st==='back'||GMAP_K[k].esc?'road':r.loot||r.site.occ?'camp':{band:'camp',horse:'camp',bounty:'camp',cult:'cave',mine:'mine',farm:'farm',heart:'temple'}[k]||'road';};
+let miBody=null,miId=null,miRaf=0,miLast=0,miHost=null;
+const miRun=()=>gMapData().runs.find(r=>r.id===miId)||null,miLog=()=>(gMapData().log||[]).find(o=>o.id===miId)||null,miOn=()=>!!miBody&&$('#missM').classList.contains('on');
+const miTitle=r=>(r.solo?'수행':(r.team+1)+'팀')+' · '+gMapName(r.site);
+const miWin=r=>{const K=GMAP_K[r.site.k];return r.loot?'약탈':gMapFight(r.site)?K.win||'토벌':K.act||'임무';};
+function miOpen(id){if(!miBody)miBody=msScreen('missM','출정');miId=id;if(!miRun()&&!miLog()){devToast('','지난 출정 기록이 없습니다');return;}SND.sfx('sfx_click');show('#missM',true);miRender();cancelAnimationFrame(miRaf);miRaf=requestAnimationFrame(miLoop);}
+function miClose(){show('#missM',false);cancelAnimationFrame(miRaf);if(gMapOn())gMapRender();else if($('#sectM').classList.contains('on'))sectRender();else if($('#mlM').classList.contains('on'))mailRender();lobbyInfo();}
+function miHead(title){const h=el_('div','msHead'),b=btn_('msBack','‹',miClose);b.setAttribute('aria-label','뒤로');h.append(b,el_('h2',null,title));return h;}
+/* 진행: 이동 → 임무 → 복귀 */
+function miRender(){if(!miOn())return;{const d=miRun();if(d&&SNOW()>=d.until)sectTick();}const r=miRun(),o=r?null:miLog();miBody.textContent='';if(!r&&!o){miClose();return;}const cv=el_('canvas','miScene'),x=r||o;cv.width=MI.w;cv.height=MI.h;cv.setAttribute('role','img');cv.setAttribute('aria-label',miTitle(x)+(r?' 진행 장면':o.ok?' 성공':' 실패'));
+  const body=el_('div','miIn'),left=el_('div','miTop'),info=el_('div','miInfo');left.append(cv);if(o)left.append(el_('b','miStamp'+(o.ok?'':' lose'),miWin(o)+(o.ok?' 성공':' 실패')));body.append(left,info);miBody.append(miHead(miTitle(x)),body);
+  const mem=(q,sub,bad)=>{const c=el_('div','miMem'+(bad?' bad':''));const d=tsFind(q.id);if(d)c.append(gradeCard({k:'q',id:d.id},'sm',44,60));const t=el_('b',null,q.n+' ');t.append(el_('small',null,sub));c.append(t);return c;};
+  if(r){const {st}=gMapPos(r),now=SNOW(),K=GMAP_K[r.site.k],step=el_('div','miStep');for(const [k,n] of [['go','이동'],['act',K.act||'전투'],['back','복귀']]){const on=st===k,was=({go:0,act:1,back:2,home:3})[st]>({go:0,act:1,back:2})[k],e=el_('div',(on?'on':'')+(was?' was':''));e.append(el_('b',null,n),on?tmEl('span',null,st==='go'?r.arr:st==='act'?r.leave:r.until,''):el_('span',null,was?'완료':'대기'));step.append(e);}
+    miBody.dataset.st=st;info.append(step);const qs=r.qs.map(tsFind).filter(Boolean),list=el_('div','miTeam');for(const q of qs)list.append(mem(q,'Lv'+q.lv+' '+rlmName(rlmOf(q))+' · 신법 '+jl(q).sb));info.append(list);
+    const P_=r.loot?'이기면 '+lootTxt(r.loot.gain):K.esc?'은자 '+fmt(r.gold|0):gMapPrizeTxt(r.site);
+    info.append(el_('p','bdStat',(r.recall?'되돌아오는 중':st==='back'?r.ok?miWin(r)+' 성공 · 돌아오는 중':'실패 · 돌아오는 중':gMapFight(r.site)&&!r.loot?'성공 확률 '+Math.round((1-r.fail)*100)+'%':r.loot?'결과는 도착하면 압니다':'실패 없는 임무')),el_('p','sd','예상 보상 · '+P_),el_('p','sd','돌아오면 보상은 우편으로 오고, 팀은 바로 다시 보낼 수 있습니다.'));
+    const act=el_('div','asgBtns');if(st==='go'&&!r.recall&&!r.loot)act.append(btn_('svBtn','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');miRender();}}));act.append(btn_('svBtn','지도에서 보기',()=>{show('#missM',false);show('#sectM',false);if(!gMapOn())gMapOpen();gwEnter(gwRegAt(...r.site.spot),r.site.spot);}),rushBtn(r,miTitle(r),'팀이 바로 돌아옵니다',$('#missM'),()=>{sectTick();miRender();}));act.classList.add('miAct');body.append(act);}
+  else{o.seen=1;SECT.save();miBody.dataset.st='home';const any=Object.keys(o.r).length;info.append(el_('div','sh','보상'));if(any){const c=rwChips(o.r);c.classList.add('miRw');info.append(c);}else info.append(el_('p','sd','얻은 재화가 없습니다.'));info.append(el_('p','sd',any?'우편함에 들어 있습니다.':''));
+    const list=el_('div','miTeam');for(const q of o.qs)list.append(mem(q,'경험치 +'+fmt(o.xp)+(q.up?' · Lv'+q.lv+' → '+(q.lv+q.up):'')+(q.hurt?' · 부상':''),q.hurt));info.append(list);if(!o.ok)info.append(el_('p','sd',gMapLair(o.site)||o.site.occ?'그곳은 그대로 남아 있습니다. 부상을 치료하고 다시 보내세요.':'부상한 제자는 의약당에서 치료할 수 있습니다.'));
+    const m=mailList().find(m=>m.run===o.id&&!m.got),act=el_('div','asgBtns');act.append(btn_('svBtn','닫기',miClose));if(m)act.append(btn_('svBtn red miGet','우편 보상 받기',()=>{if(!mailTake(m.id)){devToast('','행낭이 가득합니다 · 우편함에서 확인하세요');return;}devToast('','보상을 받았습니다');miRender();}));act.classList.add('miAct');body.append(act);perAsk($('#missM'));}}
+/* 장면: 배경 그림 위에 팀과 상대를 크게 그린다 */
+function miLoop(t){if(!miOn())return;miRaf=requestAnimationFrame(miLoop);if(t-miLast<110)return;miLast=t;const r=miRun(),o=r?null:miLog(),x=r||o,cv=miBody.querySelector('.miScene');if(!x||!cv)return;
+  const st=r?gMapPos(r).st:'home';if(miBody.dataset.st!==st){if(st==='home')sectTick();miRender();return;}
+  if(!$('#missM').querySelector('.mwAsk'))miBody.querySelectorAll('[data-until]').forEach(e=>{const l=(+e.dataset.until-SNOW())/1000;if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=durTxt(Math.max(0,Math.ceil(l)));});
+  miDraw(cv,x,st,Math.floor(t/110));}
+function miDraw(cv,x,st,f){const g=cv.getContext('2d'),W=MI.w,H=MI.h,bg=gMapIm(gMapImg('bg-'+miBgOf(x,st))),walk=st==='go'||st==='back'||(st==='act'&&GMAP_K[x.site.k].esc),right=st!=='back',Y=H-26;g.imageSmoothingEnabled=false;g.setTransform(1,0,0,1,0,0);
+  if(bg){const w=Math.max(W,bg.width*H/bg.height);if(walk){const P_=w*2,off=((right?f*5:-f*5)%P_+P_)%P_;for(let i=-1;i<3;i++){const X=Math.round(i*w-off%(P_)+(off>=P_?P_:0)),flip=((i%2)+2)%2===1;if(X>W||X+w<0)continue;g.save();if(flip){g.translate(X+w,0);g.scale(-1,1);g.drawImage(bg,0,0,w,H);}else g.drawImage(bg,X,0,w,H);g.restore();}}else g.drawImage(bg,(W-w)/2,0,w,H);}else{g.fillStyle='#22301c';g.fillRect(0,0,W,H);}
+  const fight=(x.loot||gMapFight(x.site))&&(st==='act'||st==='home'),ok=st!=='home'||x.ok,K=2.5,Q=x.qs.map(q=>tsFind(q.id??q)).filter(Boolean),cart=GMAP_K[x.site.k].esc&&gMapCart();
+  const put=(im,cx,by,w,h,flip,a=1)=>{g.save();g.globalAlpha=a;if(flip){g.translate(cx,0);g.scale(-1,1);g.translate(-cx,0);}g.drawImage(im,cx-w/2,by-h,w,h);g.restore();};
+  const sh=(cx,by,w)=>{g.fillStyle='#0006';g.beginPath();g.ellipse(cx,by-3,w,w*.22,0,0,7);g.fill();};
+  if(cart){const w=230,h=cart.height*w/cart.width,cx=right?150:W-150;sh(cx,Y,105);g.imageSmoothingEnabled=true;put(cart,cx,Y+(f%4<2?0:1),w,h,!right);g.imageSmoothingEnabled=false;}
+  Q.forEach((q,i)=>{const body=eqWeapon(q.eq)!=='sword'?'dang':'hwasan',sp=PSPR.hwasan&&heroSpriteOf(body,q.look||{robe:'blue',hair:'blk'});if(!sp)return;const a=st==='act'&&fight?sp.atk:walk?sp.walk:sp.idle,fr=a[(f+i*3)%a.length],by=Y-(i%2)*14,cx=walk?(right?(cart?330:W/2+90)+70*(1-i)+(cart?90:0):(cart?W-330:W/2-90)-70*(1-i)-(cart?90:0)):fight&&st==='act'?170+i*62:W/2+(i-(Q.length-1)/2)*96,hurt=st==='home'&&!ok;sh(cx,by,26);g.save();if(hurt)g.filter='grayscale(.8) brightness(.65)';put(right?fr.n:fr.f,cx,by,94*K,66*K,false);g.restore();});
+  if(st==='act'&&fight){const im=gMapBandit();if(im)for(let i=0;i<3;i++){const cx=W-210+i*72,by=Y-(i%2)*16,hit=(f+i*2)%6===0;sh(cx,by,24);g.save();if(hit)g.filter='brightness(2)';g.translate(cx,0);g.scale(-1,1);g.drawImage(im,((f+i)%4)*74,52,74,52,-37*K+(hit?-8:0),by-52*K,74*K,52*K);g.restore();}
+    const e=gMapIm(gMapImg('act-fight'));if(e){const k=f%8,w=70+k*9;if(k<5){g.imageSmoothingEnabled=true;put(e,W/2+14,Y-44+w*.3,w,w*e.height/e.width,false,1-k*.16);}}}
+  else if(st==='act'&&!cart){const im=gMapActIm(x),e=im&&gMapIm(gMapImg('act-'+im));if(e){g.imageSmoothingEnabled=true;put(e,W-120,Y-4-(f%6<3?0:5),120,120*e.height/e.width,false);}}
+  if(st==='home'&&x.ok){g.fillStyle='#ffd76a';for(let i=0;i<14;i++){const a=(i*97+f*4)%H;g.globalAlpha=.8*(1-a/H);g.fillRect((i*139)%W,a,5,5);}g.globalAlpha=1;}}
+/* 지도: 아직 보지 않은 결과 */
+function miNews(P_){for(const o of (gMapData().log||[]).filter(o=>!o.seen)){const c=el_('div','mapCard miNews'+(o.ok?'':' lose')),b=el_('b',null,miTitle(o)+' ');b.append(el_('small',null,miWin(o)+(o.ok?' 성공':' 실패')+(Object.keys(o.r).length?' · 보상은 우편으로':'')));c.append(b,btn_('svBtn red miSee','결과 보기',()=>miOpen(o.id)));P_.append(c);}}

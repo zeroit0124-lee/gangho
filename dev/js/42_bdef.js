@@ -201,12 +201,12 @@ const qbMul=()=>lvv('quest','rew',SECT.load().lv.quest|0)*(1+eldVal(2));
 /* 협행·호위에 보낼 수 없는 까닭. 장문인·호법·일꾼만 빼고 직책이 있어도 겸해서 간다 (사용자 12/31) */
 function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.deviation)return'주화입마';if(injLeft(q))return injWhy(q);if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';
   const r=asgRole(q.id);return r?.t==='wk'?roleName(r):'';}
-/* 협행마다 다른 덤: 현상수배 현철, 잠입 백년삼왕·비급 조각, 마음 수행 새 성격. 글을 돌려준다 */
-function msExtra(k,team,S,rnd,out){let t='';const d=QB_DEF[k];
-  if(k==='bounty'){const n=2+((rnd()*3)|0);bagOf(S).mat.hy+=n;out.hy=n;t+=' · 현철 +'+n;}
-  if(k==='cult'&&rnd()<SAN_P){out.san=1;t+=' · 백년삼왕 +1'+(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail'?' (행낭 가득 · 우편)':'');}
+/* 협행마다 다른 덤: 현상수배 현철, 잠입 백년삼왕·비급 조각, 마음 수행 새 성격. R 을 주면 거기에 담고(우편), 아니면 바로 준다. 글을 돌려준다 */
+function msExtra(k,team,S,rnd,out,R){let t='';const d=QB_DEF[k];
+  if(k==='bounty'){const n=2+((rnd()*3)|0);if(R)R.iron=n;else bagOf(S).mat.hy+=n;out.hy=n;t+=' · 현철 +'+n;}
+  if(k==='cult'&&rnd()<SAN_P){const it={t:'cs',k:'sansam',x:0,n:1};out.san=1;t+=' · 백년삼왕 +1';if(R)R.item=it;else if(bagGive(it)==='mail')t+=' (행낭 가득 · 우편)';}
   if(k==='heart'&&team[0]){const q=team[0],L=PERSONALITIES.filter(k=>k!==q.personality);q.perNew=L[Math.floor(rnd()*L.length)];out.per=q.id;t+=' · 새 성격 「'+q.perNew+'」';}
-  if(d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;t+=' · 비급 조각 +1';}return t;}
+  if(d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){if(R)R.scroll=1;else addScroll(1);out.frag=1;t+=' · 비급 조각 +1';}return t;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
 function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.indexOf(run);if(i<0||SNOW()<run.until)return null;
   const D=DISC.load(),team=run.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)*perTeam(team,'gold','quest')),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};

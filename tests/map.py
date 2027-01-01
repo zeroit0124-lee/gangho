@@ -3,7 +3,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 from duel_net import SETUP
 
 RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load(),H=3600000;S.lv.main=20;S.lv.quest=20;
-  const free=()=>D.list.filter(q=>!qbCan(q));for(const q of D.list){q.injUntil=0;q.inj=0;q.deviation=false;}
+  const claim=(r,f)=>{S.mail=[];const o=gMapClaim(r,f);mailTakeAll();return o;},free=()=>D.list.filter(q=>!qbCan(q));for(const q of D.list){q.injUntil=0;q.inj=0;q.deviation=false;}
   // 모습 네 단계
   ok([1,7,8,15,16,23,24,30].map(gMapStage).join()==='1,1,2,2,3,3,4,4','stage');
   // 채우기: 장문전 구간마다 4·5·6곳, 자리 겹침 없음, 산적과 자원이 하나 이상, 갈 수 있는 난이도까지만
@@ -24,15 +24,15 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
   // 팀은 둘. 셋째는 없다. 팀 번호가 붙고, 나가 있는 팀으로는 못 보낸다
   ok(!gMapStart(1,[ids[3]],Math.random,0)&&gMapStart(1,[ids[3]])&&r.team===0&&M.runs[1].team===1&&teamFree()===-1,'second');{M.sites.push(mk(9,'farm',3));const x=D.list.find(q=>!qbCan(q));ok(!x||!gMapStart(9,[x.id]),'third');M.sites.pop();}
   // 이긴 곳은 복귀 길에 사라지고, 받을 때 은자와 경험치
-  gMapTick(S,r.leave+1);ok(!M.sites.some(s=>s.id===2),'cleared');r.until=1;let g=ACC.gold,f=S.fame|0;const o=gMapClaim(r,()=>0);ok(o.ok&&ACC.gold-g===o.gold&&o.gold>=1500&&S.fame===f+3&&!qbCan(A[0]),'win '+JSON.stringify(o));
+  gMapTick(S,r.leave+1);ok(!M.sites.some(s=>s.id===2),'cleared');r.until=1;let g=ACC.gold,f=S.fame|0;const o=claim(r,()=>0);ok(o.ok&&ACC.gold-g===o.gold&&o.gold>=1500&&S.fame===f+3&&!qbCan(A[0]),'win '+JSON.stringify(o));
   // 농지는 약초
-  r=M.runs[0];r.leave=r.until=1;const h=bagOf(S).mat.herb;const a=gMapClaim(r);ok(a.herb>=8&&bagOf(S).mat.herb===h+a.herb&&!M.sites.some(s=>s.id===1),'farm '+JSON.stringify(a));
+  r=M.runs[0];r.leave=r.until=1;const h=bagOf(S).mat.herb;const a=claim(r);ok(a.r.herb>=8&&bagOf(S).mat.herb===h+a.r.herb&&!M.sites.some(s=>s.id===1),'farm '+JSON.stringify(a));
   // 지면 그곳이 남고, 은자 30%와 부상
-  A[0].lv=11;ok(gMapStart(3,[ids[1]],()=>.5),'band');r=M.runs[0];r.ok=0;r.leave=r.until=1;g=ACC.gold;const b=gMapClaim(r);ok(!b.ok&&b.gold<800&&b.gold>100&&M.sites.some(s=>s.id===3)&&injLeft(A[1]),'lose '+JSON.stringify(b));A[1].inj=0;A[1].injUntil=0;
+  A[0].lv=11;ok(gMapStart(3,[ids[1]],()=>.5),'band');r=M.runs[0];r.ok=0;r.leave=r.until=1;g=ACC.gold;const b=claim(r);ok(!b.ok&&b.gold<800&&b.gold>100&&M.sites.some(s=>s.id===3)&&injLeft(A[1]),'lose '+JSON.stringify(b));A[1].inj=0;A[1].injUntil=0;
   // 되돌리기: 보상 없음, 그곳은 바로 다시 갈 수 있다
-  ok(gMapStart(3,[ids[0]]),'again');r=M.runs[0];r.at-=60000;ok(gMapRecall(r)&&!gMapRecall(r)&&r.until-SNOW()<=61000&&!gMapBusy(M,3),'recall');g=ACC.gold;r.until=1;ok(gMapClaim(r).recall&&ACC.gold===g&&!M.runs.length,'recall done');
+  ok(gMapStart(3,[ids[0]]),'again');r=M.runs[0];r.at-=60000;ok(gMapRecall(r)&&!gMapRecall(r)&&r.until-SNOW()<=61000&&!gMapBusy(M,3),'recall');g=ACC.gold;r.until=1;ok(claim(r).recall&&ACC.gold===g&&!M.runs.length,'recall done');
   // 모두 받기, 파문한 제자 정리
-  ok(gMapStart(3,[ids[0]])&&gMapStart(4,[ids[0]])===false,'one place');M.runs[0].leave=M.runs[0].until=1;ok(svCount().done>=1&&svCollect().map===1&&!M.runs.length,'collect');
+  ok(gMapStart(3,[ids[0]])&&gMapStart(4,[ids[0]])===false,'one place');M.runs[0].leave=M.runs[0].until=1;{const n=mailUnread(),l=M.log.length;gMapTick(S);ok(!M.runs.length&&mailUnread()===n+1&&M.log.length===Math.min(10,l+1)&&!M.log[0].seen&&mailList().at(-1).run===M.log[0].id&&teamFree()===0,'home by itself');gMapTick(S);ok(mailUnread()===n+1,'once');const v=bagOf(S).mat.hy;mailSend({src:'map',title:'x',r:{iron:3}});mailTakeAll();ok(bagOf(S).mat.hy===v+3,'iron');M.log=[];S.mail=[];}
   // 의사당 임무: 레벨마다 3·4·5곳, 갈 수 있는 경지까지만, 6시간마다 채우고 12시간 뒤 사라진다. 의사당이 없으면 없다
   {const sv=D.list.map(q=>[q.lv,q.rlm]),all=(l,r)=>D.list.forEach(q=>{q.lv=l;q.rlm=r;}),seen=new Set(),ms=()=>S.map.sites.filter(s=>GMAP_K[s.k].ms);(S.ms||(S.ms={})).sent=1;
    for(const [L,n,l,r] of [[0,0,35,3],[1,3,5,0],[10,4,15,1],[20,5,25,2],[30,5,35,3]])for(let i=0;i<12;i++){S.lv.quest=L;all(l,r);S.map={lot:gwFree()[6],at:0,seq:0,sites:[],runs:[]};gMapTick(S,now);ok(ms().length===n&&ms().every(s=>s.g<=r&&s.g===msDef(s.k).rlm),'missions '+L+JSON.stringify(ms()));ms().forEach(s=>seen.add(s.k));}
@@ -40,10 +40,10 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
    S.ms.sent=0;S.map={lot:gwFree()[6],at:0,seq:0,sites:[],runs:[]};all(35,3);gMapTick(S,now);ok(ms().some(s=>s.k==='near'),'first easy one');
    // 호위: 모두 경지가 있어야 하고 인원·먼 거리로 은자가 는다. 그곳은 끝나면 사라진다
    all(5,0);const [a,b,c]=A;for(const q of [a,b])[q.lv,q.rlm]=[15,1];S.map={lot:gwFree()[6],at:w,qat:w,seq:50,runs:[],sites:[mk(1,'mid',1,1),mk(2,'cult',2,2),mk(3,'bounty',3,3),mk(4,'farm',4)]};M=S.map;
-   ok(!gMapStart(1,[a.id,c.id])&&gMapParty(M.sites[0],[a,b,c]).length===2&&gMapEsc(M.sites[0],[a,b])>gMapEsc(M.sites[0],[a]),'all qualified');ok(gMapStart(1,[a.id,b.id]),'escort');r=M.runs[0];ok(r.fail===0&&r.leave-r.arr===7200000&&r.gold>0,'escort run');g=ACC.gold;r.leave=r.until=1;const e=gMapClaim(r);ok(ACC.gold===g+r.gold&&e.msg.includes('경험치')&&!M.sites.some(s=>s.id===1),'escort pay '+e.msg);
+   ok(!gMapStart(1,[a.id,c.id])&&gMapParty(M.sites[0],[a,b,c]).length===2&&gMapEsc(M.sites[0],[a,b])>gMapEsc(M.sites[0],[a]),'all qualified');ok(gMapStart(1,[a.id,b.id]),'escort');r=M.runs[0];ok(r.fail===0&&r.leave-r.arr===7200000&&r.gold>0,'escort run');g=ACC.gold;r.leave=r.until=1;const e=claim(r);ok(ACC.gold===g+r.gold&&e.xp>0&&!M.sites.some(s=>s.id===1),'escort pay '+JSON.stringify(e));
    // 잠입·현상수배: 한 명만 경지. 덤이 따라온다. 져도 그곳은 사라지고 다친다
-   [a.lv,a.rlm]=[25,2];ok(!gMapStart(2,[b.id])&&gMapStart(2,[a.id,b.id],()=>.99),'cult');r=M.runs[0];ok(r.ok,'won');r.leave=r.until=1;const k=gMapClaim(r,()=>0);ok(k.san===1&&k.frag===1&&k.msg.includes('잠입 성공'),'cult extra '+k.msg);
-   [a.lv,a.rlm]=[35,3];ok(gMapStart(3,[a.id]),'bounty');r=M.runs[0];r.ok=0;r.leave=r.until=1;g=gMapClaim(r);ok(!g.ok&&injLeft(a)&&!g.hy&&!M.sites.some(s=>s.id===3),'bounty lost');a.inj=a.injUntil=0;
+   [a.lv,a.rlm]=[25,2];ok(!gMapStart(2,[b.id])&&gMapStart(2,[a.id,b.id],()=>.99),'cult');r=M.runs[0];ok(r.ok,'won');r.leave=r.until=1;const k=claim(r,()=>0);ok(k.r.item.k==='sansam'&&k.r.scroll===1&&M.log[0].ok===1,'cult extra '+JSON.stringify(k.r));
+   [a.lv,a.rlm]=[35,3];ok(gMapStart(3,[a.id]),'bounty');r=M.runs[0];r.ok=0;r.leave=r.until=1;g=claim(r);ok(!g.ok&&injLeft(a)&&!g.r.iron&&M.log[0].qs[0].hurt===1&&!M.sites.some(s=>s.id===3),'bounty lost');a.inj=a.injUntil=0;
    // 팀 편성: 한 제자는 한 팀, 장문인·호법·일꾼은 빠진다. 자동 편성은 관문 방어를 남긴다. 옛 세 팀 저장
    S.gate={def:[a.id,null,null],raid:null,log:[],news:null};ok(teamAuto()===2&&new Set(teamData().flat().filter(x=>x!=null)).size===teamData().flat().filter(x=>x!=null).length&&teamQs(0).length>=2&&teamQs(1).length>=2&&teamData().flat().every(x=>!x||!teamCant(tsFind(x))),'auto '+JSON.stringify(S.teams));
    const t0=teamData()[0][0];ok(teamSet(1,0,t0)&&!teamData()[0].includes(t0),'moved');S.lv.quest=0;ok(gMapTeams()===1&&!teamSet(1,0,t0)&&teamFree(1)===-1,'one team first');S.lv.quest=20;
@@ -80,7 +80,9 @@ def check(b,url,size):
     page.evaluate("()=>{const r=gMapData().runs[0],i=GW_REG.findIndex((_,i)=>i!==gwRegOf(gwHome()));r.site.spot=[(GW_REG[i].c+.5)*56,(GW_REG[i].r+.5)*56];r.at=SNOW()-3e5;r.arr=SNOW()+3e5;r.leave=SNOW()+6e5;r.until=SNOW()+9e5;gMapRender();}");page.wait_for_timeout(400);assert '가는 중' in m.locator('.gwTeam').inner_text() and '5분' in m.locator('.gwTeam').inner_text();m.locator('.gwReg.home').click()
     page.evaluate("()=>{const r=gMapData().runs[0];r.until=SNOW()+500000;gMapList=true;gMapSel=null;gMapRender();}")
     # 가속 → 받기
-    page.evaluate("()=>store.set('gh-geum','500')");page.evaluate("()=>gMapRender()");m.locator('.wkRush').click();m.get_by_text('끝내기').click();m.locator('.mapGet').click();assert m.locator('.mapTeam').count()==0
+    page.evaluate("()=>store.set('gh-geum','500')");page.evaluate("()=>gMapRender()");m.locator('.miView').first.click();v=page.locator('#missM');page.wait_for_timeout(300);assert v.locator('.miStep .on').count()==1 and v.locator('.miMem').count()>=1;page.screenshot(path=f'/tmp/miss{size[0]}a.png')
+    v.locator('.wkRush').click();v.get_by_text('끝내기').click();page.wait_for_timeout(300);assert v.locator('.miStamp').is_visible() and v.locator('.miMem').count()>=1;page.screenshot(path=f'/tmp/miss{size[0]}b.png');g=page.evaluate('ACC.gold');assert page.evaluate('mailUnread()')==1
+    v.locator('.miGet').click();assert page.evaluate('ACC.gold')>g and v.locator('.miGet').count()==0;v.locator('.msBack').click();assert m.locator('.mapTeam').count()==0 and m.locator('.miNews').count()==0
     m.locator('.mapHome').evaluate('e=>e.click()');assert page.locator('#sectM').is_visible();page.locator('#svMapB').click();assert m.is_visible() and m.locator('.gwReg').count()==14;m.locator('.msBack').click();assert page.locator('#lobby').is_visible()
     assert not errors,errors[:3];print(size,'PASS',flush=True);page.context.close()
 

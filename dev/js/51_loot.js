@@ -35,8 +35,6 @@ async function lootStart(row,ids,rnd=Math.random,t=null){sectTick();if((t=teamFr
   }else win=lootFight(at,row.at,row.gate,Math.floor(rnd()*2**31),true);
   const now=SNOW();if(row.rev)L.revs=L.revs.filter(r=>r.id!==row.rev);else L.n=(L.n|0)+1;if(win)L.hit[row.key]=1;
   M.runs.push({id:++M.seq,team:t,site:{id:'L'+row.key,k:'loot',g:0,spot:row.spot,name:row.name},loot:{key:row.key,gain},qs:qs.map(q=>q.id),at:now,arr:now+go*1000,leave:now+go*1000+GMAP_ACT*1000,until:now+go*2000+GMAP_ACT*1000,fail:0,ok:win?1:0,rew:1});SECT.save();DISC.save();msHit('send');return'';}
-/* 돌아온 팀의 보상(gMapClaim 이 부른다) */
-function lootPay(r,S){const o={gold:0},g=r.loot.gain;if(!r.ok)return o;o.gold=g.gold|0;if(o.gold){store.set('gh-gold',String(ACC.gold+o.gold));rlGold('quest',o.gold);}for(const m of ['herb','ore','hy'])if(g[m]){bagOf(S).mat[m]+=g[m];o[m]=g[m];}return o;}
 
 /* ---------- 서버: 당한 기록 받기 → 내 문파 올리기 → 이웃 받기 ---------- */
 function lootHit(S,x){const G_=gateData(S),name=netCut(x.name||'무명',12),at=Date.parse(x.at)||SNOW();if(!x.win){S.fame=(S.fame|0)+3;gateLog(S,{at,k:'loot',who:name,st:'win',gold:0,n:1});return;}
