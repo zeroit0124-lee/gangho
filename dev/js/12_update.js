@@ -36,13 +36,13 @@ function update(dt,rdt){
   const farX=VW*0.9+220,farY=VH*0.9+220;
   for(const e of G.enemies){if(e.dead)continue;if(e.scd>0)e.scd-=dt;if(e.pT>0){e.pT-=dt;e.ptk=(e.ptk||0)-dt;if(e.ptk<=0){e.ptk=0.5;damage(e,e.psn*(3+3*P.poison)*0.5*atkMul()*P.psnM,0,0,0,false,false,true,SRC_DOT);for(let q=0;q<2;q++)part(e.x+rand(-8,8),e.y-8,rand(-15,15),rand(-40,-15),0.5,q?'#9be36b':'#c59bff',2);if(e.dead)continue;}}
     if(e.blT>0){e.blT-=dt;e.blk-=dt;if(e.blk<=0){e.blk=0.5;damage(e,e.blD*BLEED_P*e.bl*0.5,0,0,0,false,false,true,SRC_BLEED);if(e.dead)continue;}}else e.bl=0;
-    if(e.brk>0){e.brk-=dt;if(e.brk<=0)e.po=e.pom;}if(e.vulT>0)e.vulT-=dt;if(e.yinT>0)e.yinT-=dt;if(e.root>0)e.root-=dt;if(e.frz>0)e.frz-=dt;
+    if(e.brk>0){e.brk-=dt;if(e.brk<=0)e.po=e.pom;}if(e.vulT>0)e.vulT-=dt;if(e.yinT>0)e.yinT-=dt;if(e.sapT>0)e.sapT-=dt;if(e.root>0)e.root-=dt;if(e.frz>0)e.frz-=dt;
     if(e.cm){cmStep(e,dt,rdt);if(state!=='play'){updateFx(dt);return;}continue;}
     const d=ET[e.t];let dx=P.x-e.x,dy=P.y-e.y;
     if(Math.abs(dx)>farX||Math.abs(dy)>farY){const side=Math.abs(P.dx)>Math.abs(P.dy)?(P.dx>0?1:3):(P.dy>0?2:0);const p=edgePos(side);e.x=p[0];e.y=p[1];dx=P.x-e.x;dy=P.y-e.y;}
     const l=Math.hypot(dx,dy)||1;let vx=dx/l*e.spd,vy=dy/l*e.spd;
     if(d.fly){const w=Math.sin(G.t*6+e.ph)*0.7*e.spd;vx+=-dy/l*w;vy+=dx/l*w;}
-    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.wsT>0)e.wsT-=dt;if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}else if(e.wsT>0){vx*=1-MVFX.wind.slow;vy*=1-MVFX.wind.slow;}
+    if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.wsT>0)e.wsT-=dt;if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}else if(e.wsT>0){vx*=1-MVFX.wind.slow;vy*=1-MVFX.wind.slow;}if(e.sapT>0){vx*=1-P.sap;vy*=1-P.sap;}
     if(d.boss&&e.sk&&MSPR[e.sk]&&MSPR[e.sk].pat&&!(e.brk>0)){e.patT-=dt;if(e.patT<=0){e.patT=rand(4.5,6.5);SND.sfx('sfx_warning',{vol:.5,gap:.3});if(G.ef)efPat(e);else G.hazards.push({x:P.x,y:P.y,sk:e.sk,t:0,warn:0.9,r:48,hit:false,col:({dragon:'#7fb4ff',general:'#ff7040',fox:'#ff8ad0'})[e.sk]||'#ff5050'});}}
     if(d.boss){e.dt-=dt;if(e.st===0&&e.dt<=0){e.st=1;e.dt=0.75;}else if(e.st===1){vx=0;vy=0;if(e.dt<=0){e.st=2;e.dt=0.55;e.ax=dx/l;e.ay=dy/l;}}else if(e.st===2){vx=e.ax*e.spd*5;vy=e.ay*e.spd*5;if(e.dt<=0){e.st=0;e.dt=4.5;}}}
     if(e.brk>0||e.root>0||e.frz>0){vx=0;vy=0;}

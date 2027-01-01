@@ -158,6 +158,8 @@ function maxHpOf(q,s){const base=Math.floor((100+jl(q,s).ch*15)*realm(q)[2]);ret
 /* U02. 자질 ng와 장착 비용은 기존 값이다. 내공 연수는 전투 수치에 합치지 않는다. */
 const QI_LIMIT=[5,10,20,40,60],QI_MAX=QI_LIMIT.at(-1);
 const qiElements={...EL_N,...YY_N};
+/* 저절로 나오는 영약의 속성. 마 영약은 마교에서만 얻는다 */
+const QI_POOL=Object.keys(qiElements).filter(k=>k!=='demon');
 const qiFamily=id=>SIM_DEF[id]?.yy||SIM_DEF[id]?.el||'none';
 const qiNeed=q=>canBreak(q)?QI_LIMIT[rlmOf(q)]:0;
 const qiCap=q=>QI_LIMIT[rlmOf(q)];

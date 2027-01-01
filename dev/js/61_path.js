@@ -4,7 +4,7 @@
 const PATH={w:2,free:7*864e5,base:'dagger'};
 const pathOf=(S=SECT.load())=>S.path||null;
 const pathWeapons=(S=SECT.load())=>{const p=pathOf(S);return p?[...p.w,PATH.base]:WPN_K.slice();};
-const pathOk=(el,w)=>!!qiElements[el]&&Array.isArray(w)&&w.length===PATH.w&&new Set(w).size===PATH.w&&w.every(k=>WPN[k]&&k!==PATH.base);
+const pathOk=(el,w)=>QI_POOL.includes(el)&&Array.isArray(w)&&w.length===PATH.w&&new Set(w).size===PATH.w&&w.every(k=>WPN[k]&&k!==PATH.base);
 /* 장경각에서 연구할 수 있는가. 공통 초식·외공·경공과 토납법은 누구나 */
 function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);if(!SECRET[k]&&bookOpen(g,S))return true;
   if(SIM_DEF[g])return g==='tn'||qiFamily(g)===p.el;const d=CS_DEF[g];return!d||!!d.common||pathWeapons(S).includes(d.w);}

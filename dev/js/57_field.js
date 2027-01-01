@@ -81,7 +81,7 @@ const efSt=e=>{const d=ET[e?.t]||{};return d.elite?EF_SET.elite:d.boss||e?.sk?EF
 /* ---------- 보상·기록 ---------- */
 /* 특산 하나를 준다. 행낭이 차면 우편으로 */
 function efGive(g,n,S,rnd=Math.random){const nm=shopName(g);if(g.mat)bagOf(S).mat[g.mat]=(bagOf(S).mat[g.mat]|0)+n;else if(g.scroll)addScroll(n);
-  else{const L=Object.keys(qiElements),k=g.cs||qiItem(g.qi,L[Math.floor(rnd()*L.length)]);if(bagGive({t:'cs',k,x:0,n},'정예 사냥터 특산')==='mail')return[g.qi?CSM[k].n:nm,'+'+n+' (우편)'];return[g.qi?CSM[k].n:nm,'+'+n];}return[nm,'+'+n];}
+  else{const L=QI_POOL,k=g.cs||qiItem(g.qi,L[Math.floor(rnd()*L.length)]);if(bagGive({t:'cs',k,x:0,n},'정예 사냥터 특산')==='mail')return[g.qi?CSM[k].n:nm,'+'+n+' (우편)'];return[g.qi?CSM[k].n:nm,'+'+n];}return[nm,'+'+n];}
 const efPrizeTxt=(F,st)=>F.prize.map(([g,ns,ps])=>shopName(g)+' '+ns[st-1]+'개'+(ps?'('+ps[st-1]+'%)':'')).join(' · ');
 function efFinish(rnd=Math.random){const E=G.ef,F=EF[E.id],S=SECT.load(),d=efData(S),out=[];if(!G.clear)return out;
   if(E.st>(d.st[E.id]|0)){d.st[E.id]=E.st;if(E.st<EF_SET.st.length)out.push([F.name,'정예 '+(E.st+1)+'단계가 열렸습니다']);}

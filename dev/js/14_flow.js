@@ -19,7 +19,7 @@ function dash(){if(state!=='play'||P.dashCh<=0||stBar('slow','seal'))return;P.da
   P.dashT=DASH_T*P.dashD;P.dashOn=1;P.hySet=new Set();P.inv=Math.max(P.inv,P.dashT+P.dashPost);P.dvx=P.dx;P.dvy=P.dy;G.gt=0;bfx('after',P.x,P.y-12,110,.3,Math.atan2(P.dy,P.dx));
   {const a=Math.atan2(P.dy,P.dx);if(P.sect==='hwasan')sfx({k:'h_wave',x:P.x+P.dx*70,y:P.y+P.dy*70+6,ang:a,sc:0.5,dur:0.38,fl:Math.cos(a)<0,alpha:0.85});else sfx({k:'d_spin',x:P.x,y:P.y,sc:0.45,dur:0.3,alpha:0.8});}
   for(let i=0;i<12;i++){const a=Math.random()*6.283;part(P.x,P.y+14,Math.cos(a)*rand(20,80),Math.sin(a)*rand(10,40),rand(.25,.5),'#cfd8c8',3);}
-  dashFx('start');hudT=0;}
+  dashFx('start');simDash();hudT=0;}
 
 /* ---------- 필살기 ---------- */
 const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다'],blade:['단악참','斷嶽斬 · 산을 가르는 참격을 잇달아 내려친다'],spear:['창룡출해','蒼龍出海 · 창끝에서 용이 잇달아 뛰쳐나가 꿰뚫는다']};

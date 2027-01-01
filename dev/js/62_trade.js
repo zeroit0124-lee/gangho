@@ -3,7 +3,7 @@
    무공을 모두 연 뒤의 조각은 공용 비급 조각으로 1대1. 강화는 모두 공용 비급 조각. 저장 = SECT.d.book {무공:수}, SECT.d.amity {문파:{v,at}}. 수치는 임시값 */
 const TRADE={lv:10,n:2,near:50,amity:10,loot:2,quell:4,hate:-30,max:100,day:2};
 /* 문파가 가르치는 무공. 아직 만들지 않은 무공은 만들 때 더한다. 비어 있는 문파는 공용 비급 조각을 준다 */
-const SECT_ART={소림사:['tys'],무당파:['tjh','tg'],화산파:['mh','mmh'],아미파:['moon','bsm'],곤륜파:['syg','tbg'],청성파:['ygs'],공동파:['gj'],모용세가:['dwg'],사천당가:['py'],북해빙궁:['hbg'],태양궁:['smj'],동영:['hy'],천산파:['dsm','tes']};
+const SECT_ART={소림사:['tys'],무당파:['tjh','tg'],화산파:['mh','mmh'],아미파:['moon','bsm'],곤륜파:['syg','tbg'],청성파:['ygs'],공동파:['gj'],모용세가:['dwg'],사천당가:['py','mdk'],종남파:['tez'],남궁세가:['jws'],마교:['cms'],북해빙궁:['hbg'],태양궁:['smj'],동영:['hy'],천산파:['dsm','tes']};
 const ART_SECT=Object.fromEntries(Object.entries(SECT_ART).flatMap(([n,L])=>L.map(k=>[k,n])));
 const bookOf=(k,S=SECT.load())=>(S.book||={})[k]|0;
 const artLeft=k=>groupSkills(k).filter(id=>!DISC.own(id)).length;
@@ -34,7 +34,11 @@ function tradeStart(r,art,ids,t=null){sectTick();const S=SECT.load(),M=gMapData(
 function tradeExtra(r,S,rnd,R){const put=(k,n)=>{if(k)R.book={[k]:n};else R.scroll=(R.scroll|0)+n;},n=r.site.name,L=SECT_ART[n]||[];
   if(r.trade){put(r.trade.art,r.trade.n);amityAdd(n,TRADE.amity,S);}
   else if(r.loot&&sideOf(n)){amityAdd(n,TRADE.hate,S);if(r.ok)put(L[Math.floor(rnd()*L.length)],r.loot.quell?TRADE.quell:TRADE.loot);}
-  else if(r.site.k==='ruin'){const A=Object.keys(ART_SECT).filter(k=>artLeft(k));put(A[Math.floor(rnd()*A.length)],rnd()<.5?1:2);}}
+  else if(r.site.k==='ruin'){const A=Object.keys(ART_SECT).filter(k=>artLeft(k));put(A[Math.floor(rnd()*A.length)],rnd()<.5?1:2);}
+  demonQi(r,rnd,R);}
+/* 마교에 다녀오면(교류, 이긴 약탈·토벌) 가끔 마 영약 */
+const DEMON_QI=.3;
+function demonQi(r,rnd,R){if(r.site.name==='마교'&&(r.trade||r.loot&&r.ok)&&rnd()<DEMON_QI)R.item={t:'cs',k:qiItem(1,'demon'),x:0,n:1};}
 const bookTxt=(k,n)=>studyName(k)+' 조각 '+n;
 
 /* ---------- 지도에서 고른 문파: 교류 · 약탈 · 토벌 ---------- */
@@ -43,5 +47,5 @@ function sectTabs(c,r,draw){const s=sideOf(r.name),L=[['trade','교류'],['loot'
   const box=el_('div','sectTabs');box.setAttribute('role','tablist');for(const [k,n] of L){const b=btn_('svBtn'+(sectAct===k?' red':''),n,()=>{sectAct=k;SND.sfx('sfx_click');draw();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(sectAct===k));b.dataset.k=k;box.append(b);}c.append(box);}
 function tradePane(c,r){const L=SECT_ART[r.name]||[],why=tradeBlock(r),n=tradeN(r),s=sideOf(r.name),nice=s==='nine'||s==='clan';if(!L.includes(sectArt))sectArt=L[0]||null;
   if(L.length){const box=el_('div','tradeArts');for(const k of L){const b=btn_('tradeArt'+(sectArt===k?' on':''),null,()=>{sectArt=k;SND.sfx('sfx_click');gMapRender();}),t=el_('b',null,studyName(k));b.setAttribute('aria-pressed',String(sectArt===k));t.append(el_('small',null,artLeft(k)?'조각 '+bookOf(k)+'/'+studyCost(k):'습득 완료 · 비급 조각으로'));b.append(studyIcon(k),t);box.append(b);}c.append(box);}
-  c.append(el_('p','sd','다녀오면 '+(sectArt?studyName(sectArt)+' 조각 ':'비급 조각 ')+n+'개 · 우호도 +'+TRADE.amity+(s==='rogue'?'':' · 성향 '+(nice?'정':'마')+' 쪽으로 '+ALIGN.trade)+' · 실패 없음'));if(why)c.append(el_('p','sd lootWhy',why));
+  c.append(el_('p','sd','다녀오면 '+(sectArt?studyName(sectArt)+' 조각 ':'비급 조각 ')+n+'개 · 우호도 +'+TRADE.amity+(s==='rogue'?'':' · 성향 '+(nice?'정':'마')+' 쪽으로 '+ALIGN.trade)+' · 실패 없음'+(r.name==='마교'?' · 가끔 마 영약':'')));if(why)c.append(el_('p','sd lootWhy',why));
   teamRows(c,qs=>{const p=qs.filter(q=>!qbCan(q));return{ids:p.map(q=>q.id),why:why||(p.length?'':'갈 수 있는 제자가 없습니다'),txt:'왕복 '+durTxt(gMapTime(tradeSite(r),p))};},(ids,t)=>{if(!tradeStart(r,sectArt,ids,t)){devToast('','배치와 조건을 확인하세요');return;}SND.sfx('sfx_click');devToast('',r.name+'(으)로 교류하러 출발');gMapSel=null;gMapList=false;const g=gMapData().runs.find(g=>g.trade&&g.site.name===r.name);if(g)gMapFind(g);else gMapRender();lobbyInfo();});}
