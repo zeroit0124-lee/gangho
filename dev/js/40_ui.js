@@ -74,17 +74,19 @@ setInterval(()=>{if(state==='title')ghClaim();},60000);
 function finishEnter(id,nick){setTimeout(ghClaim,1200);store.set('gh-name',id);if(nick)store.set('gh-nick',nick);$('#nm').value=id;goLobby();}
 /* ---------- 계정 (아이디 + 4자리 비밀번호) · 진행 저장 ---------- */
 const SYNCK=['gh-sect2','gh-mg2','gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
-let ghMute=false,ghT=0,pinCtx=null;
+let ghBad=0,ghMute=false,ghT=0,pinCtx=null;
 const ghLogin=(id,pin)=>ghRpc('gh_login',{p_name:id,p_pin:pin});
-function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}return o;}
-function adoptSave(id,sv){const has=sv&&typeof sv==='object'&&Object.keys(sv).length>0,prev=store.get('gh-acct');ghMute=true;
-  if(has){for(const k of SYNCK){if(sv[k]!=null)store.set(k,String(sv[k]));else store.del(k);}}
+function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}const t=store.get('gh-sat');if(t)o['gh-sat']=t;return o;}   // gh-sat = 마지막으로 바뀐 때
+function adoptSave(id,sv){const has=sv&&typeof sv==='object'&&Object.keys(sv).length>0,prev=store.get('gh-acct'),newer=has&&prev===id&&(+store.get('gh-sat')||0)>(+sv['gh-sat']||0);ghMute=true;
+  if(newer)setTimeout(ghSyncNow,100);   // 이 기기의 기록이 더 새것이면(서버에 못 올린 채 끝남) 덮어쓰지 않고 다시 올린다
+  else if(has){if(sv['gh-sat'])store.set('gh-sat',String(sv['gh-sat']));else store.del('gh-sat');for(const k of SYNCK){if(sv[k]!=null)store.set(k,String(sv[k]));else store.del(k);}}
   else if(prev&&prev!==id){for(const k of SYNCK)if(k!=='gh-sect')store.del(k);}
   ghMute=false;store.set('gh-acct',id);MG.d=null;DISC.d=null;SECT.d=null;localBest=+(store.get('gh-best')||0)||0;
   const s2=store.get('gh-sect');if(s2==='dang'||s2==='hwasan')sect=s2;if(!has)setTimeout(ghSyncNow,100);}
 function ghSyncNow(ka){clearTimeout(ghT);ghT=0;const id=ACC.id,pin=store.get('gh-pin');if(!SB_ON||!id||!pin||store.get('gh-acct')!==id)return;
-  ghRpc('gh_save',{p_name:id,p_pin:pin,p_save:snapSave()},ka).catch(()=>{ghT=setTimeout(ghSyncNow,30000);});}
-window.ghSync=k=>{if(ghMute||!SYNCK.includes(k))return;clearTimeout(ghT);ghT=setTimeout(ghSyncNow,2500);};
+  const sv=snapSave(),big=ka&&new Blob([JSON.stringify(sv)]).size>60000;   // 창을 닫으며 보내는 것은 64KB까지만 된다
+  ghRpc(LIVE_NET?'gh2_save':'gh_save',{p_name:id,p_pin:pin,p_save:sv},ka&&!big).then(r=>{if(r==='ok'){ghBad=0;return;}if(!ghBad++)devToast('','서버에 저장되지 않았습니다. 이 기기에는 남아 있습니다');ghT=setTimeout(ghSyncNow,60000);}).catch(()=>{ghT=setTimeout(ghSyncNow,30000);});}
+window.ghSync=k=>{if(ghMute||!SYNCK.includes(k))return;if(SB_ON&&typeof SNOW==='function')store.set('gh-sat',String(Math.round(SNOW())));clearTimeout(ghT);ghT=setTimeout(ghSyncNow,2500);};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ghT)ghSyncNow(true);});
 const pinIn=$('#pinIn'),pinMsg=$('#pinMsg');
 function pinSay(t,ok){pinMsg.textContent=t;pinMsg.className='pinmsg'+(ok?' ok':'');}
