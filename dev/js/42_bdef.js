@@ -175,7 +175,9 @@ function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList(
 /* ---------- 의사당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 /* rlm = 필요 경지(한 명만 충족하면 출발), need = 그 경지의 첫 레벨(실패율 계산용) (사용자 12/31) */
 const QB_DEF={bandit:{n:'산적 소탕',dur:1800,rlm:0,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,rlm:1,need:11,gold:[1500,3500],fail:.15,w:30},
-  cult:{n:'마교 잠입',dur:28800,rlm:2,need:21,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,rlm:3,need:31,gold:[6000,10000],fail:.3,w:10,min:10}};
+  cult:{n:'마교 잠입',dur:28800,rlm:2,need:21,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,rlm:3,need:31,gold:[6000,10000],fail:.3,w:10,min:10},
+  /* 마음 수행: 혼자 다녀오면 새 성격을 하나 깨닫는다. 바꿀지는 돌아와서 고른다 (사용자 2027-01-01) */
+  heart:{n:'마음 수행',dur:14400,rlm:1,need:11,gold:[1000,2000],fail:0,w:10,solo:1}};
 /* 게시판에는 협행(QB_DEF)과 호위(PYO_DEF)가 섞여 나온다 (사용자 12/31). w = 나올 비중 */
 const msDef=k=>QB_DEF[k]||PYO_DEF[k],qbFit=(q,k)=>rlmOf(q)>=msDef(k).rlm,rlmName=i=>REALM[i][1];
 const QB_CARDS=3,QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
@@ -201,7 +203,7 @@ function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.deviati
   const r=asgRole(q.id);return r?.t==='wk'?roleName(r):'';}
 function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load(),i=B.cards.findIndex(c=>c.id===cid),sl=qbSlots();
   const qs=ids.map(id=>D.list.find(q=>q.id===id));if(i<0||sl.used>=sl.run||!qs.length||qs.length>sl.team||new Set(ids).size!==ids.length||qs.some(q=>!q||qbCan(q)))return false;
-  const k=B.cards[i].k;if(!QB_DEF[k]||!qs.some(q=>qbFit(q,k)))return false;
+  const k=B.cards[i].k;if(QB_DEF[k]?.solo&&qs.length>1)return false;if(!QB_DEF[k]||!qs.some(q=>qbFit(q,k)))return false;
   const run={cid,k,qs:ids.slice(),until:SNOW()+qbDur(k,qs)*1000,fail:qbFail(k,qs),rew:qbMul()};
   B.cards.splice(i,1);B.run.push(run);B.lastN=qs.length;B.back=B.back.filter(id=>!ids.includes(id));SECT.save();DISC.save();msHit('send');return true;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
@@ -209,6 +211,7 @@ function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.in
   const D=DISC.load(),team=run.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)*perTeam(team,'gold','quest')),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};
   if(ok&&run.k==='bounty'){const n=2+((rnd()*3)|0);bagOf(S).mat.hy+=n;out.hy=n;out.msg+=' · 현철 +'+n;}
   if(ok&&run.k==='cult'&&rnd()<SAN_P){out.san=1;out.msg+=' · 백년삼왕 +1'+(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail'?' (행낭 가득 · 우편)':'');}
+  if(ok&&run.k==='heart'&&team[0]){const q=team[0],L=PERSONALITIES.filter(k=>k!==q.personality);q.perNew=L[Math.floor(rnd()*L.length)];out.per=q.id;out.msg+=' · 새 성격 「'+q.perNew+'」';}
   if(!ok){for(const id of run.qs)injure(D.list.find(q=>q.id===id),'quest');out.msg+=' · 부상';}
   store.set('gh-gold',String(ACC.gold+gold));rlGold('quest',gold);
   if(ok&&d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
@@ -219,7 +222,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
     const back=q=>{const i=B.back.indexOf(q.id);return i<0?99:i;};
     const av=D.list.filter(q=>!qbCan(q)).sort((a,b)=>back(a)-back(b)||b.lv-a.lv||jl(b).sb-jl(a).sb);
     const size=Math.min(sl.team,B.lastN||1,av.length);if(!size)break;let best=null;
-    for(const c of B.cards){if(!QB_DEF[c.k])continue;const team=av.slice(0,size);if(!team.some(q=>qbFit(q,c.k))){const x=av.find(q=>qbFit(q,c.k));if(!x)continue;team[size-1]=x;}
+    for(const c of B.cards){if(!QB_DEF[c.k]||QB_DEF[c.k].solo)continue;const team=av.slice(0,size);if(!team.some(q=>qbFit(q,c.k))){const x=av.find(q=>qbFit(q,c.k));if(!x)continue;team[size-1]=x;}
       const f=qbFail(c.k,team);if(!best||f<best.f)best={f,c,team};}
     if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */

@@ -222,3 +222,4 @@ U16 Claude 1af2c14 2027-01-01 정예 사냥터 남만·혈곡·독지·천산 de
 U16 Claude d595e94 2027-01-01 무공 강화 시간·실패 보정 dev/js/47_lib·43_sectui·99_test·52_notice, dev/index.html, tests/library·u08.js·buildings 및 문서. 완료, 테스트 서버 반영.
 U02/U17 Claude b504eda 2027-01-01 화면 배치 점검(로비·모든 창·전투) dev/index.html, dev/js 03_env·40_ui·44_blds·45_bag·57_field, 단추·액자 그림 잔점 제거 및 문서. 완료, 테스트 서버 반영.
 U12/U01 Claude c75b6cc 2027-01-01 전수 같은 레벨 허용·재능 설명 창이 선택창을 닫는 결함 dev/js/47_ts·39_munwon·42_bdef, dev/index.html, tests/u01.js·buildings 및 문서. 완료, 테스트 서버 반영.
+U05/U17 Claude 6ca9222 2027-01-01 캐릭터 그림(남녀·로비 큰 그림·걷는 동작), 비전 2칸, 마음 수행 협행, 무훈 코인과 상점 세 곳, 연맹 단추 제거, 로비 단추 차례로 열림, 일반 사냥터별 적 구성. dev/js/01·10·33~36·38~45·48~53·55, dev/assets/hero-*, dev/index.html, tests/tidy(신규)·looks 등 및 문서. 완료. 테스트 서버 반영 대기.

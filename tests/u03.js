@@ -20,7 +20,7 @@
     for(const id of ids)if(t.MUG[id].gr!==grade)throw Error("grade "+id);
   }
   if(t.studyCost("mh")!==15||t.studyCost("gj")!==15||t.studyCost("cj")!==5)throw Error("research costs");
-  if(t.slotGrid({q,E:q.eq}).children.length!==15||t.slotOpen(1).cs.join()!=='1,0,0,0,0'||t.slotOpen(29).ult||!t.slotOpen(30).ult)throw Error('slot gates');
+  if(t.slotGrid({q,E:q.eq}).children.length!==12||t.slotOpen(1).cs.join()!=='1,0,0,0,0'||t.slotOpen(29).ult||!t.slotOpen(30).ult)throw Error('slot gates');
   if(!['iyc','cj','gt','md','byt','chh'].every(id=>t.slotCands({...q,eq:t.newEq('dagger')},1).some(c=>c.id===id)))throw Error('common');
   if(t.setOf('sx')!=='sj'||t.setOf('iyc')!=='iyc')throw Error('sets');
   q.eq=t.eqWith(q,9,{id:'aura'});

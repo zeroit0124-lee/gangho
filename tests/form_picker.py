@@ -40,7 +40,7 @@ with sync_playwright() as pw:
    x=page.locator('.pickX');assert x.count()==1
    if i<8:page.locator('.eqCand:not(.on):not(.no)').last.click()
    a,c=x.bounding_box(),page.locator('.eqList').bounding_box();assert a['width']>=44 and a['height']>=44 and abs(a['x']+a['width']-c['x']-c['width'])<6 and abs(a['y']-c['y'])<6,(a,c)
-   x.click();assert page.locator('.eqList').count()==0 and page.locator('.eqSlot').count()==15
+   x.click();assert page.locator('.eqList').count()==0 and page.locator('.eqSlot').count()==12
    assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'
   assert not errors,errors
   print(w,'PASS',flush=True)

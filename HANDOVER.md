@@ -186,3 +186,7 @@ U16 거리 견제는 55_cheonma CM.far(거리·시간)와 CM_FAR(상대별 끌�
 U16 정예 사냥터는 57_field 한 파일(설정 EF_SET, 곳마다 EF). 전투 중 G.ef={id,st}. 등급 배율을 읽을 때는 GRADE_* 대신 gMul('hp'|'atk'|'rew'), 마지막 파는 waveMax(). 저장은 S.ef(open·st·day·n)와 gh-hunt·gh-eg. 그림은 고를 때 efLoad 로 늦게 받는다.
 U16 정예 사냥터 다섯 곳 완성(dev/js/57_field.js 의 EF 표). 남만·혈곡·독지·천산의 특산 개수·확률은 사용자가 그대로 승인(2027-01-01).
 U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/js/47_lib.js). study()는 연구만 맡는다.
+2027-01-01 캐릭터 그림: dev/js/33_look.js 의 HERO_M(좌표)·heroPaint 가 로비·초상·전투를 모두 그린다. 큰 그림 hero-*.webp, 전투용 hero-*-s.webp. 성별은 look.sex(없으면 무기로 정함). 옛 u05-looks.png 와 도트 시트는 지웠다.
+비전 칸 수는 34_csdef.js SECRET_N. 옛 저장은 35_mig.js 가 앞의 두 개만 남긴다. 코인은 coinOf().n 하나(옛 duel·raid 는 1:1 합산, 옛 우편 cduel·craid 도 그대로 받음).
+마음 수행(QB_DEF.heart, solo): 돌아오면 q.perNew 에 새 성격이 담기고 문파 화면의 perAsk 가 묻는다. 자동 파견에서는 빠진다.
+로비 단추 열림은 41_lobby.js LB_OPEN, 「새」 표시 기록은 gh-lbseen. 일반 사냥터 적 비중은 10_battle.js HUNT_MOB, 평균 체력은 huntHp 로 맞춘다.

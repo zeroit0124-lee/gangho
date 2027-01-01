@@ -45,6 +45,10 @@ const PERSONALITY={
 const PERSONALITIES=Object.keys(PERSONALITY);
 const perOf=(q,k)=>PERSONALITY[q?.personality]?.[k]||0;
 const personalityText=q=>{const p=PERSONALITY[q.personality];return q.personality+' (성격) · '+p.good+(p.bad?' / '+p.bad:'');};
+/* 마음 수행에서 돌아온 제자(q.perNew): 바꿀지 고를 때까지 남아 있고, 문파 화면에서 묻는다 */
+function perAsk(host=$('#sectM')){const q=DISC.load().list.find(q=>q.perNew);if(!q||host.querySelector('.mwAsk'))return;const nx=q.perNew,line=k=>personalityText({personality:k});
+  const o=el_('div','mwAsk perAsk'),c=el_('div'),r=el_('div','mwAskB'),end=yes=>{if(yes)q.personality=nx;delete q.perNew;DISC.save();o.remove();SND.sfx(yes?'sfx_level_up':'sfx_click');devToast('',q.n+' · '+q.personality+(yes?'(으)로 바뀌었습니다':' 그대로'));sectRender();lobbyInfo();};
+  c.setAttribute('role','alertdialog');c.append(el_('b','dlgT',q.n+'의 마음 수행'),el_('p',null,'지금 · '+line(q.personality)),el_('p',null,'새로 · '+line(nx)));r.append(btn_('sbtn sub','그대로 둔다',()=>end(0)),btn_('sbtn gold','바꾼다',()=>end(1)));c.append(r);o.append(c);host.append(o);}
 // 여러 명이 함께하는 임무는 참여 제자의 평균을 쓴다.
 const perTeam=(qs,...keys)=>qs.length?qs.reduce((v,q)=>v+1+keys.reduce((n,k)=>n+perOf(q,k),0),0)/qs.length:1;
 function initPersonality(q){
@@ -88,7 +92,9 @@ function discMigrate(d){let ch=false;
     if(!CS_DEF[q.eq.cs[0]]?.basic){   // 공통이 된 어검술이 1번 칸에 있으면 빈 보조 칸으로 옮긴다
       const k=q.eq.cs[0],i=q.eq.cs.indexOf(null,1);q.eq.cs[0]=CS_DEF[k]?.w==='dagger'?'bd':'sj';if(CS_DEF[k]&&i>0&&!q.eq.cs.includes(k))q.eq.cs[i]=k;legacyMirror(q.eq);ch=true;}
     if(q.eq.cs.some((k,i)=>i&&CS_DEF[k]?.basic)){q.eq.cs=q.eq.cs.map((k,i)=>i&&CS_DEF[k]?.basic?null:k);legacyMirror(q.eq);ch=true;}   // 1초식은 1번 칸 전용
-    if(!q.qi){qiInit(q);ch=true;}if(!q.pf){q.pf={};ch=true;}}
+    if(q.eq.secrets?.length>SECRET_N){q.eq.secrets=q.eq.secrets.filter(Boolean).slice(0,SECRET_N);ch=true;}   // 비전 5칸 → 2칸: 앞에서부터 두 개를 남긴다. 익힌 비전은 그대로
+    if(!q.qi){qiInit(q);ch=true;}if(!q.pf){q.pf={};ch=true;}
+    if(q.look&&!SEX_N[q.look.sex]){q.look.sex=eqWeapon(q.eq)==='sword'?'m':'f';ch=true;}}   // 성별은 무기와 따로 저장한다. 옛 제자는 지금 보이는 모습 그대로
   /* 직위 규칙 위반 정리: 없는 제자, 장문인이 호법 자리도 겸함(장문인 우선), 두 자리에 같은 사람 */
   const gd=d.pos.guard;if(gd)for(const s of ['hwasan','dang']){const id=gd[s];if(id==null)continue;if(!d.list.some(q=>q.id===id)||id===d.pos.head||(s==='dang'&&id===gd.hwasan)){gd[s]=null;ch=true;}}
   if(ch){if(!store.get('gh-mig2'))store.set('gh-mig2',new Date().toISOString());DISC.save();}

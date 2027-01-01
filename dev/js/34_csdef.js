@@ -147,6 +147,7 @@ const MOVED={
   nj2:['nj','번개 검기가 적 사이를 튀며 연쇄 피해를 준다'],yb2:['yb','던진 비도가 다음 적에게 튕긴다'],
   shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],
   mist3:['mist','지나간 자리에 독안개를 남긴다'],tlm3:['tlm','사방 12방향으로 비도를 뿌린다 (3초)']};
+const SECRET_N=2;   // 비전 칸 수 (사용자 2027-01-01, 전에는 5칸)
 const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
 const OLD_IDS=new Set(Object.keys(MUG));
 // 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.

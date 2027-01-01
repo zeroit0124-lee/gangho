@@ -15,7 +15,7 @@ let mwSub='mg';
 function mwOpen(tab){mwTab=tab||mwTab;eqSlot=null;
   if(!mwSel){const F=fighter();mwSel=F.k==='head'?{k:'q',id:F.q.id}:{k:'hero',s:F.s};}
   show('#mwM',true);mwRender();
-  const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 15칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
+  const D=DISC.load();if(D.old8&&!D.seen8){D.seen8=1;DISC.save();mwAsk('무공 칸이 12칸으로 바뀌었습니다. 레벨에 따라 칸이 열리고, 잠긴 칸의 무공은 지워지지 않습니다. 연환비도는 이제 초식1 전용입니다.');}}
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
 function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;sheetClose();lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
@@ -29,7 +29,7 @@ const CARDIC={beom:'assets/938237eceeb1.webp',su:'assets/bcc10ed6c35c.webp',gi:'
 const gCls=a=>a==='godk'?'g-cheon g-godk':'g-'+a;
 const gradeOf=p=>{const q=mwQ(p),a=q&&q.apt;return CARDIC[a]?a:'beom';};
 /* 카드 틀 + 초상(+아래 띠에 이름). cw·ch 는 캔버스 해상도 */
-function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gCls(g)+' '+cls);c.style.setProperty('--frame','url('+CARDIC[g]+')');const cv=el_('canvas');cv.width=cw;cv.height=ch;mwPortrait(cv,p);c.append(cv);
+function gradeCard(p,cls,cw,ch,name){const g=gradeOf(p),c=el_('span','gcard '+gCls(g)+' '+cls);c.style.setProperty('--frame','url('+CARDIC[g]+')');const cv=el_('canvas');cv.width=cw*2;cv.height=ch*2;mwPortrait(cv,p);c.append(cv);
   {const q=mwQ(p);if(q&&injLeft(q))c.append(el_('em','injBand','부상 '+mmss2(injLeft(q))));}
   if(name!=null){const b=el_('b',null,name);b.style.fontSize=Math.min(15,Math.floor(104/Math.max(1,name.length)))+'px';c.append(b);}return c;}
 /* 초상: 호법은 문파 검객 그대로, 제자는 염색 */
@@ -37,7 +37,7 @@ function mwPortrait(cv,p){const draw=()=>{const q=mwQ(p),body=q?(eqWeapon(q.eq)=
       const ctx=cv.getContext('2d');ctx.fillStyle='#eddbb5';ctx.textAlign='center';ctx.fillText('불러오는 중',cv.width/2,cv.height/2);
       passetsP.then(()=>{if(PSPR[body])draw();});return;}
     const g=cv.getContext('2d');
-    if(S.failed&&lookAtlas?.naturalWidth!==1402){
+    if(S.failed&&(!q||HERO_IMG['hero-head']?.failed)){
       g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#eddbb5';g.textAlign='center';
       g.fillText(body==='hwasan'?'검객':'암기술사',cv.width/2,cv.height/2);return;
     }
@@ -200,7 +200,7 @@ function rcBlock(paid){const c=rcState();if(DISC.load().list.length>=SECT.cap())
 function rcNew(D,apt){
   const used=D.list.map(q=>q.n),pool=DNAMES.filter(n=>!used.includes(n));let k=D.list.length+1;while(used.includes('제자'+k))k++;
   const n=pool.length?pool[(Math.random()*pool.length)|0]:'제자'+k,id=Math.max(Date.now(),...D.list.map(q=>q.id+1));
-  const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
+  const q={id,n,lv:1,exp:0,eq:newEq(Math.random()<.5?'sword':'dagger'),apt,pf:{},st:{hp:0,ng:0,wu:0},pt:0,post:null,look:{sex:Math.random()<.5?'m':'f',robe:DYEK.robe[(Math.random()*DYEK.robe.length)|0],hair:DYEK.hair[(Math.random()*DYEK.hair.length)|0]}};
   initPersonality(q);return q;}
 const rcPending=()=>DISC.load().offers||[];
 function rcDo(paid,count=1){

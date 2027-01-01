@@ -7,7 +7,7 @@ def check(browser, url, size, failed=False):
     errors = []
     page.on('pageerror',lambda e:errors.append(str(e)))
     if failed:
-        for name in ['060a9562851e','44e64acadc0b']:
+        for name in ['hero-guard-s','hero-bm-s','hero-bf-s','hero-head-s']:
             page.route('**/'+name+'.webp',lambda route:route.abort())
     page.goto(url,timeout=90000)
     page.evaluate("""()=>{const t=window.__t;t.store.set('gh-geum','150');

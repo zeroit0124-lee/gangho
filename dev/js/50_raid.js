@@ -71,7 +71,7 @@ const raidMine=(at,npc=false)=>({at:at.map(q=>q&&{...duelStat(q,npc),el:simFamil
 function raidPlay(rnd=Math.random,s=null){
   const at=duelAt('raid'),qs=at.filter(Boolean),S=SECT.load(),d=raidData(S);if(raidLock()||!raidLeft()||qs.length!==5)return null;
   const beast=s?s.beast:raidBeast(),mine=s?raidMine(duelClean({at:s.at}).at,true):raidMine(at),seed=s?s.seed:Math.floor(rnd()*2**31),end=duelRun(raidNew(mine,beast,seed)),score=raidScore(end),tier=raidTier(score),[,gold,jung]=RAID.tier[tier],was=d.best;
-  d.n=(d.n|0)+1;d.tot=(d.tot|0)+1;d.best=Math.max(d.best,score);bagOf(S).mat.jung+=jung;coinOf(S).raid+=COIN.raid.tier[tier];store.set('gh-gold',String(ACC.gold+gold));rlGold('raid',gold);SECT.save();
+  d.n=(d.n|0)+1;d.tot=(d.tot|0)+1;d.best=Math.max(d.best,score);bagOf(S).mat.jung+=jung;coinOf(S).n+=COIN.raid.tier[tier];store.set('gh-gold',String(ACC.gold+gold));rlGold('raid',gold);SECT.save();
   return{raid:1,m:'team',beast,mine,foe:{name:RAID_B[beast].n,form:null},seed,score,tier,gold,jung,was,best:d.best,sec:Math.min(RAID.sec,Math.round(end.t)),out:duelOut(end)};}
 
 /* ---------- 화면 ---------- */
@@ -113,7 +113,7 @@ function raidFx(g,f,t){
 function raidEnd(V){const r=V.r,o=el_('div','duelRes'),c=el_('div'),nx=RAID.tier[r.tier+1];c.setAttribute('role','alertdialog');c.setAttribute('aria-label','레이드 결과');if(r.replay){raidReplayEnd(V);return;}SND.sfx('sfx_level_up');V.foot.querySelectorAll('button').forEach(b=>b.disabled=true);
   c.append(el_('h3','win',(r.tier+1)+'단계'),el_('p','raidScore','피해량 '+fmt(r.score)),el_('p','duelRank'+(r.score>r.was?' up':''),r.score>r.was?'이번 주 최고 기록':'이번 주 최고 '+fmt(r.best)));if(r.rank)c.append(el_('p','duelRank','이번 주 순위 '+r.rank+'위'));else if(r.note)c.append(el_('p','duelOff',r.note));c.append(el_('p',null,r.foe.name+' · '+r.sec+'초 버팀'+(nx?' · 다음 단계까지 '+fmt(nx[0]-r.score):'')));
   const top=Math.max(1,...r.out.map(u=>u.out));for(const u of r.out){const e=el_('div','duelOut'),t=el_('div'),i=el_('i');i.style.width=u.out/top*100+'%';t.append(i);e.append(el_('b',null,u.n),t,el_('span',null,fmt(u.out)));c.append(e);}
-  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 신수의 정수 +'+r.jung+' · 레이드 코인 +'+COIN.raid.tier[r.tier]));
+  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 신수의 정수 +'+r.jung+' · 무훈 코인 +'+COIN.raid.tier[r.tier]));
   const b=el_('div','asgBtns'),again=btn_('svBtn red','다시 도전 '+raidLeft()+'/'+RAID.day,()=>{duelShow=null;raidRender();raidGo();});again.disabled=!raidLeft();b.append(btn_('svBtn','배치로',()=>{duelShow=null;raidRender();}),again);c.append(b);o.append(c);V.box.append(o);}
 /* 로비의 둥근 단추 */
 function raidLobby(){for(const [pre,host] of [['l','#lobby .lz'],['p','#lobby .pv2']]){const b=btn_('raidB',null,raidOpen),cv=el_('canvas');cv.width=cv.height=RAID_IW;b.id=pre+'zRaid';b.setAttribute('aria-label','신수레이드');b.append(cv,el_('b',null,'신수레이드'),el_('i'));$(host).insertBefore(b,$(host+' .z-toast'));}raidBadge();}

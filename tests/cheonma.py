@@ -8,7 +8,7 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   const d=cmData(),f0=d.foe;for(let i=0;i<20;i++)ok(cmData().foe===f0,'fixed');for(let i=0;i<40;i++){const b=cmData().foe;cmPay(b,1,false,0);ok(cmData().foe!==b,'no repeat');}
   ok(CM.order.every(k=>CM_F[k].a.length===5&&CM_A[k].length===5),'25 arts');
   // 보상: 승리, 첫 승리, 다음 단계, 패배는 깎은 만큼 은자만
-  let g=gold(),c=coinOf().raid,s=+store.get('gh-scroll')||0;let r=cmPay('monk',1,true,1,()=>.99);ok(r.gold===2000&&r.scroll===5&&r.first===30&&r.coin===1&&r.open===2&&gold()===g+2000&&coinOf().raid===c+1&&(+store.get('gh-scroll'))===s+35,'win');
+  let g=gold(),c=coinOf().n,s=+store.get('gh-scroll')||0;let r=cmPay('monk',1,true,1,()=>.99);ok(r.gold===2000&&r.scroll===5&&r.first===30&&r.coin===1&&r.open===2&&gold()===g+2000&&coinOf().n===c+1&&(+store.get('gh-scroll'))===s+35,'win');
   r=cmPay('monk',1,true,1,()=>.99);ok(!r.first&&!r.open&&d.open===2,'once');r=cmPay('monk',2,false,.5);ok(r.gold===2000&&!r.scroll&&!r.coin&&d.open===2,'lose');
   d.open=5;const j=bagOf().mat.jeol|0;r=cmPay('monk',5,true,1,()=>.05);ok(r.jeol===1&&(bagOf().mat.jeol|0)===j+1&&!r.title,'jeol');for(const k of ['sword','heaven','blood'])ok(!cmPay(k,5,true,1,()=>.9).title,'not yet');ok(cmPay('poison',5,true,1,()=>.9).title===CM.title&&S.titles.filter(t=>t===CM.title).length===1&&!cmPay('poison',5,true,1,()=>.9).title,'title');
   d.n=3;ok(cmLeft()===0,'limit');d.day='2000-01-01';ok(cmLeft()===3&&cmData().open===5,'next day');
@@ -51,7 +51,7 @@ def check(browser,url,size):
     r.get_by_text('다음 비무 2/3').click();assert m.is_visible() and page.evaluate("()=>cmData().foe")!=foe
     # 이기면 승리 화면, 로비로
     m.locator('.duelGo').click();page.wait_for_function("()=>!!(G.cm&&state==='play')");page.evaluate("()=>{P.inv=99;G.cm.b.hp=1;const o=G.cm.F;damage(G.cm.b,999,0,0,0,false,false,true,{id:'x',w:'sword',po:0,rh:0});}")
-    page.wait_for_function("()=>state==='over'");t=r.inner_text();assert '승리' in t and '레이드 코인 +1' in t,t
+    page.wait_for_function("()=>state==='over'");t=r.inner_text();assert '승리' in t and '무훈 코인 +1' in t,t
     r.get_by_text('로비로').click();assert page.locator('#lobby').is_visible() and not r.is_visible() and '1/3' in b.inner_text()
     # 사냥터 전투는 그대로
     page.evaluate("()=>startGame()");page.wait_for_function("()=>state==='play'");page.wait_for_timeout(600);assert page.evaluate("()=>!G.cm&&G.wave===1&&!!WM.m&&ZOOM>0")

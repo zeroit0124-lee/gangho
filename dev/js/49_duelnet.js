@@ -21,7 +21,7 @@ function duelSnap(m){const D=DISC.load(),S=SECT.load(),h=DISC.head(),used=new Se
     const e=q.eq,ids=[...e.cs,e.ex,e.si,e.mv].filter(Boolean),pf={},study={};for(const id of ids){if(q.pf?.[id])pf[id]=+(+q.pf[id]).toFixed(3);for(const k of [id,setOf(id)])if(D.study?.[k])study[k]=D.study[k];}
     const eqp={};for(const p of ['w','a','c']){const it=q.eqp?.[p];if(it){eqp[p]={g:it.g|0,p};if(it.v)eqp[p].v=it.v;if(it.w)eqp[p].w=it.w;if(it.op)eqp[p].op={k:it.op.k};}}
     return{n,lv:q.lv,rlm:Math.min(rlmOf(q),Math.floor((q.lv-1)/10)),apt:APT[q.apt]?q.apt:'beom',jl:jl(q),wu:q.st?.wu|0,pf,tal:q.tal||null,tal2:(q.tal2||[]).slice(0,4),per:q.personality||null,pd:q.permanentDamage?1:0,
-      eq:{cs:[0,1,2,3,4].map(i=>e.cs[i]||null),ex:e.ex||null,si:e.si||null,mv:e.mv||'csb',aura:e.aura||null,secrets:(e.secrets||[]).filter(Boolean).slice(0,5)},eqp,look:q.look||null,
+      eq:{cs:[0,1,2,3,4].map(i=>e.cs[i]||null),ex:e.ex||null,si:e.si||null,mv:e.mv||'csb',aura:e.aura||null,secrets:(e.secrets||[]).filter(Boolean).slice(0,SECRET_N)},eqp,look:q.look||null,
       b:{study,el:+eldVal(0).toFixed(4),hs:h&&h.lv>=SLOT_LV.sim?h.eq.si||null:null,wpn:S.wpn||null}};}}
 /* 다른 기기에서 온 기록은 믿지 않고, 게임에 있는 값과 범위만 골라 쓴다 */
 function duelClean(rec){
@@ -32,8 +32,8 @@ function duelClean(rec){
     for(const p of ['w','a','c']){const it=obj(q.eqp)[p];if(!it||typeof it!=='object')continue;const g=int(it.g,0,2),R=EQ_ROLL[p][g],o={t:'eq',p,g,en:0};if(it.v!=null)o.v=int(it.v,R[0],R[1]);if(p==='w')o.w=it.w==='dagger'?'dagger':'sword';if(p==='c'){const k=obj(it.op).k;if(!['dmg','atk','out','armor','cdr','spd','gi'].includes(k))continue;o.op={k};}eqp[p]=o;}
     return{id:id--,n:netCut(q.n||'무명',8),lv,rlm:Math.min(int(q.rlm,0,4),Math.floor((lv-1)/10)),apt:has(APT,q.apt)?q.apt:'beom',jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,int(obj(q.jl)[k],1,JL_MAX)])),wu:int(q.wu,0,JL_MAX),st:{},pf,
       tal:has(TAL_DEF,q.tal)?q.tal:null,tal2:arr(q.tal2).filter(k=>typeof k==='string').slice(0,4),personality:has(PERSONALITY,q.per)?q.per:null,permanentDamage:!!q.pd,
-      eq:{cs:[cs0,...[1,2,3,4].map(i=>{const k=arr(e.cs)[i];return has(CS_DEF,k)&&(CS_DEF[k].common||CS_DEF[k].w===w)&&CS_DEF[k].role!=='main'?k:null;})],ex:has(EX_DEF,e.ex)?e.ex:null,si:has(SIM_DEF,e.si)?e.si:null,mv:has(MV_DEF,e.mv)?e.mv:'csb',aura:e.aura?'aura':null,secrets:arr(e.secrets).filter(k=>has(SECRET,k)).slice(0,5)},eqp,
-      look:{robe:has(DYE.robe,lk.robe)?lk.robe:'blue',hair:has(DYE.hair,lk.hair)?lk.hair:'blk',hairShape:HAIR_STYLES.some(s=>s[0]===lk.hairShape)?lk.hairShape:'',robeShape:ROBE_STYLES.some(s=>s[0]===lk.robeShape)?lk.robeShape:''},
+      eq:{cs:[cs0,...[1,2,3,4].map(i=>{const k=arr(e.cs)[i];return has(CS_DEF,k)&&(CS_DEF[k].common||CS_DEF[k].w===w)&&CS_DEF[k].role!=='main'?k:null;})],ex:has(EX_DEF,e.ex)?e.ex:null,si:has(SIM_DEF,e.si)?e.si:null,mv:has(MV_DEF,e.mv)?e.mv:'csb',aura:e.aura?'aura':null,secrets:arr(e.secrets).filter(k=>has(SECRET,k)).slice(0,SECRET_N)},eqp,
+      look:{sex:has(SEX_N,lk.sex)?lk.sex:w==='sword'?'m':'f',robe:has(DYE.robe,lk.robe)?lk.robe:'blue',hair:has(DYE.hair,lk.hair)?lk.hair:'blk',hairShape:HAIR_STYLES.some(s=>s[0]===lk.hairShape)?lk.hairShape:'',robeShape:ROBE_STYLES.some(s=>s[0]===lk.robeShape)?lk.robeShape:''},
       b:{study,el:num(b.el,0,.25,0),hs:has(SIM_DEF,b.hs)?b.hs:null,wpn:['sword','dagger'].includes(b.wpn)?b.wpn:null}};};
   const at=arr(rec.at).slice(0,9).map(q=>q&&typeof q==='object'?one(q):null);while(at.length<9)at.push(null);
   return{name:netCut(rec.name||'무명',12),lv:int(rec.lv,1,DMAXLV),at};}
@@ -48,7 +48,7 @@ async function netBoard(m){NET.b[m]=await netRpc('board',{p_name:netName(),p_mod
 /* 보내지 못한 결과를 다시 보낸다(10분이 지나면 서버가 닫는다) */
 async function netPend(){const d=duelData();if(!d.pend)return;await netCall('end',{p_id:d.pend.id,p_win:d.pend.win});delete d.pend;SECT.save();}
 async function netClaim(){const j=await netCall('claim');if(j.status!=='ok'||!j.prizes?.length)return;
-  for(const p of j.prizes){if(!DUEL_MODE[p.mode]||!(p.rank>=1))continue;const [,gold,scroll]=duelPrize(p.rank),r={gold,cduel:coinWeek('duel',p.rank)};if(scroll)r.scroll=scroll;if(p.rank===1)r.titles=[DUEL.title[p.mode]];mailSend({src:'duel',title:'대련 주간 보상 · '+DUEL_MODE[p.mode].n+' '+p.rank+'위',r});}
+  for(const p of j.prizes){if(!DUEL_MODE[p.mode]||!(p.rank>=1))continue;const [,gold,scroll]=duelPrize(p.rank),r={gold,coin:coinWeek('duel',p.rank)};if(scroll)r.scroll=scroll;if(p.rank===1)r.titles=[DUEL.title[p.mode]];mailSend({src:'duel',title:'대련 주간 보상 · '+DUEL_MODE[p.mode].n+' '+p.rank+'위',r});}
   SECT.save();lobbyInfo();devToast('','대련 주간 보상이 우편으로 도착했습니다');}
 async function netSync(){
   if(!duelNetOn()||NET.st==='load')return;NET.st='load';
