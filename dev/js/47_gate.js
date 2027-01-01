@@ -32,7 +32,7 @@ const gateText=o=>{if(o.k==='loot'&&o.st==='win')return'「'+o.who+'」의 약�
 /* 습격 경고와 지난 결과. 지도와 관문 화면이 함께 쓴다 */
 function gateCards(P_,redraw,here){const G_=gateData(),r=G_.raid;
   if(G_.news){const o=G_.news,c=el_('div','mapCard gateNews '+o.st);c.setAttribute('role','status');c.append(el_('b',null,gateText(o)),btn_('svBtn','확인',()=>{G_.news=null;SECT.save();redraw();}));P_.append(c);}
-  if(r){const c=el_('div','mapCard gateRaid'),b=el_('b',null,GMAP_K[r.k].who+'이 쳐들어옵니다 '),sm=el_('small',null,'필요 '+rlmName(r.g)+' 수준 · 막을 확률 '+Math.round(gateRate(r.g)*100)+'% · ');sm.append(tmEl('span',null,r.until,'도착까지 '));b.append(sm);c.append(b,el_('p','sd','그 전에 '+GMAP_K[r.k].n+'을(를) 토벌하면 습격이 사라집니다.'));
+  if(r){const c=el_('div','mapCard gateRaid'),b=el_('b',null,GMAP_K[r.k].who+'이 쳐들어옵니다 '),sm=el_('small',null,'필요 '+rlmName(r.g)+' 수준 · 막을 확률 '+Math.round(gateRate(r.g)*100)+'% · ');sm.append(tmEl('span',null,r.until,'도착까지 '));b.append(sm);c.append(b);if(here||gMapList)c.append(el_('p','sd','그 전에 '+GMAP_K[r.k].n+'을(를) 토벌하면 습격이 사라집니다.'));else c.classList.add('slim');
     if(!here)c.append(btn_('svBtn red gateGo',gateLv()?'방어 인원 배치':'관문 짓기',()=>{show('#mapM',false);sectOpen();sectSel='gate';sectRender();}));P_.append(c);}}
 /* 관문 화면 */
 function bodyGate(P_){const G_=gateData(),n=gateSeats(),grid=el_('div','asgRow gateRow');gateCards(P_,sectRender,true);
