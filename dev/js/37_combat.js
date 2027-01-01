@@ -28,11 +28,11 @@ function mainHitHook(B){if(B.w!=='sword'&&B.w!=='spear')return;
 }
 /* 찌르기 1초식(유성검법·매화검법·뇌전일섬). 모양과 횟수는 34_csdef THRUST. 여러 번 찔러도 무기 3타는 공격 한 번에 한 번만 센다. 유성검법만 앞으로 파고든다 */
 const triHit=(e,dx,dy,L,HW)=>{const x=e.x-P.x,y=e.y-P.y,t=Math.max(0,Math.min(L,x*dx+y*dy));return Math.hypot(x-dx*t,y-dy*t)<=HW*(1-.8*t/L)+e.r*.8;};
-function thrustOne(S,key,a,hit,shot){const T=THRUST[key],L=T.len*RS*S.m.area,HW=T.w*RS*Math.sqrt(S.m.area),dx=Math.cos(a),dy=Math.sin(a);let landed=false;
+function thrustOne(S,key,a,hit,shot){const T=THRUST[key],L=T.len*RS*S.m.area,HW=T.w*RS*Math.sqrt(S.m.area),dx=Math.cos(a),dy=Math.sin(a);let landed=false,far=0;
   query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);
-  for(const e of tmp.slice())if(!e.dead&&triHit(e,dx,dy,L,HW)){landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
+  for(const e of tmp.slice())if(!e.dead&&triHit(e,dx,dy,L,HW)){landed=true;far=Math.max(far,Math.min(L,(e.x-P.x)*dx+(e.y-P.y)*dy));damage(e,hit,dx,dy,0,false,true,false,S);}
   skillBurst('thrust',P.x,P.y-6,L,.34,a,{tri:HW,family:key==='sp3'?P.ld.baseS.id:setOf(key)});
-  if(key==='yus'&&P.sec.s_yus)secBurst(P.x+dx*L,P.y+dy*L,75,hit*.9,'yus3');
+  if(key==='yus'&&P.sec.s_yus)secBurst(P.x+dx*(far||L),P.y+dy*(far||L),75,hit*.5,'yus3');
   if(landed&&shot&&!shot.done){shot.done=true;if(!shot.hook)weaponHit();}}
 function thrustTick(dt){const q=P.thr;if(!q)return;let j=0;for(const o of q){o.t-=dt;if(o.t<=0){thrustOne(o.S,o.key,o.a,o.hit,o.shot);SND.sfx('sfx_sword_slash',{vol:.5,rate:1.45});}else q[j++]=o;}q.length=j;}
 function thrustMain(S){const key=P.ld.baseS.id,T=THRUST[key],dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx),hit=mainHit(),shot={hook:hookLock};P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});

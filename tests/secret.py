@@ -19,6 +19,8 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.
  // 3타 비전은 모두 실제로 피해를 준다
  const crit0=COMBAT_CFG.crit;COMBAT_CFG.crit=0;for(const [id,[n,a]] of Object.entries(SECRET)){if(!SETS[a]||['edge','s_yus','s_syg','rain','s_yb','s_tlm','s_bs'].includes(id))continue;const run=s=>{make(a,null,s);P.cd=1e9;P.dx=1;P.dy=0;const e=foe(95,0),h=e.hp;({blade:bladeThird,spear:spearThird}[CS_DEF[a].w]||secThird)();for(let i=0;i<60;i++)update(1/30,1/30),P.cd=1e9;return h-e.hp;};ok(run([id])>run([]),n);}
  COMBAT_CFG.crit=crit0;
+ // 유성폭은 가까운 적 하나에게도 터진다
+ {const c=COMBAT_CFG.crit;COMBAT_CFG.crit=0;const f=s=>{make('yus',null,s);const e=foe(45,0),h=e.hp;thrustMain(P.ld.baseS);return h-e.hp;};ok(f(['s_yus'])>f([])*1.3,'yus near');COMBAT_CFG.crit=c;}
  // 비도귀원: 되돌아오는 비도는 다시 되돌아가지 않는다
  make('bd',null,['rain']);P.cd=1e9;foe(150,0);fireDang();let ret=0;for(let i=0;i<120;i++){update(1/30,1/30);P.cd=1e9;if(G.proj.some(p=>p.ret))ret++;}ok(ret>0&&!G.proj.length&&!G.secQ.length,'return');
  // 금강호신·반탄진기
