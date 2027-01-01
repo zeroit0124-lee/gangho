@@ -2,18 +2,20 @@
    팀은 가는 길 → 일 → 오는 길을 모두 거쳐야 돌아온다. 저장은 SECT.d.map = {at, seq, sites:[{id,k,g,spot,occ,born}], runs:[{id,site,qs,at,arr,leave,until,fail,ok,rew}]}.
    의사당의 협행과 호위도 여기에 장소로 생긴다(ms, 사용자 2027-01-01). 보내는 사람은 의사당에서 짠 두 팀이다(47_team).
    run.team = 팀 번호, run.solo = 혼자 가는 마음 수행(팀을 쓰지 않음). 수치는 임시값: docs/GANGHO_MAP.md */
-const GMAP_K={farm:{n:'농지',act:'채집',mat:'herb',w:30},mine:{n:'철광',act:'채굴',mat:'ore',w:25},band:{n:'산채',who:'산적',foe:1,w:30},horse:{n:'마적 야영지',who:'마적',foe:1,w:15,min:1},loot:{n:'이웃 문파',foe:1,w:0},
+const GMAP_K={farm:{n:'산지',act:'채집',mat:'herb',w:22,im:'act-farm',c:'채집'},vill:{n:'마을',act:'채집',w:16,im:'farm',c:'채집'},mine:{n:'광산',act:'채굴',mat:'ore',w:20,c:'채집'},
+  ruin:{n:'옛 유적',act:'탐색',w:8,h:2,sp:1,im:'act-zen',c:'특수'},trade:{n:'문파',act:'교류',w:0,h:2,c:'교류'},
+  band:{n:'산채',who:'산적',foe:1,w:30,c:'토벌'},horse:{n:'마적 야영지',who:'마적',foe:1,w:15,min:1,c:'토벌'},loot:{n:'이웃 문파',foe:1,w:0},
   /* 의사당 임무: ms = 임무, h = 그곳에서 걸리는 시간, esc = 모두 경지를 채워야 하는 호위, solo = 혼자 */
-  cult:{n:'마교 은신처',act:'잠입',win:'잠입',ms:1,foe:1,h:4,im:'cult'},bounty:{n:'수배범 소굴',act:'추격',win:'검거',ms:1,foe:1,h:3,im:'bounty'},heart:{n:'마음 수행 암자',act:'수행',ms:1,solo:1,h:2,im:'heart'},
-  near:{n:'근거리 호위',act:'호위',ms:1,esc:1,h:.5,im:'escort'},mid:{n:'중거리 호위',act:'호위',ms:1,esc:1,h:2,im:'escort'},far:{n:'원거리 호위',act:'호위',ms:1,esc:1,h:6,im:'escort'}};
+  cult:{n:'마교 은신처',act:'잠입',win:'잠입',ms:1,foe:1,h:4,im:'cult',c:'특수'},bounty:{n:'수배범 소굴',act:'추격',win:'검거',ms:1,foe:1,h:3,im:'bounty',c:'토벌'},heart:{n:'마음 수행 암자',act:'수행',ms:1,solo:1,h:2,im:'heart',c:'특수'},
+  near:{n:'근거리 호위',act:'호위',ms:1,esc:1,h:.5,im:'escort',c:'임무'},mid:{n:'중거리 호위',act:'호위',ms:1,esc:1,h:2,im:'escort',c:'임무'},far:{n:'원거리 호송',act:'호위',ms:1,esc:1,h:6,im:'escort',c:'임무'}};
 /* 난이도 g(0~3) = 필요 경지. need = 그 경지의 첫 레벨 */
 const GMAP_G={need:[1,11,21,31],fail:[0,.15,.25,.3],gold:[[700,700],[1500,3500],[3000,5000],[5000,8000]],mat:[8,14,20,28],hy:[0,0,1,2]};
-const GMAP_ACT=300,GMAP_TEAM=3,GMAP_LIFE=2,GMAP_SITES=[0,8,10,12],GMAP_STAGE=[1,8,16,24];
+const GMAP_ACT=300,GMAP_T3=20,GMAP_TN=3,GMAP_TEAM=3,GMAP_LIFE=2,GMAP_SITES=[0,8,10,12],GMAP_STAGE=[1,8,16,24];
 const gMapData=(S=SECT.load())=>S.map||(S.map={at:0,seq:0,sites:[],runs:[]});
-const gMapOpen1=()=>sectFounded(),gMapTeams=()=>(SECT.load().lv.quest|0)?2:1;   // 기본 한 팀, 의사당을 지으면 두 팀
+const gMapOpen1=()=>sectFounded(),gMapTeams=()=>{const L=SECT.load().lv.quest|0;return L>=GMAP_T3?3:L?2:1;};   // 기본 한 팀, 의사당을 지으면 두 팀, 의사당 Lv20 에 세 팀 (사용자 2027-01-01)
 /* 우리 문파 모습: 장문전 레벨로 네 단계 */
 const gMapStage=(L=SECT.load().lv.main|0)=>GMAP_STAGE.filter((v,i)=>i===0||L>=v).length;
-const gMapFight=s=>!!(GMAP_K[s.k].foe||s.occ);
+const gMapFight=s=>!!(GMAP_K[s.k].foe||s.occ||s.raid);
 const gMapName=s=>s.name||(s.occ?'빼앗긴 ':'')+GMAP_K[s.k].n;
 /* 토벌하지 않으면 자원을 빼앗고 쳐들어오는 소굴 */
 const gMapLair=s=>!!GMAP_K[s.k].foe&&!GMAP_K[s.k].ms;
@@ -25,18 +27,18 @@ function gMapSettled(M,r,now){if(r.settled||r.recall||now<Math.min(r.leave,r.unt
    산적·마적이 남아 있으면 농지·철광을 빼앗는다 → 먼저 토벌하면 막을 수 있다 */
 function gMapTick(S=SECT.load(),now=SNOW(),rnd=Math.random){if(!S.founded&&S.ver===3)return false;const M=gMapData(S);let ch=false;
   {const fix=x=>Array.isArray(x)||x>=1000?x:gwRand(S,[],rnd)||1000+gwHome(S);if(M.sites.some(s=>!Array.isArray(s.spot))){M.sites=M.sites.filter(s=>Array.isArray(s.spot)||M.runs.some(r=>r.site.id===s.id));for(const s of M.sites)s.spot=fix(s.spot);ch=true;}for(const r of M.runs)r.site.spot=fix(r.site.spot);if(S.gate?.raid)S.gate.raid.spot=fix(S.gate.raid.spot);}   // 한 장짜리 지도의 옛 저장
-  for(const r of M.runs)if(r.team==null&&!r.solo){r.team=[0,1].find(i=>!M.runs.some(x=>x.team===i))??2;ch=true;}   // 팀 편성 전에 보낸 팀
+  for(const r of M.runs)if(r.team==null&&!r.solo){r.team=[0,1,2].find(i=>!M.runs.some(x=>x.team===i))??2;ch=true;}   // 팀 편성 전에 보낸 팀
   for(const r of M.runs.slice()){if(gMapSettled(M,r,now))ch=true;if(now>=r.until&&!gMapHomeing){gMapHomeing=true;try{gMapClaim(r);}finally{gMapHomeing=false;}ch=true;}}   // 돌아온 팀은 저절로 풀린다
   if(gateTick(S,now,rnd))ch=true;
   const win=qbWin(now),q=(S.lv.quest|0)>0;if(M.at===win&&(!q||M.qat===win))return ch;
   const used=()=>[...M.sites,...M.runs.map(r=>r.site)].filter(s=>Array.isArray(s.spot)).map(s=>s.spot),pickOf=(P_)=>{let x=rnd()*P_.reduce((a,c)=>a+c[1],0),i=0;while(i<P_.length-1&&x>=P_[i][1])x-=P_[i++][1];return P_[i][0];};
   if(M.at!==win){
     const live=M.sites=M.sites.filter(s=>gMapBusy(M,s.id)||win-s.born<GMAP_LIFE||S.gate?.raid?.id===s.id),lair=live.some(s=>gMapLair(s)&&!gMapBusy(M,s.id)),grab=()=>lair&&rnd()<.5?1:0,land=()=>live.filter(s=>!GMAP_K[s.k].ms);
-    for(const s of land())if(!gMapLair(s)&&!s.occ&&!gMapBusy(M,s.id)&&grab())s.occ=1;
+    for(const s of land())if(!gMapLair(s)&&!GMAP_K[s.k].sp&&!s.occ&&!gMapBusy(M,s.id)&&grab())s.occ=1;
     gatePlan(S,live.filter(s=>gMapLair(s)&&s.born<win&&!gMapBusy(M,s.id)),now,rnd);
     const top=Math.min(3,Math.max(0,...DISC.load().list.map(rlmOf))),n=GMAP_SITES[tierOf(Math.max(1,S.lv.main|0))];
     for(let L;(L=land()).length<n;){const at=gwRand(S,used(),rnd);if(!at)break;const foes=L.filter(gMapLair).length,left=n-L.length,
-        k=pickOf(Object.keys(GMAP_K).filter(k=>GMAP_K[k].w&&top>=(GMAP_K[k].min||0)&&(GMAP_K[k].foe?foes<n/2:!(left===1&&!foes))).map(k=>[k,GMAP_K[k].w])),lo=GMAP_K[k].min||0,g=rnd()<.6?top:lo+Math.floor(rnd()*(top-lo+1)),s={id:++M.seq,k,g,spot:at,born:win};if(!GMAP_K[k].foe&&grab())s.occ=1;live.push(s);}
+        k=pickOf(Object.keys(GMAP_K).filter(k=>GMAP_K[k].w&&top>=(GMAP_K[k].min||0)&&(GMAP_K[k].foe?foes<n/2:!(left===1&&!foes))).map(k=>[k,GMAP_K[k].w])),lo=GMAP_K[k].min||0,g=rnd()<.6?top:lo+Math.floor(rnd()*(top-lo+1)),s={id:++M.seq,k,g,spot:at,born:win};if(!GMAP_K[k].foe&&!GMAP_K[k].sp&&grab())s.occ=1;live.push(s);}
     M.at=win;}
   /* 의사당 임무: 6시간마다 3·4·5곳까지 채운다. 첫 협행 전에는 Lv1 도 갈 수 있는 호위가 한 곳은 있다 */
   if(q){const P_=msPool(S),n=slotsOf('quest','ms',S.lv.quest|0);if(P_.length)for(let c=M.sites.filter(s=>GMAP_K[s.k].ms).length;c<n;c++){const at=gwRand(S,used(),rnd);if(!at)break;
@@ -56,12 +58,12 @@ const gMapMul=()=>lvv('quest','rew',Math.max(1,SECT.load().lv.quest|0))*(1+eldVa
 const gMapUp=()=>{const L=Math.max(1,SECT.load().lv.quest|0);return[lvv('quest','gain',L),lvv('quest','gain2',L)];};
 /* 먼 곳일수록 많이 얻는다: 가는 시간 20분을 1로, 최대 2배 */
 const gMapRich=s=>Math.max(1,Math.min(2,gwMin(s.spot)/20));
-const gMapPrize=(s,m=gMapMul(),up=gMapUp())=>{m*=gMapRich(s);const K=GMAP_K[s.k],o={};if(K.ms)o.gold=(QB_DEF[s.k]?.gold||[0,0]).map(v=>Math.round(v*m*up[0]));else if(K.foe)o.gold=GMAP_G.gold[s.g].map(v=>Math.round(v*(s.k==='horse'?1.2:1)*m*up[0]));else{o[K.mat]=Math.round(GMAP_G.mat[s.g]*m*up[1]);if(K.mat==='ore'&&GMAP_G.hy[s.g])o.hy=GMAP_G.hy[s.g];}return o;};
+const gMapPrize=(s,m=gMapMul(),up=gMapUp())=>{m*=gMapRich(s);const K=GMAP_K[s.k],o={};if(K.ms)o.gold=(QB_DEF[s.k]?.gold||[0,0]).map(v=>Math.round(v*m*up[0]));else if(K.foe)o.gold=GMAP_G.gold[s.g].map(v=>Math.round(v*(s.k==='horse'?1.2:1)*m*up[0]));else if(s.k==='vill')o.gold=GMAP_G.gold[s.g].map(v=>Math.round(v*(s.raid?1.3:.4)*m*up[0]));else if(K.mat){o[K.mat]=Math.round(GMAP_G.mat[s.g]*m*up[1]);if(K.mat==='ore'&&GMAP_G.hy[s.g])o.hy=GMAP_G.hy[s.g];}return o;};
 const gMapEsc=(s,qs)=>Math.round(pyoGold(s.k,qs)*gMapRich(s)*gMapUp()[0]);
-const gMapPrizeTxt=s=>{const K=GMAP_K[s.k],o=gMapPrize(s);return K.esc?'은자 '+fmt(gMapEsc(s,[]))+' (1명)':(o.gold?'은자 '+(o.gold[0]===o.gold[1]?fmt(o.gold[0]):fmt(o.gold[0])+'~'+fmt(o.gold[1])):prodTxt(o))+({cult:' · 비급 조각 '+QB_DEF.cult.frag*100+'% · 백년삼왕 5%',bounty:' · 현철 2~4',heart:' · 새 성격 하나, 바꿀지는 돌아와서 선택'}[s.k]||'');};
+const gMapPrizeTxt=s=>{const K=GMAP_K[s.k],o=gMapPrize(s);return K.esc?'은자 '+fmt(gMapEsc(s,[]))+' (1명)':(o.gold?'은자 '+(o.gold[0]===o.gold[1]?fmt(o.gold[0]):fmt(o.gold[0])+'~'+fmt(o.gold[1])):prodTxt(o))+({cult:' · 비급 조각 '+QB_DEF.cult.frag*100+'% · 백년삼왕 5%',bounty:' · 현철 2~4',heart:' · 새 성격 하나, 바꿀지는 돌아와서 선택',ruin:'문파 무공 조각 1~2'}[s.k]||'');};
 const gMapNeedTxt=s=>GMAP_K[s.k].esc?' · 필요 '+rlmName(s.g)+' 모두 · 실패 없음':GMAP_K[s.k].solo?' · 필요 '+rlmName(s.g)+' · 혼자':gMapFight(s)?' · 필요 '+rlmName(s.g)+' 한 명':' · 누구나 · 실패 없음';
 /* t = 보낼 팀(0·1). 비우면 쉬는 팀. 마음 수행은 팀을 쓰지 않고 한 번에 한 명 */
-function gMapStart(sid,ids,rnd=Math.random,t=null){sectTick();const S=SECT.load(),M=gMapData(S),D=DISC.load(),site=M.sites.find(s=>s.id===sid),qs=ids.map(id=>D.list.find(q=>q.id===id)),K=site&&GMAP_K[site.k];
+function gMapStart(sid,ids,rnd=Math.random,t=null,raid=0){sectTick();const S=SECT.load(),M=gMapData(S),D=DISC.load(),at_=M.sites.find(s=>s.id===sid),site=at_&&raid&&at_.k==='vill'&&!at_.occ?{...at_,raid:1}:at_,qs=ids.map(id=>D.list.find(q=>q.id===id)),K=site&&GMAP_K[site.k];
   if(!site||gMapBusy(M,sid)||!qs.length||qs.length>(K.solo?1:GMAP_TEAM)||new Set(ids).size!==ids.length||qs.some(q=>!q||qbCan(q))||!(K.esc?qs.every(q=>gMapFit(q,site)):qs.some(q=>gMapFit(q,site))))return false;
   if(K.solo?M.runs.some(r=>r.solo):(t=teamFree(t))<0)return false;
   const now=SNOW(),go=gMapGo(site,qs)*1000,stay=gMapStay(site,qs)*1000,fail=gMapFail(site,qs),run={id:++M.seq,site:{...site},qs:ids.slice(),at:now,arr:now+go,leave:now+go+stay,until:now+go*2+stay,fail,ok:rnd()>=fail?1:0,rew:gMapMul(),up:gMapUp()};
@@ -79,11 +81,11 @@ function gMapClaim(r,rnd=Math.random){const S=SECT.load(),M=gMapData(S),i=M.runs
   else if(K.esc)R.gold=r.gold|0;
   else if(P_.gold)R.gold=Math.round((P_.gold[0]+rnd()*(P_.gold[1]-P_.gold[0]))*(r.ok?1:.3)*perTeam(team,'gold','quest'));
   else if(r.ok)for(const k of ['herb','ore','hy'])if(P_[k])R[k==='hy'?'iron':k]=P_[k];
-  if(r.ok&&K.ms&&!K.esc)msExtra(r.site.k,team,S,rnd,out,R);
+  if(r.ok&&K.ms&&!K.esc)msExtra(r.site.k,team,S,rnd,out,R);tradeExtra(r,S,rnd,R);
   const qs=team.map(q=>({id:q.id,n:q.n,lv:q.lv,hurt:r.ok?0:1}));if(!r.ok)for(const q of team)injure(q,'quest');team.forEach((q,i)=>{const u=discGain(q,xp);if(u)qs[i].up=u;});
   out.align=alignRun(r,S);
   if(r.ok)S.fame=(S.fame|0)+(gMapFight(r.site)||K.solo?3:1);
-  const o={id:r.id,at:r.until,site:{k:r.site.k,g:r.site.g,occ:r.site.occ,name:r.site.name},ok:r.ok?1:0,team:r.team,qs,r:R,xp:xgain(xp)};if(r.solo)o.solo=1;if(r.loot)o.loot=1;if(out.per!=null)o.per=1;
+  const o={id:r.id,at:r.until,site:{k:r.site.k,g:r.site.g,occ:r.site.occ,raid:r.site.raid,name:r.site.name},ok:r.ok?1:0,team:r.team,qs,r:R,xp:xgain(xp)};if(r.solo)o.solo=1;if(r.loot)o.loot=r.loot.quell?2:1;if(out.per!=null)o.per=1;
   M.log=[o,...(M.log||[])].slice(0,MI.log);for(const k in R)if(!R[k])delete R[k];
   if(Object.keys(R).length)mailSend({src:'map',title:miTitle(o)+' '+miWin(o)+(r.ok?' 성공':' 실패'),r:{...R},run:r.id});
   out.gold=R.gold|0;out.xp=o.xp;SECT.save();DISC.save();if($('#lobby').classList.contains('on')&&!miOn())devToast('',miTitle(o)+' 귀환 · '+miWin(o)+(r.ok?' 성공':' 실패')+(Object.keys(R).length?' · 보상은 우편으로':''));return out;}
@@ -117,7 +119,7 @@ const gwPx=spot=>{const [x,y]=gwXY(spot),R=GW_REG[gwV.reg];return[(x-R.c*GW.n)*G
 const gwHere=spot=>gwRegAt(...gwXY(spot))===gwV.reg;
 function gMapPlace(b,spot,w){const [x,y]=gwPx(spot);b.style.width=w+'px';b.style.left=x-w/2+'px';b.style.top=y+w*.3+'px';}
 /* 길 위의 팀: 셋까지 줄지어 걷고, 머리 위에 팀 이름과 남은 시간, 도착하면 하는 일을 그림으로 보여 준다. 지나온 길은 진하게 */
-const gMapActIm=r=>{const k=r.site.k;return r.loot||r.site.occ||k==='band'||k==='horse'?'fight':{mine:'mine',farm:'farm',cult:'sneak',bounty:'hunt',heart:'zen'}[k]||'';};
+const gMapActIm=r=>{const k=r.site.k;return r.loot||r.site.occ||r.site.raid||k==='band'||k==='horse'?'fight':{mine:'mine',farm:'farm',vill:'farm',ruin:'zen',trade:'zen',cult:'sneak',bounty:'hunt',heart:'zen'}[k]||'';};
 const gMapLeft=(r,now=SNOW())=>{const {st}=gMapPos(r,now);return Math.max(0,((st==='go'?r.arr:st==='act'?r.leave:r.until)-now)/1000);};
 const gMapRunTxt=r=>(r.solo?(tsFind(r.qs[0])||{n:'제자'}).n:(r.team+1)+'팀')+' · '+({go:'가는 중',act:GMAP_K[r.site.k].act||'전투',back:'오는 중',home:'귀환'})[gMapPos(r).st];
 /* 길 위의 팀이 지금 있는 세계 좌표. 그곳으로 지도를 옮긴다(보낸 직후, 팀 줄을 눌렀을 때) */
@@ -157,8 +159,9 @@ function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=
   const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{gateCards(pane,gMapRender);miNews(pane);gMapTeamPane(pane,M,now);lootCards(pane);}
   if(gwV.reg!=null){gwDraw();gMapWalk();}else{gwOverWalk(); if(!pane.children.length)pane.append(el_('p','sd','지역을 누르면 그곳의 지도가 열립니다.'));}pane.scrollTop=py;}
 /* 고른 곳: 내용과 팀 단추. 마음 수행은 제자를 한 명 고른다 */
-function gMapSitePane(P_,s){const K=GMAP_K[s.k],fight=gMapFight(s),c=el_('div','mapCard'),h=el_('b',null,gMapName(s)+' ');h.append(el_('small',null,gMapPrizeTxt(s)+gMapNeedTxt(s)));c.append(h);const raid=SECT.load().gate?.raid,from=raid?.id===s.id;if(raid&&gMapLair(s))c.append(el_('p','sd'+(from?' raidNote':''),from?'이곳을 토벌하면 습격이 사라집니다.':'지금 오는 습격은 다른 곳에서 보냈습니다.'));
-  const send=(ids,t)=>{if(!gMapStart(s.id,ids,Math.random,t)){devToast('','배치와 조건을 확인하세요');return;}SND.sfx('sfx_click');devToast('',gMapName(s)+'(으)로 출발');gMapSel=null;gMapList=false;const r=gMapData().runs.find(r=>r.site.id===s.id);if(r)gMapFind(r);else gMapRender();lobbyInfo();},
+let villRaid=false;
+function gMapSitePane(P_,s0){const s=s0.k==='vill'&&!s0.occ&&villRaid?{...s0,raid:1}:s0,K=GMAP_K[s.k],fight=gMapFight(s),c=el_('div','mapCard'),h=el_('b',null,gMapName(s)+' ');h.prepend(el_('i','catTag',s.occ?'토벌':s.raid?'약탈':K.c));h.append(el_('small',null,gMapPrizeTxt(s)+gMapNeedTxt(s)+(s.raid?' · 성향 마 쪽으로 '+-ALIGN.lootOther:'')));c.append(h);if(s.k==='vill'&&!s.occ){const t=el_('div','sectTabs');for(const [v,n] of [[false,'채집'],[true,'약탈']]){const b=btn_('svBtn'+(villRaid===v?' red':''),n,()=>{villRaid=v;SND.sfx('sfx_click');gMapRender();});b.setAttribute('aria-pressed',String(villRaid===v));t.append(b);}c.append(t);}const raid=SECT.load().gate?.raid,from=raid?.id===s.id;if(raid&&gMapLair(s))c.append(el_('p','sd'+(from?' raidNote':''),from?'이곳을 토벌하면 습격이 사라집니다.':'지금 오는 습격은 다른 곳에서 보냈습니다.'));
+  const send=(ids,t)=>{if(!gMapStart(s.id,ids,Math.random,t,s.raid)){devToast('','배치와 조건을 확인하세요');return;}SND.sfx('sfx_click');devToast('',gMapName(s)+'(으)로 출발');gMapSel=null;gMapList=false;const r=gMapData().runs.find(r=>r.site.id===s.id);if(r)gMapFind(r);else gMapRender();lobbyInfo();},
     info=qs=>'왕복 '+durTxt(gMapTime(s,qs))+(K.esc?' · 은자 '+fmt(gMapEsc(s,qs)):'')+(fight?' · 성공 '+Math.round(100*(1-gMapFail(s,qs)))+'%':'')+(from&&SNOW()+(gMapGo(s,qs)+gMapStay(s,qs))*1000>=raid.until?' · 습격보다 늦음':'');
   if(K.solo){const busy=gMapData().runs.some(r=>r.solo),b=btn_('svBtn red mapSolo',busy?'수행 중인 제자가 있습니다':'보낼 제자 고르기',()=>teamPick(gMapName(s),q=>qbCan(q)||(gMapFit(q,s)?'':rlmName(s.g)+' 필요'),q=>send([q.id]),q=>info([q])+' · 지금 '+q.personality));b.disabled=busy;c.append(el_('p','sd','팀을 쓰지 않고 한 명만 다녀옵니다.'),b);}
   else teamRows(c,qs=>{const p=gMapParty(s,qs);return{ids:p.map(q=>q.id),why:!p.length?(qs.length&&K.esc&&qs.some(q=>!qbCan(q))?'모두 '+rlmName(s.g)+'이어야 합니다':'갈 수 있는 제자가 없습니다'):p.some(q=>gMapFit(q,s))?'':rlmName(s.g)+' 제자가 한 명 필요합니다',txt:info(p)};},send);
@@ -168,6 +171,6 @@ function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r);if(
     act.append(btn_('svBtn miView','보기',()=>miOpen(r.id)));
     {if(st==='go'&&!r.recall&&!r.loot)act.append(btn_('svBtn mapBack','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');gMapRender();}}));act.append(rushBtn(r,gMapName(r.site)+' · '+names,'팀이 바로 돌아옵니다',$('#mapM'),gMapRender));}
     row.append(act);P_.append(row);}
-  if(!gMapList)return;P_.append(btn_('svBtn teamEditB','팀 편성',()=>teamSheet()));const t=el_('p','sd','산채, 철광과 의사당 임무는 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
+  if(!gMapList)return;P_.append(btn_('svBtn teamEditB','팀 편성',()=>teamSheet()));const t=el_('p','sd','산채, 광산, 마을과 의사당 임무는 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 산지와 광산, 마을을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
 /* 로비 지도 단추: 습격이 오는 중이면 「습격」, 끝난 습격의 결과를 아직 안 봤으면 「소식」, 돌아온 팀이 있으면 그 수 */
 function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid?'습격':S.gate?.news?'소식':n?String(n):'';for(const id of ['#lzMap','#pzMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}

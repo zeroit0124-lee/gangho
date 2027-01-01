@@ -25,11 +25,10 @@ const bookBlock=q=>q.lv>=capLv(q)?(q.lv>=DMAXLV?'최고 레벨입니다':'돌파
 function bookUse(q,k,x=0){const why=bookBlock(q);if(why)return q.n+' · '+why;if(bagTake(k,x)===null)return'책이 없습니다';const lv=q.lv,up=discGain(q,BOOK_XP[k]/xgain(1));SECT.save();DISC.save();lobbyInfo();return q.n+' · 경험치 +'+fmt(BOOK_XP[k])+(up?' · Lv'+lv+' → '+q.lv:'');}
 function calmUse(q,x=0){if(!q.deviation)return'주화입마가 아닙니다';if(q.blockedMeridian)return'절맥은 장로원에서 치료하세요';if(procedureOf(q))return'시술 중입니다';if(bagTake('calmdan',x)===null)return'청심단이 없습니다';q.deviation=false;SECT.save();DISC.save();lobbyInfo();return q.n+' 주화입마 치료 완료';}
 ITEM_ACTS.push((it,q)=>BOOK_XP[it.k]&&q?{n:q.n+'에게 사용',run:()=>bookUse(q,it.k,it.x|0)}:null,(it,q)=>it.k==='calmdan'&&q?.deviation?{n:q.n+' 치료',run:()=>calmUse(q,it.x|0)}:null);
-/* 절세 비급 조각: JEOL.need 개로 아직 없는 절세 무공 하나를 무작위로 익힌다. 모두 익혔으면 비급 조각으로 바꾼다 */
-const JEOL={need:10,scroll:5};
-const jeolLeft=()=>[...new Set(libGroups().flatMap(groupSkills))].filter(id=>MUG[id]&&mugGr(MUG[id])===2&&!DISC.own(id)&&!studyJobs().some(j=>j.id===id));
-function jeolOpen(rnd=Math.random){const m=bagOf().mat,L=jeolLeft();if(!L.length){const n=m.jeol|0;if(!n)return null;m.jeol=0;addScroll(n*JEOL.scroll);SECT.save();lobbyInfo();return'비급 조각 +'+n*JEOL.scroll;}
-  if((m.jeol|0)<JEOL.need)return null;const id=L[Math.floor(rnd()*L.length)],ref=MUG[id].ref;m.jeol-=JEOL.need;if(ref){MG.load().unl[ref]=1;MG.save();}DISC.load().own[id]=1;DISC.save();SECT.save();lobbyInfo();return'절세 무공 「'+MUG[id].n+'」을(를) 익혔습니다';}
+/* 절세 비급 조각: 장경각에서 모자란 문파 절세 조각 1개를 대신한다(62_trade). 문파 절세를 모두 익혔으면 비급 조각으로 바꾼다 */
+const JEOL={scroll:5};
+const jeolLeft=()=>Object.keys(ART_SECT).filter(k=>mugGr(MUG[groupSkills(k)[0]])===2&&artLeft(k)&&!studyJobs().some(j=>j.k===k&&artLeft(k)===1));
+function jeolOpen(){const m=bagOf().mat,n=m.jeol|0;if(!n||jeolLeft().length)return null;m.jeol=0;addScroll(n*JEOL.scroll);SECT.save();lobbyInfo();return'비급 조각 +'+n*JEOL.scroll;}
 
 /* 재고: 날짜가 앞으로 갈 때만 다시 채운다 */
 function shopData(S=SECT.load()){const d=S.shop||(S.shop={b:{}}),t=msDates();if(!d.day||t.day>d.day){d.day=t.day;for(const k in SHOP)if(SHOP[k].per==='day')d.b[k]={};}if(!d.wk||t.wk>d.wk){d.wk=t.wk;for(const k in SHOP)if(SHOP[k].per==='wk')d.b[k]={};}return d;}

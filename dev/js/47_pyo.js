@@ -1,6 +1,6 @@
 /* ---------- 의사당 호위 (옛 표국, 사용자 12/31 통합). 2027-01-01 부터 지도에서 보낸다(47_map). SECT.d.pyo = [{k,qs,until,rew}] 는 그 전에 보낸 호위만 남는다 ---------- */
 /* near·mid 의 비중은 산적 소탕·마적 토벌이 지도로 옮겨 가며 올렸다(잠입·현상수배가 나올 확률은 그대로) */
-const PYO_DEF={near:{n:'근거리 호위',h:1,rlm:0,w:55,gold:1000},mid:{n:'중거리 호위',h:4,rlm:1,w:50,gold:4500},far:{n:'원거리 호위',h:12,rlm:2,w:15,gold:15000}};
+const PYO_DEF={near:{n:'근거리 호위',h:1,rlm:0,w:55,gold:1000},mid:{n:'중거리 호위',h:4,rlm:1,w:50,gold:4500},far:{n:'원거리 호송',h:12,rlm:2,w:15,gold:15000}};
 const PYO_TEAM=[0,1,1.35,1.6],PYO_XPH=200;
 const pyoData=(S=SECT.load())=>S.pyo||(S.pyo=[]);
 const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));
