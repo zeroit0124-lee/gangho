@@ -248,3 +248,4 @@ U19 Claude 2027-01-02 육합검법·독침술·칠독표와 새 문파 오독문
 U19 Claude 2027-01-02 봉·대부와 오독심결 dev/js/34_csdef·36_loadout·58_secret·59_blade·60_spear·49_duel·61_path, dev/js/66_staff(신규), tests/staff(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 권장(새 무기) dev/js/34_csdef·36_loadout·33_look·42_bdef·45_bag·49_duel·61_path·63_wake, dev/js/67_fist(신규), docs/server/rank_fist_dev.sql(신규), tests/fist(신규) 및 문서. 완료. 테스트 서버 반영(rank_fist_dev.sql 테스트용 DB 적용).
 U19 Claude 2027-01-02 검 문파 무공 다섯(제왕검법·분광검법·사일검법·유운검법·청풍검법) dev/js/34_csdef·37_fx·49_duel·58_secret·62_trade, dev/js/68_sword(신규), tests/sword(신규) 및 문서. 완료. 테스트 서버 반영 대기.
+U19 Claude 2027-01-02 지도를 나갔다 오면 땅이 비는 문제(사파리) dev/js/47_world. 완료. 테스트 서버 반영 대기.

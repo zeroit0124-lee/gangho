@@ -145,9 +145,11 @@ function gwView(){const view=el_('div','mapView'),size=el_('div','gwSize'),land=
 function gwZoom(z,cx=gwV.view.clientWidth/2,cy=gwV.view.clientHeight/2){const V=gwV,v=V.view;if(V.reg==null||!v.clientWidth)return;const S_=GW.n*GW.u,lo=Math.max(GW.z[0],v.clientWidth/S_,v.clientHeight/S_);z=Math.max(lo,Math.min(GW.z[1],z));const x=(v.scrollLeft+cx)/V.z,y=(v.scrollTop+cy)/V.z;V.z=z;
   V.size.style.width=V.size.style.height=S_*z+'px';V.land.style.transform='scale('+z+')';V.land.style.setProperty('--iz',String(1/z));v.scrollLeft=x*z-cx;v.scrollTop=y*z-cy;gwDraw();}
 function gwGo(x,y){const i=gwRegAt(x,y);if(i<0)return;if(gwV.reg!==i){gwEnter(i,[x,y]);return;}const v=gwV.view,k=GW.u*gwV.z;x-=GW_REG[i].c*GW.n;y-=GW_REG[i].r*GW.n;v.scrollLeft=x*k-v.clientWidth/2;v.scrollTop=y*k-v.clientHeight/2;gwDraw();}
+/* 사파리는 화면에서 뗐다가 다시 붙인 캔버스를 그리지 않는다(지도를 나갔다 오면 땅이 비었다). 한 점을 제자리에 다시 그려 깨운다 */
+const gwWake=c=>{if(c.width)c.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);};
 /* 보이는 조각만 붙이고 나머지는 뗀다 */
 function gwDraw(){const V=gwV,v=V.view;if(V.reg==null||!v||!v.clientWidth)return;const C=GW.c*V.z,n=Math.ceil(GW.n*GW.u/GW.c),keep=new Set();
-  for(let j=Math.max(0,Math.floor(v.scrollTop/C));j<=Math.min(n-1,Math.floor((v.scrollTop+v.clientHeight)/C));j++)for(let i=Math.max(0,Math.floor(v.scrollLeft/C));i<=Math.min(n-1,Math.floor((v.scrollLeft+v.clientWidth)/C));i++){const c=gwChunk(V.reg,i,j);keep.add(c);if(c.parentNode!==V.ground){c.style.left=i*GW.c+'px';c.style.top=j*GW.c+'px';V.ground.append(c);}}
+  for(let j=Math.max(0,Math.floor(v.scrollTop/C));j<=Math.min(n-1,Math.floor((v.scrollTop+v.clientHeight)/C));j++)for(let i=Math.max(0,Math.floor(v.scrollLeft/C));i<=Math.min(n-1,Math.floor((v.scrollLeft+v.clientWidth)/C));i++){const c=gwChunk(V.reg,i,j);keep.add(c);if(c.parentNode!==V.ground){c.style.left=i*GW.c+'px';c.style.top=j*GW.c+'px';V.ground.append(c);gwWake(c);}}
   for(const c of [...V.ground.children])if(!keep.has(c))c.remove();
   const k=GW.u*V.z,x=(v.scrollLeft+v.clientWidth/2)/k,y=(v.scrollTop+v.clientHeight/2)/k;V.pos.textContent=GW_REG[V.reg].n+' ('+Math.round(x)+', '+Math.round(y)+')';gwMiniDraw();}
 let gwMiniBg=null;
