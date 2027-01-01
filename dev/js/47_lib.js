@@ -33,8 +33,10 @@ const groupSkills=k=>SETS[k]?.slice(1)||[k];
 const studyName=k=>SETS[k]?.[0]||MUG[k].n;
 const studyLevel=k=>DISC.load().study?.[k]||0;
 const studyJobs=(S=SECT.load())=>S.studies||=[];
+/* 비전은 그 무공의 초식을 모두 익히고, 한 제자가 숙련 S 에 이르러야 연구한다 (사용자 2027-01-02) */
+function secretBlock(k){const a=SECRET[k][1],ids=groupSkills(a),n=ids.filter(id=>DISC.own(id)).length;if(n<ids.length)return studyName(a)+(ids.length>1?' 초식 '+n+'/'+ids.length+' · 모두 익혀야 합니다':'부터 익혀야 합니다');return DISC.load().list.some(q=>pfRank(q,a)===4)?'':studyName(a)+' 숙련 S 필요';}
 function studyOptions(k){
-  if(SECRET[k])return !DISC.own(k)&&DISC.load().list.some(q=>pfRank(q,SECRET[k][1])===4)?[k]:[];
+  if(SECRET[k])return !DISC.own(k)&&!secretBlock(k)?[k]:[];
   return libGroups().includes(k)?groupSkills(k).filter(id=>!DISC.own(id)):[];
 }
 function studyCost(k,upgrade=false){
@@ -134,7 +136,7 @@ function studyPanel(host,upgrade=false){
     const art=!upgrade&&ART_SECT[k],have=art?bookHave(k):ACC.scroll;
     const fee=(art?art+' 조각 ':'비급 조각 ')+fmt(have)+'/'+amount;
     const off=!upgrade&&!full&&!pathOpen(k),locked=off||!upgrade&&!wakeOk(k)||SECRET[k]&&!full&&!studyOptions(k).length;
-    const condition=off?'우리 문파가 고르지 않은 무공':!upgrade&&!wakeOk(k)?wakeTxt(k):locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
+    const condition=off?'우리 문파가 고르지 않은 무공':!upgrade&&!wakeOk(k)?wakeTxt(k):locked?secretBlock(k):fee;
     title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));
     for(const id of ids){
       const known=DISC.own(id);

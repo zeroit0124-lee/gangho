@@ -88,7 +88,7 @@ function artDarts(){
 const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1},SRC_GGB={id:'ggb',mot:'quake',po:.5,nofx:1};
 /* 기본 공격 1타. 무공 등급에 따라 1초식 피해가 다르다 */
 const mainHit=()=>{const B=P.ld.baseS;return (B?B.def.dmg*(B.w==='dagger'?P.ddm:P.mdmg):45*P.mdmg)*atkMul();};
-function dashFx(when){
+function dashFx(when){mvWind(when);
   if(when==='start'&&P.sec.swiftStep)G.sz.push({k:'shade',x:P.x,y:P.y,face:P.face,t:.45});
   if(when==='start'&&P.ayb){const b=Math.atan2(-P.dy,-P.dx);for(let i=-1;i<=1;i++){const a=b+i*0.2;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1*P.plife,pierce:1,bounce:0,hits:[],dmg:20*P.ddm*atkMul(),src:SRC_AYB});}}
   if(when==='start'&&P.wind){P.windOn=1;P.wx=P.x;P.wy=P.y;}

@@ -26,7 +26,7 @@ function update(dt,rdt){
   if(joy){const jx=joy.x-joy.x0,jy=joy.y-joy.y0,jl=Math.hypot(jx,jy);if(jl>6){mx=jx/Math.max(jl,46);my=jy/Math.max(jl,46);}}
   stTick(dt);{const k=stDir();mx*=k;my*=k;}
   let ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;ml=1;}
-  P.slowLeft=Math.max(0,(P.slowLeft||0)-dt);P.cleanseT=Math.max(0,(P.cleanseT||0)-dt);if(P.cleanse&&P.slowLeft&&!P.cleanseT){P.slowLeft=0;P.cleanseT=CLEANSE_T;}const sp=100*(P.slowLeft?0.8:1)*stSpd()*(G.buffs.spd>0?1.4:1)*P.spdM*(P.hp<=P.maxHp*.3?1+(P.flee||0):1);P.dashCd=Math.max(0,P.dashCd-dt);if(P.dashCd<=0&&P.dashCh<P.dashMax){P.dashCh++;if(P.dashCh<P.dashMax)P.dashCd=DASHCD*P.dashCdM;}
+  P.slowLeft=Math.max(0,(P.slowLeft||0)-dt);P.cleanseT=Math.max(0,(P.cleanseT||0)-dt);if(P.cleanse&&P.slowLeft&&!P.cleanseT){P.slowLeft=0;P.cleanseT=CLEANSE_T;}const sp=100*(P.slowLeft?0.8:1)*stSpd()*(G.buffs.spd>0?1.4:1)*P.spdM*(galeOn()?1+MV2.wind.spd*P.ppb:1)*(P.hp<=P.maxHp*.3?1+(P.flee||0):1);P.dashCd=Math.max(0,P.dashCd-dt);if(P.dashCd<=0&&P.dashCh<P.dashMax){P.dashCh++;if(P.dashCh<P.dashMax)P.dashCd=DASHCD*P.dashCdM;}
   if(P.dashT>0){const step=Math.min(dt,P.dashT);P.x+=P.dvx*820*step;P.y+=P.dvy*820*step;G.gt-=dt;if(G.gt<=0){G.gt=0.03;G.ghosts.push({x:P.x,y:P.y,face:P.face,life:0.3});}}
   else{P.x+=mx*sp*dt;P.y+=my*sp*dt;}
   if(P.dashT>-1)P.dashT-=dt;if(P.dashOn&&P.dashT<=0){P.dashOn=0;dashFx('end');}pushObs(P,P.r);clampArena(P);P.moving=ml>0.1;

@@ -6,7 +6,7 @@ const pathOf=(S=SECT.load())=>S.path||null;
 const pathWeapons=(S=SECT.load())=>{const p=pathOf(S);return p?[...p.w,PATH.base]:WPN_K.slice();};
 const pathOk=(el,w)=>QI_POOL.includes(el)&&Array.isArray(w)&&w.length===PATH.w&&new Set(w).size===PATH.w&&w.every(k=>WPN[k]&&k!==PATH.base);
 /* 장경각에서 연구할 수 있는가. 공통 초식·외공·경공과 토납법은 누구나 */
-function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);if(!SECRET[k]&&bookOpen(g,S))return true;
+function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);if(!SECRET[k]&&bookOpen(g,S)||SECRET[k]&&ART_SECT[g]&&!artLeft(g))return true;
   if(SIM_DEF[g])return g==='tn'||qiFamily(g)===p.el;const d=CS_DEF[g];return!d||!!d.common||pathWeapons(S).includes(d.w);}
 /* 보이는가: 연구할 수 있거나, 이미 익혔거나(처음부터 아는 입문은 그 무기를 쓰는 제자가 있을 때만) */
 function pathSeen(k,S=SECT.load()){if(pathOpen(k,S))return true;const D=DISC.load(),own=id=>!!D.own?.[id]&&MUG[id]?.g!==0;if(SECRET[k])return own(k)||!!secretArt(k)&&pathSeen(secretArt(k),S);

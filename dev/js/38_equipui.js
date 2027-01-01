@@ -157,7 +157,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
       }
     }
   }
-  if(i>=10)host.append(el_('p','mwNote','숙련 S로 장경각에서 연구 · 1초식이 그 무공일 때 발동'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
+  if(i>=10)host.append(el_('p','mwNote','무공의 초식을 모두 익히고 숙련 S가 되면 장경각에서 연구 · 1초식이 그 무공일 때 발동'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
   host.append(grid);
   const sel=list.find(c=>c.id===eqSel);if(!sel)return;
   const bar=el_('div','eqInfo');if(sel.id){const im=el_('img');im.alt='';im.src=SKI[icOf(sel.id)];bar.append(im);}
