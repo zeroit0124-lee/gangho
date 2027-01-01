@@ -2,8 +2,14 @@
 import {PGlite} from '@electric-sql/pglite'; import fs from 'fs';
 const db=new PGlite(),sql=fs.readFileSync(new URL('./gh2.sql',import.meta.url),'utf8');
 // 운영의 기존 함수 흉내: 이름과 비밀번호 네 자리, 10번 틀리면 잠김
-await db.exec(`create role anon nologin; create role authenticated nologin; create table players(name text primary key,pin text,bad int default 0);
-create function gh_login(p_name text,p_pin text) returns jsonb language plpgsql security definer as $$ declare r players; begin select * into r from players where name=p_name; if not found then insert into players values(p_name,p_pin); return '{"status":"new"}'; end if; if r.bad>=10 then return '{"status":"locked"}'; end if; if r.pin<>p_pin then update players set bad=bad+1 where name=p_name; return '{"status":"bad"}'; end if; return '{"status":"ok","save":{}}'; end $$;`);
+await db.exec(`create role anon nologin; create role authenticated nologin;
+create table public.players(name text primary key, pin_hash text not null, save jsonb not null default '{}', fails int not null default 0, locked_until timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), gift jsonb not null default '{}');
+create function public._gh_auth(p_name text, p_pin text, p_create boolean) returns text language plpgsql security definer set search_path to 'public','extensions' as $$ declare r public.players; begin
+  if p_name is null or char_length(p_name) not between 1 and 8 then return 'badname'; end if; if p_pin is null or p_pin !~ '^[0-9]{4}$' then return 'badpin'; end if;
+  select * into r from public.players where name = p_name for update; if not found then if not p_create then return 'none'; end if; insert into public.players(name, pin_hash) values (p_name, p_pin); return 'new'; end if;
+  if r.locked_until > now() then return 'locked'; end if; if r.pin_hash = p_pin then if r.fails <> 0 then update public.players set fails = 0 where name = p_name; end if; return 'ok'; end if;
+  update public.players set fails = case when r.fails + 1 >= 10 then 0 else r.fails + 1 end, locked_until = case when r.fails + 1 >= 10 then now() + interval '10 minutes' end where name = p_name; return 'bad'; end $$;
+revoke all on function public._gh_auth(text,text,boolean) from public; insert into public.players(name, pin_hash) values ('갑','1234'),('을','1234'),('병','1234'),('정','1234');`);
 await db.exec(sql);let n=0;const ok=(c,m)=>{if(!c)throw Error('FAIL '+m);n++;},one=async(q,p=[])=>Object.values((await db.query(q,p)).rows[0])[0];
 await db.exec('set role anon');for(const q of ['select * from gh2_duel_user','select * from gh2_fight_best',"select _gh2_duel_auth('갑','0000')",'select * from players']){let e=0;try{await db.query(q);}catch{e=1;}ok(e,'closed '+q);}
 const q=nm=>({n:nm,lv:25,rlm:1,apt:'gi',jl:{gn:6,ch:6,sb:6,ng:6,os:6,ss:6},pf:{},eq:{cs:['sj'],si:'tn'},eqp:{}}),T=JSON.stringify([q('가'),null,q('나'),null,q('다'),q('라'),q('마'),null,null]),D=JSON.stringify([q('가'),null,null,null,null,null,null,null,null]),S=JSON.stringify({gold:1000,herb:10,ore:5,hy:1}),R=JSON.stringify({gold:100,herb:1,ore:1,hy:0});
@@ -25,6 +31,8 @@ await db.exec("reset role; update gh2_loot_sect set pass_until=null,shield=null,
 await db.exec("reset role; update gh2_loot_sect set updated_at=now()-interval '31 days' where name='을'; set role anon");ok((await one('select gh2_loot_lots()')).rows.length===2&&(await move('병',9)).status==='ok','30 days');
 ok((await loot('을',9,20)).status==='sealed'&&(await move('을',9)).status==='taken'&&(await move('을',40)).status==='ok'&&(await loot('을',9,20)).lot===40,'sealed and back');
 ok((await one('select gh2_loot_leave($1,$2)',['을','9999'])).status==='badkey'&&(await one('select gh2_loot_lots()')).rows.length===3&&(await one('select gh2_loot_leave($1,$2)',['을','1234'])).status==='ok'&&(await one('select gh2_loot_lots()')).rows.length===2,'leave');
+// 큰 저장: 8만 바이트도 받고, 빈 저장·너무 큰 저장·틀린 비밀번호는 거절. 없는 계정은 만들지 않는다
+const save=(u,p,v)=>one('select gh2_save($1,$2,$3)',[u,p,JSON.stringify(v)]),big=n=>({'gh-mg2':'가'.repeat(n/3|0)});ok(await save('갑','1234',big(80000))==='ok'&&await save('갑','1234',{})==='badsave'&&await save('갑','1234',big(400000))==='badsave'&&await save('갑','9999',big(99))==='bad'&&await save('무','1234',big(99))==='none','save');ok((await put('무')).status==='badkey','no new account');
 for(let i=0;i<10;i++)await put('을','0000');ok((await put('을')).status==='locked','locked');
-await db.exec('reset role');ok(await one("select count(*)::int from players where name='갑' and pin='1234'")===1&&await one("select count(*)::int from gh2_duel_user where key_hash<>''")===0,'accounts untouched, no pin kept');
+await db.exec('reset role');ok(await one("select count(*)::int from players where name='갑' and pin_hash='1234'")===1&&await one("select count(*)::int from gh2_duel_user where key_hash<>''")===0,'accounts untouched, no pin kept');
 const un=sql.split('-- 지우기')[1].split('\n').slice(1).filter(Boolean).map(l=>l.replace(/^-- /,'')).join('\n');await db.exec(un);ok(await one("select count(*)::int from pg_class where relname like 'gh2%'")===0&&await one("select count(*)::int from pg_proc where proname like '%gh2%'")===0&&await one('select count(*)::int from players')===4,'removed');console.log('ok',n);

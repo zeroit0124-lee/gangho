@@ -19,12 +19,12 @@ def sql():
     # 명인록 무기 다섯: 표의 조건까지 rank_fist_dev 가 바꾼다
     a=duel.index('create function public._dev_duel_auth(');b=duel.index('end $$;',a)+7
     duel=duel[:a]+'''create function public._dev_duel_auth(p_name text, p_key text) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
-declare j jsonb;   -- 기존 gh_login 이 표 이름을 짧게 쓸 수 있어 이 함수만 public 을 본다
+declare s text;   -- 기존 _gh_auth 가 표 이름을 짧게 쓸 수 있어 이 함수만 public 을 본다
 begin
-  -- 운영 계정의 이름과 비밀번호 네 자리를 기존 로그인 함수로 확인한다. 비밀번호는 저장하지 않는다
+  -- 운영 계정의 이름과 비밀번호 네 자리를 기존 확인 함수로 본다(없는 계정은 만들지 않음). 비밀번호는 저장하지 않는다
   if p_name is null or char_length(p_name) not between 1 and 8 or p_key is null or p_key !~ '^[0-9]{4}$' then return 'bad'; end if;
-  j := to_jsonb(public.gh_login(p_name, p_key));
-  if coalesce(j->>'status', '') not in ('ok', 'new') then return case when j->>'status' = 'locked' then 'locked' else 'badkey' end; end if;
+  s := public._gh_auth(p_name, p_key, false);
+  if s is distinct from 'ok' then return case when s = 'locked' then 'locked' else 'badkey' end; end if;
   insert into public.dev_duel_user(name, key_hash) values (p_name, '') on conflict do nothing;
   return 'ok';
 end $$;'''+duel[b:]
@@ -32,13 +32,26 @@ end $$;'''+duel[b:]
     def lim(t):t=one(t,'where name = p_name and created_at >=','where name = p_name and rev is null and created_at >=');return one(t,'if used >= 30 then','if p_rev is null and used >= 3 then')
     loot=one(lim(loot),'if me.lv < 10 or f.lv < 10','if me.lv < 20 or f.lv < 20');guard=lim(guard)
     t='\n\n'.join(['-- 1. 대련',duel,'-- 2. 신수레이드',raid,'-- 3. 명인록',rank,fist,'-- 4. 약탈',loot,'-- 5. 문파 자리와 보호',guard,seal])
+    t+='''
+
+-- 6. 진행 저장. 기존 gh_save 는 20,000바이트까지만 받아, 많이 키운 문파(잰 값 약 75,000)가 저장되지 않는다. 기존 함수는 두고 큰 저장을 받는 것을 더한다
+create function public.gh2_save(p_name text, p_pin text, p_save jsonb) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare s text;
+begin
+  if p_save is null or jsonb_typeof(p_save) <> 'object' or p_save = '{}'::jsonb or pg_column_size(p_save) > 300000 then return 'badsave'; end if;
+  s := public._gh_auth(p_name, p_pin, false); if s is distinct from 'ok' then return coalesce(s, 'bad'); end if;
+  update public.players set save = p_save, updated_at = now() where name = p_name;
+  return 'ok';
+end $$;
+revoke all on function public.gh2_save(text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.gh2_save(text,text,jsonb) to anon;'''
     t=re.sub(r'--[^\n]*(테스트|운영용은|운영 표|gangho-dev)[^\n]*\n','\n',t)
     t=t.replace('-- 유저: 이 기기에서 만든 임의 열쇠로 구분한다. 열쇠 원문은 저장하지 않는다.','-- 유저: 운영 계정 이름. key_hash 는 쓰지 않아 늘 비어 있다(비밀번호를 저장하지 않는다)').replace('-- 처음 보는 이름이면 등록하고, 있는 이름이면 열쇠가 맞아야 한다','-- 계정 확인')
     t=t.replace('_dev_','_gh2_').replace('dev_','gh2_');assert 'dev_' not in t
     fn=sorted(set(re.findall(r'create (?:or replace )?function public\.(_?gh2_\w+)',t)));tb=re.findall(r'create table public\.(gh2_\w+)',t)
     head='''-- 강호생존기 본섭(운영 프로젝트)용 서버 변경안. 만든 것: tools/build_live.py. 아직 어디에도 적용하지 않았다.
--- 적용 전에: 1) 사용자 승인 2) 운영의 gh_login(p_name, p_pin) 이 상태를 {status} 로 돌려주는지 확인 3) players 백업
--- 새 표와 함수는 모두 gh2_ 로 시작한다. 기존 표(players, runs)와 gh_ 함수는 바꾸지 않고, 계정 확인에 gh_login 만 부른다.
+-- 적용 전에: 1) 사용자 승인 2) players 백업. 로그인 확인 함수 _gh_auth(이름, 비밀번호, 만들기) 는 2027-01-02 운영에서 구조를 읽어 맞췄다
+-- 새 표와 함수는 모두 gh2_ 로 시작한다. 기존 표의 구조와 gh_ 함수는 바꾸지 않는다. 계정 확인에 _gh_auth 를 부르고, gh2_save 가 players.save 를 갱신한다(기존 gh_save 와 같은 일).
 -- 되돌리기: 아래 「지우기」. 게임이 부르지 않으면 아무 영향이 없으므로, 화면을 옛 버전으로 되돌려도 지울 필요는 없다.
 begin;
 '''

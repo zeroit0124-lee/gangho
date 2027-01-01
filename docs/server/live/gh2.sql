@@ -1,6 +1,6 @@
 -- 강호생존기 본섭(운영 프로젝트)용 서버 변경안. 만든 것: tools/build_live.py. 아직 어디에도 적용하지 않았다.
--- 적용 전에: 1) 사용자 승인 2) 운영의 gh_login(p_name, p_pin) 이 상태를 {status} 로 돌려주는지 확인 3) players 백업
--- 새 표와 함수는 모두 gh2_ 로 시작한다. 기존 표(players, runs)와 gh_ 함수는 바꾸지 않고, 계정 확인에 gh_login 만 부른다.
+-- 적용 전에: 1) 사용자 승인 2) players 백업. 로그인 확인 함수 _gh_auth(이름, 비밀번호, 만들기) 는 2027-01-02 운영에서 구조를 읽어 맞췄다
+-- 새 표와 함수는 모두 gh2_ 로 시작한다. 기존 표의 구조와 gh_ 함수는 바꾸지 않는다. 계정 확인에 _gh_auth 를 부르고, gh2_save 가 players.save 를 갱신한다(기존 gh_save 와 같은 일).
 -- 되돌리기: 아래 「지우기」. 게임이 부르지 않으면 아무 영향이 없으므로, 화면을 옛 버전으로 되돌려도 지울 필요는 없다.
 begin;
 -- 1. 대련
@@ -61,12 +61,12 @@ insert into public.gh2_duel_state values (1, public._gh2_duel_wk());
 
 -- 계정 확인
 create function public._gh2_duel_auth(p_name text, p_key text) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
-declare j jsonb;   -- 기존 gh_login 이 표 이름을 짧게 쓸 수 있어 이 함수만 public 을 본다
+declare s text;   -- 기존 _gh_auth 가 표 이름을 짧게 쓸 수 있어 이 함수만 public 을 본다
 begin
-  -- 운영 계정의 이름과 비밀번호 네 자리를 기존 로그인 함수로 확인한다. 비밀번호는 저장하지 않는다
+  -- 운영 계정의 이름과 비밀번호 네 자리를 기존 확인 함수로 본다(없는 계정은 만들지 않음). 비밀번호는 저장하지 않는다
   if p_name is null or char_length(p_name) not between 1 and 8 or p_key is null or p_key !~ '^[0-9]{4}$' then return 'bad'; end if;
-  j := to_jsonb(public.gh_login(p_name, p_key));
-  if coalesce(j->>'status', '') not in ('ok', 'new') then return case when j->>'status' = 'locked' then 'locked' else 'badkey' end; end if;
+  s := public._gh_auth(p_name, p_key, false);
+  if s is distinct from 'ok' then return case when s = 'locked' then 'locked' else 'badkey' end; end if;
   insert into public.gh2_duel_user(name, key_hash) values (p_name, '') on conflict do nothing;
   return 'ok';
 end $$;
@@ -657,8 +657,20 @@ begin
 end $$;
 revoke all on function public._gh2_loot_seal(), public.gh2_loot_leave(text,text) from public, anon, authenticated;
 grant execute on function public.gh2_loot_leave(text,text) to anon;
+
+-- 6. 진행 저장. 기존 gh_save 는 20,000바이트까지만 받아, 많이 키운 문파(잰 값 약 75,000)가 저장되지 않는다. 기존 함수는 두고 큰 저장을 받는 것을 더한다
+create function public.gh2_save(p_name text, p_pin text, p_save jsonb) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare s text;
+begin
+  if p_save is null or jsonb_typeof(p_save) <> 'object' or p_save = '{}'::jsonb or pg_column_size(p_save) > 300000 then return 'badsave'; end if;
+  s := public._gh_auth(p_name, p_pin, false); if s is distinct from 'ok' then return coalesce(s, 'bad'); end if;
+  update public.players set save = p_save, updated_at = now() where name = p_name;
+  return 'ok';
+end $$;
+revoke all on function public.gh2_save(text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.gh2_save(text,text,jsonb) to anon;
 commit;
 
 -- 지우기 (필요할 때만 직접 실행. 대련·레이드·명인록·약탈 기록이 모두 사라진다)
--- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_seal', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_guard', 'gh2_loot_leave', 'gh2_loot_log', 'gh2_loot_lots', 'gh2_loot_map', 'gh2_loot_move', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
+-- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_seal', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_guard', 'gh2_loot_leave', 'gh2_loot_log', 'gh2_loot_lots', 'gh2_loot_map', 'gh2_loot_move', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board', 'gh2_save']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
 -- drop table public.gh2_loot_run, public.gh2_loot_sect, public.gh2_fight_best, public.gh2_raid_best, public.gh2_raid_run, public.gh2_duel_state, public.gh2_duel_week, public.gh2_duel_match, public.gh2_duel_rank, public.gh2_duel_team, public.gh2_duel_user cascade;

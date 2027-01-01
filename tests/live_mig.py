@@ -32,6 +32,7 @@ def page_(br,calls):
         if 'supabase' in u:
             fn=u.split('/rpc/')[-1] if '/rpc/' in u else u.split('/rest/v1/')[-1].split('?')[0];body=r.request.post_data;calls.append((fn,json.loads(body) if body else None))
             
+            if fn=='gh2_save':return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps(SAVE[0]))
             if fn.startswith('gh2_'):out=json.dumps({'status':'ok','rows':[],'rank':101,'total':101,'prizes':[],'wk':'2026-12-28','beast':'dragon'});return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=out)
             out={'gh_now':'1798840000000','gh_submit':'{"status":"ok","id":1}','gh_claim':'{}'}.get(fn,'[]' if fn.startswith('lb') else '{"status":"ok"}');
             if fn=='gh_now':
@@ -39,6 +40,7 @@ def page_(br,calls):
             return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=out)
         return r.abort()
     pg.route('**/*',rt);return pg,err
+SAVE=['ok']
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path=which('chromium'));bad=[]
     for name,o in CASES.items():
@@ -57,9 +59,13 @@ with sync_playwright() as p:
             e=pg.evaluate("s=>{try{eval(s);return ''}catch(e){return s+' '+e}}",s)
             if e:ck('not defined' in e,e)
             pg.wait_for_timeout(120);pg.evaluate("()=>document.querySelectorAll('.screen.modal.on').forEach(e=>e.classList.remove('on'))")
+        # 저장: 새 함수로 보내고, 거절되면 알린다. 서버에 못 올린 새 기록은 옛 저장으로 덮이지 않고, 서버가 더 새것이면 받는다
+        R=pg.evaluate("""async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const T=[];const o=devToast;devToast=window.devToast=(a,b)=>{T.push(b);o(a,b);};store.set('gh-acct',ACC.id);store.set('gh-gold','777');const t=+store.get('gh-sat');ghSyncNow();await W(300);return[t>1e12,T.length,snapSave()['gh-sat']===String(t)];}""");ck(R==[True,0,True],'저장 '+str(R));c=[x for x in calls if x[0]=='gh2_save'];ck(c and c[-1][1]['p_save']['gh-gold']=='777' and not any(x[0]=='gh_save' for x in calls[old:]),'새 저장 함수')
+        SAVE[0]='badsave';R=pg.evaluate("async()=>{const T=[],o=devToast;devToast=window.devToast=(a,b)=>{T.push(b);};ghSyncNow();await new Promise(r=>setTimeout(r,300));devToast=window.devToast=o;return T;}");ck(len(R)==1 and '저장되지 않았습니다' in R[0],'거절 안내 '+str(R));SAVE[0]='ok'
+        R=pg.evaluate("()=>{const a=JSON.parse(JSON.stringify(snapSave())),t=+store.get('gh-sat'),back=x=>{store.set('gh-gold','777');store.set('gh-sat',String(t));return x;};const old={...a,'gh-gold':'1','gh-sat':String(t-1000)};adoptSave(ACC.id,old);const keep=store.get('gh-gold');back();adoptSave(ACC.id,{...a,'gh-gold':'5','gh-sat':String(t+9e6)});const take=store.get('gh-gold');adoptSave(ACC.id,a);return[keep,take];}");ck(R==['777','5'],'새 기록 보호 '+str(R))
         n=len(calls);pg.evaluate("async()=>{await startGame();}");pg.wait_for_function("()=>state==='play'");pg.evaluate("()=>{G.t=62;G.kills=30;P.ignP=0;P.hp=1;P.inv=0;hurt(1e9);}");pg.wait_for_function("()=>state==='over'");pg.wait_for_timeout(500)
         sub=[c for c in calls[n:] if c[0]=='gh2_fight_put'];ck(sub and sub[0][1]['p_name']=='옛유저' and sub[0][1]['p_key']=='0000','점수 전송');ck(not any(c[0]=='gh_submit' or c[0].startswith(('lb_','dev_')) for c in calls[old:]),'옛 서버 기능을 부름 '+str({c[0] for c in calls[old:]}));print('    서버 호출:',sorted({c[0] for c in calls[old:]}));ck(pg.evaluate("()=>!window.devSettings&&!window.devTool&&!window.__t&&!document.querySelector('#devBadge')&&xgain(1)===1&&DROP_X===1&&rcGodk(1)<1&&!document.title.includes('테스트')"),'테스트 도구가 남음')
-        pg.evaluate("()=>{ghSyncNow();}");pg.wait_for_timeout(300);sv=[c for c in calls if c[0]=='gh_save'];print('    서버 저장 크기:',len(json.dumps(sv[-1][1])) if sv else '없음')
+        pg.evaluate("()=>{ghSyncNow();}");pg.wait_for_timeout(300);sv=[c for c in calls if c[0]=='gh2_save'];print('    서버 저장 크기:',len(json.dumps(sv[-1][1])) if sv else '없음')
         ck(not err[olderr:],'오류 '+str(err[olderr:][:3]));err.clear()
         # 되돌리기: 새 버전을 쓴 뒤 옛 화면
         pg.goto(U+'/index.html',timeout=90000);pg.wait_for_timeout(700);b=pg.evaluate("()=>[DISC.load().list.map(q=>q.n+q.lv).join(),localStorage.getItem('gh-gold'),JSON.stringify(SECT.load().b)]");pg.evaluate("()=>{document.querySelectorAll('.screen.on').forEach(e=>e.classList.remove('on'));document.querySelector('#lobby').classList.add('on');for(const b of document.querySelectorAll('#lobby button'))try{b.click();}catch(_){}}");pg.wait_for_timeout(600)
