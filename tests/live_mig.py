@@ -1,0 +1,68 @@
+"""본섭 준비: 지금 운영 중인 옛 화면(저장소 루트 index.html)에서 만든 저장이 새 버전으로 넘어오는지, 새 버전을 쓴 뒤 옛 화면으로 되돌려도 열리는지.
+서버 호출은 모두 여기서 가로챈다. 실제 운영 서버에는 아무것도 보내지 않는다."""
+import json,sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+import threading
+from shutil import which
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(ROOT/'tools'))
+import tempfile,build_live
+NEW=Path(tempfile.mkdtemp())/'live';build_live.build(NEW)   # 테스트 도구를 뺀 본섭 묶음
+class H(SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+    def translate_path(self,p):return str(NEW/(p.split('?')[0][6:] or 'index.html')) if p.startswith('/live/') else super().translate_path(p)
+ThreadingHTTPServer.request_queue_size=128
+srv=ThreadingHTTPServer(('127.0.0.1',0),partial(H,directory=str(ROOT)));threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}'
+OLD=r"""(o)=>{const S=SECT.load(),D=DISC.load();Object.assign(S.b,o.b);S.cash=1234;if(o.up)S.up={k:o.up,until:Date.now()+36e5};D.list.length=0;
+ o.q.forEach((x,i)=>D.list.push({id:1000+i,n:x.n,lv:x.lv,exp:5,eq:x.eq,post:x.post||null,mis:x.mis?{id:'escort',at:Date.now()-9e6,until:Date.now()-1e6,rate:.9}:null,st:x.st||{hp:0,ng:0,wu:0},pt:x.pt||0,look:{robe:DYEK.robe[i%7],hair:DYEK.hair[i%4]}}));
+ D.cur=0;for(const k of o.own||[])D.own[k]=1;D.use=o.use||0;SECT.save();DISC.save();for(const [k,v] of Object.entries(o.s))localStorage.setItem(k,String(v));localStorage.setItem('gh-name','옛유저');localStorage.setItem('gh-nick','옛별호');localStorage.setItem('gh-acct','옛유저');localStorage.setItem('gh-pin','0000');localStorage.setItem('gh-agree','1');}"""
+E1=dict(main='sj',ext=['ny'],sim='tn');E2=dict(main='bd',ext=['cj','md'],sim='hw');E3=dict(main='sj',ext=['mh','nj','iyc'],sim='tc')
+CASES={
+ '갓 시작':dict(b={},q=[dict(n='대제자',lv=1,eq=dict(main='sj',ext=[],sim='tn'))],s={'gh-gold':300,'gh-geum':0,'gh-scroll':2,'gh-best':1200,'gh-aexp':50}),
+ '중간':dict(b=dict(main=2,lib=1,train=2,inn=1,dorm=2,bank=1,quest=1),up='lib',q=[dict(n='청풍',lv=14,eq=E1,st=dict(hp=2,ng=1,wu=3)),dict(n='운학',lv=9,eq=E2,post='train'),dict(n='백리',lv=22,eq=E3,post='quest',mis=1),dict(n='소연',lv=3,eq=E1)],own=['ny','cj','md','mh'],s={'gh-gold':45000,'gh-geum':37,'gh-scroll':61,'gh-best':88000,'gh-aexp':5200}),
+ '끝까지':dict(b=dict(main=3,lib=3,train=3,inn=3,dorm=3,bank=3,quest=3,cave=3),use=1,q=[dict(n=f'제자{i}',lv=50-i*4,eq=[E1,E2,E3][i%3],st=dict(hp=3,ng=5,wu=10),pt=4,post='cave' if i==3 else None) for i in range(7)],own=['ny','cj','md','mh','nj','iyc','gt','yb','ygs','hw','tc','hy'],s={'gh-gold':9876543,'gh-geum':812,'gh-scroll':431,'gh-best':512345,'gh-aexp':99000})}
+READ="()=>{const S=SECT.load(),D=DISC.load();return{dev:GH_DEV,gold:ACC.gold,geum:ACC.geum,scroll:ACC.scroll,best:+store.get('gh-best'),aexp:+store.get('gh-aexp'),lv:S.lv,cap:SECT.cap(),list:D.list.map(q=>({n:q.n,lv:q.lv,cs:q.eq.cs,si:q.eq.si,rlm:rlmOf(q),st:q.st,pt:q.pt,jl:jl(q),post:q.post,look:q.look})),own:Object.keys(D.own).filter(k=>D.own[k]),name:S.name,founded:S.founded,err:window.__mig3Err||0,sb:SB_ON}}"
+def page_(br,calls):
+    c=br.new_context(viewport=dict(width=393,height=760),service_workers='block');pg=c.new_page();pg.set_default_timeout(20000);err=[];pg.on('pageerror',lambda e:err.append(str(e)+' '+'|'.join((e.stack or '').split(chr(10))[1:4])))
+    def rt(r):
+        u=r.request.url
+        if u.startswith(U):return r.continue_()
+        if 'supabase' in u:
+            fn=u.split('/rpc/')[-1] if '/rpc/' in u else u.split('/rest/v1/')[-1].split('?')[0];body=r.request.post_data;calls.append((fn,json.loads(body) if body else None))
+            
+            if fn.startswith('gh2_'):out=json.dumps({'status':'ok','rows':[],'rank':101,'total':101,'prizes':[],'wk':'2026-12-28','beast':'dragon'});return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=out)
+            out={'gh_now':'1798840000000','gh_submit':'{"status":"ok","id":1}','gh_claim':'{}'}.get(fn,'[]' if fn.startswith('lb') else '{"status":"ok"}');
+            if fn=='gh_now':
+                import time;out=str(int(time.time()*1000))
+            return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=out)
+        return r.abort()
+    pg.route('**/*',rt);return pg,err
+with sync_playwright() as p:
+    br=p.chromium.launch(executable_path=which('chromium'));bad=[]
+    for name,o in CASES.items():
+        calls=[];pg,err=page_(br,calls);pg.goto(U+'/index.html',timeout=90000);pg.wait_for_timeout(600);pg.evaluate(OLD,o);raw=pg.evaluate("()=>[localStorage.getItem('gh-sect2'),localStorage.getItem('gh-mg2')]");olderr=len(err);old=len(calls)
+        pg.goto(U+'/live/?duelnet=1',timeout=90000);pg.wait_for_function("()=>typeof DISC==='object'&&typeof jl==='function'&&!!DISC.load().list");pg.wait_for_timeout(600);r=pg.evaluate(READ)
+        ck=lambda c,m:None if c else bad.append(name+' · '+str(m))
+        ck(not r['dev'] and r['sb'] and not r['err'],'mode '+str([r['dev'],r['sb'],r['err']]))
+        for k,g in [('gold','gh-gold'),('geum','gh-geum'),('scroll','gh-scroll'),('best','gh-best'),('aexp','gh-aexp')]:ck(r[k]==o['s'][g],f'{k} {o["s"][g]} -> {r[k]}')
+        ck([(q['n'],q['lv']) for q in r['list']]==[(q['n'],q['lv']) for q in o['q']],'제자 '+str([(q['n'],q['lv']) for q in r['list']]))
+        ck(r['cap']>=len(o['q']),'정원 '+str(r['cap']));ck(all(q['cs'][0]==x['eq']['main'] for q,x in zip(r['list'],o['q'])),'주초식')
+        ck(all(k in r['own'] or k in ('hw','tc','tn') and k in r['own'] for k in o.get('own',[])),'무공 '+str([k for k in o.get('own',[]) if k not in r['own']]))
+        print(name,'| 건물',r['lv'],'| 정원',r['cap'],'| 세움',bool(r['founded']));[print('   ',q['n'],q['lv'],q['cs'],q['si'],'경지',q['rlm'],q['st'],q['pt'],q['post']) for q in r['list'][:4]]
+        # 모든 화면을 열어 본다
+        pg.evaluate("()=>{show('#start',false);show('#lobby',true);try{finishEnter('옛유저');}catch(e){}}");pg.wait_for_timeout(300)
+        for s in ["sectOpen()","mwOpen('st')","mwOpen('list')","mwOpen('dex')","gMapOpen()","duelOpen()","raidOpen()","cmOpen()","shopOpen('silver')","bagOpen&&bagOpen()","msOpen('d')","mailOpen()","newsOpen()","rkOpen()","setOpen()","huntOpen()"]:
+            e=pg.evaluate("s=>{try{eval(s);return ''}catch(e){return s+' '+e}}",s)
+            if e:ck('not defined' in e,e)
+            pg.wait_for_timeout(120);pg.evaluate("()=>document.querySelectorAll('.screen.modal.on').forEach(e=>e.classList.remove('on'))")
+        n=len(calls);pg.evaluate("async()=>{await startGame();}");pg.wait_for_function("()=>state==='play'");pg.evaluate("()=>{G.t=62;G.kills=30;P.ignP=0;P.hp=1;P.inv=0;hurt(1e9);}");pg.wait_for_function("()=>state==='over'");pg.wait_for_timeout(500)
+        sub=[c for c in calls[n:] if c[0]=='gh2_fight_put'];ck(sub and sub[0][1]['p_name']=='옛유저' and sub[0][1]['p_key']=='0000','점수 전송');ck(not any(c[0]=='gh_submit' or c[0].startswith(('lb_','dev_')) for c in calls[old:]),'옛 서버 기능을 부름 '+str({c[0] for c in calls[old:]}));print('    서버 호출:',sorted({c[0] for c in calls[old:]}));ck(pg.evaluate("()=>!window.devSettings&&!window.devTool&&!window.__t&&!document.querySelector('#devBadge')&&xgain(1)===1&&DROP_X===1&&rcGodk(1)<1&&!document.title.includes('테스트')"),'테스트 도구가 남음')
+        pg.evaluate("()=>{ghSyncNow();}");pg.wait_for_timeout(300);sv=[c for c in calls if c[0]=='gh_save'];print('    서버 저장 크기:',len(json.dumps(sv[-1][1])) if sv else '없음')
+        ck(not err[olderr:],'오류 '+str(err[olderr:][:3]));err.clear()
+        # 되돌리기: 새 버전을 쓴 뒤 옛 화면
+        pg.goto(U+'/index.html',timeout=90000);pg.wait_for_timeout(700);b=pg.evaluate("()=>[DISC.load().list.map(q=>q.n+q.lv).join(),localStorage.getItem('gh-gold'),JSON.stringify(SECT.load().b)]");pg.evaluate("()=>{document.querySelectorAll('.screen.on').forEach(e=>e.classList.remove('on'));document.querySelector('#lobby').classList.add('on');for(const b of document.querySelectorAll('#lobby button'))try{b.click();}catch(_){}}");pg.wait_for_timeout(600)
+        print('    되돌림:',b,'오류',err[:2]);ck(not err,'되돌림 오류 '+str(err[:2]));pg.context.close()
+    br.close()
+print('\n'.join(bad) or '문제 없음');sys.exit(bool(bad))
