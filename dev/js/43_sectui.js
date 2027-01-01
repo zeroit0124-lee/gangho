@@ -99,16 +99,16 @@ function svResCard(){const c=el_('div','svRes');c.setAttribute('role','status');
 function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv=S.lv[k]|0,now=SNOW();
   if(u)return tmEl('span','st tm',u.until,'⏱ ');
   if(!lv)return el_('span','st','건설 전');
-  const on=D.list.filter(q=>q.post===k),tier=S.b[k]|0,dots=(n,m)=>'●'.repeat(Math.min(n,m))+'○'.repeat(Math.max(0,m-n));
+  const on=D.list.filter(q=>q.post===k),tier=S.b[k]|0;
   if(k==='quest'){const B=qbData(S),old=qbOld(),ends=[...B.run.map(r=>r.until),...pyoData(S).map(r=>r.until),...old.map(q=>q.mis.until),...(S.map?.runs||[]).map(r=>r.until)],d=ends.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);
-    return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st',dots(0,gMapTeams()));}
+    return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st','');}
   if(k==='train'){const d=[...cave2(S).map(c=>c.until),...caveOld().map(q=>q.mis.until)].filter(t=>now>=t).length,n=caveLv()?D.list.filter(canBreak).length:0;
-    return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st',dots(S.trn.filter(x=>x!=null).length,slotsOf(k,'trn',lv)));}
+    return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st','수련 '+S.trn.filter(x=>x!=null).length+'/'+slotsOf(k,'trn',lv));}
   if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',(L=>L.length?L.join('·')+' 중':'')([studyJobs(S).length&&'연구',mupOf(S).job&&'강화'].filter(Boolean)));   // 쉬는 중이면 아무것도 없다 (사용자 2027-01-01)
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
-  if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
-  if(k==='gate')return gateData(S).raid?tmEl('span','st tm',S.gate.raid.until,'⚔ '):el_('span','st',dots(gateTeam().length,gateSeats()));
-  if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st',dots(0,armSlots()));}
+  if(k==='elder')return el_('span','st','장로 '+eldList().length+'/'+eldN(S));
+  if(k==='gate')return gateData(S).raid?tmEl('span','st tm',S.gate.raid.until,'⚔ '):el_('span','st','방어 '+gateTeam().length+'/'+gateSeats());
+  if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st','');}
   if(k==='inn')return el_('span','st',S.free>0?'무료 모집 '+S.free:'정원 '+D.list.length+'/'+SECT.cap());
   return el_('span','st','');}
 function svCell(k){const S=SECT.load(),lv=S.lv[k]|0,busy=S.ups.some(u=>u.k===k),b=btn_('svCell'+(lv||busy?'':' empty'),null,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.dataset.k=k;
