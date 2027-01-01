@@ -62,7 +62,7 @@ function sectRender(){if(!$('#sectM').classList.contains('on'))return;const host
 /* 진행·완료 세기. done = 끝난 것 전부(머리 글), got = 그중 「모두 받기」가 받는 것(폐관 제외), quest = 끝난 협행. 진행 = 진행 중 일 + 공사 */
 function svCount(){const S=SECT.load(),D=DISC.load(),now=SNOW();let run=S.ups.length,done=0,cave=0,quest=0;
   for(const q of D.list)if(q.mis&&(q.post==='quest'||q.post==='cave')){if(now<q.mis.until)run++;else if(q.post==='quest'){done++;quest++;}}
-  for(const r of qbData(S).run)if(now<r.until)run++;else{done++;quest++;}for(const c of cave2(S))if(now<c.until)run++;else{done++;cave++;}for(const r of pyoData(S))if(now<r.until)run++;else done++;for(const j of [...elixData().pots,...armData(S).jobs])if(j){if(now<j.until)run++;else done++;}return{run,done,got:done-cave,quest};}
+  for(const r of qbData(S).run)if(now<r.until)run++;else{done++;quest++;}for(const c of cave2(S))if(now<c.until)run++;else{done++;cave++;}for(const r of pyoData(S))if(now<r.until)run++;else done++;for(const j of [...elixData().pots,...armData(S).jobs])if(j){if(now<j.until)run++;else done++;}const m=mupOf(S).job;if(m){if(now<m.until)run++;else done++;}return{run,done,got:done-cave,quest};}
 /* 「모두 받기」 버튼 조건 = svCollect 가 실제로 받는 것 */
 function svCanCollect(){return svCount().got>0||estateReady();}
 /* 모두 받기: 장원 · 협행 · 호위 · 연단 · 제작 (폐관은 제외). 결과는 화면 아래 카드 하나에 */
@@ -75,8 +75,10 @@ function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out
   for(const r of pyoData(S).slice()){const o=pyoClaim(r);if(o){out.pyo++;out.gold+=o.gold;}}
   if(estateReady()){const o=estateHarvest();out.gold+=o.gold;mat(o);}
   for(let i=0;i<3;i++){const b=brewClaim(i),a=armClaim(i);for(const [o,k] of [[b,'elix'],[a,'arm']])if(o){if(o.fail){out.broke++;mat(o.back);}else{out[k]++;if(o.to==='mail')out.mail++;}}}
+  const up=mupClaim();
   const lines=[[out.gold&&'은자 +'+fmt(out.gold),out.geum&&'금자 +'+out.geum,out.frag&&'비급 조각 +'+out.frag,prodTxt(out.mat)].filter(Boolean).join(' · '),
     [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm],['제작·조제 실패',out.broke]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
+    up?mupTxt(up):'',
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
     out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
@@ -106,7 +108,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
     return ends.length?tmEl('span','st tm',Math.min(...ends),'⏱ '):el_('span','st',dots(0,qbSlots().run));}
   if(k==='train'){const d=[...cave2(S).map(c=>c.until),...caveOld().map(q=>q.mis.until)].filter(t=>now>=t).length,n=caveLv()?D.list.filter(canBreak).length:0;
     return d?el_('span','st done','출관 '+d):n?el_('span','st','돌파 가능 '+n):el_('span','st',dots(S.trn.filter(x=>x!=null).length,slotsOf(k,'trn',lv)));}
-  if(k==='lib')return el_('span','st',dots(studyJobs(S).length,libN(S)));
+  if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',dots(studyJobs(S).length,libN(S)));
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
   if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st',dots(0,armSlots()));}
