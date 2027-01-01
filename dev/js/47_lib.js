@@ -20,7 +20,6 @@ function libTick(S,D,hr){
 }
 function bodyLib(P_){
   const upgrade=buildingView.lib==='upgrade';
-  if(window.devLib)P_.append(devLib(upgrade,sectRender));   // 테스트 서버에서만 있다
   if(!upgrade)P_.append(el_('p','bdStat libAuto','비급 조각 자동 생산 · 시간당 '+libTotal().toFixed(2)+'개 · 다음 조각 '+Math.floor((SECT.load().rp2?.scroll||0)*100)+'%'));
   studyPanel(P_,upgrade);
 }

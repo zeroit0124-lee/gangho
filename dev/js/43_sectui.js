@@ -161,7 +161,7 @@ function bdUp(k){const t=bState(k),box=el_('div','bdUp'),go=()=>{sectRender();lo
     box.append(b,tmEl('span','bdLeft',t.until,'남은 '),r);return box;}
   const verb=t.lv?'승급':'건설',price='은자 '+fmt(t.cost);let b;
   if(t.st==='main'){b=btn_('svBtn',BDEF.main.n+' Lv'+t.nx+' 필요',()=>{sectSel='main';SND.sfx('sfx_click');sectRender();});}
-  else{b=btn_('svBtn'+(t.st==='ok'?' red':''),t.st==='par'?'동시 공사 '+BUILD_PAR(SECT.load().lv.main)+'곳 모두 사용 중':t.st==='gold'?'은자 부족 · '+price:verb+' · '+price+' · '+durTxt(t.sec),()=>{if(bStart(k)){SND.sfx('sfx_construction');go();}});b.disabled=t.st!=='ok';}
+  else{b=btn_('svBtn'+(t.st==='ok'?' red':''),t.st==='par'?'동시 공사 '+BUILD_PAR(SECT.load().lv.main)+'곳 모두 사용 중':t.st==='gold'?'은자 부족 · '+price:verb+' · '+price+' · '+durTxt(t.sec),()=>{const up=()=>{if(bStart(k)){SND.sfx('sfx_construction');go();}};if(k==='main'&&t.nx===SIEGE.lv)siegeAsk(up);else up();});b.disabled=t.st!=='ok';}
   b.classList.add('bdGo');box.append(b);return box;}
 function bdRush(k){const t=bState(k);if(t.st!=='busy')return;const done=()=>{if(!bRush(k))return;SND.sfx('sfx_level_up');sectRender();lobbyInfo();};
   if(!t.geum){done();return;}

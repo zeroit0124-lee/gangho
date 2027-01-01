@@ -35,15 +35,21 @@ function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(r.loot.quell?r.ok?A
 
 /* ---------- 화면 ---------- */
 const PATH_TXT={sword:'치명타가 잘 나고 치명타는 방어력을 무시',blade:'도는 크게 밀쳐내고, 대부는 방어력을 깎음',spear:'창은 방어력을 꿰뚫고, 봉은 길고 넓게 휘두름',fist:'짧고 빠르며 내공 속성의 효과를 크게 받음'},PATH_WN=k=>({blade:'도·대부',spear:'창·봉'})[k]||WPN[k].n;
-const PATH_EL={none:'모든 초식 피해',metal:'공격·이동 속도',wood:'생명력 회복',water:'외공·경공·필살기 강화',fire:'피해',earth:'받는 피해 감소',yin:'적이 받는 피해 증가',yang:'피해·속도·방어 고루'};
-/* 고르는 칸. st = {el, w:[]} 를 그 자리에서 바꾼다 */
-function pathPick(host,st){const box=el_('div','pathBox'),note=el_('p','fdNote'),els=el_('div','fdWpns pathEls'),ws=el_('div','fdWpns');
-  const draw=()=>{els.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===st.el)));ws.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(st.w.includes(b.dataset.k))));
-    note.textContent='';note.append(st.el?qiElements[st.el]+' · '+PATH_EL[st.el]:'문파가 익힐 내공 하나를 고르세요',el_('br'),st.w.length?st.w.map(k=>PATH_WN(k)+' · '+PATH_TXT[k]).join(' / '):'무기 두 가지를 고르세요. 암기는 누구나 씁니다');};
-  els.setAttribute('role','radiogroup');els.setAttribute('aria-label','내공');for(const k of Object.keys(PATH_EL)){const b=btn_(null,qiElements[k],()=>{st.el=k;SND.sfx('sfx_click');draw();});b.dataset.k=k;b.setAttribute('role','radio');els.append(b);}
-  ws.setAttribute('role','group');ws.setAttribute('aria-label','무기 두 가지');for(const k of WPN_K)if(k!==PATH.base){const b=btn_(null,PATH_WN(k),()=>{const i=st.w.indexOf(k);if(i>=0)st.w.splice(i,1);else{if(st.w.length>=PATH.w)st.w.shift();st.w.push(k);}SND.sfx('sfx_click');draw();});b.dataset.k=k;b.setAttribute('role','checkbox');ws.append(b);}
+const PATH_EL={none:'모든 초식 피해 증가',metal:'공격·이동 속도 증가',wood:'생명력 회복',water:'외공·경공·필살기 강화',fire:'피해 증가',earth:'받는 피해 감소',yin:'적이 받는 피해 증가',yang:'피해·속도·방어 고루'};
+/* 고르는 칸 (사용자 2027-01-02: 내공은 가운데 아이콘과 좌우 화살표, 무기는 아이콘). st = {el, w:[]} 를 그 자리에서 바꾼다 */
+const PATH_ELS=Object.keys(PATH_EL),PATH_EC={none:'#e8dcb8',metal:'#ffe27a',wood:'#6fe08a',water:'#7fc8ff',fire:'#ff7a50',earth:'#e0b060',yin:'#b48cff',yang:'#ffc24a'};
+const pathElIc=k=>SKI[icOf({none:'tg',metal:'tbg',wood:'mmh',water:'hbg',fire:'smj',earth:'bsm',yin:'tes',yang:'tys'}[k])];
+const pathWpnIc=k=>itIcon({t:'eq',p:'w',g:2,w:k});
+function pathPick(host,st){const box=el_('div','pathBox'),qi=el_('div','pathQi'),now=el_('div','pathNow'),im=el_('img'),nm=el_('b'),tx=el_('small'),dots=el_('div','pathDots'),ws=el_('div','pathWs'),note=el_('p','fdNote');st.el||='none';
+  const turn=d=>{const n=PATH_ELS.length;st.el=PATH_ELS[(PATH_ELS.indexOf(st.el)+d+n)%n];SND.sfx('sfx_click');draw();},side=(d,t,n)=>{const b=btn_('pathArr'+(d>0?' next':''),null,()=>turn(d)),i=el_('img');i.alt='';b.append(el_('span',null,t),i);b.setAttribute('aria-label',n);return b;},L=side(-1,'‹','앞 내공'),R=side(1,'›','다음 내공');
+  const draw=()=>{const i=PATH_ELS.indexOf(st.el),n=PATH_ELS.length;qi.style.setProperty('--qc',PATH_EC[st.el]);im.src=pathElIc(st.el);nm.textContent=qiElements[st.el]+' 내공';tx.textContent=PATH_EL[st.el];L.querySelector('img').src=pathElIc(PATH_ELS[(i+n-1)%n]);R.querySelector('img').src=pathElIc(PATH_ELS[(i+1)%n]);
+    [...dots.children].forEach((e,j)=>e.classList.toggle('on',j===i));for(const b of ws.children){const k=b.dataset.k,j=st.w.indexOf(k);b.setAttribute('aria-checked',String(j>=0));b.querySelector('i').textContent=j===0?'주무기':j>0?'보조':'';}
+    note.textContent=st.w.length?st.w.map(k=>PATH_WN(k)+' · '+PATH_TXT[k]).join('\n'):'무기 두 가지를 고르세요. 암기는 누구나 씁니다';};
+  im.alt='';im.draggable=false;now.setAttribute('role','status');now.append(im,nm,tx);for(const k of PATH_ELS)dots.append(el_('i'));qi.append(L,now,R);
+  let x0=null;now.addEventListener('pointerdown',e=>{x0=e.clientX;now.setPointerCapture?.(e.pointerId);});now.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>30)turn(e.clientX<x0?1:-1);x0=null;});now.addEventListener('pointercancel',()=>x0=null);
+  ws.setAttribute('role','group');ws.setAttribute('aria-label','무기 두 가지');for(const k of WPN_K)if(k!==PATH.base){const b=btn_(null,null,()=>{const i=st.w.indexOf(k);if(i>=0)st.w.splice(i,1);else{if(st.w.length>=PATH.w)st.w.pop();st.w.push(k);}SND.sfx('sfx_click');draw();}),c=el_('img');c.src=pathWpnIc(k);c.alt='';b.append(c,el_('b',null,PATH_WN(k)),el_('i'));b.dataset.k=k;b.setAttribute('role','checkbox');ws.append(b);}
   box.addEventListener('click',()=>{const e=box.parentElement?.querySelector('.fdErr');if(e)e.textContent='';});
-  box.append(el_('div','fdLab','내공 (1가지)'),els,el_('div','fdLab','무기 (2가지) · 먼저 고른 것이 주무기'),ws,note);host.append(box);draw();return box;}
+  const a=el_('div','pathCol'),b=el_('div','pathCol');a.append(el_('div','fdLab','내공'),qi,dots);b.append(el_('div','fdLab','무기 두 가지 · 먼저 고른 것이 주무기'),ws,note);box.append(a,b);host.append(box);draw();return box;}
 const pathErr=st=>!st.el?'내공을 하나 고르세요':st.w.length!==PATH.w?'무기를 두 가지 고르세요':'';
 /* 이미 세운 문파가 길을 고르거나 다시 고르는 창 */
 function pathAsk(){const S=SECT.load(),p=pathOf(S),host=$('#sectM');if(!pathFree(S))return;const st=p?{el:p.el,w:p.w.slice()}:{el:null,w:[]},o=el_('div','bdAsk pathAsk'),c=el_('div','fdBox'),err=el_('p','fdErr');

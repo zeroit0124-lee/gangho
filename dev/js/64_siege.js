@@ -50,3 +50,9 @@ function siegeCard(P_,here){const G_=siegeData(),c=G_.cur;
   if(!c)return;const box=el_('div','mapCard gateRaid siegeCard'),b=el_('b',null,'「'+c.name+'」 침공 '),sm=el_('small',null,'제자 '+c.n+'명 Lv'+c.lv+' · 막을 가능성 '+Math.round(siegeRate()*100)+'% · '),al=siegeAllies();sm.append(tmEl('span',null,c.until,'도착까지 '));b.append(sm);
   box.append(b,el_('p','sd',al.length?'지원 · '+al.join(', ')+' 제자 한 명씩':'우호도 '+TRADE.near+' 이상인 문파가 있으면 제자를 보내 줍니다.'),el_('p','sd','지면 장원에 쌓인 것 15%, 건물 한 곳 6시간 생산 절반, 명성 −'+SIEGE.fail+', 막던 제자 부상'));
   if(!here){const act=el_('div','asgBtns');act.append(btn_('svBtn red siegeGo',gateLv()?'방어 인원 배치':'관문 짓기',()=>{show('#mapM',false);sectOpen();sectSel='gate';sectRender();}));box.append(act);}P_.append(box);}
+
+/* 장문전을 침공이 열리는 레벨로 올리기 전에 알린다 (사용자 2027-01-02) */
+function siegeAsk(ok,host=$('#sectM')){host.querySelectorAll('.siegeAsk').forEach(e=>e.remove());const o=el_('div','mwAsk bdAsk siegeAsk'),c=el_('div'),r=el_('div','mwAskB'),n=gateTeam().length;c.setAttribute('role','alertdialog');c.setAttribute('aria-label','침공 안내');SND.sfx('sfx_click');
+  r.append(btn_('sbtn sub','나중에',()=>o.remove()),btn_('sbtn gold','승급',()=>{o.remove();ok();}));
+  c.append(el_('p','bdBig','Lv'+SIEGE.lv+'부터 침공을 받습니다'),el_('p',null,'이름난 문파가 이틀에 한 번쯤 밤 '+(SIEGE.hour-12)+'시에 쳐들어옵니다. 막지 못하면 장원에 쌓인 것의 '+Math.round(SIEGE.lose*100)+'%를 잃고 막던 제자가 다칩니다.'),
+    el_('p',null,'다른 유저와도 서로 약탈할 수 있게 됩니다.'),el_('p',null,!gateLv()?'아직 관문이 없습니다. 먼저 짓는 것이 좋습니다.':n?'지금 관문을 지키는 제자 '+n+'명':'관문을 지키는 제자가 없습니다. 먼저 배치하는 것이 좋습니다.'),r);o.append(c);host.append(o);}
