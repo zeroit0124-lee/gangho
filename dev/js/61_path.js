@@ -24,12 +24,12 @@ const alignNum=(S=SECT.load())=>Math.max(-ALIGN.max,Math.min(ALIGN.max,S.align|0
 const alignOf=(n=alignNum())=>n>=ALIGN.cut?'good':n<=-ALIGN.cut?'evil':'mid';
 function alignAdd(v,S=SECT.load()){if(!v)return 0;const a=alignNum(S),was=alignOf(a);S.align=Math.max(-ALIGN.max,Math.min(ALIGN.max,a+v));const now=alignOf(S.align);
   if(was!==now&&typeof devToast==='function')devToast('','강호가 우리 문파를 '+ALIGN_N[now]+(now==='mid'?'으로':'로')+' 봅니다');return S.align-a;}
-/* 이름난 문파의 세력: 구파일방·세가·마교와 새외 */
-const SIDE_N={nine:'구파일방',clan:'세가',evil:'마도·새외'};
-const SIDE_OF={마교:'evil',북해빙궁:'evil',야수궁:'evil',태양궁:'evil',동영:'evil',천산파:'evil',해남파:'evil',남궁세가:'clan',사천당가:'clan',하북팽가:'clan',제갈세가:'clan',모용세가:'clan',산동악가:'clan',혈교:'evil',살문:'evil'};
+/* 이름난 문파의 세력: 구파일방·세가·마도와 새외·사파 */
+const SIDE_N={nine:'구파일방',clan:'세가',evil:'마도·새외',rogue:'사파'};
+const SIDE_OF={마교:'evil',북해빙궁:'evil',야수궁:'evil',태양궁:'evil',동영:'evil',천산파:'evil',해남파:'evil',남궁세가:'clan',사천당가:'clan',하북팽가:'clan',제갈세가:'clan',모용세가:'clan',산동악가:'clan',혈교:'evil',살문:'evil',녹림:'rogue',장강수로채:'rogue'};
 const sideOf=name=>GW_SECT.some(s=>s[0]===name)?SIDE_OF[name]||'nine':null;
-/* 약탈: 마교·새외를 치면 그대로, 구파일방·세가를 치면 크게, 그 밖의 문파는 조금 마 쪽으로 */
-const alignLoot=name=>{const s=sideOf(name);return s==='evil'?0:s?ALIGN.loot:ALIGN.lootOther;};
+/* 약탈: 마도·새외와 사파를 치면 그대로, 구파일방·세가를 치면 크게, 그 밖의 문파는 조금 마 쪽으로 */
+const alignLoot=name=>{const s=sideOf(name);return s==='evil'||s==='rogue'?0:s?ALIGN.loot:ALIGN.lootOther;};
 /* 지도에서 돌아왔을 때 */
 function alignRun(r,S=SECT.load()){if(r.loot)return alignAdd(alignLoot(r.site.name),S);if(r.ok&&(r.site.k==='band'||r.site.k==='horse'))return alignAdd(ALIGN.lair,S);return 0;}
 

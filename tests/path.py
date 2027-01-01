@@ -18,7 +18,7 @@ RUN=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);};const S=SECT.load(),D=DISC.
  // 성향
  ok(alignNum()===0&&alignOf()==='mid','zero');const run=(k,o={})=>alignRun({ok:1,site:{k,name:o.name},...o});ok(run('band')===3&&run('horse')===3&&run('farm')===0&&alignRun({ok:0,site:{k:'band'}})===0,'lair');
  ok(run('loot',{loot:{},name:'소림사'})===-8&&run('loot',{loot:{},name:'남궁세가'})===-8&&run('loot',{loot:{},name:'마교'})===0&&run('loot',{loot:{},name:'아무개문'})===-4,'loot');
- S.align=29;alignAdd(3);ok(alignOf()==='good','good');S.align=-95;alignAdd(-30);ok(S.align===-100&&alignOf()==='evil','clamp');ok(sideOf('무당파')==='nine'&&sideOf('사천당가')==='clan'&&sideOf('태양궁')==='evil'&&sideOf('혈교')==='evil'&&sideOf('살문')==='evil'&&sideOf('산동악가')==='clan'&&!sideOf('아무개'),'side');
+ S.align=29;alignAdd(3);ok(alignOf()==='good','good');S.align=-95;alignAdd(-30);ok(S.align===-100&&alignOf()==='evil','clamp');ok(sideOf('무당파')==='nine'&&sideOf('사천당가')==='clan'&&sideOf('태양궁')==='evil'&&sideOf('혈교')==='evil'&&sideOf('살문')==='evil'&&sideOf('녹림')==='rogue'&&alignLoot('장강수로채')===0&&sideOf('산동악가')==='clan'&&!sideOf('아무개'),'side');
  ok(GW_SECT.every(s=>sideOf(s[0]))&&Object.keys(SIDE_OF).every(k=>GW_SECT.some(s=>s[0]===k)),'names');
  // 다른 유저와는 서로 Lv20부터
  LNET.rows=[{key:'u1',user:'u1',name:'가',lv:22,lot:3},{key:'u2',user:'u2',name:'나',lv:15,lot:4}];ok(lootRows().some(r=>r.key==='u1')&&!lootRows().some(r=>r.key==='u2'),'lv20');S.lv.main=19;ok(!lootRows().some(r=>r.user)&&lootRows().length>0&&lootBlock({key:'u1',user:'u1',lv:20},[]).includes('Lv20'),'lv19');LNET.rows=[];
