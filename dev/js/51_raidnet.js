@@ -26,7 +26,7 @@ async function raidPlayNet(){
 
 /* 레이드 화면의 순위 줄 */
 function raidRankRow(){const e=el_('div','raidRank'),b=btn_('svBtn','순위표',raidRanks),me=RNET.b?.rank;
-  e.append(el_('span',null,RNET.st==='ok'?me?'이번 주 순위 '+me+'위 / '+(RNET.b.total|0):'이번 주 순위 · 아직 기록 없음':RNET.st==='load'?'순위 확인 중…':RNET.st==='err'?'순위 서버에 연결되지 않았습니다':'주간 순위는 테스트 서버에서 열립니다'),b);b.disabled=RNET.st!=='ok';return e;}
+  e.append(el_('span',null,RNET.st==='ok'?me?'이번 주 순위 '+me+'위 / '+(RNET.b.total|0):'이번 주 순위 · 아직 기록 없음':RNET.st==='load'?'순위 확인 중…':RNET.st==='err'?'순위 서버에 연결되지 않았습니다':'순위 서버에 연결되면 주간 순위가 보입니다'),b);b.disabled=RNET.st!=='ok';return e;}
 function raidRanks(){SND.sfx('sfx_click');const H=duelHost();H.querySelectorAll('.asgSheet').forEach(e=>e.remove());
   const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead'),close=()=>o.remove(),B=RNET.b,me=B.rank,D=RAID_B[Object.hasOwn(RAID_B,B.beast)?B.beast:raidBeast()];o.addEventListener('click',e=>{if(e.target===o)close();});box.setAttribute('role','dialog');box.setAttribute('aria-label','신수레이드 순위표');
   head.append(el_('b',null,'신수레이드 순위 · '+D.n),btn_('svBtn','닫기',close));box.append(head);
