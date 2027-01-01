@@ -174,7 +174,7 @@ const chiefHas=(b,l)=>{const q=dangQ(b);return!!q&&hasLife(q,l);};
 /* 장원 시간당 은자: 일꾼 +20%, 상재 일꾼 +50% 더, 당주·거상·장문인은 prodMul */
 const wkList=b=>(SECT.load().wk[b]||[]).slice(0,SLOTS[b].wk?slotsOf(b,'wk',workLv(b)):0).map(id=>id==null?null:DISC.load().list.find(q=>q.id===id)).filter(Boolean);
 const WK_UP=.2;
-function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(WK_UP+(hasLife(q,'sangjae')?.5:0)),0));}
+function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return siegeCut('bank')*lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(WK_UP+(hasLife(q,'sangjae')?.5:0)),0));}
 /* ---------- 의사당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 /* rlm = 필요 경지(한 명만 충족하면 출발), need = 그 경지의 첫 레벨(실패율 계산용) (사용자 12/31) */
 /* 산적 소탕·마적 토벌은 강호 지도(47_map)로 옮겼다(w 0 = 새로 나오지 않음, 이미 나온 것과 보낸 것은 그대로) */

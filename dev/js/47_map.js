@@ -29,7 +29,7 @@ function gMapTick(S=SECT.load(),now=SNOW(),rnd=Math.random){if(!S.founded&&S.ver
   {const fix=x=>Array.isArray(x)||x>=1000?x:gwRand(S,[],rnd)||1000+gwHome(S);if(M.sites.some(s=>!Array.isArray(s.spot))){M.sites=M.sites.filter(s=>Array.isArray(s.spot)||M.runs.some(r=>r.site.id===s.id));for(const s of M.sites)s.spot=fix(s.spot);ch=true;}for(const r of M.runs)r.site.spot=fix(r.site.spot);if(S.gate?.raid)S.gate.raid.spot=fix(S.gate.raid.spot);}   // 한 장짜리 지도의 옛 저장
   for(const r of M.runs)if(r.team==null&&!r.solo){r.team=[0,1,2].find(i=>!M.runs.some(x=>x.team===i))??2;ch=true;}   // 팀 편성 전에 보낸 팀
   for(const r of M.runs.slice()){if(gMapSettled(M,r,now))ch=true;if(now>=r.until&&!gMapHomeing){gMapHomeing=true;try{gMapClaim(r);}finally{gMapHomeing=false;}ch=true;}}   // 돌아온 팀은 저절로 풀린다
-  if(gateTick(S,now,rnd))ch=true;
+  if(gateTick(S,now,rnd))ch=true;if(siegeTick(S,now,rnd))ch=true;
   const win=qbWin(now),q=(S.lv.quest|0)>0;if(M.at===win&&(!q||M.qat===win))return ch;
   const used=()=>[...M.sites,...M.runs.map(r=>r.site)].filter(s=>Array.isArray(s.spot)).map(s=>s.spot),pickOf=(P_)=>{let x=rnd()*P_.reduce((a,c)=>a+c[1],0),i=0;while(i<P_.length-1&&x>=P_[i][1])x-=P_[i++][1];return P_[i][0];};
   if(M.at!==win){
@@ -173,4 +173,4 @@ function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r);if(
     row.append(act);P_.append(row);}
   if(!gMapList)return;P_.append(btn_('svBtn teamEditB','팀 편성',()=>teamSheet()));const t=el_('p','sd','산채, 광산, 마을과 의사당 임무는 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 산지와 광산, 마을을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
 /* 로비 지도 단추: 습격이 오는 중이면 「습격」, 끝난 습격의 결과를 아직 안 봤으면 「소식」, 돌아온 팀이 있으면 그 수 */
-function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid?'습격':S.gate?.news?'소식':n?String(n):'';for(const id of ['#lzMap','#pzMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}
+function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.siege?.cur?'침공':S.gate?.raid?'습격':S.gate?.news?'소식':n?String(n):'';for(const id of ['#lzMap','#pzMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}

@@ -63,11 +63,14 @@ function duelStat(q,npc=false){
     const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps)*rawCd(B.id),iv:(w==='dagger'?1:.9*swingCd(B.id))*P.cdK,
       take:P.dmgTake,vital:P.critK>1?1:0,crit:COMBAT_CFG.crit*(P.critK||1)+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),bal:duelBal(B.id),dodge:P.ignP||0,pen:P.pen||0,regen:P.regen||0,arts};
     // 한 판 동안 터지는 심법 고유 효과와 비전은 대련에서 정해진 값으로 대신한다
-    const X=P.simU?.duel||{},k=(X.dmg||1)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=X.hp||1;
-    u.take*=(X.take||1)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;
+    const X=P.simU?.duel||{},k=(X.dmg||1)*(DUEL_SIM.bal[P.ld.sim?.id]||1)*(1+(P.yin||0)*DUEL_SIM.yin)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=(X.hp||1)*(1+(P.ultPow||0)*DUEL_SIM.water);
+    u.take*=(X.take||1)*(1-(P.sap||0)*DUEL_SIM.sap)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;
     return u;
   }finally{D.own=own;D.study=keep.study;duelEld=null;S.wpn=keep.wpn;DISC.head=keep.head;P=keep.P;Object.assign(G,keep.G);sect=keep.sect;}}
 /* 전투력: 버티는 힘과 초당 피해의 곱을 제곱근으로 */
+/* 대련에는 약화·외공·쇠약이 따로 없어 음·수·마 내공의 특징을 값으로 옮긴다 */
+const DUEL_SIM={yin:.9,water:.5,sap:.8,
+  bal:{tn:1.0,gg:1.05,cm:0.98,hb:0.99,jy:0.96,ht:0.99,sy:0.99,sg:0.97,tc:0.99,hw:1.02,tdg:1.05,bgg:1.05,jcg:1.02,yhg:0.96,weg:1.04,syy:1.05,tg:1.06,tbg:1.1,mmh:0.91,hbg:1.06,smj:0.96,bsm:1.04,tes:1.06,tys:1.01,tez:0.98,mdk:0.93,jws:1.01,cms:0.97}};   // 같은 등급 심법끼리 승률이 절반쯤 되도록 모의 대련으로 맞춘 피해 배수
 const SECRET_DUEL={dmg:1.1,take:.92,back:.95,dodge:.05};
 const duelDps=u=>(u.dmg/u.iv+u.arts.reduce((n,a)=>n+a.dmg*(a.kind==='area'?1.4:1)/a.cd,0))*(1+u.crit*(u.critM-1))*Math.sqrt((u.bal?.[0]||1)*(u.bal?.[1]||1));
 const duelPower=u=>Math.round(Math.sqrt(u.hp/u.take/(1-Math.min(.5,u.dodge))*duelDps(u))*4);

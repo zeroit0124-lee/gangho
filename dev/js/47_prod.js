@@ -5,7 +5,7 @@ const prodData=(S=SECT.load())=>{const p=S.prod||(S.prod={});for(const k of ['or
 const wkN=(w,l)=>w.filter(q=>hasLife(q,l)).length;
 /* 시간당 생산량: 기본 × (1 + 직책별 운영 효과 + 일꾼 20% + 생활 재능) */
 function prodRate(m){const b=m==='herb'?'herb':'mine',L=workLv(b);if(!L)return 0;const w=wkList(b),special=m==='herb'?['yakcho',.4]:m==='hy'?['jeryeon',1]:['',0];
-  return lvv(b,m,L)*(prodMul(b)+w.reduce((v,q)=>v+workMul(q,b)*(WK_UP+(hasLife(q,special[0])?special[1]:0)),0));}
+  return siegeCut('bank')*lvv(b,m,L)*(prodMul(b)+w.reduce((v,q)=>v+workMul(q,b)*(WK_UP+(hasLife(q,special[0])?special[1]:0)),0));}
 function prodTick(S,hr){const P_=prodData(S);
   for(const m of ['ore','hy','herb']){const r=prodRate(m),cap=r*PROD_H;if(P_[m]<cap)P_[m]=Math.min(cap,P_[m]+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 것은 그대로
   if(workLv('herb')){const n=2*wkN(wkList('herb'),'simmani'),cap=PROD_H*n;if(P_.sh<cap)P_.sh=Math.min(cap,P_.sh+n*hr);}}
