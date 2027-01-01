@@ -22,7 +22,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory='dev')) as se
             body=Path('dev/js/99_test.js').read_text()+"""
 window.audit=async()=>{
  await startGame();await formsReady;
- if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==157)throw Error('form icons');
+ if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==163)throw Error('form icons');
  let hits=[];
  const original=damage;
  damage=(e,...args)=>{

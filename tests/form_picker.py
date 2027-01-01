@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   page.locator('.mwTab',has_text='제자목록').click()
   page.locator('.mwRow').first.click()
   page.locator('.eqSlot').nth(1).click()
-  assert page.locator('.formRow').count()==16
+  assert page.locator('.formRow').count()==17
   assert page.locator('.formRows').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   assert page.locator('.commonStrip button').count()==7
   page.locator('.commonStrip button[data-form=iyc]').click()
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   page.locator('.eqChip',has_text='암기').click()
   assert page.locator('.firstStrip button').count()==9
   page.locator('.eqChip',has_text='전체').click()
-  assert page.locator('.firstStrip button').count()==50
+  assert page.locator('.firstStrip button').count()==52
   page.locator('button[data-form=mh]').click()
   page.locator('.eqAct').click()
   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'

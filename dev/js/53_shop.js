@@ -56,7 +56,7 @@ function shopRender(){if(!$('#shopM').classList.contains('on'))return;const T=SH
   if(T.cur==='coin')body.append(el_('p','sd','대련 승리 '+COIN.duel.win+'개 · 패배 '+COIN.duel.lose+'개, 신수레이드와 천마레이드 단계마다 '+COIN.raid.tier[0]+'~'+COIN.raid.tier.at(-1)+'개, 주간 순위 보상 '+COIN.raid.week.at(-1)[1]+'~'+COIN.duel.week[0][1]+'개'));
   const grid=el_('div','shopGrid');for(const [id,g,price,max] of T.L){const left=shopLeft(shopTab,id),why=shopBlock(shopTab,id),out=!left,c=btn_('shopCell'+(out?' out':''),null,()=>shopAsk(shopTab,id));c.dataset.id=id;c.disabled=out;
     c.append(itImg(shopIcon(g)),el_('b',null,shopName(g)+(g.n>1?' ×'+g.n:'')),el_('small',null,shopDesc(g)),el_('em',null,out?why:'남음 '+left+'/'+max),el_('span','shopPrice'+(why&&!out?' no':''),cn+' '+fmt(price)));if(out)c.append(el_('i','shopOut',why));c.setAttribute('aria-label',shopName(g)+' '+cn+' '+price+(out?' '+why:' 남음 '+left));grid.append(c);}
-  body.append(grid);if(GH_DEV&&T.cur==='coin')body.append(btn_('svBtn','테스트 · 코인 300 받기',()=>{coinOf().n+=300;SECT.save();shopRender();}));if(GH_DEV)body.append(btn_('svBtn','테스트 · 물건 다시 채우기',()=>{shopData().b[shopTab]={};SECT.save();shopRender();}));const cols=el_('div','msCols');cols.append(tabs,body);shopBody.append(msHead('shopM',T.n),cols);body.scrollTop=y;}
+  body.append(grid);const cols=el_('div','msCols');cols.append(tabs,body);shopBody.append(msHead('shopM',T.n),cols);body.scrollTop=y;}
 /* 사기 전 확인. 영약은 속성을 고른다 */
 function shopAsk(k,id){const [,g,price]=shopItem(k,id),host=$('#shopM'),why=shopBlock(k,id),cn=SHOP_CUR[SHOP[k].cur][0];if(why){devToast('',why);return;}
   const buy=el=>{if(!shopBuy(k,id,el))return;SND.sfx('sfx_reward');shopRender();devToast('',(g.qi?CSM[qiItem(g.qi,el)].n:shopName(g))+(g.n>1?' ×'+g.n:'')+' 구매');};

@@ -76,6 +76,15 @@ if(GH_DEV){
     let n=0;for(const id of ids){if(!DISC.own(id))n++;const ref=MUG[id].ref;if(ref)MG.load().unl[ref]=1;D.own[id]=1;}
     MG.save();DISC.save();SECT.save();return n;};
   window.devMaxStudy=function(){const D=DISC.load(),S=SECT.load(),max=LIB_TUNE.cost.length,u=mupOf(S);let n=0;if(u.job)addScroll(u.job.amount);u.job=null;u.bad={};SECT.save();D.study=D.study||{};for(const k of libGroups())if((D.study[k]||0)<max){D.study[k]=max;n++;}DISC.save();return n;};
+  /* 화면마다 있던 테스트 단추를 설정 한곳에 모았다 (사용자 2027-01-02) */
+  window.DEV_TOOLS={
+    count:['도전 횟수 모두 채우기 (대련·레이드·천마)',()=>{raidData().n=0;duelData().n=0;cmData().n=0;}],
+    open:['정예·천마 단계 모두 열기',()=>{const d=efData();d.open=1;for(const k in EF)d.st[k]=EF_SET.st.length;cmData().open=CM.st.length;}],
+    raid:['다음 신수로 바꾸기',()=>{RAID.order.push(RAID.order.shift());raidBadge();}],
+    cm:['다음 천마레이드 상대로 바꾸기',()=>{const d=cmData();d.foe=CM.order[(CM.order.indexOf(d.foe)+1)%CM.order.length];cmBadge();}],
+    mat:['강화 재료·은자·무훈 코인 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;coinOf().n+=300;store.set('gh-gold',String(ACC.gold+150000));}],
+    shop:['상점 물건 다시 채우기',()=>{shopData().b={};}]};
+  window.devTool=k=>{DEV_TOOLS[k][1]();SECT.save();lobbyInfo();};
   // 승급은 테스트 서버 공통. 초기화와 기록 기능은 기존 계정 제한을 유지한다.
   window.devSettings=function(){
     let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','테스트 설정');$('#stage').append(m);}
@@ -109,6 +118,7 @@ if(GH_DEV){
     card.append(el_('p',null,'설정'),setSound(),el_('p','dlgSmall','테스트 서버 도구'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
       btn_('sbtn gold','무공 전체 개방',()=>{const n=devOpenArts();close();lobbyInfo();devToast('',n?'무공 '+n+'개 개방':'이미 모두 열려 있습니다');}),
       btn_('sbtn gold','무공 강화 모두 최대',()=>{const n=devMaxStudy();close();lobbyInfo();devToast('',n?'무공 '+n+'종 강화 최대':'이미 모두 최대입니다');}));
+    for(const k in DEV_TOOLS)card.append(btn_('sbtn',DEV_TOOLS[k][0],()=>{devTool(k);SND.sfx('sfx_click');devToast('',DEV_TOOLS[k][0]+' · 완료');}));
     if(DEV_ACC.includes(ACC.id))card.append(btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),
       btn_('sbtn gold','재화 채우기',()=>{close();devGrant();}),
       btn_('sbtn','플레이 기록 복사',()=>{const t=JSON.stringify(rlLoad()),ok=()=>devToast('','플레이 기록을 복사했습니다 · 판 '+rlLoad().runs.length+'개'),manual=()=>{card.textContent='';const a=el_('textarea');a.readOnly=true;a.value=t;a.style.cssText='width:100%;height:200px';card.append(el_('p',null,'아래 글을 모두 골라 복사하세요'),a,btn_('sbtn sub','닫기',close));a.focus();a.select();};

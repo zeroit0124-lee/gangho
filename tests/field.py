@@ -40,7 +40,7 @@ def check(browser,url,size):
     page.on("pageerror",lambda e:errors.append(str(e)));page.goto(url,timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);lobbyInfo();huntOpen();}");m=page.locator('#huntM');assert m.locator('.huntRow').count()==4
     m.locator('.huntTab').nth(1).click();assert m.locator('.huntRow').count()==5 and m.locator('.huntRow:disabled').count()==0 and m.locator('.huntOk').is_disabled() and '100파' in m.locator('.huntOk').inner_text()
-    m.get_by_text('테스트 · 정예 모두 열기').click();assert m.locator('.huntGr:disabled').count()==0;m.locator('.huntGr').nth(1).click();t=m.inner_text();assert '둔화 · 내상' in t and '요상단' in t and '신수의 정수 2개' in t,t
+    page.evaluate("()=>{devTool('open');huntRender();}");assert m.locator('.huntGr:disabled').count()==0;m.locator('.huntGr').nth(1).click();t=m.inner_text();assert '둔화 · 내상' in t and '요상단' in t and '신수의 정수 2개' in t,t
     page.wait_for_timeout(500);page.screenshot(path=f'/tmp/field{size[0]}.png');m.locator('.huntOk').click();assert '북해 · 정예 2단계' in page.locator('#lzHunt:visible,#pzHunt:visible').inner_text()
     page.evaluate("()=>startGame()");page.wait_for_function("()=>state==='play'");page.wait_for_timeout(1500);assert page.evaluate("()=>G.ef.id==='north'&&G.ef.st===2&&WM.id==='north'") and '북해 · 정예 2단계' in page.locator('#hunt').inner_text()
     best=page.evaluate("()=>store.get('gh-best')");page.evaluate("()=>{G.wave=50;G.clear=true;}");page.wait_for_function("()=>state==='over'");t=page.locator('#over').inner_text();assert '50파 돌파' in t and '신수의 정수' in t and '명인록에 넣지 않습니다' in t,t

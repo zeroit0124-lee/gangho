@@ -39,7 +39,7 @@ function ldBuild(F){
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;
   Object.assign(P,{range:b.range,swing:b.swing,targets:b.targets,mdmg:b.mdmg,rate:b.rate,cnt:b.cnt,ddm:b.ddm,pierce:b.pierce,plife:b.plife,dblB:b.dblB,
-    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,sap:0,healK:1,dotK:1,ultPow:0,cleanse:0,critX:0,yinDur:YIN_T,simU:null,sec:{},orb:0,sx:{}});
+    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,ppb:0,pjb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,sap:0,healK:1,dotK:1,ultPow:0,cleanse:0,critX:0,yinDur:YIN_T,simU:null,sec:{},orb:0,sx:{}});
   L.baseS=null;L.byId={};L.iycS=null;L.ygsS=null;
   const E=S=>(S.k==='mv'?1:LVM[Math.max(1,S.lv)-1])*S.pw*(S.sx?1.25:1);
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
@@ -93,7 +93,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   {const S=L.mv,id=S?S.id:'csb',e=(S?S.pw*(S.sx?1.25:1):1)*(1+trait.art);
     P.dashCdM=MV_CDM[S?Math.max(1,S.lv)-1:0]*(1-Math.min(.2,P.jl.ss*.02));
     if(id==='nwb'){P.dashD=1+0.25*e;P.wind=1;}else if(id==='ggb'){P.dashD=0.8;P.dashPost+=0.5*e;P.quake=e;}else if(id==='ysb'){P.dashPost=0.6-DASH_T;P.ignP+=0.08*e;}
-    else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}
+    else if(id==='ayb')P.ayb=e;else if(id==='hy'){P.dashMax=2;P.hy=S.lv;P.hyE=e;}else if(id==='dsm'){P.dashCdM*=0.6;P.dsm=e;}else if(id==='ppb')P.ppb=e;else if(id==='pjb')P.pjb=e;
     P.dashCh=Math.min(P.dashCh,P.dashMax);}
   P.cdK*=(1-0.05*L.sd.qk);P.spdM=1+0.05*L.sd.spd+(!L.mv||L.mv.id==='csb'?0.05*(L.mv?L.mv.pw*(L.mv.sx?1.25:1):1)*(1+trait.art):0);
   P.spdM*=1+(T.light||0)+trait.speed+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;

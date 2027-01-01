@@ -44,8 +44,8 @@ def check(browser,url,size):
     S['end_fail']=True;host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '다시 연결되면' in host.locator('.duelRes').inner_text() and page.evaluate("()=>!!raidData().pend")
     S['end_fail']=False;n=len(calls);host.get_by_text('배치로').click();page.evaluate("()=>raidSync()");page.wait_for_function("RNET.st==='ok'");assert any(f=='dev_raid_end' for f,_ in calls[n:]) and page.evaluate("()=>!raidData().pend")
     # 끊기거나 테스트로 신수를 바꾸면 순위 없이 도전한다
-    page.evaluate("()=>{raidData().n=0;raidRender();}");host.get_by_text('테스트 · 다음 신수').click();n=len(calls);host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '순위에는 남지 않습니다' in host.locator('.duelRes').inner_text() and len(calls)==n
-    host.get_by_text('배치로').click();[host.get_by_text('테스트 · 다음 신수').click() for _ in range(4)];S['off']=True;host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '연결되지 않아' in host.locator('.duelRes').inner_text() and page.evaluate("()=>raidLeft()")==0
+    page.evaluate("()=>{raidData().n=0;raidRender();}");page.evaluate("()=>{devTool('raid');raidRender();}");n=len(calls);host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '순위에는 남지 않습니다' in host.locator('.duelRes').inner_text() and len(calls)==n
+    host.get_by_text('배치로').click();[page.evaluate("()=>{devTool('raid');raidRender();}") for _ in range(4)];S['off']=True;host.locator('.duelGo').click();host.locator('.duelBar').first.wait_for();host.get_by_text('전투 스킵').click();host.locator('.duelRes').wait_for();assert '연결되지 않아' in host.locator('.duelRes').inner_text() and page.evaluate("()=>raidLeft()")==0
     host.get_by_text('배치로').click();assert '연결되지 않았습니다' in host.locator('.raidRank').inner_text() and host.locator('.raidRank button').is_disabled()
     assert not errors,errors;page.context.close()
 

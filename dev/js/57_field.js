@@ -100,8 +100,7 @@ function efRender(list,det){const open=efOpen(),F=EF[huntSel]||EF.north,id=EF[hu
   const s=EF_SET.st[efPickSt-1],mul=el_('div','huntMul');for(const t of ['적 체력 ×'+s.hp,'적 공격 ×'+s.atk,'보상 ×'+s.rew,EF_SET.waves+'파 · 갈수록 강해짐','상태이상 '+EF_SET.mob*100+'%','정예 '+EF_SET.elite*100+'% · 보스 '+EF_SET.boss*100+'%'])mul.append(el_('span',null,t));
   const pill=[...new Set(F.st.map(stPill))].map(k=>CSM[k].n).join(', ');
   det.append(el_('h4','eqTitle',F.name+' · 정예 사냥터'),cv,gr,el_('p','efTx',F.d),el_('p','efTx','상태이상 '+F.st.map(k=>ST[k].n).join(' · ')+' · 준비할 약 '+pill),el_('p','efTx','특산 '+efPrizeTxt(F,efPickSt)+' · '+EF_SET.waves+'파를 넘으면, 하루 '+EF_SET.day+'번 (오늘 '+efData().n+'/'+EF_SET.day+')'),mul);
-  const ok=btn_('huntOk',open?F.name+' · 정예 '+efPickSt+'단계로 정하기':'일반 '+EF_SET.open+'등급에서 100파를 넘으면 열립니다',()=>{store.set('gh-hunt',id);store.set('gh-eg',String(efPickSt));SND.sfx('sfx_click');show('#huntM',false);lobbyInfo();});ok.disabled=!open;det.append(ok);
-  if(GH_DEV&&(!open||efMax(id)<EF_SET.st.length))det.append(btn_('svBtn','테스트 · 정예 모두 열기',()=>{const d=efData();d.open=1;for(const k in EF)d.st[k]=EF_SET.st.length;SECT.save();huntRender();}));}
+  const ok=btn_('huntOk',open?F.name+' · 정예 '+efPickSt+'단계로 정하기':'일반 '+EF_SET.open+'등급에서 100파를 넘으면 열립니다',()=>{store.set('gh-hunt',id);store.set('gh-eg',String(efPickSt));SND.sfx('sfx_click');show('#huntM',false);lobbyInfo();});ok.disabled=!open;det.append(ok);}
 /* 그곳의 몹을 나란히 그린다 */
 function efPaint(cv,id){const g=cv.getContext('2d'),F=EF[id];g.clearRect(0,0,560,120);g.imageSmoothingEnabled=false;if(WT2[id]){g.globalAlpha=.55;for(let x=0;x<560;x+=180)g.drawImage(WT2[id],x,0,180,180);g.globalAlpha=1;}
   let x=8;for(const k of [...F.mob.map(m=>m[0]),'elite','boss']){const M=MSPR[efKey(id,k)],im=M.move[0].n,s=1.08;g.drawImage(im,x,116-M.h*s,M.w*s,M.h*s);x+=k==='elite'?100:M.w*s+4;}}

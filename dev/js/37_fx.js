@@ -103,7 +103,7 @@ function drawSkillBolt(p){
 // 원본 검광의 명암과 흰 칼날은 유지하고 계열마다 푸른 부분만 채색한다.
 const bladeTints=new WeakMap();
 /* 그림에 입히는 색. 무공 표시색이 옅어 검광이 흐려 보이는 계열만 진한 색을 따로 둔다 */
-const BLADE_TINT={cmd:'#d8122e',hwd:'#c07a2e',akc:'#ff6a3a',bbj:'#4ac4ff',yyj:'#ff5a1a',jwg:'#4a6cff',bng:'#ffd83a',sil:'#ff7a2a',yug:'#58c8e4',cpg:'#3cd07c',mk:'#ffb020',moon:'#7a86ff',nj:'#8d5cff'};
+const BLADE_TINT={hpg:'#22b8d8',nhc:'#2f8bff',cmd:'#d8122e',hwd:'#c07a2e',akc:'#ff6a3a',bbj:'#4ac4ff',yyj:'#ff5a1a',jwg:'#4a6cff',bng:'#ffd83a',sil:'#ff7a2a',yug:'#58c8e4',cpg:'#3cd07c',mk:'#ffb020',moon:'#7a86ff',nj:'#8d5cff'};
 function bladeFrame(frame,family,color=BLADE_TINT[family]||artColor(family)){
   if(!family||family==='sj')return frame;
   let cache=bladeTints.get(frame);

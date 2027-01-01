@@ -35,7 +35,7 @@ function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'
 
 /* ---------- 전투 ---------- */
 function atkMul(){return 1+inK();}
-function cdMul(){return (G.buffs.aspd>0?1/1.4:1)*(P.cdK||1);}
+function cdMul(){return (G.buffs.aspd>0?1/1.4:1)*(galeOn()?1/(1+MV2.wind.haste*P.ppb):1)*(P.cdK||1);}
 function fireDang(extra=false){
   const volley=!extra?{hit:false}:null;
   P.atkT=P.atkMax=0.3;SND.sfx('sfx_dart',{vol:.6,rate:0.92+Math.random()*0.16});for(let q=0;q<5;q++)part(P.x+P.dx*10,P.y+P.dy*10-4,rand(-50,50),rand(-50,50),0.18,q%2?'#ffffff':'#ffd36b',2);const tg=nearest(RNG_D);const base=tg?Math.atan2(tg.y-P.y,tg.x-P.x):Math.atan2(P.dy,P.dx);const n=P.cnt,sp=0.15;

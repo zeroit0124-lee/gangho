@@ -74,7 +74,7 @@ function armEnh(P_){const L=enhList();P_.append(el_('p','sd','하급 +3 · 중�
   else{const nx={...it,en:(it.en|0)+1};box.append(el_('b',null,eqName(it)+' → +'+nx.en),el_('small',null,eqEffText(it)+' → '+eqNum(nx)),el_('small','armRate','성공률 '+Math.round(enhRate(it)*100)+'%'+(it.ef?' · 실패 '+it.ef+'번으로 +'+Math.round(EN_PITY*it.ef*100)+'%p':'')),costRows(enhCost(it)),el_('small',null,'실패하면 재료만 사라지고, 다음 성공률이 '+EN_PITY*100+'%p 오릅니다.'));}
   const go=btn_('svBtn red armEnhGo',why||'강화',()=>{const o=enhDo(armSel);if(!o)return;SND.sfx(o.ok?'sfx_upgrade':'sfx_hurt');devToast('',o.ok?'강화 성공 · '+eqName(o.it):'강화 실패 · 다음 성공률 '+Math.round(enhRate(o.it)*100)+'%');sectRender();});go.disabled=!!why;
   const cols=el_('div','armCols'),A_=el_('div'),Z=el_('div');cols.append(A_,Z);P_.append(cols);A_.append(box,go);
-  if(GH_DEV)A_.append(btn_('svBtn','테스트 · 강화 재료 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;store.set('gh-gold',String(ACC.gold+150000));SECT.save();lobbyInfo();sectRender();}));Z.append(el_('div','sh','장비 고르기'));const g=el_('div','armList');
+Z.append(el_('div','sh','장비 고르기'));const g=el_('div','armList');
   for(const y of L){const b=btn_('asgCand'+(y.it.u===armSel?' on':''),null,()=>{armSel=y.it.u;SND.sfx('sfx_click');sectRender();});b.dataset.u=y.it.u;b.setAttribute('aria-pressed',String(y.it.u===armSel));
     const tx=el_('span','tx');tx.append(el_('b',null,eqName(y.it)),el_('small',null,y.q?y.q.n+' 장착':'행낭'));b.append(itImg(itIcon(y.it)),tx);g.append(b);}
   Z.append(g);}

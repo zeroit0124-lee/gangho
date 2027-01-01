@@ -95,8 +95,6 @@ function raidRender(){
   const w=el_('div','duelPrize raidPrize');RAID.tier.forEach(([v,g,j],i)=>w.append(el_('span',d.best&&raidTier(d.best)===i?'on':'',(i+1)+'단계 · '+(v?'피해 '+fmt(v):'참가')),el_('b',null,'은자 '+fmt(g)+' · 정수 '+j+' · 코인 '+COIN.raid.tier[i])));a.append(w);
   body.append(a,c);box.append(body);
   const foot=el_('div','duelFoot'),go=btn_('duelGo',!left?'오늘 도전을 모두 했습니다':qs.length<5?'제자 '+(5-qs.length)+'명을 더 배치하세요':'도전',raidGo);go.disabled=!left||qs.length<5;foot.append(el_('small',null,'보유 신수의 정수 '+fmt(bagOf().mat.jung)+'개 · 철방 Lv'+ARM_KIND.m.open+' 「명품제작」 재료'),go);
-  if(GH_DEV&&!left)foot.append(btn_('svBtn','테스트 · 횟수 채우기',()=>{raidData().n=0;SECT.save();raidRender();}));
-  if(GH_DEV)foot.append(btn_('svBtn raidNext','테스트 · 다음 신수',()=>{RAID.order.push(RAID.order.shift());raidRender();raidBadge();}));
   box.append(foot);body.scrollTop=keep;}
 async function raidGo(){if(duelShow)return;const wait=duelShow={};await Promise.all([prepareBattle(),raidBg(raidBeast()).decode?.().catch(()=>{})]);if(duelShow!==wait)return;const b=$('#duelM .duelGo');if(b)b.disabled=true;const r=await raidPlayNet();if(duelShow!==wait)return;duelShow=null;if(!r){raidRender();return;}lobbyInfo();duelFight(r);}
 

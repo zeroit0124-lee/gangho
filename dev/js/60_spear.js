@@ -8,7 +8,7 @@ function spearDragon(a,hit,r,src,o={}){const v=o.v||520;G.np.push({x:P.x+Math.co
 function spearThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=spearAng(),k=S.s_bs?1.6:1,T=THRUST.sp3,src=Object.assign({},B,{m:{...B.m,area:B.m.area*k}},S.s_bs?{pen:1}:null);
   thrustOne(src,'sp3',a,hit*(S.s_bs?2.3:1.7));SND.sfx('sfx_sword_energy',{vol:.45,rate:1.25});
   const L=T.len*RS*src.m.area,ex=P.x+Math.cos(a)*L,ey=P.y-6+Math.sin(a)*L;G.rings.at(-1).life=G.rings.at(-1).max=.42;ring(ex,ey,4,30*k,.25,artColor(B.id));
-  sectThird(S,B,hit,a,ex,ey);
+  sectThird(S,B,hit,a,ex,ey);if(S.s_nhc)seaThird(S,B,hit,a);
   if(S.s_yk)for(let i=0;i<3;i++)G.sz.push({k:'fall',bloom:1,x:P.x+Math.cos(a)*L*(.28+.24*i),y:P.y+Math.sin(a)*L*(.28+.24*i),r:62,t:.06+i*.1,dmg:hit*1.1,src:B});
   if(S.s_yr)for(const o of [-.7,.7])spearDragon(a+o,hit*.7,13,B,{home:1,pierce:5,life:1.5,v:430});}
 Object.assign(CSF,{

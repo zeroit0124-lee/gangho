@@ -224,7 +224,6 @@ function cmRender(){if(!cmBody_)return;const d=cmData(),F=CM_F[d.foe],left=cmLef
   R.append(el_('h3',null,'단계'),st,pz,el_('h3',null,'출전'),who);const why=me.k==='head'?fightBlock(me.q):'';
   R.append(el_('p','cmTip',why||(w==='dagger'&&F.dag!==1?'암기로 싸우면 상대 체력이 '+F.dag+'배입니다.':w==='dagger'&&d.foe==='heaven'?'암기 피해가 60% 줄어듭니다. 가까이서 싸우는 무기가 유리합니다.':w==='sword'&&d.foe==='sword'?'검 피해가 25% 줄어듭니다. 다른 무기가 유리합니다.':'장착한 무공이 모두 최대 레벨로 시작합니다. 제한 시간 3분.')));
   box.append(L,R);const go=btn_('duelGo',left?'비무 시작':'오늘 비무를 모두 마쳤습니다',cmStart);go.disabled=!left||!!why;const foot=el_('div','duelFoot');foot.append(go);
-  if(GH_DEV){foot.append(btn_('svBtn','테스트 · 다음 상대',()=>{d.foe=CM.order[(CM.order.indexOf(d.foe)+1)%CM.order.length];SECT.save();cmRender();cmBadge();}),btn_('svBtn','테스트 · 단계·횟수 채우기',()=>{d.open=CM.st.length;d.n=0;SECT.save();cmRender();cmBadge();}));}
   cmBody_.append(msHead('cmM','천마레이드',el_('span','duelLeft','오늘 '+left+'/'+CM.day+'번')),box,foot);box.scrollTop=keep;}
 /* 로비의 둥근 단추: 지금 기다리는 상대의 얼굴 */
 function cmLobby(){for(const [pre,host] of [['l','#lobby .lz'],['p','#lobby .pv2']]){const b=btn_('raidB cmB',null,cmOpen),cv=el_('canvas');cv.width=cv.height=192;b.id=pre+'zCm';b.setAttribute('aria-label','천마레이드');b.append(cv,el_('b',null,'천마레이드'),el_('i'));$(host).insertBefore(b,$(host+' .z-toast'));}cmBadge();}
