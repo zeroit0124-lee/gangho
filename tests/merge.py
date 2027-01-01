@@ -3,7 +3,7 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 
 RULES=r"""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9,m+' '+a+' '+b),D=DISC.load(),S=SECT.load();
- ok([1,10,20,30].map(dormCap).join()==='10,14,18,20'&&dormCap(0)===10,'capacity');
+ ok([1,10,20,30].map(dormCap).join()==='10,16,18,20'&&dormCap(0)===10,'capacity');
  ok([1,9,10,20,29,30].map(l=>slotsOf('train','trn',l)).join()==='2,2,3,4,4,5','trainees');
  ok(DANG_B.length===6&&!DANG_B.some(k=>['main','quest','elder','gate'].includes(k)),'chief buildings');
  S.founded=1;for(const k of BKEYS)S.lv[k]=30;
@@ -22,7 +22,7 @@ RULES=r"""()=>{
  ok(caveStart(a.id,8)&&postOf(a)==='cave'&&S.trn.filter(x=>x!=null).length===5,'separate');
  // 모든 건물이 장문전 레벨일 때 정원으로 모든 자리를 채운다(수련은 겸직)
  for(let m=1;m<=30;m++){for(const k of BKEYS)S.lv[k]=k==='main'||unlockLv(k)<=m?m:0;const L=S.lv;
-  const need=3+DANG_B.filter(k=>L[k]).length+openWorks().length+eldN()+caveSlots(),go=L.quest?slotsOf('quest','run',L.quest)*slotsOf('quest','team',L.quest):0;{const pool=dormCap(L.inn)-3-openWorks().length-caveSlots();ok(go<=pool-(m>=20?3:0),'mission pool '+m+' '+go+' '+pool);};ok(need<=dormCap(L.inn),'enough at '+m+' '+need);if(m===30)ok(need===18,'full');}
+  const need=3+DANG_B.filter(k=>L[k]).length+openWorks().length+eldN()+caveSlots(),go=gMapTeams()*GMAP_TEAM+slotsOf('gate','seat',L.gate|0);{const pool=dormCap(L.inn)-3-openWorks().length-caveSlots();ok(go<=pool,'two teams and gate '+m+' '+go+' '+pool);};ok(need<=dormCap(L.inn),'enough at '+m+' '+need);if(m===30)ok(need===18,'full');}
  for(const k of BKEYS)S.lv[k]=30;ok(seatLv('lib','job',2)===30&&seatLv('train','trn',3)===20,'open level');
  // 수련 겸직: 협행·폐관·부상 동안 칸은 남고 수련만 멈춘다
  {S.cave2=[];const c=D.list[5],xp=()=>{const v=c.exp,l=c.lv;sectTick2(S,D,.01);return c.exp!==v||c.lv!==l;};ok(S.trn[0]===c.id&&xp(),'training');
@@ -38,8 +38,8 @@ RULES=r"""()=>{
  {const [h,g,w,c1,e1,l1,t1]=D.list.slice(10,17);for(const q of D.list)q.post=null;S.trn=[null,null,null,null,null];S.elder=[null,null,null];
   DISC.setHead(h.id);DISC.setGuard('hwasan',g);const seat=(a,q)=>ok(asgSet(a,q.id),'seat '+a.t);
   seat({t:'wk',b:'bank',i:0},w);seat({t:'dang',b:'inn'},c1);seat({t:'elder',b:'elder',i:0},e1);seat({t:'trn',b:'train',i:0},t1);
-  ok([h,g,w].every(q=>qbCan(q)&&pyoWhy(q,'near'))&&[c1,e1,l1,t1].every(q=>!qbCan(q)),'who can go');
-  qbData(S).cards=[{id:1,k:'bandit'},{id:2,k:'near'}];const eff=dangEff('inn'),rate=libTotal();ok(!qbStart(1,[c1.id,e1.id,l1.id])&&qbStart(1,[c1.id,e1.id])&&pyoStart('near',[t1.id]),'sent');
+  ok([h,g,w].every(q=>qbCan(q))&&[c1,e1,l1,t1].every(q=>!qbCan(q)),'who can go');
+  const old=(k,ids)=>{(PYO_DEF[k]?pyoData(S):qbData(S).run).push(PYO_DEF[k]?{k,qs:ids,until:SNOW()+9e6,rew:1000}:{k,qs:ids,until:SNOW()+9e6,fail:0,rew:1});return true;};const eff=dangEff('inn'),rate=libTotal();ok(old('bandit',[c1.id,e1.id])&&old('near',[t1.id]),'sent');
   sectTick();SECT.save();const x=t1.exp,l=t1.lv;sectTick2(S,D,.01);
   ok(S.dang.inn===c1.id&&S.elder[0]===e1.id&&S.trn[0]===t1.id,'seats kept');near(dangEff('inn'),eff,'chief works');near(libTotal(),rate,'research works');ok(t1.exp!==x||t1.lv!==l,'training goes on');
   ok([c1,e1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
@@ -55,10 +55,10 @@ RULES=r"""()=>{
   a.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};S.wk={};}
  // 의사당은 당주가 없고 보낸 제자의 신법이 시간·호위 은자를 맡는다. 일꾼 한 명은 옛 두 명과 같은 효과다
  {const [p,q]=D.list;p.jl={gn:5,ch:5,sb:18,ng:5,os:5,ss:5};q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};p.tal2=q.tal2=[];p.personality=q.personality='의협심';S.dang={};S.wk={};
-  near(missionEff([p,q]),.36,'best only');near(missionEff([q]),.1,'five');near(missionEff([]),0,'none');ok(qbDur('bandit',[p])===Math.round(1800/1.36)&&pyoGold('near',[p])>pyoGold('near',[q]),'body art');
+  near(missionEff([p,q]),.36,'best only');near(missionEff([q]),.1,'five');near(missionEff([]),0,'none');ok(gMapStay({k:'heart'},[p])===Math.round(7200/1.36)&&pyoGold('near',[p])>pyoGold('near',[q]),'body art');
   q.tal2=['myeongsa'];near(missionEff([q]),.2,'mentor');q.tal2=[];S.lv.bank=30;const g=bankRate(),h=prodRate('hy');S.wk={bank:[p.id],mine:[q.id]};near(bankRate()-g,2000,'worker');q.tal2=['jeryeon'];near(prodRate('hy')-h,2.4,'smith');q.tal2=[];S.wk={};p.jl=q.jl;}
  // 객잔: 정원과 모집이 한 레벨을 쓰고, 옛 초빙관·제자원 저장은 높은 레벨과 정원 하한을 이어받는다
- {S.lv.inn=10;S.b.inn=1;ok(SECT.cap()===14,'cap by inn');near(bdCost('inn',1),2000,'inn cost');S.lv.inn=30;
+ {S.lv.inn=10;S.b.inn=1;ok(SECT.cap()===16,'cap by inn');near(bdCost('inn',1),2000,'inn cost');S.lv.inn=30;
   const o=JSON.parse(JSON.stringify(S));o.lv.inn=4;o.lv.dorm=11;o.capMin=16;o.free=2;o.dang={inn:a.id};o.ups=[{k:'dorm',to:12,until:9e15},{k:'inn',to:5,until:9e15},{k:'train',to:9,until:9e15}];
   sectDefaults(o);ok(o.lv.inn===12&&o.lv.dorm===undefined&&o.ups.length===1&&o.capMin===16&&o.free===2&&o.dang.inn===a.id&&o.b.inn===2,'old inn save');const x=JSON.stringify(o);sectDefaults(o);ok(JSON.stringify(o)===x,'inn once');
   const v={b:{main:2,inn:1,dorm:2,lib:0,train:1,bank:0,quest:0},cash:0,up:{k:'dorm',until:9e15},t:SNOW()};sectMig3(v);ok(v.lv.inn===20&&!v.ups.length&&v.ver===3&&Math.max(dormCap(v.lv.inn),v.capMin)>=16,'first version save '+JSON.stringify(v.lv));SECT.save();}

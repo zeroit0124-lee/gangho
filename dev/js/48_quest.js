@@ -109,11 +109,9 @@ function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};con
   if(S.founded)for(const s of STORY[0].steps)M.st[s.id]=1;
   for(const c of STORY)for(const s of c.steps)if(!M.st[s.id]&&s.ok()){M.st[s.id]=1;n++;const r=Object.assign({},s.r);if(GEUM_UP[s.id]){r.geum-=GEUM_UP[s.id];if(!r.geum)delete r.geum;}addR(sum,r);}
   if(n){mailSend({src:'story',title:'스토리 보상 '+n+'건',r:sum});}return true;}
-/* 첫 협행 전에는 게시판에 Lv1 도 갈 수 있는 임무(근거리 호위)가 한 장은 있게 (첫날 안내가 막히지 않게) */
-function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>msDef(x.k).rlm===0))return false;c[0].k='near';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
-  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=duelWeek(S)||ch;if(S.duel?.net&&NET.st==='off')setTimeout(netSync,0);ch=mailSweep()||ch;if(ch)SECT.save();
+  try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=duelWeek(S)||ch;if(S.duel?.net&&NET.st==='off')setTimeout(netSync,0);ch=mailSweep()||ch;if(ch)SECT.save();
     const sig=JSON.stringify([mailUnread(),msCount(),nextTodo()&&nextTodo().n]);if(ch||sig!==msSig){msSig=sig;msPaint();}}
   finally{msBusy=false;}}
 /* 셈: fight(판 끝) · boss · send(협행·호위 보내기) · rc(모집) · arena */
@@ -141,9 +139,10 @@ function tdBuild(id,k,n){if(!bShown(k))return null;const t=bState(k);
 function tdRecruit(id,n,guide){if(!sectFounded()||!(SECT.load().lv.inn|0))return null;const w=rcBlock(false);
   if(!w)return todo(id,n,()=>{buildingView.inn='inn';goSect('inn');});
   if(w!=='은자 부족')return null;return guide||msHas('gold')?tdGold(id):mailHas('gold')?todo(id,'우편 받기',mailOpen):null;}
-function tdSend(id,n){if(!(SECT.load().lv.quest|0))return null;const sl=qbSlots(),B=qbData(),L=DISC.load().list;
-  if(sl.used<sl.run&&B.cards.some(c=>L.some(q=>!qbCan(q)&&qbFit(q,c.k))))return todo(id,n,()=>goSect('quest'));
-  return svCount().quest?todo(id,'협행 보상 받기',()=>goSect(null)):null;}
+function tdSend(id,n){const S=SECT.load();if(!(S.lv.quest|0))return null;const M=gMapData(S);
+  if(teamFree()>=0&&DISC.load().list.some(q=>!qbCan(q))){if(!teamData(S).some((_,i)=>i<gMapTeams()&&teamQs(i).length))return todo(id,'의사당 팀 편성',()=>goSect('quest'));
+    if(M.sites.some(s=>!GMAP_K[s.k].solo&&!gMapBusy(M,s.id)&&[0,1].some(i=>i<gMapTeams()&&gMapParty(s,teamQs(i)).some(q=>gMapFit(q,s)))))return todo(id,n,gMapOpen);}
+  return svCount().quest||gMapDone(S)?todo(id,'임무 보상 받기',()=>goSect(null)):null;}
 const STEP_TD={
   g1:id=>tdFight(id,'첫 전투 치르기'),
   g2:id=>sectFounded()?todo(id,'문파 창설',()=>lbMenuGo('Sect')):tdFight(id,'첫 전투 치르기'),
@@ -162,7 +161,7 @@ function nextTodo(){const S=SECT.load(),M=S.ms;if(!M)return null;const unfounded
   for(const x of msVisible('d')){if(M.d.done[x.k]||msFull('d',M.d,x)||!DAY_TD[x.k]||unfounded&&x.k!=='fight')continue;const t=DAY_TD[x.k]('d_'+x.k,x.n+' ('+Math.min(M.d.n[x.k]|0,x.need)+'/'+x.need+')');if(t)return t;}
   return null;}
 /* 로비에 있는 동안 끝난 공사와 바뀐 게시판을 바로 반영 */
-function msDue(){const S=SECT.load(),now=SNOW();if(S.ups.some(u=>u.until<=now)||(S.lv.quest|0)&&(!qbData(S).at||qbWin(qbData(S).at)!==qbWin(now)))sectTick();}
+function msDue(){const S=SECT.load(),now=SNOW();if(S.ups.some(u=>u.until<=now)||sectFounded()&&gMapData(S).at!==qbWin(now))sectTick();}
 
 /* ===== 화면 ===== */
 function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}

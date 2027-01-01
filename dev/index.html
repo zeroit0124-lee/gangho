@@ -1073,6 +1073,15 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .bagOwn .bagJeol,.bagJeol{grid-column:1/-1;white-space:normal}
 .huntMul:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}@container stage (orientation:landscape){.huntMul:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bdBody>.trnGrid{flex-wrap:nowrap;margin:0 0 10px}.bdBody>.trnGrid>.asgSlot{flex:1 1 0;min-width:0;max-width:130px}.dangLine>.asgAutoB{margin:0}
+/* 강호 지도: 팀 편성과 길 위의 팀 (2027-01-01) */
+.mapLand line.edge{stroke:#2a1608;stroke-width:9;stroke-dasharray:none;opacity:.35}.mapLand line.way{stroke:#fff1bd;stroke-width:5;stroke-dasharray:2 12;opacity:.95}.mapLand line.done{stroke:#ffb02e;stroke-width:5;stroke-dasharray:none;opacity:.95}
+.mapRun:not(.raid) canvas{width:150px;height:78px;left:-75px;top:-74px}.mapRun{z-index:4}.runTag{position:absolute;left:0;bottom:78px;transform:translateX(-50%) scale(var(--iz,1));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;padding:3px 9px;border-radius:9px;background:#1a110ced;border:1px solid #ffb02e;white-space:nowrap;font-family:"Noto Sans KR",sans-serif;line-height:1.25}.runTag b{font-size:11px;color:#ffe3a0}.runTag span{font-size:13px;font-weight:700;color:#fff}
+.runAct{position:absolute;left:52px;top:-84px;width:84px;height:auto;animation:runAct .7s ease-in-out infinite alternate}.runAct[hidden]{display:none}.mapRun.act .runTag{bottom:206px}@keyframes runAct{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-4px) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.runAct{animation:none}}
+.mapSite.ms b{border-color:#ffd24a;color:#ffe9a8;background:#3a2408ee}.gwTag .ms{background:#b07a12}
+.gwTeam{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;gap:4px;align-items:center;padding:3px 8px;border:1px solid #ffb02e;border-radius:9px;background:#1a110cf2;color:#fff;cursor:pointer;white-space:nowrap;font:700 11px/1.3 "Noto Sans KR",sans-serif}.gwTeam b{color:#ffe3a0;font-size:10.5px}.gwTeam.home{background:#8f1d17}
+.teamBox{display:flex;flex-direction:column;gap:8px}.teamCard{padding:9px 10px;border:1px solid #6e5a35;border-radius:12px;background:#1f150e;display:flex;flex-direction:column;gap:7px}.teamCard.lock{opacity:.65}.teamCard>b{font-size:15px;color:#f3d98a}.teamCard small,.teamGo small{font-weight:400;font-size:13px;color:#cdbb97}.teamRow{justify-content:center;background:none;border:0;margin:0;padding:0}.teamSlot.away{opacity:.6}
+.teamGo{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid #4a3c26}.teamGo>b{flex:1 1 0;min-width:0;line-height:1.4}.teamGo small{display:block}.teamGo .svBtn{flex:none;min-width:72px!important}.questMap{width:100%;min-height:48px;margin:8px 0}button.qbCard{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:44px}.qbCard .toMap{flex:none;color:#f3d98a;font-size:13px}.gwTag .team{background:#1a110cf2;border:1px solid #ffb02e;color:#ffe3a0}.gwTag .team.home{background:#8f1d17}
+@container stage (orientation:landscape){.teamBox{flex-direction:row}.teamCard{flex:1 1 0;min-width:0}.asgSheet .teamBox{flex-wrap:wrap}}
 /* 가로 로비 자리 */
 #lobby .lz>.lzpanel,#lobby .lz>.lzi[data-ui=logo]{display:none}
 #lobby .lz>.r_lzGold{left:30%!important}#lobby .lz>.r_lzGeum{left:40.2%!important}#lobby .lz>.r_lzScroll{left:50.4%!important}
@@ -1347,15 +1356,16 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/33_look.js?v=242"></script>
 <script src="js/34_csdef.js?v=241"></script>
 <script src="js/35_mig.js?v=242"></script>
-<script src="js/42_bdef.js?v=243"></script>
+<script src="js/42_bdef.js?v=248"></script>
 <script src="js/45_bag.js?v=241"></script>
 <script src="js/46_run.js?v=234"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=239"></script>
-<script src="js/47_pyo.js?v=242"></script>
-<script src="js/47_map.js?v=245"></script>
+<script src="js/47_pyo.js?v=248"></script>
+<script src="js/47_map.js?v=248"></script>
 <script src="js/47_gate.js?v=244"></script>
-<script src="js/47_world.js?v=244"></script>
+<script src="js/47_world.js?v=248"></script>
+<script src="js/47_team.js?v=248"></script>
 <script src="js/47_prod.js?v=206"></script>
 <script src="js/47_arm.js?v=235"></script>
 <script src="js/47_elder.js?v=223"></script>
@@ -1367,21 +1377,21 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/39_munwon.js?v=241"></script>
 <script src="js/40_ui.js?v=241"></script>
 <script src="js/41_lobby.js?v=247"></script>
-<script src="js/43_sectui.js?v=244"></script>
-<script src="js/44_blds.js?v=241"></script>
-<script src="js/48_quest.js?v=242"></script>
-<script src="js/52_notice.js?v=244"></script>
+<script src="js/43_sectui.js?v=248"></script>
+<script src="js/44_blds.js?v=248"></script>
+<script src="js/48_quest.js?v=248"></script>
+<script src="js/52_notice.js?v=248"></script>
 <script src="js/49_duel.js?v=244"></script>
 <script src="js/49_duelnet.js?v=244"></script>
 <script src="js/50_raid.js?v=241"></script>
 <script src="js/51_raidnet.js?v=241"></script>
-<script src="js/51_loot.js?v=244"></script>
+<script src="js/51_loot.js?v=248"></script>
 <script src="js/53_shop.js?v=241"></script>
 <script src="js/54_rank.js?v=246"></script>
 <script src="js/55_cheonma.js?v=242"></script>
 <script src="js/56_status.js?v=237"></script>
 <script src="js/57_field.js?v=240"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=244"></script>
+<script src="js/99_test.js?v=248"></script>
 </body>
 </html>

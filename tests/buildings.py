@@ -40,20 +40,17 @@ def check(browser,url,size):
       D.pos.head=null;S.dang={};
       for(const q of [a,b,c])q.tal2=[];
       bag.mat.ore=bag.mat.hy=bag.mat.herb=10000;t.store.set('gh-gold','1000000');
-      t.sectTick2(S,D,12);['bandit','near','bandit'].forEach((k,i)=>t.qbData().cards[i].k=k);
+      t.sectTick2(S,D,12);
       if(!t.caveStart(a.id,8))throw Error('dispatch');
+      t.qbData().run.push({k:'bandit',qs:[D.list[3].id],until:Date.now()+9e6,fail:0,rew:1});t.pyoData().push({k:'near',qs:[D.list[4].id],until:Date.now()+9e6,rew:1000});
       // Keep the final four disciples free for treatment tests.
       for(const q of D.list.slice(-4))q.lv=31;
     """)
-    for k in ['quest','pyo']:
-        run("t.uiTest('quest')")
-        card=page.locator('.pyoCard' if k=='pyo' else '.qbCard:not(.pyoCard)').first
-        assert card.locator('.qbGo').is_disabled()
-        card.locator('.missionTeam button').first.click()
-        page.locator('.asgSheet .asgCand').first.click()
-        assert card.locator('.missionTeam button').count()==3 and card.locator('.missionTeam button').last.inner_text()=='출발' and page.locator('#svBody .missionAuto').count()==1
-        assert run("return !t." + ("qbData().run" if k=='quest' else "pyoData()")+".length")
-        card.locator('.qbGo').click()
+    run("t.uiTest('quest')")
+    assert page.locator('.teamCard').count()==2 and page.locator('.qbCard').count()>=3
+    page.locator('.teamCard').nth(1).locator('.teamSlot').first.click()
+    page.locator('.asgSheet .asgCand').first.click()
+    assert run("return t.teamData()[1][0]!=null")
     # Additional building controls
     click('inn','.dmCard','cap')
     page.locator('#mwM .mwBack').click()
@@ -187,23 +184,6 @@ def check(browser,url,size):
     page.locator('#sectM .mwAsk .gold').click()
     assert run("""const b=D.list.at(-3);return !b.blockedMeridian&&!b.deviation&&
       +t.store.get('gh-geum')===1&&!t.procedureList().length""")
-    # Repeat completed missions.
-    # A repeat must claim only its own run and dispatch exactly the same party.
-    run("""
-      const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
-      const cards=t.qbData().cards;cards.splice(0,9,{id:601,k:'bandit'},{id:602,k:'bandit'});
-      if(!t.qbStart(cards[0].id,[q.id]))throw Error('repeat setup');
-      t.qbData().run[0].until=1;t.uiTest('quest');
-    """)
-    for k in ['quest','pyo']:
-        if k=='pyo':
-            run("""
-              const q=t.rcNew(D,'cheon');q.lv=35;D.list.push(q);
-              t.qbData().cards.splice(0,9,{id:603,k:'near'},{id:604,k:'near'});if(!t.pyoStart('near',[q.id]))throw Error('escort setup');
-              t.pyoData()[0].until=1;t.uiTest('quest');
-            """)
-        page.locator('#svBody').get_by_text('받고 재출발',exact=True).click()
-        assert run("const jobsNow="+("t.pyoData()" if k=='pyo' else "t.qbData().run")+";return jobsNow.length===1&&jobsNow[0].until>1&&jobsNow[0].qs[0]===D.list.at(-1).id")
     assert not errors,errors
     print(size,'PASS',flush=True)
     page.close()

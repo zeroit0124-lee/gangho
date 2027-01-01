@@ -64,7 +64,7 @@ CASE = r"""async()=>{
  {const [a,c]=seat('singong',chief('arm'),()=>{armData(S).jobs[0]={p:'w',k:'n',w:'sword',f:1,until:1};return armClaim(0,()=>.35).item.g;});ok(a===0&&c===1,'singong');}
  {const [a,c]=seat('singong',chief('arm'),()=>{const o=armOdds('s',30),p=armOdds('n',1);return[o.fail,o.low,o.mid,p.fail,p.low,p.mid].map(v=>Math.round(v*100)).join();});ok(a==='0,10,90,30,70,0'&&c==='0,0,100,30,60,10','singong total '+a+' '+c);}
  diff('geonchuk',head,()=>bdTime('train',2),(a,c)=>c<a);diff('gyeongse',head,()=>prodMul('mine'),(a,c)=>Math.abs(c-a-.1)<1e-9);
- {const pick=()=>{let n=0;for(let i=0;i<400;i++){qbData(S).at=0;let k=i;qbRefresh(S,SNOW(),()=>((k=k*7+3)%401)/401);n+=qbData(S).cards.filter(c=>c.k==='cult'||c.k==='bounty').length;}return n;};diff('cheonri',q=>{head(q);D.list.push(person(2,{lv:35,rlm:3}));},pick,(a,c)=>c>a);}
+ {const pick=()=>{const P=msPool(S),w=f=>P.filter(f).reduce((a,c)=>a+c[1],0);return w(c=>c[0]==='cult'||c[0]==='bounty')/w(()=>1);};diff('cheonri',q=>{head(q);D.list.push(person(2,{lv:35,rlm:3}));},pick,(a,c)=>c>a);}
  const miss=Object.keys(LIFE_DEF).filter(k=>!tested.has(k));ok(!miss.length,'coverage '+miss);
  // 무기 체질의 숙련과 공통 초식
  {const sword=person(1,{tal:'geomche'}),dag=person(2,{tal:'cheonsu',eq:newEq('dagger')}),none=person(3),nd=person(4,{eq:newEq('dagger')}),r=(q,b,id)=>pfMul(q,id)/pfMul(b,id);

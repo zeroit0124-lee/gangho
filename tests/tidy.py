@@ -7,9 +7,9 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
   const wm=WM.id;newGame('t');G.grade=3;const top={};for(const id of HUNT){WM.id=id;const m=huntMul();ok(m,'mob '+id);for(const n of [1,3,5,9,20,60]){G.wave=n;const w=mobWeights(n,m),b=mobWeights(n);ok(Math.abs(mobHp(w)*huntHp()-mobHp(b))<1e-9&&w.length===b.length,'hp '+id+n);}G.wave=12;const c={};for(let i=0;i<4000;i++){const k=pickType(12);c[k]=(c[k]|0)+1;}top[id]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];}
   ok(new Set(Object.values(HUNT_MOB).map(x=>x.b)).size===4,'boss '+JSON.stringify(top));WM.id=wm;state='title';
   // 마음 수행: 혼자만, 자동 파견 제외, 실패 없음, 성격은 골라야 바뀐다
-  S.lv.quest=20;S.lv.main=20;const q=D.list[0],p=D.list[1];for(const x of [q,p]){x.lv=15;x.rlm=1;x.injUntil=0;x.deviation=false;}S.qb=null;let B=qbData();B.run.length=0;B.at=SNOW();B.cards=[{id:'h1',k:'heart'},{id:'h2',k:'heart'}];
-  ok(!qbStart('h1',[q.id,p.id]),'solo');const o=missionSendAll();ok(!o.quest&&!o.pyo&&qbData().cards.length===2,'auto '+JSON.stringify([o,qbData().cards]));ok(qbStart('h1',[q.id]),'start');
-  B=qbData();const r=B.run[0],old=q.personality;ok(r.fail===0&&r.until-SNOW()>3e6,'run');r.until=1;const c=qbClaim(r,()=>.5);ok(c.ok&&q.perNew&&q.perNew!==old&&q.personality===old,'claim '+JSON.stringify(c));SECT.save();DISC.save();return [q.id,old,q.perNew,top];}"""
+  S.lv.quest=20;S.lv.main=20;const q=D.list[0],p=D.list[1];for(const x of [q,p]){x.lv=15;x.rlm=1;x.injUntil=0;x.deviation=false;}const spot=()=>gwRand(S,[],Math.random);S.map={lot:gwFree()[6],at:qbWin(SNOW()),qat:qbWin(SNOW()),seq:5,runs:[],sites:[{id:1,k:'heart',g:1,spot:spot(),born:qbWin(SNOW())},{id:2,k:'heart',g:1,spot:spot(),born:qbWin(SNOW())}]};
+  ok(!gMapStart(1,[q.id,p.id]),'solo');ok(gMapStart(1,[q.id]),'start');const r=S.map.runs[0],old=q.personality;ok(r.solo&&r.team===undefined&&teamFree()===0&&r.fail===0&&r.until-SNOW()>3e6&&!gMapStart(2,[p.id]),'run');
+  r.leave=r.until=1;const c=gMapClaim(r,()=>.5);ok(c.ok&&q.perNew&&q.perNew!==old&&q.personality===old&&!S.map.sites.some(s=>s.id===1),'claim '+JSON.stringify(c));SECT.save();DISC.save();return [q.id,old,q.perNew,top];}"""
 
 def check(browser,url,size):
     page=browser.new_context(viewport=dict(width=size[0],height=size[1]),service_workers='block').new_page();page.set_default_timeout(9000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

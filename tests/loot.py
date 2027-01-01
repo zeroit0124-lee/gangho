@@ -46,7 +46,7 @@ def check(b,url,size):
     page.goto(url+'&duelnet=1',timeout=90000);page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;SECT.load().cash=50;gMapOpen();}");page.wait_for_function("__t.LNET.st==='ok'")
     put=[a for f,a in calls if f=='dev_loot_put'][-1];assert put['p_lv']==20 and len(put['p_lots'])>200 and page.evaluate('gwHome()')==T['home'] and len(put['p_def'])==9 and put['p_rate']['gold']>0
     assert page.evaluate('gwGo(...gwLot(gwHome()))') is None and m.locator('.mapSect.user').count()==1 and '<b>방</b>' in m.locator('.mapSect.user').inner_text() and '백운방' in m.locator('.gateNews').inner_text()
-    m.locator('.lootRev').get_by_text('복수하러 가기').click();assert '복수' in m.locator('.mapPane').inner_text();m.get_by_text('자동',exact=True).click();T['end_fail']=True;m.locator('.mapGoB').click();page.wait_for_function("gMapData().runs.length===1")
+    m.locator('.lootRev').get_by_text('복수하러 가기').click();assert '복수' in m.locator('.mapPane').inner_text();page.evaluate('()=>{gMapData().runs.length=0;teamAuto();gMapRender();}');T['end_fail']=True;m.locator('.mapGoB').first.click();page.wait_for_function("gMapData().runs.length===1")
     st=[a for f,a in calls if f=='dev_loot_start'][-1];assert st['p_rev'].endswith('9') and st['p_foe']=='다른이';assert page.evaluate("()=>[lootLeft(),lootData().revs.length,lootData().pend.win]")==[3,0,True]
     # 못 보낸 결과는 다시 연결되면 보낸다
     T['end_fail']=False;page.evaluate("()=>lootSync(true)");page.wait_for_function("!lootData().pend");assert sum(f=='dev_loot_end' for f,_ in calls)==2
