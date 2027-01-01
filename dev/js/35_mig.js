@@ -1,5 +1,5 @@
 /* ---------- 1단계: 저장 변환(gh-mg2 ver 2) · 출전 인물 · 직위 · 자질 ---------- */
-const NOFIGHT={procedure:'시술 중',quest:'협행 중',cave:'폐관수련 중',pyo:'호위 중'};          // 연무장 배치는 출전 가능
+const NOFIGHT={procedure:'시술 중',quest:'협행 중',cave:'폐관수련 중',pyo:'호위 중',map:'출정 중'};          // 연무장 배치는 출전 가능
 const newEq=w=>legacyMirror({v:2,cs:[w==='dagger'?'bd':'sj',null,null,null,null],ex:null,si:'tn',mv:'csb',ult:null,bj:null});
 const eqWeapon=eq=>{const k=eq&&eq.cs&&eq.cs[0];return (CS_DEF[k]&&CS_DEF[k].w)||(eq&&CS_DEF[eq.main]&&CS_DEF[eq.main].w)||'sword';};
 const sigOf=eq=>eq.main+'|'+(eq.ext||[]).join(',')+'|'+eq.sim;

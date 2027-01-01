@@ -38,8 +38,10 @@ const cmBg=()=>{if(!cmImgs.bg){cmImgs.bg=new Image();cmImgs.bg.src='assets/duel-
 const CM_C=256,CM_AX=[110,110,110,105,128,128],CM_K=.5,CM_POSE={idle:0,walk:1,ready:2,atk:3,ult:4,down:5},CM_FX={palm:0,fist:1,sword:2,pillar:3,claw:4,wave:5};
 const cmFoot=()=>(PSPR[P.disc&&PSPR.disc?'disc':P.sect]?.oy||26)-3;   // 발 높이: 바닥 표시와 몸을 같은 자리에 맞춘다
 /* 상대 얼굴 (로비 단추·준비 화면). full 이면 온몸 */
+/* 둥근 초상에서 얼굴과 어깨가 가운데 오게 하는 자리 [x, y, 너비] (사용자 2027-01-01) */
+const CM_FACE={monk:[112,104,112],sword:[110,112,106],heaven:[127,108,118],blood:[154,114,112],poison:[146,122,112]};
 function cmFace(cv,foe,full){const im=cmImg(foe),draw=()=>{const g=cv.getContext('2d'),w=cv.width;g.clearRect(0,0,w,w);g.imageSmoothingEnabled=true;if(full){g.drawImage(im,0,0,CM_C,CM_C,w*.06,0,w,w);return;}
-    g.save();g.beginPath();g.arc(w/2,w/2,w*.46,0,6.283);g.fillStyle='#2a1420';g.fill();g.clip();g.drawImage(im,48,40,136,136,w*.02,w*.05,w,w);g.restore();g.lineWidth=w*.045;g.strokeStyle='#d9a441';g.beginPath();g.arc(w/2,w/2,w*.46,0,6.283);g.stroke();};
+    g.save();g.beginPath();g.arc(w/2,w/2,w*.46,0,6.283);g.fillStyle='#2a1420';g.fill();g.clip();const [fx,fy,fs]=CM_FACE[foe];g.drawImage(im,fx-fs/2,fy-fs/2,fs,fs,w*.04,w*.04,w*.92,w*.92);g.restore();g.lineWidth=w*.045;g.strokeStyle='#d9a441';g.beginPath();g.arc(w/2,w/2,w*.46,0,6.283);g.stroke();};
   if(im.complete&&im.naturalWidth)draw();else(im.wait||=[]).push(draw);}
 
 /* ---------- 전투 시작 ---------- */

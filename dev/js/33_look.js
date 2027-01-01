@@ -50,9 +50,12 @@ const dyeCanvas=(src,body,look)=>heroSpriteOf(body,look).idle[0].n;
 const heroSpr=new Map();
 function heroSpriteOf(body,look){const key=body+[look.sex,look.hair,look.robe,look.hairShape,look.robeShape].join('/');if(!heroSpr.has(key)){heroSpr.set(key,heroSprite(body,{...look}));if(heroSpr.size>40)heroSpr.delete(heroSpr.keys().next().value);}return heroSpr.get(key);}
 const buildDiscSpr=(body,look)=>PSPR[body]?heroSpriteOf(body,look):null;
-/* 초상: 큰 그림에서 바로 그린다. close = 얼굴 위주 */
-function drawDiscPortrait(cv,fr,body,close=false){const g=cv.getContext('2d'),w=cv.width,h=cv.height,look=fr.hero?.look||null,full=310,size=close?h*1.5:Math.min(w*1.4,h*.97),u=size/full;
-  g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';heroPaint(g,body,look,0,w/2-4*u+(close?14*u:0),close?size*1.01+2:h-2,{u});}
+/* 초상: 큰 그림에서 바로 그린다. close = 얼굴 위주. 전신은 검과 머리채까지 본 그림의 가운데를 칸 가운데에 맞춘다 (사용자 2027-01-01) */
+function drawDiscPortrait(cv,fr,body,close=false){const g=cv.getContext('2d',{willReadFrequently:true}),w=cv.width,h=cv.height,look=fr.hero?.look||null,full=310,size=close?h*1.5:Math.min(w*1.4,h*.97),u=size/full;
+  const draw=(x,dy=0)=>{g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';heroPaint(g,body,look,0,x,(close?size*1.01+2:h-2)-dy,{u});};
+  if(close){const x=w/2+10*u;draw(x);const d=g.getImageData(0,0,w,h).data;let y=0;while(y<h&&!d.subarray(4*y*w,4*(y+1)*w).some((v,i)=>i%4===3&&v>60))y++;if(y<h&&y>h*.14)draw(x,y-h*.14);return;}   // 머리가 작은 모습도 얼굴이 가운데 오게 올린다
+  draw(w/2);const d=g.getImageData(0,0,w,h).data;let a=w,b=-1,sum=0,n=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>60){if(x<a)a=x;if(x>b)b=x;sum+=x;n++;}
+  if(n)draw(w/2+(w-1)/2-((a+b)/2+sum/n)/2);}
 function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqWeapon(q.eq)==='sword'?'hwasan':'dang';q.look.sex=lookSex(q.look,body);const box=document.createElement('div');box.className='dlook';
   const cv=document.createElement('canvas');cv.width=240;cv.height=240;box.append(cv);
   const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,240,240);const S=PSPR[body];if(!S){passetsP.then(draw);return;}const fr=dyeCanvas(S.idle[0].n,body,q.look);drawDiscPortrait(cv,fr,body);};draw();

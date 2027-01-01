@@ -34,3 +34,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 - 북해 `ef-north-*.webp`(몹 셋·정예·보스 각 4칸, 지형 소품 7, 얼음 기둥, 바닥 타일): ChatGPT 생성, 2027-01-01. 게임 크기로 줄여 저장.
 - 남만·혈곡·독지·천산 `ef-south|blood|toxic|thunder-*.webp`(북해와 같은 구성): ChatGPT 생성, 2027-01-01. 게임 크기로 줄여 저장. 남만·혈곡·독지 바닥은 이음매를 겹쳐 360px 반복 타일로 가공.
 2027-01-01 캐릭터 hero-guard·hero-bm·hero-bf·hero-head·hero-sword.webp 와 전투용 -s: ChatGPT 생성 원본의 배경을 지우고 칸을 맞춰 사용. 옛 u05-looks.png·060a9562851e·44e64acadc0b·coin-raid.webp 는 dev 에서 삭제.
+2027-01-01 강호 지도 map-p(1024×1460)·map-l(1536×950)·map-sect1~4·map-farm·map-mine·map-band·map-horse·map-flag·map-btn.webp: ChatGPT 생성 원본을 화면에서 옮겨 배경을 지우고 줄여 사용.

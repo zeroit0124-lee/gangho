@@ -30,7 +30,7 @@ RULES = r"""o=>{
   set(a,21,2);set(b,5,0);ok(Math.abs(qbFail('cult',[a,b])-.15)<1e-9&&Math.abs(qbFail('cult',[a])-.25)<1e-9&&!pyoWhy(a,'far')&&pyoWhy(b,'mid')==='이류 필요','rates');
   a.deviation=true;ok(qbCan(a)==='주화입마','deviation');a.deviation=false;
   const keep=JSON.stringify(S.qb),lv=S.lv.quest,all=D.list.map(q=>[q.lv,q.rlm]);S.lv.quest=30;const kinds=new Set();for(const [l,r,max] of [[5,0,0],[15,1,1],[25,2,2],[35,3,3]]){D.list.forEach(q=>set(q,l,r));const seen=new Set();for(let i=0;i<150;i++){S.qb.at=0;qbRefresh(S,SNOW());S.qb.cards.forEach(c=>(kinds.add(c.k),seen.add(msDef(c.k).rlm)));}ok(Math.max(...seen)===max&&seen.size===max+1,'board '+max);}
-  ok(kinds.size===8,'mixed board '+[...kinds]);D.list.forEach((q,i)=>set(q,...all[i]));S.qb=JSON.parse(keep);S.lv.quest=lv;[a,b].forEach((q,i)=>set(q,...z[i]));}
+  ok(kinds.size===6,'mixed board '+[...kinds]);D.list.forEach((q,i)=>set(q,...all[i]));S.qb=JSON.parse(keep);S.lv.quest=lv;[a,b].forEach((q,i)=>set(q,...z[i]));}
  S.lv.quest=20;S.b.quest=3;
  qbData(S).cards=['bandit','bandit','mid','near'].map((k,i)=>({id:901+i,k}));ok(!pyoStart('far',[free()[0]])&&!qbStart(903,[free()[0]]),'board only');
  ok(qbStart(901,[free()[0]])&&pyoStart('mid',[free()[0]]),'both kinds');
