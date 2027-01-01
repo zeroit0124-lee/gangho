@@ -44,10 +44,11 @@ function lbMake(pre,k){
   lbMake('l','item').forEach((b,i)=>at(b,'left:'+(61.6+i*5.8)+'%;bottom:2%;width:5.2%'));
   at(lbMake('l','bag'),'left:78.4%;top:1.6%;width:4.2%');
   lbMake('l','sys').forEach((b,i)=>at(b,'left:'+(82.9+i*4.3)+'%;top:2%;width:3.9%'));
-  /* 가로도 세로와 같은 차례(사용자 2027-01-01): 왼쪽 줄 지도·임무·행낭·명인록, 아래 문파·문원·상점·대련, 오른쪽 레이드·사냥터·전투 시작. 자리는 index.html 「가로 로비」 */
+  /* 가로(사용자 2027-01-01): 왼쪽 줄 지도·문파·문원·대련·행낭, 위 오른쪽 줄 상점·명인록·임무·우편·출석·설정, 오른쪽 레이드·사냥터·전투 시작. 자리는 index.html 「가로 로비」 */
   {const rk=btn_('lzRankB',null,()=>{renderBoards();show('#rankM',true);});rk.id='lzRankB';rk.setAttribute('aria-label','강호 명인록');const im=el_('img');im.src=PV2.s_trophy;im.alt='';rk.append(im);
-    [[lbMake('l','map'),'지도'],[$('#lzMs'),'임무'],[$('#lzBag'),'행낭'],[rk,'명인록']].forEach(([b,n],i)=>{b.classList.add('lzRail');b.style.setProperty('--i',i);b.append(el_('b','railT',n));lz.insertBefore(b,toast);});
-    lz.querySelectorAll('.lbMenu').forEach((b,i)=>b.style.setProperty('--i',i));}
+    const put=(b,c,i,n)=>{b.classList.add(c);b.style.setProperty('--i',i);if(n)b.append(el_('b','railT',n));lz.insertBefore(b,toast);};
+    [[lbMake('l','map'),'지도'],[$('#lmSect')],[$('#lmMw')],[$('#lmDuel')],[$('#lzBag'),'행낭']].forEach(([b,n],i)=>put(b,'lzRail',i,n));
+    [[$('#lmShop'),'상점'],[rk,'명인록'],[$('#lzMs'),'임무'],[$('#lzMail')],[$('#lzCal')],[$('#lzSet')]].forEach(([b,n],i)=>put(b,'lzTop',5-i,n));}
   /* 세로: 아래에서부터 쌓는 한 칸(화면이 짧아도 겹치지 않게) */
   const col=el_('div','pzCol'),rail=el_('div','pzRail'),row=el_('div','pzStartRow'),menu=el_('div','pzMenu');
   const rank=btn_('pzRankB',null,()=>{renderBoards();show('#rankM',true);});rank.id='pzRankB';rank.setAttribute('aria-label','강호 명인록');{const im=el_('img');im.src=PV2.s_trophy;im.alt='';rank.append(im);}
