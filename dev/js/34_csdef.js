@@ -284,7 +284,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('sy','sim',0,'소음심법','陰','#b0a0e0','음(陰) 초식 강화','mi_sy');
   add('sg','sim',0,'소양심법','陽','#ffb070','양(陽) 초식 강화','mi_sg');
   for(const [id,n,hz,c] of [['bgg','백련공','鍊','#dfe6ee'],['jcg','장춘공','春','#b8f07a'],['yhg','열화공','烈','#ff9a3c'],['weg','월음공','月','#b48cff'],['syy','순양공','純','#ffe08a'],
-    ['tbg','태백신공','白','#ffe27a'],['mmh','자하심결','霞','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','태양신공','日','#ff6a50'],['bsm','금정심결','頂','#d8a860'],['tes','현음신공','玄','#8a6ae0'],['tys','반야심결','般','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
+    ['tbg','태청신공','淸','#ffe27a'],['mmh','자하심결','霞','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','태양신공','日','#ff6a50'],['bsm','금정심결','頂','#d8a860'],['tes','현음신공','玄','#8a6ae0'],['tys','반야심결','般','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
   add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복','mi_ycg');
   add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%','mi_cps');
   add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');
@@ -326,7 +326,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),'mi_n_'+id);
     MUG[id].cost=0;
   }
-  set('tc',{n:'태청공'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공·○○심결 (사용자 2027-01-01 「다듬자」)
+  set('tc',{n:'태백공',hz:'白'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공·○○심결 (사용자 2027-01-01 「다듬자」)
   set('tdg',{k:'sim',gr:1,n:'혼원공',ln:undefined,hz:'混',c:'#d8d8e0',ic:'mi_n_tdg',cost:3});
   // 기존 장착 비용을 유지하고 모든 등록이 끝난 뒤 도감 등급을 통일한다.
   for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
