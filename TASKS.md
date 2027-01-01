@@ -230,6 +230,6 @@ U19 Claude 2027-01-01 의사당 두 팀 편성, 지도 임무, 이동 표시, �
 U19 Claude 2027-01-01 장원 자동 배치, 자동 배치가 배치된 제자를 빼는 문제 dev/js/42_bdef·47_cave·47_gate·47_prod·47_team·99_test, dev/index.html, tests/auto(신규)·map 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 강호 지도 보낸 팀 따라가기·한 줄 안내·메모리 제한 dev/js/47_map·47_gate·47_world·51_loot, dev/index.html 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 의사당 「진행 보기」 가려짐 수정 dev/index.html, tests/auto·e2e_map 및 문서. 완료. 테스트 서버 반영.
-U19 Claude 2027-01-01 무공 설정에서 칸이 작아지는 문제 dev/index.html, tests/form_picker 및 문서. 완료. 테스트 서버 반영 대기.
-U19 Claude 2027-01-01 습격을 보낸 산채 표시·찾기, 끝난 습격의 단추 표시 dev/js/47_gate·47_map·52_notice, dev/index.html, tests/gate 및 문서. 완료. 테스트 서버 반영 대기.
-U19 Claude 2027-01-01 화면 전체 배치 점검·수정 dev/js/47_team·47_gate·48_quest, dev/index.html 및 문서. 완료. 테스트 서버 반영 대기.
+U19 Claude 2027-01-01 무공 설정에서 칸이 작아지는 문제 dev/index.html, tests/form_picker 및 문서. 완료. 테스트 서버 반영.
+U19 Claude 2027-01-01 습격을 보낸 산채 표시·찾기, 끝난 습격의 단추 표시 dev/js/47_gate·47_map·52_notice, dev/index.html, tests/gate 및 문서. 완료. 테스트 서버 반영.
+U19 Claude 2027-01-01 화면 전체 배치 점검·수정 dev/js/47_team·47_gate·48_quest, dev/index.html 및 문서. 완료. 테스트 서버 반영.
