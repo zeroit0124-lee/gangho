@@ -235,3 +235,4 @@ U19 Claude 2027-01-01 습격을 보낸 산채 표시·찾기, 끝난 습격의 �
 U19 Claude 2027-01-01 화면 전체 배치 점검·수정 dev/js/47_team·47_gate·48_quest, dev/index.html 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 심법 8속성×3등급(12개 추가)·고유 효과, 비전무공 개편·이펙트·아이콘 dev/js/34_csdef·36_loadout·38_equipui·47_lib·57_secret(신규)·전투 훅, dev/assets/mi-n-*, tests/secret(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 새 무기 「도」(단문도법·광풍쾌도·패도무쌍) dev/js 무공·전투·장비·재능·대련·도감, dev/assets, tests 및 문서. 심법 이름 정리 포함. 완료. 테스트 서버 반영.
+U19 Claude 2027-01-01 강적 방어력 규칙, 새 무기 「창」 dev/js 무공·전투·장비·재능·대련·도감, dev/assets, tests 및 문서. 진행 중.
