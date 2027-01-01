@@ -54,10 +54,14 @@ function duelStat(q,npc=false){
       arts=L.cs.filter((S,i)=>S&&i&&S.def.role==='atk'&&S.def.dmg).map(S=>{const kind=['stab','line','hunt','venom'].includes(EXTRA_CS[S.id]?.[5])||['chh','nj2','yb2'].includes(S.id)?'one':'area';
         return{id:S.id,n:MUG[S.id].n,kind,cd:Math.max(DUEL.artCd,S.def.cd||5)*P.cdK,dmg:hit*mul(S)*DUEL[kind]};});
     const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps),iv:(w==='sword'?.9:1)*P.cdK,
-      take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0),dodge:P.ignP||0,regen:P.regen||0,arts};
+      take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),dodge:P.ignP||0,regen:P.regen||0,arts};
+    // 한 판 동안 터지는 심법 고유 효과와 비전은 대련에서 정해진 값으로 대신한다
+    const X=P.simU?.duel||{},k=(X.dmg||1)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=X.hp||1;
+    u.take*=(X.take||1)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;
     return u;
   }finally{D.own=own;D.study=keep.study;duelEld=null;S.wpn=keep.wpn;DISC.head=keep.head;P=keep.P;Object.assign(G,keep.G);sect=keep.sect;}}
 /* 전투력: 버티는 힘과 초당 피해의 곱을 제곱근으로 */
+const SECRET_DUEL={dmg:1.1,take:.92,back:.95,dodge:.05};
 const duelDps=u=>(u.dmg/u.iv+u.arts.reduce((n,a)=>n+a.dmg*(a.kind==='area'?1.4:1)/a.cd,0))*(1+u.crit*(u.critM-1));
 const duelPower=u=>Math.round(Math.sqrt(u.hp/u.take/(1-Math.min(.5,u.dodge))*duelDps(u))*4);
 const duelSum=L=>L.reduce((n,u)=>n+duelPower(u),0);

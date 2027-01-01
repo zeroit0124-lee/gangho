@@ -39,7 +39,7 @@ function ldBuild(F){
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;
   Object.assign(P,{range:b.range,swing:b.swing,targets:b.targets,mdmg:b.mdmg,rate:b.rate,cnt:b.cnt,ddm:b.ddm,pierce:b.pierce,plife:b.plife,dblB:b.dblB,
-    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,dotK:1,ultPow:0,cleanse:0,sx:{}});
+    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,dotK:1,ultPow:0,cleanse:0,critX:0,yinDur:YIN_T,simU:null,sec:{},orb:0,sx:{}});
   L.baseS=null;L.byId={};L.iycS=null;L.ygsS=null;
   const E=S=>(S.k==='mv'?1:LVM[Math.max(1,S.lv)-1])*S.pw*(S.sx?1.25:1);
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
@@ -84,7 +84,8 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
-  if(simS){const e=E(simS);if(simS.id==='tn')P.tnP=40/e;else if(simS.id==='hw')P.bonusLd+=0.10*e;else if(simS.id==='tc'){P.cdK*=(1-0.08*e);P.dmgTake*=(1-0.10*e);}}
+  const uni=simS&&SIM_UNI[simS.id];
+  if(uni){const e=E(simS),s=uni.s||{};if(uni.tn)P.tnP=uni.tn/e;P.bonusLd+=(s.atk||0)*e;P.cdK/=1+(s.spd||0)*e;P.dmgTake*=1-(s.take||0)*e;P.formCrit+=(s.crit||0)*e;P.critX=(s.critX||0)*e;P.giK*=1+(s.gi||0)*e;if(uni.weakT)P.yinDur=uni.weakT;P.simU=uni;}
   if(L.ex){const e=E(L.ex)*(1+trait.art);if(L.ex.id==='gj'){P.gj=1;P.gjP=20/e;}else if(L.ex.id==='cps')P.dmgTake*=(1-0.08*e);else if(L.ex.id==='ycg'){P.dmgTake*=(1-0.10*e);P.regen+=0.005*e;}}
   {const S=L.mv,id=S?S.id:'csb',e=(S?S.pw*(S.sx?1.25:1):1)*(1+trait.art);
     P.dashCdM=MV_CDM[S?Math.max(1,S.lv)-1:0]*(1-Math.min(.2,P.jl.ss*.02));
@@ -95,8 +96,10 @@ function ldRecalc(){const L=P.ld,b=L.base;
   P.spdM*=1+(T.light||0)+trait.speed+EQF.spd+.015*P.jl.sb;P.dashCdM*=1-EQF.cdr;
   if(secrets.includes('shield')){P.gj=1;P.gjP=Math.min(P.gjP||20,20);}
   if(secrets.includes('swiftStep'))P.dashCdM*=.8;
-  if(secrets.includes(L.w==='sword'?'edge':'rain'))P.bonusLd+=cfg.pair;
   P.reflect=secrets.includes('reflect')?cfg.reflect:0;
+  for(const id of secrets)if(id&&secretOn(who.eq,id))P.sec[id]=1;
+  if(P.sec.s_yb)P.cnt++;
+  if(P.sec.s_syg)P.orb=2;
   if(P.tnP&&P.tnT==null)P.tnT=P.tnP;if(P.gj&&P.gjT==null)P.gjT=1;}
 
 /* ---------- 레벨업 카드 ---------- */
@@ -124,7 +127,7 @@ function upText(S){const n=S.lv+1;
     const fx=d.fx||S.id;if(fx==='yb'&&d.fx)return '튕김 +1';
     if(d.impl==='legacy'){if(UPSREF[fx])return UPS[UPSREF[fx][0]][UPSREF[fx][1]].d();if(NUPS[fx])return NUPS[fx].d();}
     return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
-  if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(['tn','hw','tc'].includes(S.id)?' · 효과 ×'+LVM[n-1]:'');
+  if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(SIM_UNI[S.id]?.s||S.id==='tn'?' · 효과 ×'+LVM[n-1]:'');
   if(S.k==='mv')return '재사용 ×'+MV_CDM[n-1]+(S.id==='nwb'?' · 바람 자국':S.id==='ggb'?' · 땅울림':'');
   return '효과 ×'+LVM[n-1];}
 function cardView(c){

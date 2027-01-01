@@ -32,6 +32,7 @@ function thrustOne(S,key,a,hit,shot){const T=THRUST[key],L=T.len*RS*S.m.area,HW=
   query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);
   for(const e of tmp.slice())if(!e.dead&&triHit(e,dx,dy,L,HW)){landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
   skillBurst('thrust',P.x,P.y-6,L,.34,a,{tri:HW,family:setOf(key)});
+  if(key==='yus'&&P.sec.s_yus)secBurst(P.x+dx*L,P.y+dy*L,75,hit*.9,'yus3');
   if(landed&&shot&&!shot.done){shot.done=true;if(!shot.hook)weaponHit();}}
 function thrustTick(dt){const q=P.thr;if(!q)return;let j=0;for(const o of q){o.t-=dt;if(o.t<=0){thrustOne(o.S,o.key,o.a,o.hit,o.shot);SND.sfx('sfx_sword_slash',{vol:.5,rate:1.45});}else q[j++]=o;}q.length=j;}
 function thrustMain(S){const key=P.ld.baseS.id,T=THRUST[key],dx=P.dx,dy=P.dy,a=Math.atan2(dy,dx),hit=mainHit(),shot={hook:hookLock};P.atkT=P.atkMax=0.3;SND.sfx('sfx_sword_slash',{vol:.6,rate:1.25});
@@ -43,7 +44,7 @@ const aimAng=()=>{const t=nearest(RNG_D);return t?Math.atan2(t.y-P.y,t.x-P.x):Ma
 const CSF={
   syg3(S){const R=110*RS*S.m.area;sfx({k:'h_swirl',fam:'syg',follow:1,oy:2,sc:R*2.05/96,dur:0.3,alpha:.8});query(P.x,P.y,R,tmp);
     for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=R+e.r)damage(e,S.def.dmg*atkMul(),e.x-P.x,e.y-P.y,0,false,false,true,S);},
-  tlm3(S){skillBurst('tlmnet',P.x,P.y,92,.5);const n=12+4*S.m.cnt+(P.ld.art==='tlm'?P.artCount:0);SND.sfx('sfx_dart',{vol:.6,rate:.8});
+  tlm3(S){skillBurst('tlmnet',P.x,P.y,92,.5);const n=12+4*S.m.cnt+(P.ld.art==='tlm'?P.artCount:0)+(P.sec.s_tlm?4:0);SND.sfx('sfx_dart',{vol:.6,rate:.8});
     for(let i=0;i<n;i++){const a=i/n*6.283;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1.1*P.plife,pierce:P.pierce,bounce:0,hits:[],dmg:S.def.dmg*atkMul()*P.ddm,src:S});}},
   dwg2(S){const a=Math.atan2(P.dy,P.dx);SND.sfx('sfx_sword_energy',{vol:.6});
     G.np.push({x:P.x,y:P.y-6,vx:Math.cos(a)*700,vy:Math.sin(a)*700,life:400*RS_R/700,r:14*S.m.area,pierce:999,dmg:S.def.dmg*atkMul(),hits:[],sh:'qi',src:S});},
@@ -59,19 +60,20 @@ function weaponHit(){
   if(++L.artHits<3)return;
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
-  const radius=P.range,hit=mainHit();
-  skillBurst('weaponSword',P.x,P.y,radius,.38);
+  const radius=P.range*(P.sec.edge?2:1),hit=mainHit();
+  skillBurst('weaponSword',P.x,P.y,radius,.38);if(P.sec.edge)ring(P.x,P.y,P.range,radius,.3,'#9fc3ff');
+  secThird();
   SND.sfx('sfx_sword_spin',{vol:.7});
   query(P.x,P.y,radius,tmp);
   for(const e of tmp.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=radius+e.r)
     damage(e,hit,e.x-P.x,e.y-P.y,380,true,true,false,L.baseS);
 }
 function artDarts(){
-  const hit=mainHit();
-  skillBurst('weaponDarts',P.x,P.y,52,.32);
+  const hit=mainHit(),n=P.sec.s_tlm?16:8;
+  skillBurst(n>8?'tlmnet':'weaponDarts',P.x,P.y,n>8?92:52,n>8?.5:.32);secThird();
   SND.sfx('sfx_dart',{vol:.7});
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
+  for(let i=0;i<n;i++){
+    const a=i*2*Math.PI/n;
     G.proj.push({x:P.x,y:P.y,a,vx:Math.cos(a)*470,vy:Math.sin(a)*470,
       life:1.1*P.plife,pierce:1,bounce:0,hits:[],dmg:hit,src:P.ld.baseS,weaponDart:true});
   }
@@ -82,6 +84,7 @@ const SRC_AYB={id:'ayb',mot:'mvhit',po:.5,nofx:1},SRC_GGB={id:'ggb',mot:'quake',
 /* 기본 공격 1타. 무공 등급에 따라 1초식 피해가 다르다 */
 const mainHit=()=>{const B=P.ld.baseS;return (B?B.def.dmg*(B.w==='dagger'?P.ddm:P.mdmg):45*P.mdmg)*atkMul();};
 function dashFx(when){
+  if(when==='start'&&P.sec.swiftStep)G.sz.push({k:'shade',x:P.x,y:P.y,face:P.face,t:.45});
   if(when==='start'&&P.ayb){const b=Math.atan2(-P.dy,-P.dx);for(let i=-1;i<=1;i++){const a=b+i*0.2;G.proj.push({x:P.x,y:P.y,vx:Math.cos(a)*470,vy:Math.sin(a)*470,a,life:1*P.plife,pierce:1,bounce:0,hits:[],dmg:20*P.ddm*atkMul(),src:SRC_AYB});}}
   if(when==='start'&&P.wind){P.windOn=1;P.wx=P.x;P.wy=P.y;}
   if(when==='end'&&P.quake){const Q=MVFX.quake,R=Q.r*RS,d=Q.dmg*mainHit()*P.quake;query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||e.reaper||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,d,e.x-P.x,e.y-P.y,0,false,false,true,SRC_GGB);}

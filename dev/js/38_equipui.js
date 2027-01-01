@@ -103,7 +103,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   if(eqFilter==='family')list=list.filter(c=>!CS_DEF[c.id].common);
   if(first&&eqFilter in MAIN_OF)list=list.filter(c=>CS_DEF[c.id].w===eqFilter);
   if(eqFilter==='pf')list.sort((a,b)=>b.r-a.r);if(eqFilter==='gr')list.sort((a,b)=>(MUG[b.id].gr||0)-(MUG[a.id].gr||0));
-  list.sort((a,b)=>b.own-a.own);
+  list.sort((a,b)=>b.own-a.own||(i>=10?secretOn(E,b.id)-secretOn(E,a.id):0));
   if(i===5||i===6||i>=9)list.unshift(cands.find(c=>!c.id)||{id:null,own:true,r:0});
   const cur=slotId(E,i);
   if(eqSel===undefined||!list.some(c=>c.id===eqSel))eqSel=list.some(c=>c.id===cur)?cur:(list[0]?list[0].id:null);
@@ -119,8 +119,8 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   };
   for(const c of list){const equipped=c.id&&(i<5?E.cs.includes(c.id):slotId(E,i)===c.id);
     const b=btn_('eqCand'+(c.id===eqSel?' sel':'')+(equipped?' on':'')+(!c.own?' no':''),null,()=>{eqSel=c.id;refresh();});b.setAttribute('aria-pressed',String(c.id===eqSel));
-    if(c.id){const im=el_('img');im.alt='';im.dataset.form=c.id;im.src=SKI[icOf(c.id)];b.append(im);if(c.own)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
-      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':forms?CS_DEF[c.id].natures.join('·'):bn>0?'심법'+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
+    if(c.id){const im=el_('img');im.alt='';im.dataset.form=c.id;im.src=SKI[icOf(c.id)];b.append(im);if(c.own&&i<9)b.append(el_('em','eqRk',RANKN[c.r]));b.append(el_('b',null,MUG[c.id].n));
+      const bn=bonus(c.id);const tag=!c.own?'미보유':equipped?'장착 중':i>=10?(secretOn(E,c.id)?'':SETS[secretArt(c.id)][0]+'용'):forms?CS_DEF[c.id].natures.join('·'):bn>0?'심법'+' +'+Math.round(bn*100)+'%':'';if(tag)b.append(el_('span',null,tag));}
     else{b.append(el_('i','eqNone','－'),el_('b',null,'비우기'));}
     if(forms){b.dataset.form=c.id;buttons.set(c.id,b);}else grid.append(b);}
   if(forms){
@@ -157,7 +157,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
       }
     }
   }
-  if(i>=10)host.append(el_('p','mwNote','해당 무공 S 달성 후 장경각에서 연구한 비전을 장착합니다.'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
+  if(i>=10)host.append(el_('p','mwNote','숙련 S로 장경각에서 연구 · 1초식이 그 무공일 때 발동'));if(!list.length)grid.append(el_('p','eqEmpty','맞는 무공이 없습니다'));
   host.append(grid);
   const sel=list.find(c=>c.id===eqSel);if(!sel)return;
   const bar=el_('div','eqInfo');if(sel.id){const im=el_('img');im.alt='';im.src=SKI[icOf(sel.id)];bar.append(im);}
