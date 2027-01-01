@@ -32,6 +32,7 @@ def page_(br,calls):
         if 'supabase' in u:
             fn=u.split('/rpc/')[-1] if '/rpc/' in u else u.split('/rest/v1/')[-1].split('?')[0];body=r.request.post_data;calls.append((fn,json.loads(body) if body else None))
             
+            if fn=='gh2_duel_delete':return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'status':DEL[0]}))
             if fn=='gh2_save':return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps(SAVE[0]))
             if fn.startswith('gh2_'):out=json.dumps({'status':'ok','rows':[],'rank':101,'total':101,'prizes':[],'wk':'2026-12-28','beast':'dragon'});return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=out)
             out={'gh_now':'1798840000000','gh_submit':'{"status":"ok","id":1}','gh_claim':'{}'}.get(fn,'[]' if fn.startswith('lb') else '{"status":"ok"}');
@@ -40,7 +41,7 @@ def page_(br,calls):
             return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=out)
         return r.abort()
     pg.route('**/*',rt);return pg,err
-SAVE=['ok']
+SAVE=['ok'];DEL=['bad']
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path=which('chromium'));bad=[]
     for name,o in CASES.items():
@@ -69,6 +70,13 @@ with sync_playwright() as p:
         ck(not err[olderr:],'오류 '+str(err[olderr:][:3]));err.clear()
         # 되돌리기: 새 버전을 쓴 뒤 옛 화면
         pg.goto(U+'/index.html',timeout=90000);pg.wait_for_timeout(700);b=pg.evaluate("()=>[DISC.load().list.map(q=>q.n+q.lv).join(),localStorage.getItem('gh-gold'),JSON.stringify(SECT.load().b)]");pg.evaluate("()=>{document.querySelectorAll('.screen.on').forEach(e=>e.classList.remove('on'));document.querySelector('#lobby').classList.add('on');for(const b of document.querySelectorAll('#lobby button'))try{b.click();}catch(_){}}");pg.wait_for_timeout(600)
-        print('    되돌림:',b,'오류',err[:2]);ck(not err,'되돌림 오류 '+str(err[:2]));pg.context.close()
+        print('    되돌림:',b,'오류',err[:2]);ck(not err,'되돌림 오류 '+str(err[:2]));
+        # 계정 삭제(본섭): 비밀번호 네 자리. 틀리면 그대로, 맞으면 이 기기의 본섭 저장만 비우고 새로 시작한다. 지운 뒤에는 저장을 보내지 않는다
+        pg.goto(U+'/live/?duelnet=1',timeout=90000);pg.wait_for_function("()=>typeof DISC==='object'&&typeof accDelete==='function'");pg.evaluate("()=>{localStorage.setItem('ghdev-keep','1');ACC.id='옛유저';show('#start',false);show('#lobby',true);setOpen();}");m=pg.locator('#setM');DEL[0]='bad'
+        ck('테스트' not in m.inner_text(),'설정에 테스트 도구');m.get_by_text('계정 삭제',exact=True).click();m.get_by_text('계속',exact=True).click();inp=m.locator('.accDelIn');go=m.get_by_text('영구 삭제');inp.fill('12');ck(go.is_disabled(),'두 자리');inp.fill('9999');go.click();pg.wait_for_timeout(400);ck('맞지 않습니다' in m.inner_text() and pg.evaluate("()=>!!localStorage.getItem('gh-sect2')"),'틀린 비밀번호')
+        DEL[0]='ok';inp.fill('0000');k=len(calls)
+        with pg.expect_navigation():go.click()
+        pg.wait_for_function("()=>typeof accDelete==='function'");pg.wait_for_timeout(3000);d=[c for c in calls[k:] if c[0]=='gh2_duel_delete'];ck(len(d)==1 and d[0][1]=={'p_name':'옛유저','p_key':'0000'} and not any(c[0]=='gh2_save' for c in calls[k:]),'삭제 호출 '+str([c[0] for c in calls[k:]]));ck(pg.evaluate("()=>[localStorage.getItem('ghdev-keep'),localStorage.getItem('gh-acct'),!!SECT.load().founded,document.querySelector('#lobby').classList.contains('on')]")==['1',None,False,False],'삭제 뒤 '+str(pg.evaluate("()=>Object.keys(localStorage)")));ck(not err,'삭제 오류 '+str(err[:2]))
+        pg.context.close()
     br.close()
 print('\n'.join(bad) or '문제 없음');sys.exit(bool(bad))

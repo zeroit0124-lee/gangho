@@ -669,8 +669,37 @@ begin
 end $$;
 revoke all on function public.gh2_save(text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.gh2_save(text,text,jsonb) to anon;
+
+-- 7. 계정 삭제. 옛 명인록(runs)과 계정(players)까지 지운다
+create function public._gh2_duel_drop(p_name text) returns void language plpgsql security definer set search_path = '' as $$
+declare m text; g int; b int;
+begin
+  perform pg_advisory_xact_lock(884200);
+  perform pg_advisory_xact_lock(884201);
+  set constraints public.gh2_duel_rank_pkey deferred;
+  foreach m in array array['solo','team'] loop
+    select rank into g from public.gh2_duel_rank where mode = m and name = p_name;
+    if g is null then continue; end if;
+    delete from public.gh2_duel_rank where mode = m and name = p_name;
+    update public.gh2_duel_rank set rank = rank - 1 where mode = m and rank > g;
+    select min(x) into b from generate_series(1, 100) x where not exists (select 1 from public.gh2_duel_rank r where r.mode = m and r.bot = x);
+    if b is not null then insert into public.gh2_duel_rank(mode, rank, bot) select m, coalesce(max(rank), 0) + 1, b from public.gh2_duel_rank where mode = m; end if;
+  end loop;
+  delete from public.gh2_duel_user where name = p_name;
+end $$;
+create function public.gh2_duel_delete(p_name text, p_key text) returns jsonb language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare st text;
+begin
+  st := public._gh_auth(p_name, p_key, false); if st is distinct from 'ok' then return jsonb_build_object('status', st); end if;
+  perform public._gh2_duel_drop(p_name);
+  delete from public.runs where name = p_name;
+  delete from public.players where name = p_name;
+  return jsonb_build_object('status', 'ok');
+end $$;
+revoke all on function public._gh2_duel_drop(text), public.gh2_duel_delete(text,text) from public, anon, authenticated;
+grant execute on function public.gh2_duel_delete(text,text) to anon;
 commit;
 
 -- 지우기 (필요할 때만 직접 실행. 대련·레이드·명인록·약탈 기록이 모두 사라진다)
--- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_seal', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_guard', 'gh2_loot_leave', 'gh2_loot_log', 'gh2_loot_lots', 'gh2_loot_map', 'gh2_loot_move', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board', 'gh2_save']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
+-- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_drop', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_seal', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_delete', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_guard', 'gh2_loot_leave', 'gh2_loot_log', 'gh2_loot_lots', 'gh2_loot_map', 'gh2_loot_move', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board', 'gh2_save']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
 -- drop table public.gh2_loot_run, public.gh2_loot_sect, public.gh2_fight_best, public.gh2_raid_best, public.gh2_raid_run, public.gh2_duel_state, public.gh2_duel_week, public.gh2_duel_match, public.gh2_duel_rank, public.gh2_duel_team, public.gh2_duel_user cascade;

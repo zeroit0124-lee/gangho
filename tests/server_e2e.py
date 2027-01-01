@@ -42,6 +42,13 @@ def check(b,url,size):
     assert [r['lot'] for r in sql(f"select lot from dev_loot_sect where name='{me}'")]==[None] and B.evaluate("l=>moveGo.length&&gwFree().includes(l)",L[5])
     ask.get_by_text('자리 고르기').click();A.wait_for_timeout(300);A.evaluate("l=>{gwEnter(gwRegOf(l));}",L[0]);assert '봉문을 풀고' in m.locator('.mapPane').inner_text();A.evaluate("l=>{gMapPick.lot=l;gMapRender();}",L[0]);m.locator('.gwPickGo').click();A.wait_for_function("()=>LNET.st==='ok'")
     assert A.evaluate("()=>[gwHome(),gMapData().sealed|0,gMapData().free|0]")==[L[0],0,0] and A.evaluate(keep)==was and seen()==[[L[0],'넷째']],(seen(),A.evaluate(keep),was)
+    # 계정 삭제: 설정에서 두 번 확인. 서버와 이 기기의 기록이 모두 사라지고 이웃은 그대로, 본섭 저장(gh-)은 건드리지 않는다
+    A.evaluate("async()=>{localStorage.setItem('gh-gold','777');gMapPick=null;show('#mapM',false);await netCall('fight_put',{p_sect:'x',p_weapon:'sword',p_score:5000,p_lv:9,p_secs:100,p_bosses:0,p_who:'가'});store.set('gh-gold','5');devSettings();}");me=A.evaluate('()=>netMe()');st=A.locator('#setM')
+    T="select (select count(*) from dev_duel_user where name='%s')+(select count(*) from dev_loot_sect where name='%s')+(select count(*) from dev_fight_best where name='%s') n"%(me,me,me);assert int(sql(T)[0]['n'])>=2
+    st.get_by_text('계정 삭제',exact=True).click();assert '되돌릴 수 없습니다' in st.inner_text();st.get_by_text('취소').click();assert int(sql(T)[0]['n'])>=2;A.evaluate('()=>devSettings()');st.get_by_text('계정 삭제',exact=True).click();st.get_by_text('계속',exact=True).click();go=st.get_by_text('영구 삭제');assert go.is_disabled()
+    A.screenshot(path=f'/tmp/w/ui/accdel_{size[0]}.png');st.locator('.accDelIn').fill('삭제');assert go.is_enabled()
+    with A.expect_navigation():go.click()
+    A.wait_for_function("()=>typeof devSettings==='function'");assert int(sql(T)[0]['n'])==0 and L[1] in rows() and A.evaluate("()=>[localStorage.getItem('gh-gold'),localStorage.getItem('ghdev-duelname'),localStorage.getItem('ghdev-acct'),!!SECT.load().founded]")==['777',None,None,False],(sql(T),A.evaluate("()=>Object.keys(localStorage)"))
     assert not ea+eb,(ea+eb)[:3];print('e2e',size,'PASS',flush=True);A.context.close();B.context.close()
 if __name__=='__main__':
     ThreadingHTTPServer.request_queue_size=128;pr=subprocess.Popen(['node',str(Path(__file__).with_name('pg_rpc.mjs')),PGL,str(PORT)],stdout=subprocess.PIPE,text=True)

@@ -21,7 +21,7 @@ function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 �
 /* 설정: 소리. 테스트 서버에서는 그 아래에 테스트 도구가 붙는다 */
 function setSound(){const b=btn_('sbtn setSnd',null,()=>{SND.setMute(!SND.muted);paint();}),paint=()=>{b.textContent='소리 · '+(SND.muted?'꺼짐':'켜짐');b.setAttribute('aria-pressed',String(!SND.muted));};paint();return b;}
 function setOpen(){if(window.devSettings&&devSettings())return;let m=$('#setM');if(!m){m=el_('section','screen modal');m.id='setM';m.setAttribute('aria-label','설정');$('#stage').append(m);}
-  const c=el_('div','card infoC');c.append(el_('p',null,'설정'),setSound(),btn_('sbtn sub','닫기',()=>show('#setM',false)));m.replaceChildren(c);show('#setM',true);}
+  const c=el_('div','card infoC');c.append(el_('p',null,'설정'),setSound(),accDelBtn(c,()=>show('#setM',false)),btn_('sbtn sub','닫기',()=>show('#setM',false)));m.replaceChildren(c);show('#setM',true);}
 function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
   else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
 function lbMake(pre,k){

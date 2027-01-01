@@ -5,7 +5,7 @@ import re,shutil,subprocess,sys
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent
 ENV='''/* ---------- 본섭 규칙 (tools/build_live.py 가 만든 파일). 테스트 서버의 배율·지급·도구가 없다 ---------- */
-const GH_DEV=false,GH_LIVE=false,DEV_RULE=false,LIVE_NET=true;
+const GH_DEV=false,GH_LIVE=false,DEV_RULE=false,LIVE_NET=true,SAVE_PRE='gh-';
 const xgain=v=>v,DROP_X=1,dropN=(p,rnd=Math.random)=>{const n=Math.floor(p+1e-9);return n+(rnd()<p-n?1:0);};
 const rlGold=()=>{},rlRun=()=>{};
 '''
@@ -15,7 +15,7 @@ def sql():
     D=R/'docs/server';rd=lambda f:(D/f).read_text()
     def body(t):   # begin; ~ commit; 사이만
         return t.split('\nbegin;\n',1)[1].rsplit('\ncommit;',1)[0]
-    duel,raid,rank,loot,fist,guard,seal=[body(rd(f)) for f in ('duel_dev.sql','raid_dev.sql','rank_dev.sql','loot_dev.sql','rank_fist_dev.sql','guard_dev.sql','seal_dev.sql')]
+    duel,raid,rank,loot,fist,guard,seal,acc=[body(rd(f)) for f in ('duel_dev.sql','raid_dev.sql','rank_dev.sql','loot_dev.sql','rank_fist_dev.sql','guard_dev.sql','seal_dev.sql','account_dev.sql')]
     # 명인록 무기 다섯: 표의 조건까지 rank_fist_dev 가 바꾼다
     a=duel.index('create function public._dev_duel_auth(');b=duel.index('end $$;',a)+7
     duel=duel[:a]+'''create function public._dev_duel_auth(p_name text, p_key text) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
@@ -45,6 +45,10 @@ begin
 end $$;
 revoke all on function public.gh2_save(text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.gh2_save(text,text,jsonb) to anon;'''
+    acc=one(acc,"  perform public._dev_duel_drop(p_name);","  st := null; perform public._dev_duel_drop(p_name);\n  delete from public.runs where name = p_name;\n  delete from public.players where name = p_name;")
+    acc=one(acc,"  st := public._dev_duel_auth(p_name, p_key); if st <> 'ok' then","  st := public._gh_auth(p_name, p_key, false); if st is distinct from 'ok' then")
+    acc=one(acc,"returns jsonb language plpgsql security definer set search_path = '' as","returns jsonb language plpgsql security definer set search_path = public, extensions, pg_temp as").replace("  st := null; perform","  perform")
+    t+='\n\n-- 7. 계정 삭제. 옛 명인록(runs)과 계정(players)까지 지운다\n'+acc
     t=re.sub(r'--[^\n]*(테스트|운영용은|운영 표|gangho-dev)[^\n]*\n','\n',t)
     t=t.replace('-- 유저: 이 기기에서 만든 임의 열쇠로 구분한다. 열쇠 원문은 저장하지 않는다.','-- 유저: 운영 계정 이름. key_hash 는 쓰지 않아 늘 비어 있다(비밀번호를 저장하지 않는다)').replace('-- 처음 보는 이름이면 등록하고, 있는 이름이면 열쇠가 맞아야 한다','-- 계정 확인')
     t=t.replace('_dev_','_gh2_').replace('dev_','gh2_');assert 'dev_' not in t
