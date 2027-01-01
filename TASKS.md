@@ -228,3 +228,4 @@ U19 Claude c38756e 2027-01-01 강호 지도 2단계: 관문 건물, 방어 인�
 U19 Claude a9862c1 2027-01-01 강호 지도를 넓은 오픈월드로 교체, 다른 문파 약탈 dev/js/47_world·51_loot(신규)·47_map·47_gate·49_duelnet·52_notice·99_test, docs/server/loot_dev.sql(신규), dev/index.html, tests/loot.py(신규)·map·gate 및 문서. 완료. 로비 지도 아이콘·가로 로비 재배치 포함. 테스트용 gangho-dev 에 SQL 적용, 테스트 서버 반영.
 U19 Claude 2027-01-01 의사당 두 팀 편성, 지도 임무, 이동 표시, 가로 로비 2차 dev/js/47_team(신규)·47_map·47_world·47_pyo·51_loot·42_bdef·43_sectui·44_blds·48_quest·52_notice·99_test·41_lobby, dev/assets/map-*, dev/index.html, tests 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 장원 자동 배치, 자동 배치가 배치된 제자를 빼는 문제 dev/js/42_bdef·47_cave·47_gate·47_prod·47_team·99_test, dev/index.html, tests/auto(신규)·map 및 문서. 완료. 테스트 서버 반영.
+U19 Claude 2027-01-01 강호 지도 보낸 팀 따라가기·한 줄 안내·메모리 제한 dev/js/47_map·47_gate·47_world·51_loot, dev/index.html 및 문서. 완료. 테스트 서버 반영 대기.

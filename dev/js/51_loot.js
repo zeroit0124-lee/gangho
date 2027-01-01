@@ -62,7 +62,7 @@ function lootPane(P_,r){const c=el_('div','mapCard'),h=el_('b',null,(r.rev?'복�
   const block=lootBlock(r,[]);   // 팀을 고르기 전에 막히는 까닭
   if(block&&block!=='제자를 선택하세요')c.append(el_('p','sd lootWhy',block));
   teamRows(c,qs=>{const p=qs.filter(q=>!qbCan(q)),why=lootBlock(r,p);return{ids:p.map(q=>q.id),why:why==='제자를 선택하세요'?'갈 수 있는 제자가 없습니다':why,txt:'왕복 '+durTxt(gwMin(r.spot)*120/(1+missionEff(p))+GMAP_ACT)+' · 떠나면 되돌릴 수 없음'};},
-    async(ids,t,b)=>{b.disabled=true;const why=await lootStart(r,ids,Math.random,t);if(why){devToast('',why);lootSync();}else{SND.sfx('sfx_click');devToast('',r.name+'(으)로 출발');gMapSel=null;gMapList=true;}gMapRender();lobbyInfo();});
+    async(ids,t,b)=>{b.disabled=true;const why=await lootStart(r,ids,Math.random,t);if(why){devToast('',why);lootSync();}else{SND.sfx('sfx_click');devToast('',r.name+'(으)로 출발');gMapSel=null;gMapList=false;const g=gMapData().runs.find(g=>g.loot&&g.site.id==='L'+r.key);if(g){gMapFind(g);lobbyInfo();return;}}gMapRender();lobbyInfo();});
   c.append(btn_('svBtn mapX','닫기',()=>{gMapSel=null;gMapRender();}));P_.append(c);}
 function lootCards(P_){if(!lootOn()){if(gMapList)P_.append(el_('p','sd','다른 문파 약탈은 '+BDEF.main.n+' Lv'+LOOT.open+'에 열립니다.'));return;}for(const r of lootData().revs){const c=el_('div','mapCard lootRev'),b=el_('b',null,r.name+'에게 되갚기 ');b.append(el_('small',null,'한 번 · '+durTxt((r.until-SNOW())/1000)+' 남음'));c.append(b,btn_('svBtn red','복수하러 가기',()=>{gMapSel='r:'+r.id;gMapRender();{const s=lootSel();if(s)gwGo(...gwXY(s.spot));}}));P_.append(c);}
   if(gMapList)P_.append(el_('p','sd','다른 문파 약탈 · 오늘 '+lootLeft()+'/'+LOOT.day+'번 남음'+(LNET.shield>SNOW()?' · 우리 문파 보호 중 (남은 '+durTxt((LNET.shield-SNOW())/1000)+')':'')+(duelNetOn()&&LNET.st==='err'?' · 서버에 연결되지 않아 임의 문파만 보입니다':'')));}

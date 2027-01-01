@@ -1082,6 +1082,9 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .teamBox{display:flex;flex-direction:column;gap:8px}.teamCard{padding:9px 10px;border:1px solid #6e5a35;border-radius:12px;background:#1f150e;display:flex;flex-direction:column;gap:7px}.teamCard.lock{opacity:.65}.teamCard>b{font-size:15px;color:#f3d98a}.teamCard small,.teamGo small{font-weight:400;font-size:13px;color:#cdbb97}.teamCard>b{position:relative}.dangLine>.asgAutoB{margin-left:auto}.teamCard>b{padding-bottom:6px}.teamClear{position:absolute;right:-3px;top:-6px;min-height:34px!important;min-width:0!important;padding:3px 12px!important;font-size:13px}.teamRow{justify-content:center;background:none;border:0;margin:0;padding:0}.teamSlot.away{opacity:.6}
 .teamGo{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid #4a3c26}.teamGo>b{flex:1 1 0;min-width:0;line-height:1.4}.teamGo small{display:block}.teamGo .svBtn{flex:none;min-width:72px!important}.questMap{width:100%;min-height:48px;margin:8px 0}button.qbCard{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:44px}.qbCard .toMap{flex:none;color:#f3d98a;font-size:13px}.gwTag .team{background:#1a110cf2;border:1px solid #ffb02e;color:#ffe3a0}.gwTag .team.home{background:#8f1d17}
 @container stage (orientation:landscape){.teamBox{flex-direction:row}.teamCard{flex:1 1 0;min-width:0}.asgSheet .teamBox{flex-wrap:wrap}}
+/* 지도: 나가 있는 팀 한 줄, 목적지로 흐르는 길 */
+.mapCard.slim{flex-direction:row;align-items:center;gap:8px;padding:5px 6px 5px 11px}.mapCard.slim>b{flex:1;min-width:0}.mapCard.slim .svBtn{flex:none;min-width:64px}.slimT{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.slimT b{display:block;font-size:15px}.slimT small{font-size:13px;color:#cdbb97}
+.mapLand line.way{animation:gwFlow .9s linear infinite}@keyframes gwFlow{to{stroke-dashoffset:-14}}@media(prefers-reduced-motion:reduce){.mapLand line.way{animation:none}}
 /* 출정 화면과 결과 */
 #missM{z-index:30!important}.gwReg.home{z-index:2}
 .miIn{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}.miTop{position:relative;flex:none}.miScene{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#1b2417;border-bottom:1px solid #b8913f;image-rendering:pixelated}.miInfo{padding:10px 12px 14px;display:flex;flex-direction:column;gap:9px}.miInfo p{margin:0}.miInfo p:empty{display:none}
@@ -1377,9 +1380,9 @@ button.runTag{color:inherit;pointer-events:auto;cursor:pointer}@container stage 
 <script src="js/47_cave.js?v=251"></script>
 <script src="js/47_lib.js?v=239"></script>
 <script src="js/47_pyo.js?v=248"></script>
-<script src="js/47_map.js?v=250"></script>
-<script src="js/47_gate.js?v=251"></script>
-<script src="js/47_world.js?v=248"></script>
+<script src="js/47_map.js?v=252"></script>
+<script src="js/47_gate.js?v=252"></script>
+<script src="js/47_world.js?v=252"></script>
 <script src="js/47_team.js?v=251"></script>
 <script src="js/47_mission.js?v=250"></script>
 <script src="js/47_prod.js?v=251"></script>
@@ -1401,7 +1404,7 @@ button.runTag{color:inherit;pointer-events:auto;cursor:pointer}@container stage 
 <script src="js/49_duelnet.js?v=244"></script>
 <script src="js/50_raid.js?v=241"></script>
 <script src="js/51_raidnet.js?v=241"></script>
-<script src="js/51_loot.js?v=250"></script>
+<script src="js/51_loot.js?v=252"></script>
 <script src="js/53_shop.js?v=241"></script>
 <script src="js/54_rank.js?v=246"></script>
 <script src="js/55_cheonma.js?v=242"></script>

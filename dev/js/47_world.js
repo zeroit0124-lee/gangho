@@ -81,12 +81,14 @@ const GW_ROAD=(()=>{const L=[],mid=(c,r)=>[c*56+28+(gwR(c,r,20)-.5)*10,r*56+28+(
   for(const g of GW_REG)for(const [a,b] of [[1,0],[0,1]]){let c=g.c+a,r=g.r+b;if(!has(g.c,g.r)||!has(c,r))continue;const [x,y]=mid(g.c,g.r),[u,v]=mid(c,r),n=Math.hypot(u-x,v-y);L.push(Array.from({length:61},(_,k)=>{const t=k/60,w=Math.sin(t*Math.PI*2+g.c)*4*Math.sin(t*Math.PI);return[x+(u-x)*t-(v-y)/n*w,y+(v-y)*t+(u-x)/n*w];}));}return L;})();
 const gwRoad=(x,y)=>GW_ROAD.some(R=>R.some(([a,b])=>Math.abs(a-x)<1.5&&Math.abs(b-y)<1.4));
 const gwPick=(L,r)=>{let s=0;for(const x of L)s+=x[1];r*=s;for(const x of L)if((r-=x[1])<=0)return x[0];return L[0][0];};
-const gwMade=new Map();
+/* 만든 땅 조각은 최근 24장만 남긴다. 휴대폰은 캔버스 메모리 한도가 있어 쌓아 두면 지도가 비어 버린다 */
+const gwMade=new Map(),GW_KEEP=24,gwFreeCv=c=>{c.width=c.height=0;};
+function gwTrim(){for(const [k,c] of gwMade){if(gwMade.size<=GW_KEEP)break;if(c.parentNode)continue;gwMade.delete(k);gwFreeCv(c);}}
 /* 지역 ri 의 (ci, cj) 번째 조각 */
-function gwChunk(ri,ci,cj){const key=ri+','+ci+','+cj;let c=gwMade.get(key);if(c)return c;const U=GW.u,C=GW.c,k=C/U,R=GW_REG[ri],ox=R.c*GW.n+ci*k,oy=R.r*GW.n+cj*k,in_=(x,y)=>gwRegAt(x,y)===ri;c=mkCv(C,C);const g=c.getContext('2d');g.fillStyle='#2c4721';g.fillRect(0,0,C,C);
+function gwChunk(ri,ci,cj){const key=ri+','+ci+','+cj;let c=gwMade.get(key);if(c){gwMade.delete(key);gwMade.set(key,c);return c;}const tmp=[];const U=GW.u,C=GW.c,k=C/U,R=GW_REG[ri],ox=R.c*GW.n+ci*k,oy=R.r*GW.n+cj*k,in_=(x,y)=>gwRegAt(x,y)===ri;c=mkCv(C,C);const g=c.getContext('2d');g.fillStyle='#2c4721';g.fillRect(0,0,C,C);
   const cl=(x,y)=>[Math.max(R.c*GW.n+.01,Math.min((R.c+1)*GW.n-.01,x)),Math.max(R.r*GW.n+.01,Math.min((R.r+1)*GW.n-.01,y))];   // 이웃 지역의 땅이 가장자리에 번지지 않게
-  const fill=(im,T)=>{const t=mkCv(C,C),q=t.getContext('2d');if(typeof im==='string'){q.fillStyle=im;q.fillRect(0,0,C,C);}else for(let y=-(oy*U%T);y<C;y+=T)for(let x=-(ox*U%T);x<C;x+=T)q.drawImage(im,x,y,T+1,T+1);return[t,q];};
-  const mask=(q,n,f)=>{const m=(k+4)*n,a=mkCv(m,m),w=a.getContext('2d'),id=w.createImageData(m,m);for(let j=0;j<m;j++)for(let i=0;i<m;i++)id.data[(j*m+i)*4+3]=255*Math.max(0,Math.min(1,f(...cl(ox+(i+.5)/n-2,oy+(j+.5)/n-2))));w.putImageData(id,0,0);q.globalCompositeOperation='destination-in';q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(a,-2*U,-2*U,(k+4)*U,(k+4)*U);};
+  const fill=(im,T)=>{const t=mkCv(C,C),q=t.getContext('2d');tmp.push(t);if(typeof im==='string'){q.fillStyle=im;q.fillRect(0,0,C,C);}else for(let y=-(oy*U%T);y<C;y+=T)for(let x=-(ox*U%T);x<C;x+=T)q.drawImage(im,x,y,T+1,T+1);return[t,q];};
+  const mask=(q,n,f)=>{const m=(k+4)*n,a=mkCv(m,m),w=(tmp.push(a),a.getContext('2d')),id=w.createImageData(m,m);for(let j=0;j<m;j++)for(let i=0;i<m;i++)id.data[(j*m+i)*4+3]=255*Math.max(0,Math.min(1,f(...cl(ox+(i+.5)/n-2,oy+(j+.5)/n-2))));w.putImageData(id,0,0);q.globalCompositeOperation='destination-in';q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(a,-2*U,-2*U,(k+4)*U,(k+4)*U);};
   // 바닥: 바탕 위에 섞이는 땅 한 겹
   const base=GW_IM['g_'+R.b[0]],alt=R.b[1]&&GW_IM['g_'+R.b[1]];if(base)g.drawImage(fill(base,240)[0],0,0);if(alt){const [t,q]=fill(alt,240);mask(q,1,(x,y)=>gwAt(x,y)===R.b[1]?1:0);g.drawImage(t,0,0);}
   if(R.b[0]==='jungle'){g.fillStyle='rgba(8,40,14,.2)';g.fillRect(0,0,C,C);}
@@ -107,7 +109,7 @@ function gwChunk(ri,ci,cj){const key=ri+','+ci+','+cj;let c=gwMade.get(key);if(c
   for(let y=Math.floor(oy)-2;y<oy+k+4;y++)for(let x=Math.floor(ox)-2;x<ox+k+2;x++){if(!in_(x+.5,y+.5))continue;const kind=R.c===4||R.r===3&&R.c===3&&gwAt(x+.5,y+.5)==='wood'?'pink':gwAt(x+.5,y+.5),D=GW_DECO[kind];if(!D)continue;const px=x+gwR(x,y,3),py=y+gwR(x,y,4),wet=gwWet(px,py);if(wet>-.9){if(wet>5&&R.c>2&&gwR(x,y,12)<.006&&GW_IM.ship)L.push([GW_IM.ship,px,py,.5]);continue;}
     const clear=all.some(([a,b])=>Math.abs(a-px)<2.5&&Math.abs(b-py)<2.3)||gwRoad(px,py);if(!clear&&gwR(x,y,5)<D.d*_vn(x*.3,y*.3+20)*1.5)L.push([GW_IM[gwPick(D.obs,gwR(x,y,6))],px,py,.95]);else if(gwR(x,y,7)<.34)L.push([GW_IM[gwPick(D.dec,gwR(x,y,8))],px,py,.85]);}
   g.imageSmoothingEnabled=true;for(const [im,x,y,s] of L.sort((a,b)=>a[2]-b[2]))if(im)g.drawImage(im,x*U-im.width*s/2,y*U-im.height*s,im.width*s,im.height*s);
-  g.restore();if(GW_IM.g_mid&&GW_IM.sea){gwMade.set(key,c);if(gwMade.size>40){const k0=gwMade.keys().next().value;gwMade.get(k0).remove();gwMade.delete(k0);}}return c;}
+  g.restore();tmp.forEach(gwFreeCv);if(GW_IM.g_mid&&GW_IM.sea){gwMade.set(key,c);gwTrim();}return c;}
 
 /* ---------- 전경: 지역 단추 ---------- */
 function gwOver(){const box=el_('div','gwOver'),S=SECT.load(),M=gMapData(S),pick=gMapPick,home=!pick&&gwRegOf(gwHome(S)),taken=new Set(LNET.rows.map(r=>r.lot));
