@@ -21,7 +21,7 @@ function stAdd(k,rnd=Math.random){const D=ST[k];if(!D||state!=='play'||G.cm?.win
   const n=Math.min(D.max||1,(s[k]?.n||0)+1);s[k]={t:D.sec,n};say(D.n+(n>1?' '+n+'겹':''),D.c);hudT=0;return true;}
 function stOff(k){if(!stOn(k))return false;delete P.st[k];if(ST[k].re)(P.stRe||={})[k]=ST[k].re;hudT=0;return true;}
 /* 생명력이 조금씩 닳는다. 맞은 뒤 무적 시간과 상관없다 (장판에도 쓴다) */
-function stBurn(v){if(state!=='play'||G.cm?.win)return;P.hp-=v*P.dmgTake;if(P.hp<=0){P.shield=0;P.ignP=0;hurt(1e8);}}
+function stBurn(v){if(state!=='play'||G.cm?.win)return;P.hp-=v*P.dmgTake;if(P.hp<=0){if(simRevive())return;P.shield=0;P.ignP=0;hurt(1e8);}}
 function stTick(dt){for(const o of [P.stSafe,P.stRe])if(o)for(const k in o)if((o[k]-=dt)<=0)delete o[k];
   const s=P.st;if(!s)return;const L=Object.keys(s);if(!L.length)return;
   if(P.cleanse&&!(P.cleanseT>0)){stOff(L[0]);P.cleanseT=CLEANSE_T;text(P.x,P.y-52,ST[L[0]].n+' 정화','#8fe0ff',1);}   // 수 속성 심법: 하나씩

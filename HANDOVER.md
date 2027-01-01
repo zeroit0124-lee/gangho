@@ -212,3 +212,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 세로 무공 고르기 화면: 초식 칸이면 초식 5칸, 나머지 칸이면 외공~비전 7칸만 위에 보인다(CSS만, @container stage portrait 의 .dual.pick).
 2027-01-01 습격은 산채 한 곳(gate.raid.id)에서 온다. gateLair·gateHunt 로 그곳과 토벌하러 간 팀을 찾는다. 규칙과 수치는 바꾸지 않음.
 2027-01-01 main b29ace8 에 dev 반영(사용자 승인): 무공 칸, 습격 산채 표시, 화면 배치 정리.
+2027-01-01 심법 고유 효과와 비전의 전투 처리는 dev/js/58_secret.js, 값은 34_csdef 의 SIM_UNI·SECRET. 처치 효과는 G.secQ 에 세웠다가 처리한다(kill 안에서 목록을 훑지 않는다). 새 비전 이펙트는 secThird 에 한 줄로 더한다.

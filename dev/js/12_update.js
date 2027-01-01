@@ -62,7 +62,7 @@ function update(dt,rdt){
   if(P.mist){P.mistT=(P.mistT||0)-dt;if(P.mistT<=0){P.mistT=2.2*P.cdK;const r=(55+8*P.mist)*(P.sx.mist?1.15:1)*P.natureArea,du=3+.3*P.mist;G.clouds.push({x:P.x,y:P.y,r,t:du,k:0});sfx({k:'d_fog',x:P.x,y:P.y+4,sc:r*2.1/160,dur:du,g:1,alpha:.72,at:[0,.04,.1,.88]});}}
   if(G.clouds.length){let j=0;for(const c of G.clouds){c.t-=dt;c.k-=dt;if(c.k<=0){c.k=0.5;query(c.x,c.y,c.r,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-c.x,e.y-c.y)>c.r+e.r)continue;damage(e,(8+5*P.mist)*atkMul(),0,0,0,false,false,true,P.ld.byId.mist);}}if(c.t>0)G.clouds[j++]=c;}G.clouds.length=j;}
   if(P.tdg){P.tdgT=(P.tdgT||3)-dt;if(P.tdgT<=0){P.tdgT=Math.max(4,8*Math.pow(.9,P.tdg-1));const Rn=200+20*P.tdg;SND.sfx('sfx_poison_burst');ring(P.x,P.y,10,Rn,0.55,'#b06bff');sfx({k:'d_cloud',x:P.x,y:P.y+Rn*0.5,sc:Rn*2/(FXS.d_cloud?FXS.d_cloud.cw:120),dur:0.9,g:1,alpha:.7});query(P.x,P.y,Rn,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>Rn+e.r)continue;damage(e,35*atkMul()*(1+.25*(P.tdg-1)),e.x-P.x,e.y-P.y,200,false,false,true);if(!e.dead){e.psn=3;e.pT=3*P.dotK;}}}}
-  if(P.orb){const n=P.orb,Ro=62;P.orbA+=3.4*dt;query(P.x,P.y,Ro+40,tmp);const hit=tmp.slice();for(let i=0;i<n;i++){const a=P.orbA+i*6.283/n,ox=P.x+Math.cos(a)*Ro,oy=P.y+Math.sin(a)*Ro;for(const e of hit){if(e.dead||(e.oT||0)>G.t)continue;const dx=e.x-ox,dy=e.y-oy;if(dx*dx+dy*dy<(e.r+14)*(e.r+14)){e.oT=G.t+0.45;damage(e,16*atkMul(),e.x-P.x,e.y-P.y,220,false,true,true);}}}}
+  if(P.orb){const n=P.orb,Ro=62;P.orbA+=3.4*dt;query(P.x,P.y,Ro+40,tmp);const hit=tmp.slice();for(let i=0;i<n;i++){const a=P.orbA+i*6.283/n,ox=P.x+Math.cos(a)*Ro,oy=P.y+Math.sin(a)*Ro;for(const e of hit){if(e.dead||(e.oT||0)>G.t)continue;const dx=e.x-ox,dy=e.y-oy;if(dx*dx+dy*dy<(e.r+14)*(e.r+14)){e.oT=G.t+0.45;damage(e,P.sec.s_syg?mainHit()*.8:16*atkMul(),e.x-P.x,e.y-P.y,P.sec.s_syg?60:220,false,true,true,P.sec.s_syg?P.ld.baseS:undefined);}}}}
   if(P.ld)discUpdate(dt);
   if(P.pend>0){P.pend-=dt;if(P.pend<=0&&P.ld.w==='sword')swingHwasan(true);}
   csUpdate(dt);
@@ -71,14 +71,14 @@ function update(dt,rdt){
     if(alive&&p.pierce<=1&&WM.m){for(const o of nearObs(p.x,p.y,90,_no)){if(o.r&&(p.x-o.x)**2+(p.y-o.y)**2<(o.r*0.85)**2){alive=false;for(let q=0;q<4;q++)part(p.x,p.y,rand(-70,70),rand(-70,70),0.25,'#d8d0c0',2);break;}}}
     if(alive){query(p.x,p.y,10,tmp);for(const e of tmp){if(e.dead||p.hits.indexOf(e.id)>=0)continue;const dx=e.x-p.x,dy=e.y-p.y;if(dx*dx+dy*dy<(e.r+7)*(e.r+7)){if(p.volley&&!p.volley.hit){p.volley.hit=true;weaponHit();}
       damage(e,p.dmg!=null?p.dmg:pd*(p.m||1),p.vx,p.vy,60,false,false,!!p.m,p.src||null);if(!p.fs){const d0=ET[e.t];if(!p.src&&!d0.boss&&!(e.scd>0)){e.stun=Math.max(e.stun||0,d0.elite?0.08:0.2);e.scd=0.6;}if(P.poison&&!(p.src&&p.src.nofx)){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}}p.hits.push(e.id);part(p.x,p.y,rand(-60,60),rand(-60,60),0.25,'#dfe7f0',2);if(--p.pierce<=0){if(p.bounce>0){let t=null,bd=320*320;for(const o of G.enemies){if(o.dead||p.hits.indexOf(o.id)>=0)continue;const dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy;if(d2<bd){bd=d2;t=o;}}if(t){p.bounce--;p.pierce=1;p.a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(p.a)*470;p.vy=Math.sin(p.a)*470;p.life=Math.max(p.life,0.9);skillBurst('hop',p.x,p.y,Math.hypot(t.x-p.x,t.y-p.y),.3,p.a);for(let q=0;q<4;q++)part(p.x,p.y,rand(-80,80),rand(-80,80),0.25,'#ffd36b',2);break;}}alive=false;break;}}}}
-    if(alive)G.proj[j++]=p;}G.proj.length=j;
+    if(alive)G.proj[j++]=p;else if(P.sec.rain&&p.src===P.ld.baseS&&!p.ret&&!p.weaponDart&&!p.fs)G.secQ.push(p);}G.proj.length=j;
   // 투사체 순회와 압축이 끝난 뒤에만 새 비도를 추가한다.
   while(P.ld.artPending>0){P.ld.artPending--;artDarts();}
   // 30분 천마 강림
   if(G.reaper&&!G.reaper.dead&&state==='play'){const e=G.reaper;e.spd+=dt*30;e.stun=0;e.brk=e.root=e.frz=0;e.kx=0;e.ky=0;if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r+4){P.inv=0;hurt(1e9);}}
   // 접촉 피해
   if(!G.cm&&P.inv<=0&&P.dashT<-0.1&&state==='play'){query(P.x,P.y,P.r+50,tmp);for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,rr=e.r*0.8+P.r;if(dx*dx+dy*dy<rr*rr){const b=P.hp;hurt(enemyHit(hitKind(e),e));if(P.hp<b)stFoe(e);break;}}}
-  if(P.regen&&state==='play')heal(P.maxHp*P.regen*dt,true);if(P.drT>0)P.drT-=dt;
+  if(P.regen&&state==='play')heal(P.maxHp*P.regen*(P.simU?.low&&P.hp<=P.maxHp*.5?P.simU.low:1)*dt,true);if(state==='play')secUpdate(dt);if(P.drT>0)P.drT-=dt;
   // 경험치 구슬
   j=0;for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;if(d<60*(1+.2*sdLv('mag')))g.mag=true;if(g.mag){const s=g.fast?950:Math.max(380,600-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt;}
     if(d<P.r+8){gainExp(g.v);continue;}G.gems[j++]=g;}G.gems.length=j;

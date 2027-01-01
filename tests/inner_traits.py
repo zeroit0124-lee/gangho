@@ -32,7 +32,7 @@ CASE = r"""async()=>{
  near(val('sy').yin,.06,'yin');near(val('sy').dot,1.2,'yin duration');
  near(val('hb').ult,.1,'water');near(val('tc').ult,.15,'advanced water');
  near(val('hb',{ex:'cps'}).take,base.take*(1-.08*1.1),'water outer art');
- near(val('tg').out-base.out,.125,'neutral keeps existing value');near(val('tn').out-base.out,.05,'neutral base');
+ near(val('tg').out-base.out,.2,'neutral top');near(val('tdg').out-base.out,.1,'neutral advanced');near(val('tn').out-base.out,.05,'neutral base');
  // 다시 계산해도 누적되지 않는다.
  for(const si of Object.keys(SIM_DEF)){make(si,{aura:'aura'});const f=()=>[P.cdK,P.spdM,P.dmgTake,P.regen,P.yin,P.dotK,P.ultPow,P.ld.cs[0].out].join();const a=f();ldRecalc();ldRecalc();ok(a===f(),'drift '+si);}
  // 음: 첫 타격 뒤 3초 동안 6% 더 받고, 출혈 시간이 1.2배다.

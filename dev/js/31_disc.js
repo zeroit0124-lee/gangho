@@ -90,6 +90,7 @@ const FXNORM={mh:.6,nj:.85,gjb:.95}; // 밝은 바닥에서 하얗게 번지는 
 function discRender(vis){if(!P)return;
   if(!FXI.mh)for(const k of ['mh','py','ny','gj','nj','hy','slash','dagger','after','bleed','impact']){const im=new Image();im.src=SIMG['fx_'+k];FXI[k]=im;}
   if(G.bfx&&G.bfx.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const f of G.bfx){const c=FXC[f.k],F0=FXI[f.k==='gjb'?'gj':f.k];if(!c||!F0||!F0.complete||!F0.naturalWidth)continue;const F=f.k==='nj'?bladeFrame(F0,'nj'):F0;const i=c[2]+Math.min(c[3]-1,Math.floor(f.t/f.dur*c[3])),h=f.S*c[1]/c[0];ctx.save();if(FXNORM[f.k]){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=FXNORM[f.k];}ctx.translate(f.x,f.y);if(f.a){ctx.rotate(f.a);}ctx.drawImage(F,i*c[0],0,c[0],c[1],-f.S/2,-h/2,f.S,h);ctx.restore();}ctx.restore();}
+  secDraw(vis);
   for(const z of G.dz){if(!vis(z.x,z.y))continue;const a=Math.min(1,z.t/.4);
     if(z.kind==='wind'){ctx.globalAlpha=.8*a;ctx.strokeStyle='#d8efff';ctx.lineWidth=2.5;const c=Math.cos(z.a),s=Math.sin(z.a),w=Math.sin(G.t*9+z.x*.07+z.y*.05)*5;for(const o of [-9,7]){const ox=z.x-s*(o+w),oy=z.y+c*(o+w)*.6;ctx.beginPath();ctx.moveTo(ox-c*11,oy-s*11);ctx.lineTo(ox+c*11,oy+s*11);ctx.stroke();}continue;}
     if(z.kind==='burn'){ctx.globalAlpha=.4*a;ctx.fillStyle='#ff6a1f';ctx.beginPath();ctx.ellipse(z.x,z.y,z.r,z.r*.55,0,0,6.283);ctx.fill();ctx.globalAlpha=.9*a;ctx.strokeStyle='#5a1400';ctx.lineWidth=2.5;ctx.stroke();continue;}

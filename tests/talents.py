@@ -28,7 +28,7 @@ CASE = r"""async()=>{
  const out=(tal,si,w)=>{enter({tal},si,w);return P.ld.cs[0].out;};
  const gain=(tal,si,w)=>out(tal,si,w)-out(null,si,w);
  for(const [tal,yes,no,v] of [['sunyang',['sg'],['sy','jy','tn',null],.15],['hyeoneum',['sy'],['sg','hb','tn'],.15],['noeryeong',['gg'],['jy','tn'],.25],
-   ['guyang',['sg'],['sy','tn'],.3],['gueum',['sy'],['sg','tn'],.3],['ohaeng',['gg','cm','hb','jy','ht','tc','hw'],['sg','sy','tn','tg',null],.15]]){
+   ['guyang',['sg'],['sy','tn'],.3],['gueum',['sy'],['sg','tn'],.3],['ohaeng',['gg','cm','hb','jy','ht','tc','hw','tbg','smj','bsm'],['sg','sy','tn','tg','tys',null],.15]]){
    for(const si of yes)near(gain(tal,si),v,tal+' '+si);for(const si of no)near(gain(tal,si),0,tal+' '+si);near(gain(tal,yes[0],'dagger'),v,tal+' dagger');tested.add(tal);}
  near(gain('cheonmu'),.2,'cheonmu');near(gain('geomche'),.3,'geomche');near(gain('geomche',null,'dagger'),0,'geomche dagger');near(gain('cheonsu',null,'dagger'),.3,'cheonsu');near(gain('cheonsu'),0,'cheonsu sword');tested.add('cheonsu');
  enter();const p0={take:P.dmgTake,ult:P.ultK,psn:P.psnM};enter({tal:'geumgang'});near(P.dmgTake,p0.take*.85,'geumgang');enter({tal:'guyang'});near(P.ultK,p0.ult*1.5,'guyang charge');

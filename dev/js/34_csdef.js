@@ -68,7 +68,21 @@ function natureBonus(slots){
   return bonus;
 }
 const SIM_DEF={tn:{gr:0,el:'none'},gg:{gr:0,el:'metal'},cm:{gr:0,el:'wood'},hb:{gr:0,el:'water'},jy:{gr:0,el:'fire'},ht:{gr:0,el:'earth'},
- sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'}};
+ sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'},
+ /* 속성마다 입문·상승·절세가 하나씩 (사용자 2027-01-01) */
+ bgg:{gr:1,el:'metal'},jcg:{gr:1,el:'wood'},yhg:{gr:1,el:'fire'},weg:{gr:1,yy:'yin',el:null},syy:{gr:1,yy:'yang',el:null},
+ tbg:{gr:2,el:'metal'},mmh:{gr:2,el:'wood'},hbg:{gr:2,el:'water'},smj:{gr:2,el:'fire'},bsm:{gr:2,el:'earth'},tes:{gr:2,yy:'yin',el:null},tys:{gr:2,yy:'yang',el:null}};
+/* 심법 고유 효과. 수치는 임시값. s = 판 안 레벨·숙련으로 커지는 값(crit 치명타, critX 치명타 피해, atk 판 안 공격력, spd 공격 속도, take 받는 피해, gi 기세),
+   나머지는 고정이고 58_secret 이 처리한다. duel = 대련·신수레이드에서 대신 쓰는 값 */
+const SIM_UNI={tn:{d:'40초마다 생명력 8% 회복',tn:40},
+ bgg:{d:'치명타 +4%p',s:{crit:.04}},jcg:{d:'생명력 50% 이하이면 회복 2배',low:2},tc:{d:'받는 피해 -5% · 공격 속도 +4%',s:{take:.05,spd:.04}},yhg:{d:'치명타 피해 +15%p',s:{critX:.15}},
+ hw:{d:'판 안 공격력 +6%',s:{atk:.06}},weg:{d:'약화 지속 3초 → 5초',weakT:5},syy:{d:'기세 충전 +15%',s:{gi:.15}},
+ tbg:{d:'3초마다 다음 공격이 반드시 치명타',k:'metal',cd:3,duel:{crit:.08}},mmh:{d:'쓰러질 때 한 판에 한 번 생명력 20%로 다시 일어남',k:'wood',hp:.2,duel:{hp:1.15}},
+ hbg:{d:'8초마다 주변 적에게 한기 피해와 3초 둔화',k:'water',cd:8,r:170,t:3,hit:1.5,duel:{take:.95}},smj:{d:'처치한 적이 폭발해 주변에 피해',k:'fire',r:70,hit:.25,duel:{dmg:1.06}},
+ bsm:{d:'20초마다 최대 생명력 10%의 보호막',k:'earth',cd:20,hp:.1,duel:{take:.92}},tes:{d:'약화된 적이 쓰러지면 주변 적도 약화',k:'yin',r:110,duel:{dmg:1.05}},
+ tys:{d:'생명력 70% 이상이면 피해 +6%',k:'yang',at:.7,dmg:.06,duel:{dmg:1.07}}};
+/* 무속성 심법: 모든 초식 피해 [입문, 상승, 절세] */
+const SIM_NONE=[.05,.1,.2];
 const EX_DEF={ycg:{gr:1},cps:{gr:0},gj:{gr:2}};
 const MV_DEF={csb:{gr:0},nwb:{gr:0},ggb:{gr:0},ysb:{gr:1},ayb:{gr:1},hy:{gr:2},dsm:{gr:2}};
 
@@ -148,7 +162,31 @@ const MOVED={
   shb2:['shb','비도 5자루를 부채꼴로 던진다 (3초)'],py2:['py','바늘을 부채꼴로 쏟아낸다'],
   mist3:['mist','지나간 자리에 독안개를 남긴다'],tlm3:['tlm','사방 12방향으로 비도를 뿌린다 (3초)']};
 const SECRET_N=2;   // 비전 칸 수 (사용자 2027-01-01, 전에는 5칸)
-const SECRET={shield:['호신','gj'],reflect:['반탄','ggb'],swiftStep:['무영','csb'],edge:['검의','sj'],rain:['비우','bd']};
+/* 비전무공: 무공마다 하나씩 있는 오의 (사용자 2026-12-28 안, 2027-01-01 구현). [이름, 숙련 S 가 필요한 무공, 색, 효과]
+   검법·암기의 비전은 그 무공이 1초식일 때만 힘을 낸다. 전투 처리는 58_secret, 수치는 임시값 */
+const SECRET={
+  edge:['삼재귀일','sj','#9fc3ff','3타마다 나가는 회전 베기의 범위 2배'],
+  s_ny:['추풍낙엽','ny','#b4ed48','3타마다 적을 쫓는 낙엽 검기 5개'],
+  s_mh:['매화만개','mh','#ff84ad','3타마다 2초 동안 베는 매화밭'],
+  s_yus:['유성폭','yus','#aadaff','찌른 끝에서 작은 폭발'],
+  s_nj:['뇌정만균','nj','#b7aaff','3타마다 번개가 적 4명에게 이어짐'],
+  s_moon:['월영분신','moon','#c5dcff','3타마다 달그림자 분신이 가까운 적을 벰'],
+  s_tjh:['태극무극','tjh','#ff9279','3타마다 붉은 폭발과 푸른 둔화가 번갈아 퍼짐'],
+  s_dwg:['단월참천','dwg','#dfb5ff','3타마다 앞으로 거대한 반월 검기'],
+  s_syg:['소요유','syg','#7bffdc','검기 두 자루가 늘 주위를 돎'],
+  rain:['비도귀원','bd','#ffca68','던진 비도가 돌아오며 한 번 더 맞힘'],
+  s_yb:['연환무궁','yb','#ffb05c','한 번에 던지는 비도 +1'],
+  s_shb:['산화만천','shb','#ffd3da','3타마다 비도 9자루를 부채꼴로 뿌림'],
+  s_py:['이화만개','py','#afeaff','3타마다 은침 14개를 쏟아냄'],
+  s_mist:['독무만장','mist','#ce95ff','3타마다 적에게 3초 동안 독안개'],
+  s_tlm:['천라만상','tlm','#ddaaff','3타마다 나가는 비도 8 → 16자루, 천라 초식 +4방향'],
+  shield:['금강호신','gj','#ffd36b','20초마다 공격을 한 번 막고 충격파로 밀어냄'],
+  reflect:['반탄진기','ggb','#ff8a5a','맞으면 받은 피해의 30%와 기본 공격만큼의 충격파를 되돌림'],
+  swiftStep:['무영보법','csb','#8fd0ff','경공 재사용 -20% · 떠난 자리의 잔상이 벰']};
+const secretArt=id=>SETS[SECRET[id][1]]?SECRET[id][1]:null;   // 1초식이어야 하는 무공. 없으면 늘 힘을 낸다
+const secretOn=(E,id)=>!secretArt(id)||setOf(E.cs[0])===secretArt(id);
+/* 새 아이콘(GPT 2027-01-01): 심법 13, 비전 18, 강기 */
+for(const k of ['bgg','tbg','jcg','mmh','hbg','yhg','smj','bsm','weg','tes','syy','tys','tdg','aura',...Object.keys(SECRET)])SKI['mi_n_'+k]='assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
 const OLD_IDS=new Set(Object.keys(MUG));
 // 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.
 const MAIN_OF={sword:[],dagger:[]};
@@ -182,7 +220,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
 (()=>{
   const add=(id,k,gr,n,hz,c,d,ic,ln)=>{const m={n,k,gr,g:id==='csb'?0:Math.max(1,gr+1),t:'x',cost:id==='csb'?0:NGC[gr],buy:PRICE[gr],hz,c,d};if(ic)m.ic=ic;if(ln)m.ln=ln;MUG[id]=m;if(!ic)mkHzIcon(id,m);};
   MUG.sj.n='횡소천군';MUG.ny.n='낙엽검기';MUG.mh.n='매화검기';
-  add('aura','aura',0,'강기','罡','#ffe27a','심법 속성 특징을 1.3배로 강화한다','mi_IN01');
+  add('aura','aura',0,'강기','罡','#ffe27a','심법 속성 특징을 1.3배로 강화한다','mi_n_aura');
   MUG.aura.g=0;
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
@@ -199,6 +237,8 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('ht','sim',0,'후토심법','土','#d8a860','토(土) 속성 초식 강화','mi_IN06');
   add('sy','sim',0,'소음심법','陰','#b0a0e0','음(陰) 초식 강화','mi_sy');
   add('sg','sim',0,'소양심법','陽','#ffb070','양(陽) 초식 강화','mi_sg');
+  for(const [id,n,hz,c] of [['bgg','백련금결','鍊','#dfe6ee'],['jcg','장춘공','春','#b8f07a'],['yhg','열화공','烈','#ff9a3c'],['weg','월음공','月','#b48cff'],['syy','순양공','純','#ffe08a'],
+    ['tbg','태백금신공','白','#ffe27a'],['mmh','만목회춘공','萬','#4fe08a'],['hbg','현천빙백공','氷','#8fe0ff'],['smj','삼매진화공','眞','#ff6a50'],['bsm','반석무극공','盤','#d8a860'],['tes','태음신공','太','#8a6ae0'],['tys','태양신공','陽','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
   add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복','mi_ycg');
   add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%','mi_cps');
   add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');
@@ -232,13 +272,11 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   }
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
-  for(const [id,[n,source]] of Object.entries(SECRET)){
-    add(id,'secret',2,n,n[0],'#ffe27a',MUG[source].n+' S · 장경각 연구','mi_IN02');
+  for(const [id,[n,,c,d]] of Object.entries(SECRET)){
+    add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),'mi_n_'+id);
     MUG[id].cost=0;
   }
-  set('hw',{d:'판 안 공격력 +10%'});
-  set('tc',{d:'받는 피해 -10% · 공격 간격 -8%'});
-  set('tdg',{k:'sim',gr:1,d:'무속성 심법. 모든 초식 피해 +7.5%'});
+  set('tdg',{k:'sim',gr:1,n:'혼원공',ln:undefined,hz:'混',c:'#d8d8e0',ic:'mi_n_tdg',cost:3});
   // 기존 장착 비용을 유지하고 모든 등록이 끝난 뒤 도감 등급을 통일한다.
   for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
   for(const [set,kind] of [[SIM_DEF,'sim'],[EX_DEF,'ex'],[MV_DEF,'mv']])for(const k in set)if(MUG[k]){MUG[k].k=kind;MUG[k].gr=set[k].gr;}
@@ -264,7 +302,7 @@ function csMods(def,lv,sx){const c3=lv>=3?1:0;return{
 function simBonus(sim,simLv,simPwE,cs){
   if(!sim)return 0;const base=[0.10,0.15,0.25][sim.gr];let b=0;
   if(sim.yy)b=cs.yy===sim.yy?base:0;
-  else if(sim.el==='none')b=base/2;
+  else if(sim.el==='none')b=SIM_NONE[sim.gr];
   else if(cs.el&&cs.el===sim.el)b=base;
   else if(cs.el&&GEN[sim.el]===cs.el)b=0.05;
   return b*SIM_LVM[(simLv||1)-1]*(simPwE==null?1:simPwE);}
@@ -289,8 +327,7 @@ function simTraitText(sim){
     t.art&&'외공·경공·필살기 효과 +'+pc(t.art)+' · '+CLEANSE_T+'초마다 둔화 해소',t.regen&&'초당 생명력 '+pc(t.regen)+' 회복'].filter(Boolean).join(' · ');
 }
 for(const [id,sim] of Object.entries(SIM_DEF)){
-  const text=simTraitText(sim);
-  if(text)MUG[id].d=(['hw','tc'].includes(id)?MUG[id].d+' · ':'')+text;
+  MUG[id].d=[sim.el==='none'?'모든 초식 피해 +'+SIM_NONE[sim.gr]*100+'%':simTraitText(sim),SIM_UNI[id]?.d].filter(Boolean).join(' · ');
 }
 
 /* 숙련: 저장은 「판 수」, 등급은 자질 표로 계산 */
@@ -306,7 +343,7 @@ const pfInfo=(q,id)=>{const r=pfRank(q,id),t=PF_TIER[q.apt||'beom'],v=(q.pf&&q.p
 const GRADE_REWARD=[0,1,1.3,1.7,2.2,3];
 const COMBAT_CFG={permanentHpLoss:.05,weapon:[.05,.1,.15],instinct:.05,sharp:.05,vital:.15,swift:.08,light:.05,
   stout:.1,iron:.1,resolve:.1,spirit:.15,veteran:.1,fury:.1,calm:.05,
-  crit:.05,critMul:1.5,pair:.1,aura:.3,reflect:.2};
+  crit:.05,critMul:1.5,aura:.3,reflect:.3};
 function combatProfile(q,w){
   const c=COMBAT_CFG,out={},keys=talents(q);
   for(const k of keys)if(combatNames[k])out[k]=c[k]||0;

@@ -42,3 +42,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2027-01-01 지도 임무 장소 map-cult·bounty·heart·escort, 이동 수레 map-cart, 활동 map-act-fight·mine·farm·sneak·zen·hunt: ChatGPT 생성 원본의 배경을 지우고 줄여 사용.
 2027-01-01 로비 아이콘 lb-*.webp 12개(150px): ChatGPT 생성 원본의 배경을 지우고 줄여 사용. ui_map.webp·bdc776d2d9f6.webp·0f93549c33d2.webp 는 쓰지 않아 삭제.
 2027-01-01 출정 배경 map-bg-road·camp·cave·mine·farm·temple(540×235): ChatGPT 생성 원본을 잘라 사용.
+- 심법 13·비전 18·강기 아이콘 dev/assets/mi-n-*.webp 160×160 (GPT 2027-01-01). 전투 이펙트는 기존 시트에 색을 입혀 재사용.

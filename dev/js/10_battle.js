@@ -2,7 +2,7 @@
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],sz:[],secQ:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
@@ -64,16 +64,17 @@ function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;if(e.cm&&!(d=
   if(T){
     if(ET[e.t].boss)d*=1+(T.veteran||0);
     if(P.hp<=P.maxHp*.3)d*=1+(T.fury||0);
-    if(Math.random()<C.crit+(T.sharp||0)+(P.formCrit||0))d*=C.critMul+(T.vital||0);
+    if(simCrit(e,src)||Math.random()<C.crit+(T.sharp||0)+(P.formCrit||0))d*=C.critMul+(T.vital||0)+(P.critX||0);
+    if(P.simU?.k==='yang'&&P.hp>=P.maxHp*P.simU.at)d*=1+P.simU.dmg;
     d*=1+T.weapon;
   }
   if(e.brk>0)d*=1.2;if(e.vulT>0)d*=1.3;if(e.frz>0){d*=1.3;e.frz=0;}
-  SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});const dk=d*((P&&P.dmgK)||1)*(P.yin&&e.yinT>0?1+P.yin:1);if(P.yin&&!(src&&src.dot))e.yinT=YIN_T;e.hp-=dk;e.flash=0.09;e.sq=0.16;
+  SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});const dk=d*((P&&P.dmgK)||1)*(P.yin&&e.yinT>0?1+P.yin:1);if(P.yin&&!(src&&src.dot))e.yinT=P.yinDur;e.hp-=dk;e.flash=0.09;e.sq=0.16;
   if(melee)for(let i=0;i<3;i++)part(e.x+rand(-6,6),e.y+rand(-6,6),rand(-90,90),rand(-90,90),0.2,'#ffffff',2);
   if(src)hitFx(e,d,kx,ky,src);
   else{if(melee)e.stun=Math.max(e.stun||0,e.t==='boss'?0:e.t==='elite'?0.15:(big?0.5:0.35));const l=Math.hypot(kx,ky)||1,res=e.t==='boss'?0.08:e.t==='elite'?0.35:1;e.kx+=kx/l*kn*res;e.ky+=ky/l*kn*res;}
   if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
-function kill(e){if(e.dead)return;if(e.cm){cmFall(e);return;}e.dead=true;if(e.final)G.clear=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
+function kill(e){if(e.dead)return;if(e.cm){cmFall(e);return;}e.dead=true;if(e.final)G.clear=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;simKill(e);const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);
   if(d.elite){G.elites++;dropItem(e.x,e.y);text(e.x,e.y-e.r-22,'비급 조각 +'+RUN.frag.elite*DROP_X,'#d9b8ff');}
@@ -101,9 +102,9 @@ function hpInit(F){P.jl=F.k==='head'?jl(F.q):jl(null,F.s);P.maxHp=F.k==='head'?m
   P.maxHp=Math.floor(P.maxHp*(1+(P.traits.stout||0)));P.hp=P.maxHp;
   P.resist=realm(q)[3]+(P.traits.iron||0);P.dmgK=(P.dmgK||1)*realm(q)[2];P.gnOut=.02*P.jl.gn;P.ultK=(1+0.03*P.jl.ng)*(1+talFx(q,'ult'));P.psnM*=1+talFx(q,'psn');P.psnHeal=talFx(q,'psnHeal');P.woodHeal=talFx(q,'wood')||1;}
 function hurt(d){const doom=d>=1e8;if(!doom&&P.ignP&&Math.random()<P.ignP){P.inv=HURT_INV;text(P.x,P.y-34,'회피','#cfe0ff');return;}
-  if(P.shield&&!doom){P.shield=0;bfx('gjb',P.x,P.y-12,90,.35);P.gjT=P.gjP;P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,'금종조','#ffd36b');ultGain(2);return;}if(!doom){
+  if(P.shield&&!doom){P.shield=0;bfx('gjb',P.x,P.y-12,90,.35);P.gjT=P.gjP;P.inv=1;ring(P.x,P.y,10,80,.45,'#ffd36b');SND.sfx('sfx_upgrade',{vol:.6});text(P.x,P.y-34,P.sec.shield?'금강호신':'금종조','#ffd36b');ultGain(2);if(P.sec.shield)secGuard();return;}if(!doom){
     if(P.hp<=P.maxHp*.3)d*=1-(P.traits.resolve||0);
-    d*=P.dmgTake;if(P.drT>0)d*=0.7;}P.hp-=d;ultGain(2);SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=HURT_INV;G.hurt=0.35;query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;if(P.reflect&&!doom&&!e.dead)damage(e,d*P.reflect,0,0,0,false,false,true);
+    d*=P.dmgTake;if(P.drT>0)d*=0.7;d=simBarrier(d);if(P.reflect&&d>0)secReflect();}P.hp-=d;ultGain(2);SND.sfx('sfx_hurt',{vol:.95,gap:0});P.inv=HURT_INV;G.hurt=0.35;query(P.x,P.y,100,tmp);for(const e of tmp){const dx=e.x-P.x,dy=e.y-P.y,l=Math.hypot(dx,dy)||1;if(l<100){const res=ET[e.t].boss?0.1:1;if(P.reflect&&!doom&&!e.dead)damage(e,d*P.reflect,0,0,0,false,false,true);
     e.kx+=dx/l*220*res;e.ky+=dy/l*220*res;}}
-  if(P.hp<=0){P.hp=0;state='dying';G.overT=1.1;for(let i=0;i<40;i++){const a=Math.random()*6.283;part(P.x,P.y,Math.cos(a)*rand(40,160),Math.sin(a)*rand(40,160),rand(.5,1),i%2?'#c8323c':'#ece3d0',4);}}}
+  if(P.hp<=0&&!(d<1e9&&simRevive())){P.hp=0;state='dying';G.overT=1.1;for(let i=0;i<40;i++){const a=Math.random()*6.283;part(P.x,P.y,Math.cos(a)*rand(40,160),Math.sin(a)*rand(40,160),rand(.5,1),i%2?'#c8323c':'#ece3d0',4);}}}
 
