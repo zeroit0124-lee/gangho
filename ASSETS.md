@@ -45,3 +45,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 - 심법 13·비전 18·강기 아이콘 dev/assets/mi-n-*.webp 160×160 (GPT 2027-01-01). 전투 이펙트는 기존 시트에 색을 입혀 재사용.
 - 도: hero-blade.webp(손에 쥔 도), fx-slam.webp(충격파 4장), mi-n-dm·gp·pd 계열과 비전·필살기·장비 아이콘 16개 (GPT 2027-01-01).
 - 창: hero-spear.webp(손에 쥔 창), fx-dragon.webp(용 기운, 색을 입혀 재사용), mi-n-yk·yr·bs 계열과 비전·필살기·장비 아이콘 16개 (GPT 2027-01-01).
+산지 = map-act-farm, 옛 유적 = map-act-zen, 마을 = map-farm 임시 사용. GPT 그림 대기: 산지, 옛 유적, 교류 표시.

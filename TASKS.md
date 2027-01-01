@@ -240,3 +240,4 @@ U19 Claude 2027-01-01 대련 무공 균형 조정과 짧은 사거리 공격 속
 U19 Claude 2027-01-01 검 치명타 특화(치명타는 방어력 무시) dev/js/10_battle·34_csdef·36_loadout·37_fx·49_duel, tests 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 절세 심법 이름 정리 dev/js/34_csdef·58_secret 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 문파 창설 선택(내공 1·무기 2)과 성향 dev/js/43_sectui·42_bdef·47_lib·47_map·51_loot, dev/js/61_path(신규), tests 및 문서. 진행 중.
+- U19 Claude 2027-01-02 지도 일 여섯 가지, 무공교류·개별 조각·우호도·3팀 dev/js/62_trade.js(신규)·47_map·47_team·51_loot, tests/trade(신규). 완료. 테스트 서버 반영 대기.
