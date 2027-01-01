@@ -43,6 +43,7 @@ window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdG
 /* ---------- 문파 전경 (시안 S2_A4) · 건물 화면 머리 (시안 S2_A5) ---------- */
 const UNLOCK_TXT={bank:'은자·약초·철광석이 시간이 지나면 쌓입니다. 12시간분까지.',quest:'협행으로 특별한 보상을, 호위로 확실한 은자를 얻습니다.',lib:'비급 조각이 저절로 쌓입니다. 조각으로 무공을 연구합니다.',
   elix:'다친 제자를 치료하고 약과 영단을 만듭니다.',arm:'무기·호신구·장신구를 만들고 강화합니다.',elder:'대장로는 전투, 내전 장로는 생산과 제작, 외전 장로는 협행을 돕습니다. 전수와 벌모세수도 합니다.',
+gate:'지도에 남은 산적과 마적이 쳐들어올 때 막습니다. 방어 인원을 배치하세요.',
 inn:'새 제자를 모집하고 정원을 늘립니다.',train:'배치한 제자의 경험치가 시간이 지나면 오릅니다.'};
 let svIv=0,svFold=false,svRedo=false;
 function sectOpen(){svRes=null;{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}if(!SOK)syncClock().then(()=>{if($('#sectM').classList.contains('on')){sectTick();sectRender();}});
@@ -112,6 +113,7 @@ function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv
   if(k==='lib'&&mupDone(S))return el_('span','st done','강화 완료');if(k==='lib')return el_('span','st',dots(studyJobs(S).length,libN(S)));
   if(k==='bank')return el_('span','st','은자 '+fmt(Math.floor(S.cash)));
   if(k==='elder')return el_('span','st',dots(eldList().length,eldN(S)));
+  if(k==='gate')return gateData(S).raid?tmEl('span','st tm',S.gate.raid.until,'⚔ '):el_('span','st',dots(gateTeam().length,gateSeats()));
   if(k==='arm'){const L=armData(S).jobs.filter(Boolean).map(j=>j.until),d=L.filter(t=>now>=t).length;if(d)return el_('span','st done','완료 '+d);return L.length?tmEl('span','st tm',Math.min(...L),'⏱ '):el_('span','st',dots(0,armSlots()));}
   if(k==='inn')return el_('span','st',S.free>0?'무료 모집 '+S.free:'정원 '+D.list.length+'/'+SECT.cap());
   return el_('span','st','');}
@@ -126,8 +128,8 @@ function svNotice(){const S=SECT.load(),main=S.lv.main|0;
 function svSaw(key){const S=SECT.load();S.seen[key]=key==='par'?BUILD_PAR(S.lv.main):1;SECT.save();}
 /* ---------- 문파 맵 (사용자 12/31, 배경 그림은 GPT). 좌표는 그림 픽셀: [터 가운데 x, 터 앞변 y]. safe = 화면에 꼭 들어와야 하는 범위 [x0,y0,x1,y1] ---------- */
 const SV_MAP={
-  p:{src:'assets/1ae9e7b373bf.webp',w:1024,h:1536,safe:[62,205,962,1300],b:232,main:330,at:{main:[515,478],inn:[192,730],quest:[511,730],lib:[831,730],train:[298,983],bank:[727,983],elix:[190,1220],elder:[513,1220],arm:[833,1220]}},
-  l:{src:'assets/64d777bea303.webp',w:1536,h:1024,safe:[70,226,1466,790],b:196,main:250,at:{main:[767,440],lib:[203,446],inn:[459,446],quest:[1080,446],train:[1337,446],bank:[254,723],elix:[598,723],arm:[958,723],elder:[1300,723]}}};
+  p:{src:'assets/1ae9e7b373bf.webp',w:1024,h:1536,safe:[62,205,962,1405],b:232,main:330,at:{main:[515,478],inn:[192,730],quest:[511,730],lib:[831,730],train:[298,983],bank:[727,983],elix:[190,1220],elder:[513,1220],arm:[833,1220],gate:[513,1402]}},
+  l:{src:'assets/64d777bea303.webp',w:1536,h:1024,safe:[70,226,1466,790],b:196,gate:150,main:250,at:{main:[767,440],lib:[203,446],inn:[459,446],quest:[1080,446],train:[1337,446],bank:[254,723],elix:[598,723],arm:[958,723],elder:[1300,723],gate:[778,738]}}};
 /* 아직 못 짓는 건물: 빈터에 열리는 레벨만 적는다 */
 function svLock(k){const d=el_('div','svCell lock');d.dataset.k=k;d.append(el_('span','nm','🔒 '+BDEF[k].n),el_('span','st',BDEF.main.n+' Lv'+unlockLv(k)));return d;}
 /* 화면을 꽉 채우되 터가 잘리지 않게 맞춘다. 세로로 긴 화면은 배경만 최대 15% 늘리고, 낮은 화면은 12%까지 눌러 맞춘 뒤 모자라면 위아래로 넘겨 본다 */
@@ -135,7 +137,7 @@ function svLayout(){const g=document.querySelector('#svBody .svMap');if(!g)retur
   const M=SV_MAP[W>H?'l':'p'],[x0,y0,x1,y1]=M.safe,sx=Math.min(Math.max(W/M.w,H/M.h),W/(x1-x0)),sy=Math.max(sx*.88,Math.min(H/(y1-y0),Math.max(sx,Math.min(H/M.h,sx*1.15))));
   const inner=Math.max(H,(y1-y0)*sy),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),ox=clamp((W-(x0+x1)*sx)/2,Math.min(0,W-M.w*sx),Math.max(0,W-M.w*sx)),oy=clamp((inner-(y0+y1)*sy)/2,Math.min(0,inner-M.h*sy),0);
   m.style.height=inner+'px';m.style.backgroundImage='url('+M.src+')';m.style.backgroundSize=M.w*sx+'px '+M.h*sy+'px';m.style.backgroundPosition=ox+'px '+oy+'px';
-  for(const c of m.children){const [x,y]=M.at[c.dataset.k],w=(c.dataset.k==='main'?M.main:M.b)*sx,im=c.querySelector('img'),lock=!im;
+  for(const c of m.children){const [x,y]=M.at[c.dataset.k],w=(M[c.dataset.k]||M.b)*sx,im=c.querySelector('img'),lock=!im;
     c.style.width=Math.max(w,72)+'px';if(im)im.style.width=im.style.height=w+'px';c.style.left=ox+x*sx-Math.max(w,72)/2+'px';c.style.top=oy+(y+(lock?-90:10))*sy-(lock?0:w)+'px';}}
 window.addEventListener('resize',()=>requestAnimationFrame(svLayout));
 function svRender(host){const S=SECT.load(),c=svCount(),par=BUILD_PAR(S.lv.main);
@@ -185,6 +187,7 @@ function bdEffect(k){const S=SECT.load(),lv=S.lv[k]|0;if(lv<1||lv>=BMAX)return''
   const nx=(n)=>[lvv(k,n,lv),lvv(k,n,lv+1)].map(v=>+v.toFixed(2)).map(fmt).join(' → ');
   if(k==='quest')return'다음 Lv · 보상 ×'+lvv(k,'rew',lv).toFixed(2)+' → ×'+lvv(k,'rew',lv+1).toFixed(2);
   if(k==='elder')return'다음 Lv · 장로 보너스 기본 +'+[lv,lv+1].map(v=>+(v*.2).toFixed(1)+'%').join(' → +')+(slotsOf(k,'seat',lv+1)>slotsOf(k,'seat',lv)?' · '+ELD_SEAT[slotsOf(k,'seat',lv)].n+' 자리 열림':'');
+  if(k==='gate')return'다음 Lv · 막을 확률 +'+Math.round(lv*GATE.lv*100)+'%p → +'+Math.round((lv+1)*GATE.lv*100)+'%p'+(slotsOf(k,'seat',lv+1)>slotsOf(k,'seat',lv)?' · 방어 인원 '+slotsOf(k,'seat',lv+1)+'명':'');
   if(k==='arm')return'다음 Lv · 강화 상한 +'+armCap(lv)+' → +'+armCap(lv+1)+' · 제작 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
   if(k==='elix')return'다음 Lv · 조제 시간 −'+[lv,lv+1].map(v=>Math.round(lvv(k,'cut',v)*100)+'%').join(' → −')+craftNext(lv);
   if(k==='lib')return'다음 Lv · 기본 조각 '+[lv,lv+1].map(v=>+(lvv(k,'frag',v)*slotsOf(k,'job',v)).toFixed(2)).join(' → ')+'개/시간';
@@ -208,7 +211,7 @@ function bdRender(host,k){svRes=null;const S=SECT.load(),lv=S.lv[k]|0;
   buildingContent(body,k,lv);
 }
 function buildingContent(body,k,lv,view){
-  if(k==='main')bodyMain(body);else if(k==='inn'){if(view==='cap')bodyDorm(body);else{body.classList.add('rcWrap');bodyInn(body);}}else if(k==='train'){if(view==='train')bodyTrain(body);else bodyCave(body);}else if(k==='bank')bodyEstate(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='lib')bodyLib(body);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else bodyOld(body,k);}
+  if(k==='main')bodyMain(body);else if(k==='inn'){if(view==='cap')bodyDorm(body);else{body.classList.add('rcWrap');bodyInn(body);}}else if(k==='train'){if(view==='train')bodyTrain(body);else bodyCave(body);}else if(k==='bank')bodyEstate(body);else if(k==='quest')bodyQuest(body);else if(k==='elix')bodyElix(body);else if(k==='lib')bodyLib(body);else if(k==='arm')bodyArm(body);else if(k==='elder')bodyElder(body);else if(k==='gate')bodyGate(body);else bodyOld(body,k);}
 /* ---------- 부품 A: 카드 칸 · 후보 시트 ---------- */
 /* 장문인 재능으로 적용 중인 장문전 효과 */
 const headBonusText=q=>[hasLife(q,'geonchuk')?'공사 시간 −'+BUILD_CUT*100+'%':'',hasLife(q,'gyeongse')?'생산 +'+GYE_UP*100+'%':''].filter(Boolean).join(' · ');
