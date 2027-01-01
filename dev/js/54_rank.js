@@ -32,5 +32,5 @@ function rkRender(){const M=$('#rankM');if(!M.classList.contains('on'))return;co
 /* 가로 로비의 작은 명인록: 지금 고른 갈래의 이번 시즌 상위 */
 function rkPaint(){rkRender();const m=$('.lzrank');if(!m||!GH_DEV)return;m.textContent='';const b=btn_('rkMini',RANK[rkKind].n+' · '+RANK[rkKind].L.find(x=>x[0]===rkSub[rkKind])[1]+' ▾',rkOpen);m.append(b);rkBoard(m,true);}
 function rkOpen(){SND.sfx('sfx_click');show('#rankM',true);rkRender();rkLoad(true);}
-if(GH_DEV){window.renderBoards=renderBoards=()=>{};for(const id of ['#lzRankAll','#pzRankB','#pzRank']){const e=$(id);if(!e)continue;const n=e.cloneNode(true);e.replaceWith(n);n.addEventListener('click',rkOpen);}
+if(GH_DEV){window.renderBoards=renderBoards=()=>{};for(const id of ['#lzRankAll','#lzRankB','#pzRankB','#pzRank']){const e=$(id);if(!e)continue;const n=e.cloneNode(true);e.replaceWith(n);n.addEventListener('click',rkOpen);}
   const li=lobbyInfo;window.lobbyInfo=lobbyInfo=function(){li();rkPaint();rkLoad();};rkPaint();}
