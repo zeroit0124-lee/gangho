@@ -80,6 +80,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
     else if(S.id==='md')P.poison=S.lv+x;
     else if(d.impl==='legacy'){P[d.pf]=S.lv;if(x)P.sx[fx]=1;}
     else if(m.sp&&d.w==='dagger')sp=true;}
+  if(!P.poison&&POISON_ART.includes(L.baseS&&setOf(L.baseS.id)))P.poison=1;   // 독공은 기본 공격이 중독시킨다
   if(sp)P.pierce++;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
