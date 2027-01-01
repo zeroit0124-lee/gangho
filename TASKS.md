@@ -243,4 +243,4 @@ U19 Claude 2027-01-01 문파 창설 선택(내공 1·무기 2)과 성향 dev/js/
 - U19 Claude 2027-01-02 지도 일 여섯 가지, 무공교류·개별 조각·우호도·3팀 dev/js/62_trade.js(신규)·47_map·47_team·51_loot, tests/trade(신규). 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 전투 깨달음과 기본 절세 여섯, 무극검법 dev/js/63_wake.js(신규)·34_csdef·37_combat·37_fx·47_lib·49_duel·58_secret·14_flow, tests/wake(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 마(魔) 내공과 심법 넷(태을심결·만독신공·제왕신공·천마신공) dev/js/34_csdef·36_loadout·37·49_duel·58_secret·61_path·62_trade·35_mig, tests/demon(신규) 및 문서. 완료. 테스트 서버 반영.
-U19 Claude 2027-01-02 문파 침공(Lv20)과 대련 심법 균형 dev/js/47_gate·49_duel·34_csdef·62_trade, dev/js/64_siege(신규), tests/siege(신규) 및 문서. 진행 중.
+U19 Claude 2027-01-02 문파 침공(Lv20)과 대련 심법 균형 dev/js/47_gate·49_duel·34_csdef·62_trade, dev/js/64_siege(신규), tests/siege(신규) 및 문서. 완료. 테스트 서버 반영 대기.

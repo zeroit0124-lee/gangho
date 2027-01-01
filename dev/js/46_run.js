@@ -1,6 +1,6 @@
 /* ---------- 2b 부상·치료·연단·소모품 (PLAN §2-6·§3-10, ANSWERS 08:10) ---------- */
 /* 부상: q.inj = 끝나는 시각(ms), q.injWhy = 까닭. 부상 중에는 출전·연무장·협행·표국·폐관 불가. 당주·장로·일꾼은 유지 */
-const INJ_MS=3600000,HEAL_COST=1,INJ_WHY={run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
+const INJ_MS=3600000,HEAL_COST=1,INJ_WHY={siege:'침공을 막다 다침',run:'전투에서 쓰러짐',quest:'협행 실패',brk:'돌파 실패'};
 const injLeft=q=>q?Math.max(0,(q.inj||0)-SNOW()):0;
 const injWhy=q=>injLeft(q)>0?'부상 중':'';
 const mmss2=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};

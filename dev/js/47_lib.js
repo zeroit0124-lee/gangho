@@ -4,7 +4,7 @@ const libN=(S=SECT.load())=>slotsOf('lib','job',S.lv.lib|0);
 const libCut=()=>workFactor('lib')*(1-.33*roleTalent('lib','muhak'));
 const HAK_UP=.3;
 /* 시간당 조각: 기본 × 당주·장문인 효율 · 무학종사 · 학재 +30% · 당주 성격 */
-function libTotal(){const L=SECT.load().lv.lib|0;return L?lvv('lib','frag',L)*libN()/libCut()*(1+HAK_UP*roleTalent('lib','hakjae'))*(1+perOf(dangQ('lib'),'frag')):0;}
+function libTotal(){const L=SECT.load().lv.lib|0;return L?siegeCut('lib')*lvv('lib','frag',L)*libN()/libCut()*(1+HAK_UP*roleTalent('lib','hakjae'))*(1+perOf(dangQ('lib'),'frag')):0;}
 const pfTxt=v=>+v.toFixed(2);
 /* 옛 저장의 연구 칸을 비운다. 남아 있던 숙련 연구는 그 자리에서 완료해 준다 */
 function libRetire(S=SECT.load(),D=DISC.load()){const L=S.lib2,old=D.list.filter(q=>q.post==='lib');if(!L&&!old.length)return;
