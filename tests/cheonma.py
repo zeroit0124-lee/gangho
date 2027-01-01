@@ -10,15 +10,18 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
   // 보상: 승리, 첫 승리, 다음 단계, 패배는 깎은 만큼 은자만
   let g=gold(),c=coinOf().n,s=+store.get('gh-scroll')||0;let r=cmPay('monk',1,true,1,()=>.99);ok(r.gold===2000&&r.scroll===5&&r.first===30&&r.coin===1&&r.open===2&&gold()===g+2000&&coinOf().n===c+1&&(+store.get('gh-scroll'))===s+35,'win');
   r=cmPay('monk',1,true,1,()=>.99);ok(!r.first&&!r.open&&d.open===2,'once');r=cmPay('monk',2,false,.5);ok(r.gold===2000&&!r.scroll&&!r.coin&&d.open===2,'lose');
-  d.open=5;const j=bagOf().mat.jeol|0;r=cmPay('monk',5,true,1,()=>.05);ok(r.jeol===1&&(bagOf().mat.jeol|0)===j+1&&!r.title,'jeol');for(const k of ['sword','heaven','blood'])ok(!cmPay(k,5,true,1,()=>.9).title,'not yet');ok(cmPay('poison',5,true,1,()=>.9).title===CM.title&&S.titles.filter(t=>t===CM.title).length===1&&!cmPay('poison',5,true,1,()=>.9).title,'title');
-  d.n=3;ok(cmLeft()===0,'limit');d.day='2000-01-01';ok(cmLeft()===3&&cmData().open===5,'next day');
+  const Z=CM.st.length;ok(Z===7&&CM.st.every((x,i)=>!i||x[1]>CM.st[i-1][1]&&x[2]>CM.st[i-1][2]),'seven');d.open=Z;const j=bagOf().mat.jeol|0;r=cmPay('monk',Z,true,1,()=>.05);ok(r.jeol===1&&(bagOf().mat.jeol|0)===j+1&&!r.title,'jeol');for(const k of ['sword','heaven','blood'])ok(!cmPay(k,Z,true,1,()=>.9).title,'not yet');ok(cmPay('poison',Z,true,1,()=>.9).title===CM.title&&S.titles.filter(t=>t===CM.title).length===1&&!cmPay('poison',Z,true,1,()=>.9).title,'title');
+  d.n=3;ok(cmLeft()===0,'limit');d.day='2000-01-01';ok(cmLeft()===3&&cmData().open===7,'next day');
   // 상성
   const enter=(foe,q,st=3)=>{newGame('t');G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);cmBuild(foe,st);G.haedok=1;state='play';P.traits=null;return G.cm.b;},[sw,da]=D.list,X=(src)=>{const e=G.cm.b,h=e.hp;damage(e,100,1,0,0,false,false,true,src);const v=h-e.hp;e.hp=h;return v;};
   const base=q=>{enter('blood',q);return X(P.ld.baseS);},bs=base(sw),bd=base(da),near=(a,b)=>Math.abs(a/b-1)<.02;
   ok(P.ld.cs.filter(Boolean).every(x=>x.lv===5)&&bs>0&&bd>0,'max level');
   enter('sword',sw);ok(near(X(P.ld.baseS),bs*.75),'sword emperor vs sword');enter('sword',da);ok(near(X(P.ld.baseS),bd),'sword emperor vs dart');enter('heaven',da);ok(near(X(P.ld.baseS),bd*.4),'demon vs dart');enter('heaven',sw);ok(near(X(P.ld.baseS),bs),'demon vs sword');
   enter('monk',da);ok(X(SRC_DOT)===0&&near(X(P.ld.baseS),bd),'monk poison');G.cm.shield=4;ok(X(P.ld.baseS)===0,'deflect');enter('monk',sw);G.cm.shield=4;ok(near(X(P.ld.baseS),bs*.3),'golden body');enter('poison',da);ok(X(SRC_DOT)===0,'poison immune');enter('blood',da);ok(X(SRC_DOT)>0,'blood takes poison');
-  ok(cmHp('blood',1,'dagger')>cmHp('blood',1,'sword')*1.69&&cmHp('heaven',1,'dagger')===cmHp('heaven',1,'sword'),'hp');
+  ok(CM.order.every(k=>cmHp(k,1,'dagger')<cmHp(k,1,'sword')*.75)&&cmHp('heaven',1,'dagger')<cmHp('blood',1,'dagger'),'hp');
+  // 기본 호법은 초식이 낮은 단계로 시작한다. 마지막 단계가 바뀌어 격파 기록은 새로 세고 칭호는 남는다
+  for(const [s_,n] of Object.entries(CM.hero)){newGame('t');const k=sect;sect=s_;G.fighter={k:'hero',s:s_};newGame('t');G.fighter={k:'hero',s:s_};mgApply();hpInit(G.fighter);ldBuild(G.fighter);cmBuild('blood',1);ok(P.ld.cs.filter(Boolean).every(x=>x.lv===n),'guard '+s_);sect=k;}
+  {const o=S.cm;S.cm={n:0,open:4,st:4,first:15,beat:3,last:null,day:msDates().day};ok(cmData().beat===0&&S.cm.open===4&&S.cm.first===15,'old record');S.cm=o;}
   // 모양
   enter('monk',sw);const at=(z,x,y)=>cmIn({x:0,y:0,...z},x,y);ok(at({k:'c',r:50},49,0)&&!at({k:'c',r:50},51,0)&&!at({k:'safe',r:50},10,0)&&at({k:'safe',r:50},60,0)&&at({k:'l',a:0,len:100,w:40},90,19)&&!at({k:'l',a:0,len:100,w:40},90,21)&&!at({k:'l',a:0,len:100,w:40},-30,0)&&at({k:'f',a:3.1,h:.5,r:80},-70,-5)&&!at({k:'f',a:3.1,h:.5,r:80},70,0),'shapes');
   // 모든 무공: 예고 전에는 안 맞고, 모두 끝까지 돈다. 비무대를 벗어나지 않는다
@@ -38,7 +41,7 @@ def check(browser,url,size):
     page.on("pageerror",lambda e:errors.append(str(e)));page.goto(url,timeout=90000);page.evaluate(SETUP);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);DISC.setHead(DISC.load().list[0]);DISC.load().use=1;lobbyInfo();}")
     b=page.locator('.cmB:visible');assert '3/3' in b.inner_text();foe=page.evaluate("()=>cmData().foe");b.click();m=page.locator('#cmM')
-    assert m.locator('.raidAtk p').count()==6 and page.evaluate("()=>CM_F[cmData().foe].n") in m.inner_text() and m.locator('.cmSt button:not(:disabled)').count()==5
+    assert m.locator('.raidAtk p').count()==6 and page.evaluate("()=>CM_F[cmData().foe].n") in m.inner_text() and m.locator('.cmSt button:not(:disabled)').count()==7
     assert page.evaluate("()=>{const d=document.querySelector('#cmM').getBoundingClientRect(),b=document.querySelector('#cmM .duelGo').getBoundingClientRect();return b.bottom<=d.bottom+1&&b.right<=d.right+1&&b.height>=40;}")
     m.locator('.msBack').click();b.click();assert page.evaluate("()=>cmData().foe")==foe
     m.locator('.cmWho button').nth(2).click();assert m.locator('.cmWho [aria-pressed=true]').count()==1

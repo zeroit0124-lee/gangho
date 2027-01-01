@@ -5,22 +5,26 @@ const CM={day:3,sec:180,gap:[2.6,2,1.6],at:[1,.6,.3],ult:20,title:'천하제일�
   /* 멀리 도망만 다니지 못하게: r 보다 멀리 t 초 있으면 예고 warn 뒤에 끌려가거나 상태이상에 걸린다. gap = 다시 쓰기까지 (사용자 2027-01-01) */
   far:{r:240,t:2,warn:.8,gap:5,to:95},
 
-  /* 단계 [권장 레벨, 체력, 피해 배율, 은자, 비급 조각, 무훈 코인, 절세 조각 확률, 첫 승리 비급 조각] */
-  st:[[10,14000,1,2000,5,1,0,30],[20,37000,1.15,4000,10,1,0,60],[30,62000,1.3,6000,15,2,0,90],[40,90000,1.5,8000,20,2,.05,120],[50,115000,1.75,10000,25,3,.1,150]],
+  /* 단계 [권장 레벨, 체력, 피해 배율, 은자, 비급 조각, 무훈 코인, 절세 조각 확률, 첫 승리 비급 조각].
+     체력은 권장 레벨 제자의 초당 피해를 재어 1단계 50초 ~ 5단계 90초쯤 걸리게 맞췄다. 6·7단계는 장비·강화·비전까지 갖춘 제자용 (사용자 2027-01-02: 기본 호법이 레벨 1에 3단계를 깨서 상향) */
+  st:[[10,24000,1,2000,5,1,0,30],[20,56000,1.2,4000,10,1,0,60],[30,115000,1.4,6000,15,2,0,90],[40,220000,1.65,8000,20,2,.05,120],[50,360000,1.9,10000,25,3,.12,150],[50,520000,2.15,12500,30,4,.18,180],[50,720000,2.4,15000,36,5,.25,220]],
+  /* 비무에서는 초식이 모두 5단계로 시작하지만, 레벨이 없는 기본 호법은 여기까지만. quick = 단계마다 상대의 쉬는 시간이 주는 비율 */
+  hero:{hwasan:2,dang:3},quick:.05,
   order:['monk','sword','heaven','blood','poison']};
 /* 상대: hp 체력 배율, dag 암기로 싸울 때 체력 배율, tip 상성. 무공 a: n 이름, d 피하는 법, r 닿는 거리(멀면 다가와서 쓴다) */
 const CM_F={
-  monk:{n:'신승',t:'소림의 살아 있는 부처',c:'#ffd36b',hp:1.1,dag:1.2,noPsn:1,tip:'독이 통하지 않음 · 금강불괴 동안 암기를 튕겨 냄 · 내상을 입힘',a:[{n:'나한권',d:'앞 부채꼴. 옆이나 뒤로',r:120},{n:'금강불괴',d:'4초 동안 받는 피해 −70%, 암기 무효. 거리 벌리기',r:999},{n:'사자후',d:'둘레 원, 맞으면 밀려나고 내상. 멀리',r:130},{n:'백보신권',d:'긴 직선. 옆으로',r:460},{n:'여래신장',d:'필살 · 큰 손바닥 원. 밖으로',r:999}]},
-  sword:{n:'검황',t:'천하의 검을 거느린 자',c:'#7fc8ff',hp:.95,dag:1.7,tip:'검의 길을 꿰뚫어 검 피해 −25% · 출혈을 입힘',a:[{n:'쾌검',d:'짧은 돌진 두 번, 출혈. 옆으로 두 번',r:190},{n:'검기',d:'세 갈래 직선. 사이로',r:380},{n:'이기어검',d:'따라오는 검 세 자루. 달리다 꺾기',r:999},{n:'검막',d:'3초 동안 둘레를 도는 검. 붙지 않기',r:150},{n:'만검귀종',d:'필살 · 검비. 밝은 원 안으로',r:999}]},
-  heaven:{n:'천마',t:'마교의 절대자',c:'#c07bff',hp:1,dag:1,tip:'호신강기로 암기 피해 −60% · 혈을 봉함(봉혈)',a:[{n:'마기 폭발',d:'발밑 원 세 번. 계속 움직이기',r:999},{n:'흡성',d:'끌어당긴 뒤 폭발, 봉혈. 반대로 달리기',r:230},{n:'천마보',d:'등 뒤로 순간이동해 베기. 사라지면 회피',r:999},{n:'수라강기',d:'십자 뒤에 대각선. 빈 곳으로',r:260},{n:'천마군림',d:'필살 · 비무대 전체. 천마 곁만 안전',r:270}]},
-  blood:{n:'혈마',t:'피로 강호를 물들인 자',c:'#ff5a5a',hp:.95,dag:1.7,tip:'흡혈에 맞으면 체력을 되찾음 · 출혈을 입힘',a:[{n:'혈조',d:'앞 부채꼴, 출혈. 뒤로',r:120},{n:'혈무',d:'6초 동안 남는 안개. 밖으로',r:999},{n:'혈영분신',d:'분신 둘이 차례로 돌진. 옆으로',r:999},{n:'흡혈',d:'맞으면 혈마 체력 3% 회복. 꼭 피하기',r:200},{n:'혈해',d:'필살 · 바닥이 번갈아 물듦. 빈 쪽으로',r:999}]},
-  poison:{n:'독마',t:'만독의 주인',c:'#9be36b',hp:.95,dag:1.7,noPsn:1,tip:'독이 통하지 않음 · 맞으면 중독(최대 3겹)',a:[{n:'독침',d:'부채꼴 침 다섯 개. 사이로',r:320},{n:'독무',d:'천천히 따라오는 안개. 떨어지기',r:999},{n:'독지',d:'10초 동안 남는 장판. 자리 남기기',r:999},{n:'만독장',d:'짧은 직선. 옆으로',r:190},{n:'독룡',d:'필살 · 비무대를 가로지르는 띠. 띠 밖으로',r:999}]}};
+  monk:{n:'신승',t:'소림의 살아 있는 부처',c:'#ffd36b',hp:1.1,dag:.6,noPsn:1,tip:'독이 통하지 않음 · 금강불괴 동안 암기를 튕겨 냄 · 내상을 입힘',a:[{n:'나한권',d:'앞 부채꼴. 옆이나 뒤로',r:120},{n:'금강불괴',d:'4초 동안 받는 피해 −70%, 암기 무효. 거리 벌리기',r:999},{n:'사자후',d:'둘레 원, 맞으면 밀려나고 내상. 멀리',r:130},{n:'백보신권',d:'긴 직선. 옆으로',r:460},{n:'여래신장',d:'필살 · 큰 손바닥 원. 밖으로',r:999}]},
+  sword:{n:'검황',t:'천하의 검을 거느린 자',c:'#7fc8ff',hp:.95,dag:.7,tip:'검의 길을 꿰뚫어 검 피해 −25% · 출혈을 입힘',a:[{n:'쾌검',d:'짧은 돌진 두 번, 출혈. 옆으로 두 번',r:190},{n:'검기',d:'세 갈래 직선. 사이로',r:380},{n:'이기어검',d:'따라오는 검 세 자루. 달리다 꺾기',r:999},{n:'검막',d:'3초 동안 둘레를 도는 검. 붙지 않기',r:150},{n:'만검귀종',d:'필살 · 검비. 밝은 원 안으로',r:999}]},
+  heaven:{n:'천마',t:'마교의 절대자',c:'#c07bff',hp:1,dag:.45,tip:'호신강기로 암기 피해 −60% · 혈을 봉함(봉혈)',a:[{n:'마기 폭발',d:'발밑 원 세 번. 계속 움직이기',r:999},{n:'흡성',d:'끌어당긴 뒤 폭발, 봉혈. 반대로 달리기',r:230},{n:'천마보',d:'등 뒤로 순간이동해 베기. 사라지면 회피',r:999},{n:'수라강기',d:'십자 뒤에 대각선. 빈 곳으로',r:260},{n:'천마군림',d:'필살 · 비무대 전체. 천마 곁만 안전',r:270}]},
+  blood:{n:'혈마',t:'피로 강호를 물들인 자',c:'#ff5a5a',hp:.95,dag:.7,tip:'흡혈에 맞으면 체력을 되찾음 · 출혈을 입힘',a:[{n:'혈조',d:'앞 부채꼴, 출혈. 뒤로',r:120},{n:'혈무',d:'6초 동안 남는 안개. 밖으로',r:999},{n:'혈영분신',d:'분신 둘이 차례로 돌진. 옆으로',r:999},{n:'흡혈',d:'맞으면 혈마 체력 3% 회복. 꼭 피하기',r:200},{n:'혈해',d:'필살 · 바닥이 번갈아 물듦. 빈 쪽으로',r:999}]},
+  poison:{n:'독마',t:'만독의 주인',c:'#9be36b',hp:.95,dag:.7,noPsn:1,tip:'독이 통하지 않음 · 맞으면 중독(최대 3겹)',a:[{n:'독침',d:'부채꼴 침 다섯 개. 사이로',r:320},{n:'독무',d:'천천히 따라오는 안개. 떨어지기',r:999},{n:'독지',d:'10초 동안 남는 장판. 자리 남기기',r:999},{n:'만독장',d:'짧은 직선. 옆으로',r:190},{n:'독룡',d:'필살 · 비무대를 가로지르는 띠. 띠 밖으로',r:999}]}};
 const CM_FAR={monk:{n:'금룡수',pull:1},sword:{n:'검압',st:'slow'},heaven:{n:'허공섭물',pull:1},blood:{n:'혈쇄',pull:1,st:'bleed'},poison:{n:'독기',st:'psn'}};
 const cmW=F=>F.k==='head'?eqWeapon(F.q.eq):F.s==='dang'?'dagger':'sword';
 const cmHp=(foe,st,w)=>Math.round(CM.st[st-1][1]*CM_F[foe].hp*(w==='dagger'?CM_F[foe].dag:1)*GAME_SPEED);
 
 /* ---------- 하루 횟수·상대·기록 ---------- */
 function cmData(S=SECT.load(),rnd=Math.random){const d=S.cm||(S.cm={n:0,open:1,st:1,first:0,beat:0,last:null}),day=msDates().day;if(d.day!==day){d.day=day;d.n=0;}
+  if(!d.v7){d.v7=1;d.beat=0;}   // 마지막 단계가 7단계로 바뀌어 격파 기록을 새로 센다(이미 얻은 칭호는 그대로)
   if(!Object.hasOwn(CM_F,d.foe||'')){const L=CM.order.filter(k=>k!==d.last);d.foe=L[Math.floor(rnd()*L.length)];SECT.save();}
   d.st=Math.max(1,Math.min(d.st|0||1,d.open));return d;}
 const cmLeft=()=>Math.max(0,CM.day-(cmData().n|0)),cmLock=()=>sectFounded()?'':'전투를 한 판 마치면 문파가 열립니다';
@@ -46,7 +50,7 @@ function cmFace(cv,foe,full){const im=cmImg(foe),draw=()=>{const g=cv.getContext
 
 /* ---------- 전투 시작 ---------- */
 function cmBuild(foe,st){const F=CM_F[foe],w=P.ld.w;Object.assign(WM,{id:'arena',m:null,obs:[],dec:[],grid:new Map()});GC.clear();
-  for(const S of P.ld.cs)if(S)S.lv=5;ldRecalc();P.x=-150;P.y=20;P.dx=1;P.dy=0;P.face=1;
+  for(const S of P.ld.cs)if(S)S.lv=P.ld.who==='hero'?CM.hero[P.sect]||2:5;ldRecalc();P.x=-150;P.y=20;P.dx=1;P.dy=0;P.face=1;
   const def=enDef('boss'),hp=cmHp(foe,st,w)*(1-def),e={cm:1,def,po:100,pom:100,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t:'boss',x:150,y:20,hp,mhp:hp,spd:CM.spd,r:26,exp:0,flash:0,kx:0,ky:0,ph:0,face:-1,dead:false,st:0,dt:3,nm:F.n,pose:'idle',poseT:0,alpha:1};
   G.enemies.push(e);G.boss=e;$('#bossbar b').textContent=F.n+' · '+st+'단계'+defTag(e);
   G.cm={foe,F,st,mul:CM.st[st-1][2],b:e,left:CM.sec,next:2,ult:0,busy:0,q:[],z:[],s:[],ghost:[],log:[],win:0,say:0,phase:0};ZOOM=cmZoom();$('#hud').classList.add('cmOn');}
@@ -150,7 +154,7 @@ function cmStep(e,dt,rdt){const C=G.cm;e.flash-=dt;e.sq=0;C.say-=dt;if(e.pT>0&&C
   e.kx=e.ky=0;if(C.mv){const m=C.mv;m.t+=dt;const k=Math.min(1,m.t/m.d);e.x=m.x0+(m.x-m.x0)*k;e.y=m.y0+(m.y-m.y0)*k;if(k>=1)C.mv=null;}
   if(C.busy>0||C.farW>0||C.drag)return;if(Math.abs(dx)>4)e.face=dx<0?-1:1;
   if(e.brk>0||e.frz>0||e.root>0){e.pose='idle';return;}
-  if(C.next<=0){if(C.plan==null)C.plan=cmPick();const A=C.F.a[C.plan];if(l<=A.r||C.rush>.9){const i=C.plan;C.plan=null;C.rush=0;C.next=CM.gap[C.phase];cmCast(i);return;}
+  if(C.next<=0){if(C.plan==null)C.plan=cmPick();const A=C.F.a[C.plan];if(l<=A.r||C.rush>.9){const i=C.plan;C.plan=null;C.rush=0;C.next=CM.gap[C.phase]*(1-CM.quick*(C.st-1));cmCast(i);return;}
     C.rush=(C.rush||0)+dt;e.pose='walk';e.x+=dx/l*e.spd*3.4*dt;e.y+=dy/l*e.spd*3.4*dt;cmClamp(e);return;}
   const v=C.away>0&&C.foe==='monk'?-.7:l>95?1:l<60?-.3:0;if(v){e.pose='walk';e.x+=dx/l*e.spd*v*dt;e.y+=dy/l*e.spd*v*dt;cmClamp(e);}else e.pose='idle';}
 
@@ -215,14 +219,14 @@ const cmSay=t=>{const e=$('#cmM .z-toast');if(!e||!$('#cmM').classList.contains(
 function cmOpen(){const why=cmLock();if(why){devToast('',why);return;}SND.sfx('sfx_click');sectTick();cmBody_||=msScreen('cmM','천마레이드');cmRender();show('#cmM',true);}
 function cmRender(){if(!cmBody_)return;const d=cmData(),F=CM_F[d.foe],left=cmLeft(),me=fighter(),w=cmW(me),keep=cmBody_.querySelector('.cmIn')?.scrollTop||0;cmBody_.textContent='';
   const top=el_('div','raidTop'),cv=el_('canvas'),t=el_('div'),box=el_('div','cmIn'),L=el_('div'),R=el_('div');cv.width=cv.height=256;cmFace(cv,d.foe,1);cv.setAttribute('aria-label',F.n);top.style.backgroundImage='linear-gradient(90deg,#120c0800 25%,#120c08e6 60%),url(assets/duel-arena.webp)';
-  t.append(el_('small',null,F.t),el_('b','raidN',F.n),el_('span',null,F.tip));if(d.beat)t.append(el_('span','raidBest','5단계 격파 '+CM.order.filter((_,i)=>d.beat>>i&1).length+'/'+CM.order.length));top.append(cv,t);L.append(top);
+  t.append(el_('small',null,F.t),el_('b','raidN',F.n),el_('span',null,F.tip));if(d.beat)t.append(el_('span','raidBest',CM.st.length+'단계 격파 '+CM.order.filter((_,i)=>d.beat>>i&1).length+'/'+CM.order.length));top.append(cv,t);L.append(top);
   const atk=el_('div','raidAtk');for(const x of F.a){const e=el_('p');e.append(el_('b',null,x.n),el_('span',null,x.d));atk.append(e);}{const A=CM_FAR[d.foe],e=el_('p');e.append(el_('b',null,A.n),el_('span',null,'멀리 떨어져 있으면 '+[A.pull&&'끌어당김',A.st&&ST[A.st].n].filter(Boolean).join('과 ')+'. 다가가거나 경공으로'));atk.append(e);}L.append(atk);
   const st=el_('div','cmSt');st.setAttribute('role','group');st.setAttribute('aria-label','단계');CM.st.forEach((s,i)=>{const b=btn_('',null,()=>{d.st=i+1;SECT.save();cmRender();});b.append(el_('b',null,(i+1)+'단계'),el_('small',null,i<d.open?'Lv'+s[0]:'잠김'));b.disabled=i>=d.open;b.setAttribute('aria-pressed',String(d.st===i+1));if(d.first>>i&1)b.classList.add('done');st.append(b);});
   const s=CM.st[d.st-1],pz=el_('div','cmPz');[['은자 '+fmt(s[3])],['비급 조각 '+s[4]],['무훈 코인 '+s[5]],...(s[6]?[['절세 비급 조각 '+s[6]*100+'%']]:[]),...(d.first>>(d.st-1)&1?[]:[['첫 승리 비급 조각 '+s[7],'on']])].forEach(([x,c])=>pz.append(el_('span',c||'',x)));
   const who=el_('div','cmWho'),on=me.g||(me.k==='head'?'head':me.s);who.setAttribute('role','group');who.setAttribute('aria-label','출전할 사람');
   for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const q=pk==='head'?DISC.head():DISC.guard(pk),b=btn_('',null,()=>{lbPick(pk);cmRender();}),c=el_('canvas');c.width=c.height=96;b.disabled=pk==='head'&&!q;b.setAttribute('aria-pressed',String(pk===on));if(q)lbFace(c,{k:'q',id:q.id});else if(pk!=='head')lbFace(c,{k:'hero',s:pk});b.append(c,el_('b',null,q?q.n:n),el_('small',null,q?'Lv'+q.lv+' · '+WPN[eqWeapon(q.eq)].n:pk==='head'?'없음':n));who.append(b);}
   R.append(el_('h3',null,'단계'),st,pz,el_('h3',null,'출전'),who);const why=me.k==='head'?fightBlock(me.q):'';
-  R.append(el_('p','cmTip',why||(w==='dagger'&&F.dag!==1?'암기로 싸우면 상대 체력이 '+F.dag+'배입니다.':w==='dagger'&&d.foe==='heaven'?'암기 피해가 60% 줄어듭니다. 가까이서 싸우는 무기가 유리합니다.':w==='sword'&&d.foe==='sword'?'검 피해가 25% 줄어듭니다. 다른 무기가 유리합니다.':'장착한 무공이 모두 최대 레벨로 시작합니다. 제한 시간 3분.')));
+  R.append(el_('p','cmTip',why||(w==='dagger'&&d.foe==='heaven'?'천마는 암기 피해를 60% 줄입니다. 가까이서 싸우는 무기가 유리합니다.':w==='dagger'&&F.dag!==1?'암기는 한 사람을 상대로 약해서, 암기로 싸우면 상대 체력이 '+F.dag+'배로 줄어듭니다.':w==='sword'&&d.foe==='sword'?'검 피해가 25% 줄어듭니다. 다른 무기가 유리합니다.':me.k!=='head'?'기본 호법은 레벨이 없어 무공이 낮은 단계로 시작합니다. 3단계부터는 제자로 겨루세요.':'장착한 무공이 모두 최대 레벨로 시작합니다. 제한 시간 3분.')));
   box.append(L,R);const go=btn_('duelGo',left?'비무 시작':'오늘 비무를 모두 마쳤습니다',cmStart);go.disabled=!left||!!why;const foot=el_('div','duelFoot');foot.append(go);
   cmBody_.append(msHead('cmM','천마레이드',el_('span','duelLeft','오늘 '+left+'/'+CM.day+'번')),box,foot);box.scrollTop=keep;}
 /* 로비의 둥근 단추: 지금 기다리는 상대의 얼굴 */
