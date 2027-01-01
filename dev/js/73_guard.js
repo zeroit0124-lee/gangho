@@ -3,7 +3,7 @@
    보호패 = 쓴 때부터 8시간·24시간 동안 약탈·습격·침공을 막는다. 쓰는 중에 다른 유저를 약탈하면 풀린다.
    이동패 = 빈자리로 옮긴다. 자리가 겹쳐 밀려난 문파는 한 번 무료(S.map.free). 저장 = SECT.d.guard {from, until} */
 Object.assign(CSM,{guard8:{n:'보호패 8시간',slot:0,h:8,d:()=>'8시간 동안 약탈·습격·침공을 막음'},guard24:{n:'보호패 24시간',slot:0,h:24,d:()=>'24시간 동안 약탈·습격·침공을 막음'},movepass:{n:'문파 이동패',slot:0,d:()=>'강호 지도의 빈자리로 문파를 옮김'}});
-Object.assign(ITIC,{guard8:icArt('gk3'),guard24:icArt('s_gk'),movepass:icArt('ppb')});   // 그림 대기(GPT): 보호패 둘, 이동패
+Object.assign(ITIC,{guard8:'assets/item-guard8.webp',guard24:'assets/item-guard24.webp',movepass:'assets/item-movepass.webp'});
 function guardAt(t,S=SECT.load()){const g=S.guard;return!!g&&t>=g.from&&t<g.until;}
 const guardOn=()=>guardAt(SNOW());
 /* 서버의 값에 맞춘다. 0 = 보호 끝 */

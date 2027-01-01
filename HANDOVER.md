@@ -251,3 +251,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-02 본섭 준비 완료(개발 브랜치 v279). docs/server/live/README.md 의 순서를 따른다. 다음: 문파 자리·보호·금자 아이템(DECISIONS 맨 아래, 수치 승인 대기), GPT 그림 받기(docs/ICON_REQUEST.md).
 2027-01-02 v279 개발 브랜치 완료, 배포 대기. 아이콘은 34_csdef ICON_ART, 천마 기록은 S.cm.op/sel(상대별), 시작 우편은 43_sectui START_GIFT(DEV_RULE 이 아닐 때만). 다음: 문파 자리·보호·보호패·이동패(승인 대기).
 2027-01-02 v279를 테스트 서버에 반영(main 16c1908). v280 완료, 배포 대기: dev/js/73_guard.js(보호·이동), 서버 docs/server/guard_dev.sql(테스트용 DB에 적용됨), 운영 초안 docs/server/live/gh2.sql 에도 포함. 보호패·이동패 그림은 무공 아이콘 임시 사용.
+2027-01-02 v280을 테스트 서버에 반영(main 8eca0da). v281(보호패·이동패 그림) 완료, 배포 대기. 그림 대기 목록: 손에 든 봉·대부·권갑, 산지·옛 유적·교류 표시.
