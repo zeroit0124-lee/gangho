@@ -32,7 +32,7 @@ if __name__=='__main__':
             assert page.evaluate(RUN);page.reload(timeout=90000);page.wait_for_timeout(500);assert page.evaluate("()=>[SECT.load().path.el,alignOf()].join()")=='yin,good'
             # 아직 고르지 않은 문파: 장문전에서 고른다
             page.evaluate("()=>{delete SECT.load().path;show('#start',false);sectOpen();sectSel='main';sectRender();}");card=page.locator('.pathCard');assert '정파' in card.inner_text();card.locator('.svBtn').click();a=page.locator('.pathAsk');a.get_by_text('이 길로 정하기').click();assert '내공' in a.locator('.fdErr').inner_text()
-            a.locator('[data-k="water"]').click();a.locator('[data-k="sword"]').click();a.locator('[data-k="blade"]').click();page.screenshot(path=f'/tmp/path{w}a.png');a.get_by_text('이 길로 정하기').click();assert a.count()==0 and '수 내공 · 검·도·암기' in card.inner_text();page.screenshot(path=f'/tmp/path{w}b.png')
+            a.locator('[data-k="water"]').click();a.locator('[data-k="sword"]').click();a.locator('[data-k="blade"]').click();page.screenshot(path=f'/tmp/path{w}a.png');a.get_by_text('이 길로 정하기').click();assert a.count()==0 and '수 내공 · 검, 도·대부, 암기' in card.inner_text();page.screenshot(path=f'/tmp/path{w}b.png')
             page.evaluate("()=>{SECT.load().founded=0;show('#sectM',false);show('#lobby',true);fdOpen();}");page.wait_for_timeout(200);page.screenshot(path=f'/tmp/path{w}c.png')
             assert not errors,errors[:3]
         print('path PASS',flush=True);b.close()
