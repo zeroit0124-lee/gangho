@@ -204,3 +204,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 출정 화면은 47_mission.js. 돌아온 팀은 gMapTick 이 gMapClaim 을 불러 우편(src map, run=출정 번호)과 S.map.log 를 남긴다. 우편의 현철은 iron(hy 는 금창약).
 2027-01-01 main 6c3dd94 에 dev 반영(사용자 승인): 로비 아이콘, 의사당 두 팀·지도 임무, 출정 화면·우편 보상.
 2027-01-01 자동 배치 규칙의 시험은 tests/auto.py(무작위 배치에서 단추를 눌러 빠지는 사람이 없는지). 새 자동 배치를 만들면 그 목록 A 에 넣는다.
+2027-01-01 main 1436b9d 에 dev 반영(사용자 승인): 장원 자동 배치, 자동 배치 수정.
