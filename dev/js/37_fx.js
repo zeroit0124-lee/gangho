@@ -51,8 +51,8 @@ function plumDrift(r,t,count){
 }
 /* 암기 여섯 무공의 날아가는 모습(d_arts, 무공마다 2장). 지금 좌표계의 원점이 암기 끝이다 */
 /* 그림이 없는 독공은 은침·독표 그림에 색을 입힌다 */
-const DART_TINT=['dch','cdp','odj'];
-const DART_IX={dch:3,cdp:4,odj:4,bd:0,yb:1,shb:2,py:3,mist:4,tlm:5};
+const DART_TINT=['mbd','dch','cdp','odj'];
+const DART_IX={mbd:0,dch:3,cdp:4,odj:4,bd:0,yb:1,shb:2,py:3,mist:4,tlm:5};
 function artDart(base,k,p){const S=FXS.d_arts,i=DART_IX[base];if(!S||i==null)return false;const f0=S.fr[i*2+(Math.floor(G.t*12+p.x*.05)&1)],fr=DART_TINT.includes(base)?bladeFrame(f0,base):f0;
   ctx.imageSmoothingEnabled=k<.6;
   // 꼬리는 날아온 거리만큼만 보인다
@@ -103,7 +103,7 @@ function drawSkillBolt(p){
 // 원본 검광의 명암과 흰 칼날은 유지하고 계열마다 푸른 부분만 채색한다.
 const bladeTints=new WeakMap();
 /* 그림에 입히는 색. 무공 표시색이 옅어 검광이 흐려 보이는 계열만 진한 색을 따로 둔다 */
-const BLADE_TINT={hpg:'#22b8d8',nhc:'#2f8bff',cmd:'#d8122e',hwd:'#c07a2e',akc:'#ff6a3a',bbj:'#4ac4ff',yyj:'#ff5a1a',jwg:'#4a6cff',bng:'#ffd83a',sil:'#ff7a2a',yug:'#58c8e4',cpg:'#3cd07c',mk:'#ffb020',moon:'#7a86ff',nj:'#8d5cff'};
+const BLADE_TINT={hmd:'#d00a2a',mbd:'#4a52a8',nrb:'#4f9a2a',prg:'#1ea6d0',hpg:'#22b8d8',nhc:'#2f8bff',cmd:'#d8122e',hwd:'#c07a2e',akc:'#ff6a3a',bbj:'#4ac4ff',yyj:'#ff5a1a',jwg:'#4a6cff',bng:'#ffd83a',sil:'#ff7a2a',yug:'#58c8e4',cpg:'#3cd07c',mk:'#ffb020',moon:'#7a86ff',nj:'#8d5cff'};
 function bladeFrame(frame,family,color=BLADE_TINT[family]||artColor(family)){
   if(!family||family==='sj')return frame;
   let cache=bladeTints.get(frame);
