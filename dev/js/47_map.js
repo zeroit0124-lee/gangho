@@ -81,6 +81,7 @@ function gMapClaim(r,rnd=Math.random){const S=SECT.load(),M=gMapData(S),i=M.runs
   else if(r.ok)for(const k of ['herb','ore','hy'])if(P_[k])R[k==='hy'?'iron':k]=P_[k];
   if(r.ok&&K.ms&&!K.esc)msExtra(r.site.k,team,S,rnd,out,R);
   const qs=team.map(q=>({id:q.id,n:q.n,lv:q.lv,hurt:r.ok?0:1}));if(!r.ok)for(const q of team)injure(q,'quest');team.forEach((q,i)=>{const u=discGain(q,xp);if(u)qs[i].up=u;});
+  out.align=alignRun(r,S);
   if(r.ok)S.fame=(S.fame|0)+(gMapFight(r.site)||K.solo?3:1);
   const o={id:r.id,at:r.until,site:{k:r.site.k,g:r.site.g,occ:r.site.occ,name:r.site.name},ok:r.ok?1:0,team:r.team,qs,r:R,xp:xgain(xp)};if(r.solo)o.solo=1;if(r.loot)o.loot=1;if(out.per!=null)o.per=1;
   M.log=[o,...(M.log||[])].slice(0,MI.log);for(const k in R)if(!R[k])delete R[k];

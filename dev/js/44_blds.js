@@ -41,7 +41,7 @@ function bodyMain(P_){const S=SECT.load();
   const info=el_('div','mbInfo'),nx=nextOpen();
   info.append(el_('span',null,'동시 공사 '+S.ups.length+'/'+BUILD_PAR(S.lv.main)+'곳'),el_('span',null,nx?'다음 열림: '+BDEF.main.n+' Lv'+unlockLv(nx)+' · '+BDEF[nx].n:'모든 건물이 열렸습니다'));
   const list=el_('div','mbList');for(const k of [...BKEYS].sort((a,b)=>unlockLv(a)-unlockLv(b))){if(k==='main'||!bShown(k))continue;const r=el_('div','mbRow'),b=btn_('mbName',BDEF[k].n,()=>{sectSel=k;SND.sfx('sfx_click');sectRender();});b.append(el_('em',null,'Lv'+(S.lv[k]|0)));r.append(b,bdUp(k));list.append(r);}
-  P_.append(el_('p','sd',BLD.main.d),info,list);}
+  pathRow(P_);P_.append(el_('p','sd',BLD.main.d),info,list);}
 /* 객잔 「정원」 탭: 정원 · 문원 목록 · 제자 카드(상태 띠) */
 const qStrip=q=>{const r=asgRole(q.id);return injLeft(q)?'부상':DISC.head()===q?'장문인':DISC.guardSlot(q)?'호법':postOf(q)==='quest'?'협행':postOf(q)==='cave'?'폐관':postOf(q)==='pyo'?'호위':r?roleName(r):q.post==='train'?'연무장':'쉬는 중';};
 function bodyDorm(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.inn|0,cap=SECT.cap(),info=el_('div','mbInfo');
