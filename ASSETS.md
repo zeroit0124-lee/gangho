@@ -38,3 +38,4 @@ U05 원본 얼굴·체형을 유지한 Canvas 선택형 상투/묶음, 망토/�
 2027-01-01 관문 gate1~3.webp: ChatGPT 생성 원본을 화면에서 옮겨 배경을 지우고 사용.
 2027-01-01 한 장짜리 지도 map-p·map-l.webp 는 오픈월드 지도로 바꾸며 삭제.
 2027-01-01 강호 지도: map-x-*(이름난 문파 12), gw-over-p·gw-over-l(전경), gw-mt-*(산 4), gw-sea, gw-ship.webp. ChatGPT 생성 원본을 화면에서 옮겨 배경을 지우고 줄여 사용.
+2027-01-01 로비 지도 아이콘 ui_map.webp(128×127): ChatGPT 생성 원본의 배경을 지우고 줄여 사용. map-btn.webp 는 삭제.

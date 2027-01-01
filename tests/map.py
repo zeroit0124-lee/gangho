@@ -40,7 +40,7 @@ def check(b,url,size):
     page=b.new_context(viewport=dict(width=size[0],height=size[1]),service_workers='block').new_page();page.set_default_timeout(9000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(url,timeout=90000);page.evaluate(SETUP);page.reload(timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;lobbyInfo();}");pre='p' if size[1]>size[0] else 'l'
-    page.locator(f'#{pre}mMap').click();m=page.locator('#mapM');assert '0 / 3' in m.inner_text()
+    page.locator(f'#{pre}zMap').click();m=page.locator('#mapM');assert '0 / 3' in m.inner_text()
     # 전경: 지역 14곳. 우리 문파가 있는 지역을 누르면 내 문파가 가운데
     assert m.locator('.gwReg').count()==14 and m.locator('.gwReg.home').count()==1 and '우리 문파' in m.locator('.gwReg.home').inner_text() and not m.locator('.mapHome').is_visible()
     assert page.evaluate("""()=>{const v=document.querySelector('.gwOver').getBoundingClientRect(),L=[...document.querySelectorAll('.gwReg b')].map(e=>e.getBoundingClientRect());return L.every((a,i)=>a.left>=v.left-1&&a.right<=v.right+1&&L.every((b,j)=>j>=i||a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top));}""")

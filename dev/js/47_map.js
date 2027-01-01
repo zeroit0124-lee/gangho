@@ -133,4 +133,4 @@ function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r);if(
     row.append(act);P_.append(row);}
   if(!gMapList)return;const t=el_('p','sd','산채와 철광은 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
 /* 로비 지도 단추: 습격이 오는 중이면 「습격」, 돌아온 팀이 있으면 그 수 */
-function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid||S.gate?.news?'습격':n?String(n):'';for(const id of ['#lmMap','#pmMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}
+function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid||S.gate?.news?'습격':n?String(n):'';for(const id of ['#lzMap','#pzMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}

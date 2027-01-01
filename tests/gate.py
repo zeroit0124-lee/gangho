@@ -28,7 +28,7 @@ def check(b,url,size):
     page=b.new_context(viewport=dict(width=size[0],height=size[1]),service_workers='block').new_page();page.set_default_timeout(9000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(url,timeout=90000);page.evaluate(SETUP);page.reload(timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;lobbyInfo();}");pre='p' if size[1]>size[0] else 'l'
-    b_=page.locator(f'#{pre}mMap');assert '습격' in b_.inner_text();b_.click();m=page.locator('#mapM')
+    b_=page.locator(f'#{pre}zMap');assert '습격' in b_.inner_text();b_.click();m=page.locator('#mapM')
     assert m.locator('.gateNews').count()==1;m.locator('.gwReg.home').click();assert m.locator('.gateNews').count()==1 and m.locator('.gateRaid').count()==1 and m.locator('.mapRun.raid').count()==1 and '0%' in m.locator('.gateRaid').inner_text()
     m.locator('.gateNews').get_by_text('확인').click();assert m.locator('.gateNews').count()==0
     m.locator('.gateGo').click();s=page.locator('#sectM');assert s.is_visible() and '관문' in s.locator('.bdHead').inner_text() and s.locator('.gateSlot').count()==3
