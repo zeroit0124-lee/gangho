@@ -40,10 +40,10 @@ function gateCards(P_,redraw,here){const G_=gateData(),r=G_.raid;
     if(!here)act.append(btn_('svBtn red gateGo',gateLv()?'방어 인원 배치':'관문 짓기',()=>{show('#mapM',false);sectOpen();sectSel='gate';sectRender();}));P_.append(c);}}
 /* 관문 화면 */
 function bodyGate(P_){const G_=gateData(),n=gateSeats(),grid=el_('div','asgRow gateRow');gateCards(P_,sectRender,true);
-  P_.append(el_('p','sd',UNLOCK_TXT.gate));const head=el_('div','sh','방어 인원 '+gateTeam().length+' / '+n),auto=btn_('svBtn gateAuto','자동 배치',()=>{const k=gateAuto();SND.sfx('sfx_click');devToast('',autoTxt(k,gateSeats()-gateData().def.slice(0,gateSeats()).filter(tsFind).length));sectRender();});P_.append(head);
+  P_.append(el_('p','sd',UNLOCK_TXT.gate));const head=el_('div','sh','방어 인원 '+gateTeam().length+' / '+n),auto=btn_('svBtn gateAuto','⚡ 자동 배치',()=>{const k=gateAuto();SND.sfx('sfx_click');devToast('',autoTxt(k,gateSeats()-gateData().def.slice(0,gateSeats()).filter(tsFind).length));sectRender();}),hd=el_('div','dangLine');hd.append(head,auto);P_.append(hd);
   for(let i=0;i<3;i++){if(i>=n){grid.append(lockSlot('방어 '+(i+1),'Lv'+seatLv('gate','seat',i)));continue;}const q=tsFind(G_.def[i]),why=q?gateOff(q):'',b=btn_('asgSlot gateSlot'+(why?' away':''),null,()=>gatePick(i));b.append(el_('small',null,'방어 '+(i+1)));
     if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n),el_('em',null,why||'Lv'+q.lv+' · '+rlmName(rlmOf(q))));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));grid.append(b);}
-  P_.append(grid,auto);const top=Math.min(3,Math.max(0,...DISC.load().list.map(rlmOf)));
+  P_.append(grid);const top=Math.min(3,Math.max(0,...DISC.load().list.map(rlmOf)));
   P_.append(el_('p','bdStat','막을 확률 · '+[0,1,2,3].filter(g=>g<=top).map(g=>rlmName(g)+' '+Math.round(gateRate(g)*100)+'%').join(' · ')),el_('p','sd','당주·장로·수련·장문인·호법도 맡을 수 있습니다. 습격이 닿을 때 출정이나 협행을 나가 있거나 다쳐 있으면 막지 못합니다. 다른 유저의 약탈도 이 팀이 막습니다. 지면 장원에 쌓인 은자와 재료의 10%를 잃습니다.'));
   P_.append(el_('div','sh','지난 습격'));if(!G_.log.length)P_.append(el_('p','sd','아직 습격이나 약탈이 없었습니다.'));for(const o of G_.log)P_.append(el_('p','gateLog '+o.st,gateText(o)+' · '+ago(o.at)));}
 const ago=t=>{const m=Math.max(0,Math.floor((SNOW()-t)/60000));return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';};

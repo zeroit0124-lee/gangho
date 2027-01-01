@@ -209,7 +209,7 @@ function msOpen(tab){msReady=true;msTick();const t=['d','w','st'];msTab=t.includ
 function msPaint(){const S=SECT.load(),M=S.ms,nums={Ms:msCount(),Mail:mailUnread(),Cal:newsCount()};
   for(const pre of ['l','p'])for(const id in nums){const b=$('#'+pre+'z'+id);if(!b)continue;let d=b.querySelector('.lbDot');if(!d){d=el_('i','lbDot');b.append(d);}d.hidden=!nums[id];d.textContent=nums[id]>99?'99+':nums[id];
     b.setAttribute('aria-label',id==='Ms'?'임무'+(nums[id]?', 받을 보상 '+nums[id]:''):id==='Cal'?'공지와 출석'+(nums[id]?', 새 소식 '+nums[id]:''):'우편'+(nums[id]?' '+nums[id]+'통':''));}
-  const t=nextTodo();for(const id of ['#lzNext','#pzNext']){const b=$(id);if(!b)continue;b.hidden=!t;if(t){b.querySelector('span').textContent=(id==='#lzNext'?'':'· ')+t.n+' ›';b.setAttribute('aria-label','다음 할 일: '+t.n);}}}
+  const t=nextTodo();for(const id of ['#lzNext','#pzNext']){const b=$(id);if(!b)continue;b.hidden=!t;if(t){b.querySelector('span').textContent=t.n+' ›';b.setAttribute('aria-label','다음 할 일: '+t.n);}}}
 (()=>{for(const pre of ['l','p']){const b=btn_('lbNext',null,()=>{const t=nextTodo();if(t){SND.sfx('sfx_click');t.go();}});b.id=pre+'zNext';b.hidden=true;b.append(el_('b',null,'다음 할 일'),el_('span'));
     if(pre==='l'){const lz=$('#lobby .lz');lz.insertBefore(b,lz.querySelector('.z-toast'));}else $('#pzWho').after(b);}
   const li=lobbyInfo;window.lobbyInfo=lobbyInfo=function(){li();if(msReady){msTick();msPaint();}};
