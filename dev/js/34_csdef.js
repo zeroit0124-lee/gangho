@@ -47,6 +47,8 @@ const CS_DEF={
  tj:csd('fist',0,'main','new',null,'punch',0,34,0,'area'),csj:csd('fist',1,'main','new',null,'punch',0,34,0,'area'),my:csd('fist',2,'main','new',null,'punch',0,34,0,'area'),gk:csd('fist',2,'main','new',null,'punch',0,34,0,'area'),bm:csd('fist',2,'main','new',null,'punch',0,34,0,'area'),pr:csd('fist',1,'main','new',null,'punch',0,34,0,'area'),
  /* 봉은 창과, 대부는 도와 한 계열. sub 는 아래에서 붙인다 */
  nh:csd('spear',0,'main','new',null,'swing',0,50,0,'area'),pu:csd('spear',1,'main','new',null,'swing',0,50,0,'area'),hm:csd('spear',2,'main','new',null,'swing',0,50,0,'area'),gw:csd('spear',2,'main','new',null,'swing',0,50,0,'area'),gs:csd('blade',0,'main','new',null,'cleave',0,50,0,'area'),ps:csd('blade',1,'main','new',null,'cleave',0,50,0,'area'),gc:csd('blade',2,'main','new',null,'cleave',0,50,0,'area'),ms:csd('blade',2,'main','new',null,'cleave',0,50,0,'area'),
+ /* 문파 검법 (68_sword) */
+ jwg:csd('sword',2,'main','new',null,'slash',0,45,0,'area'),bng:csd('sword',2,'main','new',null,'thrust',0,39,0,'area'),sil:csd('sword',1,'main','new',null,'slash',0,45,0,'area'),yug:csd('sword',1,'main','new',null,'slash',0,45,0,'area'),cpg:csd('sword',1,'main','new',null,'thrust',0,39,0,'area'),
  mk:csd('sword',2,'main','new',null,'slash',0,45,0,'area'),
  bd:csd('dagger',0,'main','base',null,'throw',0,20,0,'cnt'),
  cj:csd('dagger',0,'atk','legacy','cj','throw',.25,10,0,'area'),
@@ -67,12 +69,12 @@ const CS_DEF={
  bs:csd('spear',2,'main','new',null,'thrust',0,39,0,'area')};
 // 무기의 동작과 내공 속성은 성질과 독립이다.
 const NATURES={
-  쾌:{effect:'속도',ids:['sx','iyc','ygs','yus','nj','bd','yb','chh','py','gp','yr','lh','dch','pu','gw','ms','tj','my']},
-  중:{effect:'위력',ids:['sj','tsap','dwg','tjh','gt','md','byt','dm','pd','yk','bs','mk','cdp','hm','gs','gc','csj','gk','bm']},
-  환:{effect:'범위',ids:['ny','leaf','mh','bud','moon','syg','cj','shb','mist','tlm','odj','nh','ps','pr']}
+  쾌:{effect:'속도',ids:['sx','iyc','ygs','yus','nj','bd','yb','chh','py','gp','yr','lh','dch','pu','gw','ms','tj','my','bng','cpg']},
+  중:{effect:'위력',ids:['sj','tsap','dwg','tjh','gt','md','byt','dm','pd','yk','bs','mk','cdp','hm','gs','gc','csj','gk','bm','jwg','sil']},
+  환:{effect:'범위',ids:['ny','leaf','mh','bud','moon','syg','cj','shb','mist','tlm','odj','nh','ps','pr','yug']}
 };
 const NATURE_RATE={쾌:.05,중:.05,환:.05,극:.03};
-const NATURE_EXTRA={cdp:'극',odj:'중',mk:'극',mk2:'환',mk3:'극',yr:'환',bs:'극',yk3:'환',yr3:'극',bs2:'극',gp:'환',pd:'극',dm3:'극',pd3:'극',tsap:'극',mh:'쾌',ygs:'극',nj:'극',moon:'중',tjh:'환',dwg:'극',syg:'쾌',py:'환',mist:'중',tlm:'극',byt:'극'};
+const NATURE_EXTRA={jwg:'극',bng:'극',cdp:'극',odj:'중',mk:'극',mk2:'환',mk3:'극',yr:'환',bs:'극',yk3:'환',yr3:'극',bs2:'극',gp:'환',pd:'극',dm3:'극',pd3:'극',tsap:'극',mh:'쾌',ygs:'극',nj:'극',moon:'중',tjh:'환',dwg:'극',syg:'쾌',py:'환',mist:'중',tlm:'극',byt:'극'};
 function natureLabel(id){
   return (CS_DEF[id]?.natures||[]).map(n=>n+' · '+(NATURES[n]?.effect||'치명타')+' +'+Math.round(NATURE_RATE[n]*100)+'%').join(' / ');
 }
@@ -161,6 +163,11 @@ const ART_BOOK={
   ps:['파석부법','연환파석','열지부','triple','xrift',{atk:.1,area:.12},'#c9b08a'],
   gc:['개천부법','개천일월','혼돈파','giant','chaos',{atk:.15,crit:.08},'#ff6a3c'],
   ms:['만수부법','맹호박살','군수질주','pounce','stampede',{atk:.1,speed:.1},'#b8c23a'],
+  jwg:['제왕검법','제왕군림','창궁무애','reign','azure',{atk:.12,area:.1},'#8fa8ff'],
+  bng:['분광검법','분광난영','일섬천리','splitl','rays',{speed:.12,crit:.06},'#ffe98a'],
+  sil:['사일검법','낙일','관일홍','sunset','sunbow',{atk:.12},'#ffa552'],
+  yug:['유운검법','유운회검','운해만리','cloud','seacl',{area:.15},'#a9e2ee'],
+  cpg:['청풍검법','청풍난무','청풍회랑','breeze','vortex',{speed:.15},'#8fe6ac'],
   mk:['무극검법','무극파','무극귀일','surge','whole',{crit:.08,area:.1},'#ffcf5a'],
 };
 const artColor=id=>ART_BOOK[setOf(id)]?.[6]||COMMON_COLOR[id]||'#ffe396';
@@ -182,6 +189,10 @@ Object.assign(FORMS,{jab:['thrust',46,3,'세 번 이어 길게 찌른다','쾌']
  rise:['qi',95,5,'용의 기운이 앞으로 뛰쳐나가 꿰뚫는다','환'],lance:['thrust',190,6,'긴 창기가 앞을 한 줄로 꿰뚫는다','중'],rain:['thrust',75,7,'하늘에서 창 일곱 자루가 쏟아진다','환']});
 /* 무극검법 2·3초식 (37_combat) */
 Object.assign(FORMS,{surge:['chop',75,5,'넓은 검기로 앞의 적을 멀리 밀어낸다','중'],whole:['slash',95,7,'주위를 크게 한 번 벤다 · 치명타 확률 3배','환']});
+/* 문파 검법 2·3초식 (68_sword) */
+Object.assign(FORMS,{reign:['quake',80,5,'둘레를 검압으로 짓눌러 2초 둔화','중'],azure:['qi',140,7,'하늘만큼 큰 검기가 앞을 꿰뚫는다','환'],splitl:['thrust',23,5,'빛이 갈라지듯 여덟 번 몰아 찌른다','쾌'],rays:['thrust',80,7,'빛줄기 다섯 갈래가 멀리 꿰뚫는다','환'],
+ sunset:['quake',100,5,'가까운 적에게 해가 떨어지듯 터져 기절시킨다','중'],sunbow:['qi',34,6,'햇살 검기 다섯이 적을 쫓는다','쾌'],cloud:['slash',26,5,'구름처럼 세 번 돌며 주위를 벤다','환'],seacl:['qi',62,7,'구름 물결 세 갈래가 밀려가며 2초 둔화','중'],
+ breeze:['qi',26,4,'바람 검기가 세 번 잇달아 나간다','쾌'],vortex:['slash',22,6,'커다란 회오리가 천천히 앞을 휩쓴다','환']});
 /* 오독장 2·3초식 (65_poison) */
 Object.assign(FORMS,{palm:['throw',95,5,'넓은 독 장풍이 앞으로 밀려가며 꿰뚫는다 · 중독','중'],plague:['throw',20,7,'적이 있는 다섯 곳에 3초 동안 독 안개','환']});
 const POISON_ART=['dch','cdp','odj','mist'];   // 기본 공격이 저절로 중독시키는 무공
@@ -206,7 +217,7 @@ for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
 }
 const setOf=id=>ART_OF[id]||id;
 /* 1초식은 1번 칸 전용 기본 공격으로 통일한다: 검은 베기·찌르기, 암기는 던지기 (사용자 12/31) */
-const BASIC={slash:['sj','ny','moon','tjh','dwg','syg','mk'],thrust:['lh','yus','mh','nj','yk','yr','bs'],throw:['bd','yb','shb','py','mist','tlm','dch','cdp','odj'],chop:['dm','gp','pd'],swing:['nh','pu','hm','gw'],cleave:['gs','ps','gc','ms'],punch:['tj','csj','my','gk','bm','pr']};
+const BASIC={slash:['sj','ny','moon','tjh','dwg','syg','mk','jwg','sil','yug'],thrust:['lh','yus','mh','nj','bng','cpg','yk','yr','bs'],throw:['bd','yb','shb','py','mist','tlm','dch','cdp','odj'],chop:['dm','gp','pd'],swing:['nh','pu','hm','gw'],cleave:['gs','ps','gc','ms'],punch:['tj','csj','my','gk','bm','pr']};
 /* 도의 1초식: 느리지만 넓고 무겁다. cd = 베는 간격 배수, dmg = 피해 배수, half = 좌우 반각, reach = 사거리 배수, n = 더 베는 적 */
 /* 한 계열 안에서 무공을 따로 쓰는 무기 (사용자 2027-01-01) */
 for(const [sub,L] of [['staff',BASIC.swing],['axe',BASIC.cleave]])for(const k of L)CS_DEF[k].sub=sub;
@@ -224,6 +235,8 @@ const THRUST={lh:{len:168,w:30,hits:[[0,0,1]],d:'기본에 충실하게 곧게 �
   yus:{len:193,w:36,hits:[[0,0,1]],d:'길고 큰 일격으로 꿰뚫으며 앞으로 파고든다'},
   nj:{len:179,w:30,hits:[[0,-.06,.55],[.11,.06,.55]],d:'번개처럼 두 번 이어 찌른다'},
   mh:{len:150,w:24,hits:[[0,0,.45],[0,-.38,.35],[0,.38,.35]],d:'세 갈래로 벌려 찌른다'},tsap:{len:179,w:32},
+  bng:{len:185,w:28,hits:[[0,-.09,.4],[.06,.09,.4],[.12,0,.4]],d:'빛이 갈라지듯 세 번 이어 찌른다'},
+  cpg:{len:172,w:32,hits:[[0,-.05,.54],[.1,.05,.54]],d:'맑은 바람처럼 가볍게 두 번 이어 찌른다'},bng3:{len:340,w:24},
   // 창: 검보다 훨씬 길다. cd = 찌르는 간격 배수
   yk:{len:250,w:30,cd:1,hits:[[0,0,1.25]],d:'긴 창으로 멀리까지 곧게 찌른다'},
   yr:{len:235,w:32,cd:.78,hits:[[0,-.05,.85],[.1,.05,.85]],d:'용이 헤엄치듯 좌우로 두 번 이어 찌른다'},
@@ -283,6 +296,11 @@ const SECRET={
   s_dch:['만침독우','dch','#9be86a','3타마다 사방으로 독침 열 개'],
   s_cdp:['칠보추혼','cdp','#3fd68a','3타마다 가까운 적 셋에게 독이 터짐. 중독된 적에게 더 아픔'],
   s_odj:['오독지체','odj','#c3e63a','3타마다 발밑에 2.5초 동안 독 안개'],
+  s_jwg:['제왕출세','jwg','#8fa8ff','3타마다 둘레를 짓누름. 적이 많을수록 강함'],
+  s_bng:['분광화영','bng','#ffe98a','3타마다 빛 그림자 넷이 가까운 적을 찌름'],
+  s_sil:['후예사일','sil','#ffa552','3타마다 가장 먼 적에게 해가 떨어짐'],
+  s_yug:['운무만산','yug','#a9e2ee','3타마다 구름이 둘레를 베고 2초 둔화'],
+  s_cpg:['청풍명월','cpg','#8fe6ac','3타마다 회오리가 앞을 휩쓸고 감'],
   s_mk:['무극만상','mk','#ffcf5a','3타마다 사방으로 검기 여섯 줄기'],
   rain:['비도귀원','bd','#ffca68','던진 비도가 돌아오며 한 번 더 맞힘'],
   s_yb:['연환무궁','yb','#ffb05c','한 번에 던지는 비도 +1'],
@@ -300,7 +318,7 @@ const SECRET={
   reflect:['반탄진기','ggb','#ff8a5a','맞으면 받은 피해의 30%와 기본 공격만큼의 충격파를 되돌림'],
   swiftStep:['무영보법','csb','#8fd0ff','경공 재사용 -20% · 떠난 자리의 잔상이 벰']};
 /* 그림 아이콘이 아직 없어 글자로 보이는 것 (GPT 그림 대기) */
-const HZ_ICON=['tj','s_tj','csj','s_csj','my','s_my','gk','s_gk','bm','s_bm','pr','s_pr','nh','s_nh','pu','s_pu','hm','s_hm','gw','s_gw','gs','s_gs','ps','s_ps','gc','s_gc','ms','s_ms','mk','lh','dch','cdp','odj','s_mk','s_lh','s_dch','s_cdp','s_odj'];
+const HZ_ICON=['jwg','s_jwg','bng','s_bng','sil','s_sil','yug','s_yug','cpg','s_cpg','tj','s_tj','csj','s_csj','my','s_my','gk','s_gk','bm','s_bm','pr','s_pr','nh','s_nh','pu','s_pu','hm','s_hm','gw','s_gw','gs','s_gs','ps','s_ps','gc','s_gc','ms','s_ms','mk','lh','dch','cdp','odj','s_mk','s_lh','s_dch','s_cdp','s_odj'];
 const secretArt=id=>SETS[SECRET[id][1]]?SECRET[id][1]:null;   // 1초식이어야 하는 무공. 없으면 늘 힘을 낸다
 const secretOn=(E,id)=>!secretArt(id)||setOf(E.cs[0])===secretArt(id);
 /* 새 아이콘(GPT 2027-01-01): 심법 13, 비전 18, 강기 */
@@ -346,6 +364,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('tj','cs',0,'태조권','祖','#f2dfb0','',undefined,'fist');  add('csj','cs',1,'철사장','鐵','#c98a5a','',undefined,'fist');  add('my','cs',2,'무영권','影','#b9c4ff','',undefined,'fist');  add('gk','cs',2,'금강권','剛','#ffd24a','',undefined,'fist');  add('bm','cs',2,'복마권','伏','#ff8f6a','',undefined,'fist');  add('pr','cs',1,'파룡장','龍','#4ad6b0','',undefined,'fist');MUG.tj.g=0;MUG.tj.cost=0;for(const [k,h] of [['ultf','震'],['eqf0','拳'],['eqf1','拳'],['eqf2','拳']])mkHzIcon(k,{hz:h,c:{eqf0:'#b8b4a8',eqf1:'#8fc8ff'}[k]||'#ffd24a'});
   add('nh','cs',0,'나한곤','羅','#e8b35a','',undefined,'spear');  add('pu','cs',1,'풍운곤','風','#7fd6c8','',undefined,'spear');  add('hm','cs',2,'항마곤','降','#ff9d2e','',undefined,'spear');  add('gw','cs',2,'걸왕봉','乞','#58c27a','',undefined,'spear');  add('gs','cs',0,'개산부','開','#d98b4a','',undefined,'blade');  add('ps','cs',1,'파석부','石','#c9b08a','',undefined,'blade');  add('gc','cs',2,'개천부','天','#ff6a3c','',undefined,'blade');  add('ms','cs',2,'만수부','獸','#b8c23a','',undefined,'blade');for(const k of ['nh','gs']){MUG[k].g=0;MUG[k].cost=0;}
   add('lh','cs',0,'육합검','六','#bfe3ff','',undefined,'sword');add('dch','cs',0,'독침','針','#9be86a','',undefined,'dagger');add('cdp','cs',1,'칠독표','七','#3fd68a','',undefined,'dagger');add('odj','cs',2,'오독장','五','#c3e63a','',undefined,'dagger');for(const k of ['lh','dch']){MUG[k].g=0;MUG[k].cost=0;}
+  add('jwg','cs',2,'제왕검','王','#8fa8ff','',undefined,'sword');add('bng','cs',2,'분광검','光','#ffe98a','',undefined,'sword');add('sil','cs',1,'사일검','射','#ffa552','',undefined,'sword');add('yug','cs',1,'유운검','雲','#a9e2ee','',undefined,'sword');add('cpg','cs',1,'청풍검','淸','#8fe6ac','',undefined,'sword');
   add('mk','cs',2,'무극검','無','#ffcf5a','',undefined,'sword');
   add('shb','cs',1,'산화비영','散','#e6e0c8','적 쪽으로 비도 5자루를 부채꼴로 던진다 (3초)','mi_DG02','dagger');
   add('chh','cs',1,'추혼침','追','#9fd8ff','적을 쫓는 침 2개가 중독시킨다 (5초)','mi_DG03','dagger');
@@ -378,7 +397,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     CS_DEF[id]=csd(d.w,d.gr,'atk','new',null,mot,0,dmg,cd,'area');
 
     CS_DEF[id].nature=FORMS[form][4];if(d.sub)CS_DEF[id].sub=d.sub;
-    add(id,'cs',d.gr,n,({tj2:'環',tj3:'步',csj2:'沙',csj3:'嶽',my2:'連',my3:'掌',gk2:'風',gk3:'佛',bm2:'魔',bm3:'震',pr2:'潛',pr3:'飛',nh2:'掃',nh3:'打',pu2:'雲',pu3:'旋',hm2:'環',hm3:'鎭',gw2:'醉',gw3:'吼',gs2:'劈',gs3:'回',ps2:'碎',ps3:'裂',gc2:'日',gc3:'混',ms2:'虎',ms3:'群',mk2:'波',mk3:'歸',lh2:'連',lh3:'貫',dch2:'亂',dch3:'追',cdp2:'魂',cdp3:'斷',odj2:'龍',odj3:'蔓'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',HZ_ICON.includes(base)?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
+    add(id,'cs',d.gr,n,({jwg2:'臨',jwg3:'穹',bng2:'影',bng3:'閃',sil2:'落',sil3:'虹',yug2:'回',yug3:'海',cpg2:'舞',cpg3:'廊',tj2:'環',tj3:'步',csj2:'沙',csj3:'嶽',my2:'連',my3:'掌',gk2:'風',gk3:'佛',bm2:'魔',bm3:'震',pr2:'潛',pr3:'飛',nh2:'掃',nh3:'打',pu2:'雲',pu3:'旋',hm2:'環',hm3:'鎭',gw2:'醉',gw3:'吼',gs2:'劈',gs3:'回',ps2:'碎',ps3:'裂',gc2:'日',gc3:'混',ms2:'虎',ms3:'群',mk2:'波',mk3:'歸',lh2:'連',lh3:'貫',dch2:'亂',dch3:'追',cdp2:'魂',cdp3:'斷',odj2:'龍',odj3:'蔓'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',HZ_ICON.includes(base)?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
   }
   for(const [id,[from,d]] of Object.entries(MOVED)){
     const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];

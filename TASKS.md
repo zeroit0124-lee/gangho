@@ -247,4 +247,4 @@ U19 Claude 2027-01-02 문파 침공(Lv20)과 대련 심법 균형 dev/js/47_gate
 U19 Claude 2027-01-02 육합검법·독침술·칠독표와 새 문파 오독문(오독장) dev/js/34_csdef·37_combat·37_fx·47_world·49_duel·58_secret·61_path·62_trade·63_wake·65_poison(신규), dev/index.html(가로 로비), tests/poison(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 봉·대부와 오독심결 dev/js/34_csdef·36_loadout·58_secret·59_blade·60_spear·49_duel·61_path, dev/js/66_staff(신규), tests/staff(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 권장(새 무기) dev/js/34_csdef·36_loadout·33_look·42_bdef·45_bag·49_duel·61_path·63_wake, dev/js/67_fist(신규), docs/server/rank_fist_dev.sql(신규), tests/fist(신규) 및 문서. 완료. 테스트 서버 반영(rank_fist_dev.sql 테스트용 DB 적용).
-U19 Claude 2027-01-02 검 문파 무공 다섯(제왕검법·분광검법·사일검법·유운검법·청풍검법) dev/js/34_csdef·37_fx·49_duel·58_secret·62_trade, dev/js/68_sword(신규), tests/sword(신규) 및 문서. 진행 중.
+U19 Claude 2027-01-02 검 문파 무공 다섯(제왕검법·분광검법·사일검법·유운검법·청풍검법) dev/js/34_csdef·37_fx·49_duel·58_secret·62_trade, dev/js/68_sword(신규), tests/sword(신규) 및 문서. 완료. 테스트 서버 반영 대기.
