@@ -10,7 +10,7 @@ const DUEL={open:4,day:5,sec:30,rage:.1,win:1500,lose:500,pf:[.25,.4],
   luck:.12,hit:5.6,hpLv:.04,area:1.15,one:2.2,artCd:4,reach:42,far:190,r:78};
 /* 대련 보정 (사용자 2027-01-01): 사냥 수치는 그대로 두고 대련·약탈에서만 무공마다 피해에 곱한다. 같은 등급끼리 겨룬 승률이 비슷하도록 잰 값이다.
    [개인전, 단체전]. 범위 초식은 여럿이 싸울 때 강해서 둘을 따로 둔다 */
-const DUEL_BAL={sj:[0.9,1],ny:[1.07,1.07],mh:[1.02,1],yus:[0.88,0.95],nj:[1.03,1.04],moon:[1.07,0.85],tjh:[1.12,0.9],dwg:[0.87,0.89],syg:[0.96,0.92],bd:[1.04,1.07],yb:[1.05,1.26],shb:[1.32,1.01],py:[1.11,1.05],mist:[1.05,1.03],tlm:[0.99,0.94],dm:[1.11,0.98],gp:[1.04,0.88],pd:[1.11,0.95],yk:[0.85,0.95],yr:[0.88,0.91],bs:[1.04,0.85]},
+const DUEL_BAL={sj:[0.82,0.89],ny:[0.99,0.98],mh:[0.9,0.84],yus:[0.75,0.78],nj:[0.87,0.86],moon:[1.03,0.83],tjh:[1.09,0.88],dwg:[0.84,0.82],syg:[0.91,0.86],bd:[1.05,1.1],yb:[1.11,1.36],shb:[1.36,1.05],py:[1.2,1.15],mist:[1.13,1.13],tlm:[1.07,1.06],dm:[1.14,1.04],gp:[1.1,0.93],pd:[1.22,1.06],yk:[0.88,0.98],yr:[0.94,0.97],bs:[1.13,0.93]},
   duelBal=k=>DUEL_BAL[setOf(k)]||[1,1];
 /* 진법 (사용자 12/31): 같은 무공(1초식)을 쓰는 제자가 정해진 자리에 서면 저절로 발동해 우리 편 모두에게 걸린다.
    칸 = 줄(위 0 · 중간 1 · 아래 2) × 3 + 깊이(0 뒤 · 1 가운데 · 2 앞) */
@@ -60,7 +60,7 @@ function duelStat(q,npc=false){
       arts=L.cs.filter((S,i)=>S&&i&&S.def.role==='atk'&&S.def.dmg).map(S=>{const kind=['stab','line','hunt','venom','jab','drive'].includes(EXTRA_CS[S.id]?.[5])||['chh','nj2','yb2'].includes(S.id)?'one':'area';
         return{id:S.id,n:MUG[S.id].n,kind,cd:Math.max(DUEL.artCd,S.def.cd||5)*P.cdK,dmg:hit*mul(S)*DUEL[kind]};});
     const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps)*rawCd(B.id),iv:(w==='dagger'?1:.9*swingCd(B.id))*P.cdK,
-      take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),bal:duelBal(B.id),dodge:P.ignP||0,pen:P.pen||0,regen:P.regen||0,arts};
+      take:P.dmgTake,vital:P.critK>1?1:0,crit:COMBAT_CFG.crit*(P.critK||1)+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),bal:duelBal(B.id),dodge:P.ignP||0,pen:P.pen||0,regen:P.regen||0,arts};
     // 한 판 동안 터지는 심법 고유 효과와 비전은 대련에서 정해진 값으로 대신한다
     const X=P.simU?.duel||{},k=(X.dmg||1)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=X.hp||1;
     u.take*=(X.take||1)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;
@@ -118,7 +118,7 @@ const duelLive=(B,side)=>B.U.filter(u=>u.side===side&&!u.dead);
 const duelHp=(B,side)=>{let a=0,b=0;for(const u of B.U)if(u.side===side){a+=Math.max(0,u.hp);b+=u.mhp;}return b?a/b:0;};
 function duelHit(B,s,u,dmg,big){if(u.dead)return;
   if(B.rnd()<u.dodge){B.fx.push({k:'txt',x:u.x,y:u.y-46,s:'회피',c:'#cfe0ff',t:0,d:.7});return;}
-  const cr=B.rnd()<s.crit,v=dmg*s.dmgK*(B.raid?1:1+DUEL.rage*Math.max(0,B.t-DUEL.sec))*(cr?s.critM:1)*(.92+B.rnd()*.16)*(u.take<1?u.take+(1-u.take)*(s.pen||0):u.take),got=Math.min(v,u.hp);
+  const cr=B.rnd()<s.crit,v=dmg*s.dmgK*(B.raid?1:1+DUEL.rage*Math.max(0,B.t-DUEL.sec))*(cr?s.critM:1)*(.92+B.rnd()*.16)*(u.take<1?u.take+(1-u.take)*(cr&&s.vital?1:s.pen||0):u.take),got=Math.min(v,u.hp);
   u.hp-=v;s.out+=got;u.hurtT=.18;if(u.beast)raidHit(B,s,got);
   B.fx.push({k:'txt',x:u.x+(B.rnd()-.5)*(u.beast?90:16),y:u.y-46-(u.beast?B.rnd()*40:0),s:fmt(Math.max(1,Math.round(v))),c:cr?'#ffd36b':big?'#ffb0a0':'#ffffff',big:cr||big,t:0,d:.75},{k:'hit',x:u.x,y:u.y-18,t:0,d:.22,fam:s.base});
   if(u.hp<=0){u.hp=0;u.dead=1;u.deadT=0;}}

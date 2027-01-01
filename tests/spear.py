@@ -18,6 +18,10 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();
  // 방어력은 정예·우두머리만. 창은 절반을 꿰뚫고 다른 무기는 못 뚫는다. 생명력을 낮춰 싸움 길이는 같다
  make(['sj',null,null,null,null]);const base=raw(foe(40,0));ok(Math.abs(raw(big('elite'))/base-.8)<.001&&Math.abs(raw(big('boss'))/base-.7)<.001,'def');
  {const e=spawnEnemy('boss');ok(e.def===.3&&Math.abs(e.mhp-ET.boss.hp*.7*(1+G.t/60*.35)*gMul('hp'))<1,'boss hp');}
+ // 검은 치명타가 잘 나고, 치명타는 방어력을 무시한다. 다른 무기의 치명타는 그대로 막힌다
+ {make(['sj',null,null,null,null]);const s=P.critK;make(['mh',null,null,null,null]);ok(s===4&&P.critK===6,'critK');ok(P.pen===.2&&P.pen<SPEAR_PEN&&MOT.slash.kb<MOT.chop.kb&&MOT.slash.kb>MOT.thrust.kb,'sword split');make(['sj',null,null,null,null]);ok(!P.pen,'slash pen');make(['dm',null,null,null,null]);ok(P.critK===1,'others');ok(MUG.mh.d.includes('치명타')&&!MUG.yk.d.includes('치명타'),'text');
+  const c=COMBAT_CFG.crit,hitC=(k,t)=>{make([k,null,null,null,null]);const e=t?big(t):foe(40,0),h=e.hp;COMBAT_CFG.crit=1;damage(e,1000,1,0,0,false,true,false,P.ld.baseS);COMBAT_CFG.crit=c;return h-e.hp;};
+  ok(Math.abs(hitC('mh','boss')/hitC('mh')-1)<.001,'vital');ok(Math.abs(hitC('dm','boss')/hitC('dm')-.7)<.001,'blocked');const d=duelStat(make(['mh',null,null,null,null]));ok(d.vital===1&&d.crit>=.3,'duel vital');G.rings.push();render();}
  make(['yk',null,null,null,null]);const sb=raw(foe(40,0));ok(Math.abs(raw(big('elite'))/sb-.9)<.001&&Math.abs(raw(big('boss'))/sb-.85)<.001,'pierce');ok(P.pen===.5&&P.sect==='hwasan','pen');
  P.ld.cs[0].lv=5;ldRecalc();ok(Math.abs(P.pen-.6)<1e-9,'lv5');make(['dm',null,null,null,null]);ok(!P.pen,'no pen');
  // 검의 찌르기보다 멀리 닿고, 옆은 못 맞힌다

@@ -25,7 +25,7 @@ function simRevive(){const U=P.simU;if(U?.k!=='wood'||P.revived)return false;P.r
 /* ---------- 비전 ---------- */
 const secAng=()=>P.ld.w==='dagger'?aimAng():Math.atan2(P.dy,P.dx);
 function secThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=secAng();
-  if(S.s_ny)for(let i=-2;i<=2;i++)artBolt(B,a+i*.45,'hunt',hit*1.3,'ny');
+  if(S.s_ny)for(let i=-2;i<=2;i++)artBolt(B,a+i*.45,'hunt',hit*.9,'ny');
   if(S.s_mh){const t=nearest(150);G.sz.push({k:'plum',x:t?t.x:P.x+P.dx*50,y:t?t.y:P.y+P.dy*50,r:78,t:2,n:0,dmg:hit*.35});}
   if(S.s_nj){let px=P.x,py=P.y-10;const ids=[];for(let i=0;i<4;i++){const e=nearFrom(px,py,i?190:300,ids);if(!e)break;G.bolts.push({x0:px,y0:py,x1:e.x,y1:e.y-8,t:.26});bfx('nj',e.x,e.y-36,110,.32);ids.push(e.id);px=e.x;py=e.y-8;damage(e,hit*1.5,0,0,0,false,false,true,B);}if(ids.length)SND.sfx('sfx_sword_energy',{vol:.45,rate:1.5});}
   if(S.s_moon){const t=nearest(280);if(t)G.sz.push({k:'moon',x:t.x-26*(t.x<P.x?-1:1),y:t.y,tx:t.x,ty:t.y,face:t.x<P.x?-1:1,t:.18,dmg:hit*2.2});}

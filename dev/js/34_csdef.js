@@ -27,7 +27,7 @@ const NGC=[1,2,4],PRICE=[['gold',1000],['gold',2000],['geum',4]];   // 새 무�
 /* 무기 (사용자 2027-01-01: 도 추가). art = 무공 갈래, who = 쓰는 사람, body = 캐릭터 그림(33_look), basic = 기본 1초식 */
 const WPN={sword:{n:'검',art:'검법',who:'검객',body:'hwasan',basic:'sj',third:'원형 베기'},dagger:{n:'암기',art:'암기',who:'암기술사',body:'dang',basic:'bd',third:'팔방 비도'},blade:{n:'도',art:'도법',who:'도객',body:'blade',basic:'dm',third:'내려찍기'},spear:{n:'창',art:'창법',who:'창객',body:'spear',basic:'yk',third:'관통 창기'}};
 const WPN_K=Object.keys(WPN),bodyOf=q=>WPN[eqWeapon(q.eq)].body,sectOf=w=>w==='dagger'?'dang':'hwasan';   // sectOf = 전투 계열(근접·암기)
-const MOT={chop:{st:.25,kb:58,po:2},slash:{st:.15,kb:24,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},quake:{st:.15,kb:18,po:.5},dot:{st:0,kb:0,po:0}};
+const MOT={chop:{st:.25,kb:68,po:2},slash:{st:.15,kb:40,po:1},thrust:{st:.15,kb:12,po:1},qi:{st:.15,kb:12,po:1},throw:{st:.05,kb:6,po:.5},mvhit:{st:.15,kb:0,po:.5},quake:{st:.15,kb:18,po:.5},dot:{st:0,kb:0,po:0}};
 
 /* 기본 초식 22종. role: main(주공격 칸 전용) / atk(공격형) / mod(강화형). impl: base/legacy/new */
 const csd=(w,gr,role,impl,pf,mot,rh,dmg,cd,lv3)=>({w,gr,role,impl,pf,mot,rh,dmg,cd,lv3});
@@ -185,6 +185,10 @@ const REACH_HASTE={ref:120,max:.3,base:58};
 const basicReach=id=>THRUST[id]?THRUST[id].len*RS:REACH_HASTE.base*(CHOP[id]?.reach||SLASH.reach);
 const reachHaste=id=>CS_DEF[id]?.w==='dagger'?0:Math.max(0,1-basicReach(id)/REACH_HASTE.ref)*REACH_HASTE.max;
 const swingCd=id=>rawCd(id)/(1+reachHaste(id));
+/* 검은 치명타 (사용자 2027-01-01): 기본 확률(COMBAT_CFG.crit)에 곱하는 배수. 베기 5→20%, 찌르기 5→30%. 검의 치명타는 방어력을 무시한다.
+   베기는 치명타 + 밀쳐내기(MOT.slash, 도보다 약하게), 찌르기는 치명타 + 방어력 관통(창보다 약하게). 임시값 */
+const SWORD_CRIT={slash:4,thrust:6},critK=id=>CS_DEF[id]?.w==='sword'?SWORD_CRIT[CS_DEF[id].basic]||1:1;
+const THRUST_PEN=.2;   // 검 찌르기가 늘 꿰뚫는 방어력
 const SPEAR_PEN=.5;   // 창이 꿰뚫는 방어력 (사용자 2027-01-01)
 /* 켜졌다 쉬는 초식 {초식: {on 지속, tick 타격 간격, cd 끝난 뒤 쉬는 초, dmg}} */
 const PULSE={syg3:{on:3,tick:.25,cd:5,dmg:10},gp3:{on:2,tick:.25,cd:6,dmg:18}};
@@ -307,7 +311,8 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   for(const kind in BASIC)for(const id of BASIC[kind]){
     const d=CS_DEF[id];
     Object.assign(d,{role:'main',impl:'base',basic:kind,pf:null,mot:kind,rh:0,cd:0,dmg:+(BASIC_DMG[kind]*BASIC_GRADE[d.gr]*(CHOP[id]?.dmg||1)).toFixed(1),lv3:kind==='throw'?'cnt':'area'});
-    MUG[id].d=(THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind])+(reachHaste(id)>=.01?' · 짧은 사거리로 공격 속도 +'+Math.round(reachHaste(id)*100)+'%':'');
+    const ck=d.w==='sword'?SWORD_CRIT[kind]:1;
+    MUG[id].d=(THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind])+(reachHaste(id)>=.01?' · 공격 속도 +'+Math.round(reachHaste(id)*100)+'%':'')+(ck>1?' · 치명타 +'+Math.round((ck-1)*5)+'%p(방어력 무시)'+(kind==='thrust'?' · 관통 '+THRUST_PEN*100+'%':' · 밀쳐내기'):'');
   }
   for(const [nature,{ids}] of Object.entries(NATURES)){
     for(const id of ids)CS_DEF[id].nature=nature;
