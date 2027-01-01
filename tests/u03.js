@@ -7,7 +7,7 @@
     if(t.mainArtSlot({lv:19},{cs:ids}).classList.contains('active'))throw Error('locked main art');
   }
   const first=t.slotCands(q,0).map(c=>c.id);
-  if(first.length!==21||Object.keys(t.SETS).some(id=>!first.includes(id)))throw Error('first slot coverage');
+  if(first.length!==22||Object.keys(t.SETS).some(id=>!first.includes(id)))throw Error('first slot coverage');
   const eq=t.newEq('sword');eq.cs[1]='mh';
   if(t.eqWith({...q,eq},0,{id:'mh'}).cs.join()!=='mh,,,,')throw Error('duplicate first');
   const normal=document.createElement('div'),ult=document.createElement('div');

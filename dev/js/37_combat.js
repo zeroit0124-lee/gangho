@@ -128,3 +128,14 @@ for(const id of Object.keys(EXTRA_CS))if(!MOVED[id])CSF[id]=S=>{
       artBolt(S,a+delta,form,hit,setOf(id),id==='tjh2'?delta<0?'tjA':delta>0?'tjB':'sj':null);
   }
 };
+/* 무극검법 (사용자 2027-01-02) */
+Object.assign(CSF,{
+  /* 무극파: 앞 넓은 부채꼴을 밀어낸다 */
+  mk2(S){const a=Math.atan2(P.dy,P.dx),R=150*RS*S.m.area,hit=S.def.dmg*atkMul();SND.sfx('sfx_sword_energy',{vol:.6,rate:.85});G.shake=Math.max(G.shake,3);
+    for(const e of query(P.x,P.y,R,[])){if(e.dead)continue;const x=e.x-P.x,y=e.y-P.y,d=Math.hypot(x,y)||1;if(d>R+e.r)continue;let q=Math.atan2(y,x)-a;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)>1.15+Math.min(.6,e.r/d))continue;
+      damage(e,hit,x,y,0,false,true,false,S);if(!e.dead&&!ET[e.t].boss){const v=ET[e.t].elite?170:520;e.kx=x/d*v;e.ky=y/d*v;}}
+    skillBurst('sj',P.x,P.y,R/MAIN_FX.r,.34,a,{family:'mk',half:1.15,flip:0});for(const o of [-.55,0,.55]){artBolt(S,a+o,'wave',0,'mk');const p=G.np.at(-1);p.hits={includes:()=>true,push(){}};p.life*=.6;}},
+  /* 무극귀일: 주위를 한 번에. 치명타 확률 3배 */
+  mk3(S){const R=135*RS*S.m.area,hit=S.def.dmg*atkMul(),k=P.critK;P.critK=(k||1)*3;
+    for(const e of query(P.x,P.y,R,[]))if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=R+e.r)damage(e,hit,e.x-P.x,e.y-P.y,0,false,true,false,S);P.critK=k;
+    sfx({k:'h_swirl',fam:'mk',follow:1,oy:2,sc:R*2.05/96,dur:.5,alpha:.95});sfx({k:'h_swirl',fam:'sj',follow:1,oy:2,sc:R*1.25/96,dur:.4,alpha:.7});ring(P.x,P.y,14,R,.45,'#ffe9a8');G.shake=Math.max(G.shake,5);SND.sfx('sfx_sword_spin',{vol:.8,rate:.8});}});

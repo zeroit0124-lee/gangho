@@ -68,7 +68,7 @@ function mupRush(){
 const mupTxt=o=>studyName(o.k)+(o.ok?' 강화 성공 +'+o.level:' 강화 실패 · +'+o.level+' 유지 · 다음 성공률 '+mupRate(o.k)+'%');
 function study(k,rnd=Math.random){
   const S=SECT.load(),D=DISC.load();
-  if(!S.lv.lib||!MUG[k]||!pathOpen(k,S))return null;
+  if(!S.lv.lib||!MUG[k]||!pathOpen(k,S)||!wakeOk(k))return null;
   const amount=studyCost(k);
   if(!amount||(ART_SECT[k]?bookHave(k):ACC.scroll)<amount)return null;
   const ids=studyOptions(k),jobs=studyJobs(S);
@@ -134,8 +134,8 @@ function studyPanel(host,upgrade=false){
     const job=upgrade?(up?.k===k?up:null):jobs.find(j=>j.k===k),ready=upgrade&&job&&mupDone(),amount=studyCost(k,upgrade);
     const art=!upgrade&&ART_SECT[k],have=art?bookHave(k):ACC.scroll;
     const fee=(art?art+' 조각 ':'비급 조각 ')+fmt(have)+'/'+amount;
-    const off=!upgrade&&!full&&!pathOpen(k),locked=off||SECRET[k]&&!full&&!studyOptions(k).length;
-    const condition=off?'우리 문파가 고르지 않은 무공':locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
+    const off=!upgrade&&!full&&!pathOpen(k),locked=off||!upgrade&&!wakeOk(k)||SECRET[k]&&!full&&!studyOptions(k).length;
+    const condition=off?'우리 문파가 고르지 않은 무공':!upgrade&&!wakeOk(k)?wakeTxt(k):locked?MUG[SECRET[k][1]].n+' 숙련 S 필요':fee;
     title.append(studyIcon(k),el_('b',null,studyName(k)+(upgrade?' +'+level:'')),el_('small',null,gradeName(k)));
     for(const id of ids){
       const known=DISC.own(id);
@@ -170,7 +170,7 @@ function studyPanel(host,upgrade=false){
     }else{
       act.textContent=full?'도감':'연구';
       act.disabled=!full&&(locked||have<amount||jobs.length>=libN());
-      info.textContent=full?'습득 완료':condition+' · '+durTxt(studyHours(k)*3600);
+      info.textContent=full?'습득 완료':!wakeOk(k)?condition:condition+' · '+durTxt(studyHours(k)*3600);
     }
     row.append(title,cells,act,info);host.append(row);
   }

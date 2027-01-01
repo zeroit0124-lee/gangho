@@ -27,7 +27,7 @@
  d.study.sj=prior;t.DISC.save();
  const old=S.lv.lib;S.lv.lib=30;
  const before=+t.store.get('gh-scroll');
- S.book={dwg:60,moon:60};   // 문파 무공은 개별 조각
+ d.own.nj3=1;S.book={dwg:60,moon:60};   // 문파 무공은 개별 조각
  for(const k of ['nj','dwg','moon']){
    if(!t.study(k,()=>0))throw Error('shared scroll '+k);
  }
@@ -47,5 +47,5 @@
  S.lv.lib=old;
  const panel=document.createElement("div");t.studyPanel(panel);
  const grades=Array.from(panel.querySelectorAll(".studyRow"),r=>t.MUG[r.dataset.skill].gr);
- if(grades.length!==86||grades.some((g,i)=>i&&g<grades[i-1]))throw Error("catalog order");
+ if(grades.length!==88||grades.some((g,i)=>i&&g<grades[i-1]))throw Error("catalog order");
 }
