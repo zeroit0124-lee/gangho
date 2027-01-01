@@ -43,6 +43,7 @@ const CS_DEF={
  tjh:csd('sword',2,'atk','legacy','tjh','qi',.25,30.5,0,'area'),
  dwg:csd('sword',2,'atk','new',null,'qi',0,80,5,'area'),
  syg:csd('sword',2,'main','new',null,'qi',0,10,0,'area'),   // 틱(sygTick 0.25초)이 주기라 rh 없음
+ lh:csd('sword',0,'main','new',null,'thrust',0,39,0,'area'),dch:csd('dagger',0,'main','new',null,'throw',0,20,0,'cnt'),cdp:csd('dagger',1,'main','new',null,'throw',0,20,0,'cnt'),odj:csd('dagger',2,'main','new',null,'throw',0,20,0,'cnt'),
  mk:csd('sword',2,'main','new',null,'slash',0,45,0,'area'),
  bd:csd('dagger',0,'main','base',null,'throw',0,20,0,'cnt'),
  cj:csd('dagger',0,'atk','legacy','cj','throw',.25,10,0,'area'),
@@ -63,12 +64,12 @@ const CS_DEF={
  bs:csd('spear',2,'main','new',null,'thrust',0,39,0,'area')};
 // 무기의 동작과 내공 속성은 성질과 독립이다.
 const NATURES={
-  쾌:{effect:'속도',ids:['sx','iyc','ygs','yus','nj','bd','yb','chh','py','gp','yr']},
-  중:{effect:'위력',ids:['sj','tsap','dwg','tjh','gt','md','byt','dm','pd','yk','bs','mk']},
-  환:{effect:'범위',ids:['ny','leaf','mh','bud','moon','syg','cj','shb','mist','tlm']}
+  쾌:{effect:'속도',ids:['sx','iyc','ygs','yus','nj','bd','yb','chh','py','gp','yr','lh','dch']},
+  중:{effect:'위력',ids:['sj','tsap','dwg','tjh','gt','md','byt','dm','pd','yk','bs','mk','cdp']},
+  환:{effect:'범위',ids:['ny','leaf','mh','bud','moon','syg','cj','shb','mist','tlm','odj']}
 };
 const NATURE_RATE={쾌:.05,중:.05,환:.05,극:.03};
-const NATURE_EXTRA={mk:'극',mk2:'환',mk3:'극',yr:'환',bs:'극',yk3:'환',yr3:'극',bs2:'극',gp:'환',pd:'극',dm3:'극',pd3:'극',tsap:'극',mh:'쾌',ygs:'극',nj:'극',moon:'중',tjh:'환',dwg:'극',syg:'쾌',py:'환',mist:'중',tlm:'극',byt:'극'};
+const NATURE_EXTRA={cdp:'극',odj:'중',mk:'극',mk2:'환',mk3:'극',yr:'환',bs:'극',yk3:'환',yr3:'극',bs2:'극',gp:'환',pd:'극',dm3:'극',pd3:'극',tsap:'극',mh:'쾌',ygs:'극',nj:'극',moon:'중',tjh:'환',dwg:'극',syg:'쾌',py:'환',mist:'중',tlm:'극',byt:'극'};
 function natureLabel(id){
   return (CS_DEF[id]?.natures||[]).map(n=>n+' · '+(NATURES[n]?.effect||'치명타')+' +'+Math.round(NATURE_RATE[n]*100)+'%').join(' / ');
 }
@@ -138,6 +139,10 @@ const ART_BOOK={
   yk:['육합창법','난나찰','회마창','jab','turn',{atk:.15},'#8fc8ff'],
   yr:['유룡창법','용아연격','잠룡승천','drive','rise',{speed:.15,area:.1},'#4ff0a0'],
   bs:['파천신창','관일격','만창낙우','lance','rain',{atk:.15,crit:.08},'#c58bff'],
+  lh:['육합검법','육합연환','육합관일','fan','line',{crit:.06},'#bfe3ff'],
+  dch:['독침술','독침난사','추독침','fan','venom',{atk:.15,speed:.15},'#9be86a'],
+  cdp:['칠독표','칠독추혼','칠보단혼','venom','quake',{atk:.1,speed:.08},'#3fd68a'],
+  odj:['오독장','독룡장','오독만연','palm','plague',{atk:.1,area:.15},'#c3e63a'],
   mk:['무극검법','무극파','무극귀일','surge','whole',{crit:.08,area:.1},'#ffcf5a'],
 };
 const artColor=id=>ART_BOOK[setOf(id)]?.[6]||COMMON_COLOR[id]||'#ffe396';
@@ -159,6 +164,9 @@ Object.assign(FORMS,{jab:['thrust',46,3,'세 번 이어 길게 찌른다','쾌']
  rise:['qi',95,5,'용의 기운이 앞으로 뛰쳐나가 꿰뚫는다','환'],lance:['thrust',190,6,'긴 창기가 앞을 한 줄로 꿰뚫는다','중'],rain:['thrust',75,7,'하늘에서 창 일곱 자루가 쏟아진다','환']});
 /* 무극검법 2·3초식 (37_combat) */
 Object.assign(FORMS,{surge:['chop',75,5,'넓은 검기로 앞의 적을 멀리 밀어낸다','중'],whole:['slash',95,7,'주위를 크게 한 번 벤다 · 치명타 확률 3배','환']});
+/* 오독장 2·3초식 (65_poison) */
+Object.assign(FORMS,{palm:['throw',95,5,'넓은 독 장풍이 앞으로 밀려가며 꿰뚫는다 · 중독','중'],plague:['throw',20,7,'적이 있는 다섯 곳에 3초 동안 독 안개','환']});
+const POISON_ART=['dch','cdp','odj','mist'];   // 기본 공격이 저절로 중독시키는 무공
 const SETS={},EXTRA_CS={},ART_OF={};
 for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
   const [two,three]=({sj:['sx','tsap'],ny:['leaf','ny3'],mh:['bud','mh3']})[base]||[base+'2',base+'3'];
@@ -171,14 +179,15 @@ for(const [base,[name,n2,n3,f2,f3]] of Object.entries(ART_BOOK)){
 }
 const setOf=id=>ART_OF[id]||id;
 /* 1초식은 1번 칸 전용 기본 공격으로 통일한다: 검은 베기·찌르기, 암기는 던지기 (사용자 12/31) */
-const BASIC={slash:['sj','ny','moon','tjh','dwg','syg','mk'],thrust:['yus','mh','nj','yk','yr','bs'],throw:['bd','yb','shb','py','mist','tlm'],chop:['dm','gp','pd']};
+const BASIC={slash:['sj','ny','moon','tjh','dwg','syg','mk'],thrust:['lh','yus','mh','nj','yk','yr','bs'],throw:['bd','yb','shb','py','mist','tlm','dch','cdp','odj'],chop:['dm','gp','pd']};
 /* 도의 1초식: 느리지만 넓고 무겁다. cd = 베는 간격 배수, dmg = 피해 배수, half = 좌우 반각, reach = 사거리 배수, n = 더 베는 적 */
 const CHOP={dm:{cd:1.05,dmg:1.4,half:1.4,reach:1.65,n:5,d:'느리고 묵직하게 앞을 넓게 베어 밀쳐낸다'},gp:{cd:.88,dmg:1,half:1.25,reach:1.5,n:4,d:'가볍게 몰아치며 앞을 베어 밀쳐낸다'},pd:{cd:1.8,dmg:1.1,half:1.55,reach:1.7,n:4,d:'앞쪽 반원을 통째로 쓸어 멀리 밀쳐낸다'}};
 const BASIC_DMG={slash:45,thrust:39,throw:20,chop:70},BASIC_GRADE=[1,1.15,1.3];
 /* 베기 범위: 기본 사거리 배율과 좌우 반각. 세 번째 원형 베기도 같은 반경이다 (사용자 12/31) */
 const SLASH={reach:1.3,half:Math.PI/3};
 /* 찌르기 1초식: 끝이 뾰족한 삼각형. len = 길이(기획px. 월드로 135·125·105·125, 베기는 75), w = 손 쪽 반폭, hits = [늦게 나가는 초, 벌어진 각도, 피해 배율] (사용자 12/31) */
-const THRUST={yus:{len:193,w:36,hits:[[0,0,1]],d:'길고 큰 일격으로 꿰뚫으며 앞으로 파고든다'},
+const THRUST={lh:{len:168,w:30,hits:[[0,0,1]],d:'기본에 충실하게 곧게 찌른다'},
+  yus:{len:193,w:36,hits:[[0,0,1]],d:'길고 큰 일격으로 꿰뚫으며 앞으로 파고든다'},
   nj:{len:179,w:30,hits:[[0,-.06,.55],[.11,.06,.55]],d:'번개처럼 두 번 이어 찌른다'},
   mh:{len:150,w:24,hits:[[0,0,.45],[0,-.38,.35],[0,.38,.35]],d:'세 갈래로 벌려 찌른다'},tsap:{len:179,w:32},
   // 창: 검보다 훨씬 길다. cd = 찌르는 간격 배수
@@ -222,6 +231,10 @@ const SECRET={
   s_tjh:['태극무극','tjh','#ff9279','3타마다 붉은 폭발과 푸른 둔화가 번갈아 퍼짐'],
   s_dwg:['단월참천','dwg','#dfb5ff','3타마다 앞으로 거대한 반월 검기'],
   s_syg:['태청검영','syg','#7bffdc','검기 두 자루가 늘 주위를 돎'],
+  s_lh:['육합귀일','lh','#bfe3ff','3타마다 여섯 방향으로 찌름'],
+  s_dch:['만침독우','dch','#9be86a','3타마다 사방으로 독침 열 개'],
+  s_cdp:['칠보추혼','cdp','#3fd68a','3타마다 가까운 적 셋에게 독이 터짐. 중독된 적에게 더 아픔'],
+  s_odj:['오독지체','odj','#c3e63a','3타마다 발밑에 2.5초 동안 독 안개'],
   s_mk:['무극만상','mk','#ffcf5a','3타마다 사방으로 검기 여섯 줄기'],
   rain:['비도귀원','bd','#ffca68','던진 비도가 돌아오며 한 번 더 맞힘'],
   s_yb:['연환무궁','yb','#ffb05c','한 번에 던지는 비도 +1'],
@@ -238,10 +251,12 @@ const SECRET={
   shield:['금강호신','gj','#ffd36b','20초마다 공격을 한 번 막고 충격파로 밀어냄'],
   reflect:['반탄진기','ggb','#ff8a5a','맞으면 받은 피해의 30%와 기본 공격만큼의 충격파를 되돌림'],
   swiftStep:['무영보법','csb','#8fd0ff','경공 재사용 -20% · 떠난 자리의 잔상이 벰']};
+/* 그림 아이콘이 아직 없어 글자로 보이는 것 (GPT 그림 대기) */
+const HZ_ICON=['mk','lh','dch','cdp','odj','s_mk','s_lh','s_dch','s_cdp','s_odj'];
 const secretArt=id=>SETS[SECRET[id][1]]?SECRET[id][1]:null;   // 1초식이어야 하는 무공. 없으면 늘 힘을 낸다
 const secretOn=(E,id)=>!secretArt(id)||setOf(E.cs[0])===secretArt(id);
 /* 새 아이콘(GPT 2027-01-01): 심법 13, 비전 18, 강기 */
-for(const k of ['yk','yk2','yk3','yr','yr2','yr3','bs','bs2','bs3','ults','eqs0','eqs1','eqs2','dm','dm2','dm3','gp','gp2','gp3','pd','pd2','pd3','ultb','eqb0','eqb1','eqb2','bgg','tbg','jcg','mmh','hbg','yhg','smj','bsm','weg','tes','syy','tys','tdg','aura',...Object.keys(SECRET).filter(k=>k!=='s_mk')])SKI['mi_n_'+k]='assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
+for(const k of ['yk','yk2','yk3','yr','yr2','yr3','bs','bs2','bs3','ults','eqs0','eqs1','eqs2','dm','dm2','dm3','gp','gp2','gp3','pd','pd2','pd3','ultb','eqb0','eqb1','eqb2','bgg','tbg','jcg','mmh','hbg','yhg','smj','bsm','weg','tes','syy','tys','tdg','aura',...Object.keys(SECRET).filter(k=>!HZ_ICON.includes(k))])SKI['mi_n_'+k]='assets/mi-n-'+k.toLowerCase().replace('_','-')+'.webp';
 const OLD_IDS=new Set(Object.keys(MUG));
 // 한 행이 한 무공이다. 마지막 두 행만 공통초식으로 구성한다.
 const MAIN_OF={sword:[],dagger:[],blade:[],spear:[]};
@@ -280,6 +295,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
   add('syg','cs',2,'태청검','太','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주공격','mi_SW04','sword');
+  add('lh','cs',0,'육합검','六','#bfe3ff','',undefined,'sword');add('dch','cs',0,'독침','針','#9be86a','',undefined,'dagger');add('cdp','cs',1,'칠독표','七','#3fd68a','',undefined,'dagger');add('odj','cs',2,'오독장','五','#c3e63a','',undefined,'dagger');for(const k of ['lh','dch']){MUG[k].g=0;MUG[k].cost=0;}
   add('mk','cs',2,'무극검','無','#ffcf5a','',undefined,'sword');
   add('shb','cs',1,'산화비영','散','#e6e0c8','적 쪽으로 비도 5자루를 부채꼴로 던진다 (3초)','mi_DG02','dagger');
   add('chh','cs',1,'추혼침','追','#9fd8ff','적을 쫓는 침 2개가 중독시킨다 (5초)','mi_DG03','dagger');
@@ -312,7 +328,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     CS_DEF[id]=csd(d.w,d.gr,'atk','new',null,mot,0,dmg,cd,'area');
 
     CS_DEF[id].nature=FORMS[form][4];
-    add(id,'cs',d.gr,n,({mk2:'波',mk3:'歸'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',base==='mk'?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
+    add(id,'cs',d.gr,n,({mk2:'波',mk3:'歸',lh2:'連',lh3:'貫',dch2:'亂',dch3:'追',cdp2:'魂',cdp3:'斷',odj2:'龍',odj3:'蔓'})[id]||n[0],ART_BOOK[base][6],SETS[base][0]+' · '+FORMS[form][3]+' ('+cd+'초)',HZ_ICON.includes(base)?undefined:d.w==='blade'||d.w==='spear'?'mi_n_'+id:MUG[base].ic||(d.w==='sword'?'mi_SW01':'mi_DG01'),d.w);
   }
   for(const [id,[from,d]] of Object.entries(MOVED)){
     const {impl,pf,mot,rh,dmg,cd,lv3}=CS_DEF[from];
@@ -323,7 +339,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     const d=CS_DEF[id];
     Object.assign(d,{role:'main',impl:'base',basic:kind,pf:null,mot:kind,rh:0,cd:0,dmg:+(BASIC_DMG[kind]*BASIC_GRADE[d.gr]*(CHOP[id]?.dmg||1)).toFixed(1),lv3:kind==='throw'?'cnt':'area'});
     const ck=d.w==='sword'?SWORD_CRIT[kind]:1;
-    MUG[id].d=(THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind])+(reachHaste(id)>=.01?' · 공격 속도 +'+Math.round(reachHaste(id)*100)+'%':'')+(ck>1?' · 치명타 +'+Math.round((ck-1)*5)+'%p(방어력 무시)'+(kind==='thrust'?' · 관통 '+THRUST_PEN*100+'%':' · 밀쳐내기'):'');
+    MUG[id].d=(THRUST[id]?.d||CHOP[id]?.d||BASIC_TXT[kind])+(POISON_ART.includes(id)?' · 맞으면 중독':'')+(reachHaste(id)>=.01?' · 공격 속도 +'+Math.round(reachHaste(id)*100)+'%':'')+(ck>1?' · 치명타 +'+Math.round((ck-1)*5)+'%p(방어력 무시)'+(kind==='thrust'?' · 관통 '+THRUST_PEN*100+'%':' · 밀쳐내기'):'');
   }
   for(const [nature,{ids}] of Object.entries(NATURES)){
     for(const id of ids)CS_DEF[id].nature=nature;
@@ -334,7 +350,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   const set=(id,p)=>Object.assign(MUG[id],p);
   set('tn',{d:'40초마다 생명력 8% 회복'});
   for(const [id,[n,,c,d]] of Object.entries(SECRET)){
-    add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),id==='s_mk'?undefined:'mi_n_'+id);
+    add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),HZ_ICON.includes(id)?undefined:'mi_n_'+id);
     MUG[id].cost=0;
   }
   set('tc',{n:'태백공',hz:'白'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공·○○심결 (사용자 2027-01-01 「다듬자」)

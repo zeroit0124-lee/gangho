@@ -5,7 +5,7 @@
 const WAKE={need:100,clear:10,grade:.1,min:5};   // 100파를 모두 넘기면 clear %, 등급마다 +grade 배, min 파를 넘겨야 쌓인다
 const WAKE_ART={slash:['mk','검 베기'],thrust:['nj','검 찌르기'],throw:['tlm','투척'],poison:['mist','독공'],blade:['pd','도'],spear:['bs','창']};
 const WAKE_OF=Object.fromEntries(Object.entries(WAKE_ART).map(([l,[k]])=>[k,l]));
-const WAKE_POISON=['md','chh','mist'];   // 하나라도 차고 있으면 독공으로 본다
+const WAKE_POISON=['md','chh',...POISON_ART];   // 하나라도 차고 있으면 독공으로 본다
 const wakeOf=(l,S=SECT.load())=>(S.wake||={})[l]||0;
 /* 장착한 초식으로 계열을 정한다: 1초식의 무기와 모양 */
 function wakeLine(cs){const d=CS_DEF[cs?.[0]];if(!d)return null;if(d.w==='dagger')return cs.some(k=>k&&WAKE_POISON.includes(setOf(k)))?'poison':'throw';return d.w==='sword'?(d.basic==='thrust'?'thrust':'slash'):d.w;}

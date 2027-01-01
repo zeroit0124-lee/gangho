@@ -37,6 +37,7 @@ function secThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=secAng();
   if(S.s_moon){const t=nearest(280);if(t)G.sz.push({k:'moon',x:t.x-26*(t.x<P.x?-1:1),y:t.y,tx:t.x,ty:t.y,face:t.x<P.x?-1:1,t:.18,dmg:hit*2.2});}
   if(S.s_tjh){P.secYin=!P.secYin;const R=120,red=P.secYin;sfx({k:'h_swirl',fam:red?'tjA':'tjB',x:P.x,y:P.y+4,sc:R*2.05/96,dur:.45,alpha:.85});ring(P.x,P.y,14,R,.4,red?'#ff3b46':'#2f8bff');secBurst(P.x,P.y,R,hit*(red?1:.5),null,B);if(!red)secSlow(P.x,P.y,R,2);}
   if(S.s_dwg){artBolt(B,a,'wave',hit*2,'dwg');const p=G.np.at(-1);p.r*=2.3;p.life*=1.5;SND.sfx('sfx_sword_energy',{vol:.6,rate:.8});G.shake=Math.max(G.shake,3);}
+  if(S.s_lh||S.s_dch||S.s_cdp||S.s_odj)poisonThird(S,B,hit,a);
   if(S.s_mk)for(let i=0;i<6;i++)artBolt(B,a+i*1.0472,'wave',hit*.8,'mk');
   if(S.s_shb){const n=9;for(let i=0;i<n;i++)secDart(a+(i/(n-1)-.5)*1.3,hit);skillBurst('shb3',P.x,P.y,60,.4);}
   if(S.s_py){const n=14;bfx('py',P.x+Math.cos(a)*70,P.y-6+Math.sin(a)*70,200,.4,a);SND.sfx('sfx_dart',{vol:.5,rate:1.3});for(let i=0;i<n;i++){const b=a+(i/(n-1)-.5)*1.2,sp=560+(i%3)*50;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,life:.7*P.natureArea,r:6,dmg:hit*.4,pierce:2,hits:[],sh:'needle',src:B});}}
@@ -63,7 +64,7 @@ function secUpdate(dt){const U=P.simU;P.uniT=Math.max(0,(P.uniT||0)-dt);
     secBusy=false;}
   for(const z of G.sz.splice(0)){z.t-=dt;if(z.k==='fall'){if(z.t<=0)spearLand(z);else G.sz.push(z);continue;}
     if(z.k==='gale'||z.k==='slam'){bladeZone(z,dt);if(z.t>0)G.sz.push(z);continue;}
-    if(z.k==='plum'||z.k==='fog'){z.n-=dt;if(z.n<=0&&z.t>0){z.n=.5;for(const e of query(z.x,z.y,z.r,[]))if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<=z.r+e.r){damage(e,z.dmg,0,0,0,false,false,true,P.ld.baseS);if(z.k==='fog'&&!e.dead){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}}}}
+    if(z.k==='plum'||z.k==='fog'){z.n-=dt;if(z.n<=0&&z.t>0){z.n=.5;for(const e of query(z.x,z.y,z.r,[]))if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<=z.r+e.r){damage(e,z.dmg,0,0,0,false,false,true,z.src||P.ld.baseS);if(z.k==='fog'&&!e.dead){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}}}}
     else if(z.t<=0){
       if(z.k==='moon'){sfx({k:'h_moon',x:z.tx,y:z.ty+16,sc:.9,dur:.5,at:[0,.07,.18,.68]});SND.sfx('sfx_sword_slash',{vol:.4,rate:1.4});secBurst(z.tx,z.ty,70,z.dmg,null);}
       else{sfx({k:'h_swirl',fam:'syg',x:z.x,y:z.y+2,sc:84*2.05/96,dur:.35,alpha:.8});SND.sfx('sfx_sword_slash',{vol:.45,rate:1.2});secBurst(z.x,z.y,84,mainHit()*1.2,null);}}

@@ -50,8 +50,10 @@ function plumDrift(r,t,count){
   }
 }
 /* 암기 여섯 무공의 날아가는 모습(d_arts, 무공마다 2장). 지금 좌표계의 원점이 암기 끝이다 */
-const DART_IX={bd:0,yb:1,shb:2,py:3,mist:4,tlm:5};
-function artDart(base,k,p){const S=FXS.d_arts,i=DART_IX[base];if(!S||i==null)return false;const fr=S.fr[i*2+(Math.floor(G.t*12+p.x*.05)&1)];
+/* 그림이 없는 독공은 은침·독표 그림에 색을 입힌다 */
+const DART_TINT=['dch','cdp','odj'];
+const DART_IX={dch:3,cdp:4,odj:4,bd:0,yb:1,shb:2,py:3,mist:4,tlm:5};
+function artDart(base,k,p){const S=FXS.d_arts,i=DART_IX[base];if(!S||i==null)return false;const f0=S.fr[i*2+(Math.floor(G.t*12+p.x*.05)&1)],fr=DART_TINT.includes(base)?bladeFrame(f0,base):f0;
   ctx.imageSmoothingEnabled=k<.6;
   // 꼬리는 날아온 거리만큼만 보인다
   if(p.fx0==null||p.fa!==p.a){p.fx0=p.x-p.vx*.02;p.fy0=p.y-p.vy*.02;p.fa=p.a;}const w=Math.min(150,48+Math.hypot(p.x-p.fx0,p.y-p.fy0)/k);
@@ -75,7 +77,7 @@ function drawSkillBolt(p){
   }
   const wave=p.form==='wave'||base==='dwg'||base==='moon';
   const dart=p.psn||p.src?.w==='dagger';
-  if(dart&&(p.sh!=='needle'||base==='py')&&artDart(p.weaponDart?'bd':base,p.sh==='needle'?1:p.form==='fan'?.72:.9,p)){ctx.restore();return true;}
+  if(dart&&!(base==='odj'&&p.form==='wave')&&(p.sh!=='needle'||base==='py')&&artDart(p.weaponDart?'bd':base,p.sh==='needle'?1:p.form==='fan'?.72:.9,p)){ctx.restore();return true;}
   if(dart&&!wave)paintTrail('h_fsword',base,.35,-92,-10,95,20);
   const w=wave?83:dart?93:88,h=wave?58:dart?21:25;
   paintTrail(wave?'h_cres':dart?'d_dart':'h_fsword',p.tone||base,.5+.15*Math.sin(G.t*23),10-w,-h/2,w,h);
@@ -241,14 +243,14 @@ function drawSkillBurst(f){
     ctx.rotate(t*.5);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*4);ctx.drawImage(S.fr[i],-w/2,-w/2,w,w);
   }else if(EXTRA_CS[f.fx]?.[5]==='quake'&&base!=='mh'){
     const color=artColor(base),reach=r*(1-k**4);
-    const sheet=base==='mist'?'d_cloud':base==='shb'?'d_spin':base==='nj'?'h_burst':'h_swirl';
+    const sheet=base==='mist'||base==='cdp'?'d_cloud':base==='shb'?'d_spin':base==='nj'?'h_burst':'h_swirl';
     paintTrail(sheet,base,t,-reach,-reach*.76,2*reach,1.52*reach);
     for(let i=0;i<8;i++){
       ctx.rotate(Math.PI/4);
       if(base==='nj'){
         ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(reach*.43,9);ctx.lineTo(reach*.61,-6);ctx.lineTo(reach,0);
         fxStroke(color,5);fxStroke('#fff',1.6);
-      }else if(base==='mist'){
+      }else if(base==='mist'||base==='cdp'){
         ctx.beginPath();ctx.arc(reach*.68,0,reach*.35,0,Math.PI*2);ctx.fillStyle=color+'64';ctx.fill();
       }else if(base==='shb')fxKite(reach*.7,0,reach*.26,4,color);
       else if(base==='tjh'){ctx.save();ctx.translate(reach,0);fxBlade(reach*.7,4,color);ctx.restore();}
