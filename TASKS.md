@@ -254,5 +254,6 @@ U19 Claude 2027-01-02 장문전 Lv20 침공 안내, 장경각 테스트 단추 �
 U19 Claude 2027-01-02 비전 연구 조건, 테스트 단추를 설정으로, 해남·모용·제갈 무공 dev/js/47_lib·50_raid·49_duel·53_shop·57_field·55_cheonma·47_arm·99_test·34_csdef·62_trade, dev/js/70_sects2(신규), tests 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 혈교·살문·녹림·장강수로채 무공(혈마도법·무영비도·녹림부법·파랑곤법) dev/js/34_csdef·37_fx·49_duel·59_blade·58_secret·66_staff·62_trade, dev/js/71_sects3(신규), tests/sects3(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 글자 아이콘을 대신할 GPT 그림 요청문 docs/ICON_REQUEST.md. 요청문 완료, 사용자에게서 그림 받는 중(10장).
-U19 Claude 2027-01-02 뇌우의 밤(주간 이벤트) dev/js/72_storm(신규)·47_map·47_world·12_update·14_flow·57_field·99_test, tests/storm(신규) 및 문서. 완료. 테스트 서버 반영 대기.
-U19 Claude 2027-01-02 천마레이드 상향, 설정 「본섭과 똑같이 하기」 dev/js/55_cheonma·03_env·42_bdef·43_sectui·99_test, tests/live(신규)·cheonma. 완료. 테스트 서버 반영 대기.
+U19 Claude 2027-01-02 뇌우의 밤(주간 이벤트) dev/js/72_storm(신규)·47_map·47_world·12_update·14_flow·57_field·99_test, tests/storm(신규) 및 문서. 완료. 테스트 서버 반영.
+U19 Claude 2027-01-02 천마레이드 상향, 설정 「본섭과 똑같이 하기」 dev/js/55_cheonma·03_env·42_bdef·43_sectui·99_test, tests/live(신규)·cheonma. 완료. 테스트 서버 반영.
+U20 Claude 2027-01-02 본섭 준비: 옛 저장 옮기기 시험(tests/live_mig), 운영용 SQL 초안(docs/server/live), 테스트 도구를 뺀 묶음(tools/build_live.py). 본섭 DB와 main 루트는 손대지 않음. 작업 시작.
