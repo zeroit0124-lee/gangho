@@ -34,7 +34,7 @@ const WM={m:null,obs:[],dec:[],grid:new Map()};
 const wpick=a=>{let s=0;for(const x of a)s+=x[x.length-1];let r=Math.random()*s;for(const x of a){r-=x[x.length-1];if(r<=0)return x;}return a[0];};
 const gk=(x,y)=>((x>>8)+64)*1024+((y>>8)+64);
 function nearObs(x,y,R,out){out.length=0;const a=(x-R)>>8,b=(x+R)>>8,c=(y-R)>>8,d=(y+R)>>8;for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const L=WM.grid.get((i+64)*1024+(j+64));if(L)for(const o of L)out.push(o);}return out;}
-function addObs(k,x,y,solid,s){const im=WMD.spr[k]?WS[k]:null,c=COL[k]||[.3,.8];s=s||2;const w=(im?im.width:60)*s;const o={k,x,y,s,r:solid?c[0]*w:0,by:c[1]};WM.obs.push(o);const key=gk(x|0,y|0);let L=WM.grid.get(key);if(!L)WM.grid.set(key,L=[]);L.push(o);return o;}
+function addObs(k,x,y,solid,s){const im=WS[k]||null,c=COL[k]||[.3,.8];s=s||2;const w=(im?im.width:60)*s;const o={k,x,y,s,r:solid?c[0]*w:0,by:c[1]};WM.obs.push(o);const key=gk(x|0,y|0);let L=WM.grid.get(key);if(!L)WM.grid.set(key,L=[]);L.push(o);return o;}
 const _no=[];
 function buildWorld(force){const ids=Object.keys(MAPS4),id=force||ids[(Math.random()*ids.length)|0],M=MAPS4[id];WM.id=id;WM.m=M;WM.obs=[];WM.dec=[];WM.grid=new Map();GC.clear();
   for(let t=-WB;t<=WB;t+=120)for(const [x,y] of [[t,-WB-30],[t,WB+60],[-WB-40,t],[WB+40,t]])addObs(M.edge[(Math.random()*M.edge.length)|0],x+rand(-25,25),y+rand(-20,20),false,2.2);

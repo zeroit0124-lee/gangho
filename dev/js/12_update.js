@@ -18,8 +18,8 @@ function update(dt,rdt){
   if(rdt===undefined)rdt=dt; // rdt: 실제 시간 (몹 리젠·웨이브·생존시간), dt: 느려진 게임 시간
   G.t+=rdt;G.ct+=dt;for(const k in G.buffs)if(G.buffs[k]>0)G.buffs[k]=Math.max(0,G.buffs[k]-dt);
   if(G.clear){showOver();return;}
-  if(!G.cm){G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<100)startWave();}
-  if(G.spawnLeft>0){G.spawnCd-=rdt;while(G.spawnCd<=0&&G.spawnLeft>0){if(G.enemies.length>=MAXE){G.spawnCd=0.25;break;}spawnEnemy(pickType(G.wave));G.spawnLeft--;G.spawnCd+=G.spawnGap;}}
+  if(!G.cm){G.waveT=Math.max(0,G.waveT-rdt);if(!G.waveT&&G.wave<waveMax())startWave();}
+  if(G.spawnLeft>0){G.spawnCd-=rdt;while(G.spawnCd<=0&&G.spawnLeft>0){if(G.enemies.length>=MAXE){G.spawnCd=0.25;break;}spawnEnemy(G.ef?efPick():pickType(G.wave));G.spawnLeft--;G.spawnCd+=G.spawnGap;}}
   // 이동
   let mx=0,my=0;
   if(keys.ArrowLeft||keys.KeyA)mx-=1;if(keys.ArrowRight||keys.KeyD)mx+=1;if(keys.ArrowUp||keys.KeyW)my-=1;if(keys.ArrowDown||keys.KeyS)my+=1;
@@ -43,10 +43,10 @@ function update(dt,rdt){
     const l=Math.hypot(dx,dy)||1;let vx=dx/l*e.spd,vy=dy/l*e.spd;
     if(d.fly){const w=Math.sin(G.t*6+e.ph)*0.7*e.spd;vx+=-dy/l*w;vy+=dx/l*w;}
     if(e.stun>0){e.stun-=dt;vx=0;vy=0;}if(e.wsT>0)e.wsT-=dt;if(e.slT>0){e.slT-=dt;vx*=.45;vy*=.45;}else if(e.wsT>0){vx*=1-MVFX.wind.slow;vy*=1-MVFX.wind.slow;}
-    if(d.boss&&e.sk&&MSPR[e.sk]&&MSPR[e.sk].pat&&!(e.brk>0)){e.patT-=dt;if(e.patT<=0){e.patT=rand(4.5,6.5);SND.sfx('sfx_warning',{vol:.5,gap:.3});G.hazards.push({x:P.x,y:P.y,sk:e.sk,t:0,warn:0.9,r:48,hit:false,col:({dragon:'#7fb4ff',general:'#ff7040',fox:'#ff8ad0'})[e.sk]||'#ff5050'});}}
+    if(d.boss&&e.sk&&MSPR[e.sk]&&MSPR[e.sk].pat&&!(e.brk>0)){e.patT-=dt;if(e.patT<=0){e.patT=rand(4.5,6.5);SND.sfx('sfx_warning',{vol:.5,gap:.3});if(G.ef)efPat(e);else G.hazards.push({x:P.x,y:P.y,sk:e.sk,t:0,warn:0.9,r:48,hit:false,col:({dragon:'#7fb4ff',general:'#ff7040',fox:'#ff8ad0'})[e.sk]||'#ff5050'});}}
     if(d.boss){e.dt-=dt;if(e.st===0&&e.dt<=0){e.st=1;e.dt=0.75;}else if(e.st===1){vx=0;vy=0;if(e.dt<=0){e.st=2;e.dt=0.55;e.ax=dx/l;e.ay=dy/l;}}else if(e.st===2){vx=e.ax*e.spd*5;vy=e.ay*e.spd*5;if(e.dt<=0){e.st=0;e.dt=4.5;}}}
     if(e.brk>0||e.root>0||e.frz>0){vx=0;vy=0;}
-    e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;if(e.t!=='bat'&&e.t!=='magyo'&&!e.reaper)pushObs(e,e.r*0.7,(e.id&1?1:-1)*e.spd*dt*0.9);const kd=Math.min(1,dt*9);e.kx-=e.kx*kd;e.ky-=e.ky*kd;e.flash-=dt;if(e.sq>0)e.sq-=dt;if(Math.abs(dx)>4)e.face=dx<0?-1:1;}
+    e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;if(!d.fly&&e.t!=='magyo'&&!e.reaper)pushObs(e,e.r*0.7,(e.id&1?1:-1)*e.spd*dt*0.9);const kd=Math.min(1,dt*9);e.kx-=e.kx*kd;e.ky-=e.ky*kd;e.flash-=dt;if(e.sq>0)e.sq-=dt;if(Math.abs(dx)>4)e.face=dx<0?-1:1;}
   // 시체(사망 연출)·보스 패턴 장판
   {let j=0;for(const c of G.corpses){c.t+=dt;if(c.t<1.3)G.corpses[j++]=c;}G.corpses.length=j;}
   {let j=0;for(const h of G.hazards){h.t+=dt;if(!h.hit&&h.t>=h.warn){h.hit=true;if(state==='play'&&P.inv<=0&&P.dashT<-0.1&&Math.hypot(P.x-h.x,P.y-h.y)<h.r){{const b=P.hp;hurt(enemyHit('pat'));if(Math.random()>=P.resist)P.slowLeft=1;if(P.hp<b)stFoe(h);}}}if(h.t<h.warn+0.6)G.hazards[j++]=h;}G.hazards.length=j;}

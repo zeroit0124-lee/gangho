@@ -33,7 +33,7 @@ const stSpd=()=>stOn('slow')?ST.slow.spd:1;
 /* 경공은 둔화·봉혈, 필살기는 봉혈이 막는다 */
 const stBar=(...L)=>{const k=L.find(stOn);if(!k)return false;text(P.x,P.y-56,ST[k].n+' · 쓸 수 없습니다',ST[k].c,.9);return true;};
 /* 사냥터의 정예·보스에게 맞았을 때 */
-function stFoe(e,rnd=Math.random){const L=ST_FOE[e?.sk];if(L&&!G.cm&&rnd()<ST_GRADE[G.grade||1])stAdd(L[Math.floor(rnd()*L.length)]);}
+function stFoe(e,rnd=Math.random){if(G.ef){const L=EF[G.ef.id].st;if(rnd()<efSt(e))stAdd(L[Math.floor(rnd()*L.length)]);return;}const L=ST_FOE[e?.sk];if(L&&!G.cm&&rnd()<ST_GRADE[G.grade||1])stAdd(L[Math.floor(rnd()*L.length)]);}
 /* 약을 쓴다. 쓸 일이 없으면 까닭을 돌려주고 약은 남는다 */
 function stCure(k,x){const D=ST_CURE[k],got=D.of.filter(stOn);if(k==='chiryo'&&!got.length&&!P.slowLeft)return'걸린 상태이상이 없습니다';got.forEach(stOff);if(k==='chiryo')P.slowLeft=0;(P.stSafe||={})[k]=D.safe*(x?1.5:1);return'';}
 const stCureTxt=(k,x)=>(k==='haedok'?'중독을 풀고 ':'중독을 뺀 상태이상을 모두 풀고 ')+(ST_CURE[k].safe*(x?1.5:1))+'초 동안 면역';
