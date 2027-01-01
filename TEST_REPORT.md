@@ -250,3 +250,4 @@ U12/U01 전수 같은 레벨·재능 설명 창: buildings·u01 시험 추가, �
 2027-01-02 v277: tests/storm(신규, 393×760·844×390)와 전체 29종, map·wake·cheonma·field·status·trade·siege·sects3 통과. 자동 조작으로 잰 생존 시간: 가만히 있으면 24~27초, 늦게 피하면 73~90초, 제때 피하면 90초. 미실행: 아이폰 사파리.
 2027-01-02 v278: tests/live(신규)·cheonma·storm 과 전체 29종 통과. 천마레이드 자동 조작 결과(상대 다섯): 무당 호법 1단계 3승 2패, 2·3단계 모두 패. Lv10 1단계 4승, Lv30 3단계 4승, Lv40 4단계 1~2승, Lv50 5단계 1승. 사람은 이보다 잘 피하므로 더 쉽다. WebKitGTK·아이폰 미실행.
 2027-01-02 v279: tests/live_mig(신규)·live·cheonma·map·storm·fist 와 전체 29종 통과. 운영용 SQL은 임시 DB에서 35개 확인. 미실행: 실제 운영 DB 확인, 아이폰 사파리.
+2027-01-02 v279: 전체 29종, live·live_mig·cheonma·fist·path·sects·sects2·sects3 통과. 무공 56종의 기본·2초식·3초식과 비전 54종을 화면으로 찍어 확인(오류 없음). 미실행: 아이폰 사파리.

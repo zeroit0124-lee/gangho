@@ -249,3 +249,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-02 천마레이드 상향과 「본섭과 똑같이 하기」 완료(개발 브랜치 v278, 배포 대기). 다음: 본섭 준비(옛 저장 옮기기 시험, 운영용 SQL 초안, 테스트 코드 뺀 묶음), GPT 그림 받기. 본섭 DB와 main 루트는 승인 전 손대지 않는다.
 2027-01-02 v278을 테스트 서버에 반영.
 2027-01-02 본섭 준비 완료(개발 브랜치 v279). docs/server/live/README.md 의 순서를 따른다. 다음: 문파 자리·보호·금자 아이템(DECISIONS 맨 아래, 수치 승인 대기), GPT 그림 받기(docs/ICON_REQUEST.md).
+2027-01-02 v279 개발 브랜치 완료, 배포 대기. 아이콘은 34_csdef ICON_ART, 천마 기록은 S.cm.op/sel(상대별), 시작 우편은 43_sectui START_GIFT(DEV_RULE 이 아닐 때만). 다음: 문파 자리·보호·보호패·이동패(승인 대기).
