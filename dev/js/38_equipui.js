@@ -6,7 +6,7 @@ const el_=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.classNam
 const btn_=(cls,text,fn)=>{const b=el_('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 const slotId=(E,i)=>i>=10?E.secrets?.[i-10]||null:i<5?E.cs[i]||null:i===8?null:E[SLOT_KEY[i]];
 /* 필살기: 주공격 무기로 정해진다 (ANSWERS 12/27 18:56). 새 필살기가 생기면 여기서 고른다 */
-const ultOf=w=>w==='spear'?{n:ULTN.spear[0],d:ULTN.spear[1],ic:'mi_n_ults'}:w==='blade'?{n:ULTN.blade[0],d:ULTN.blade[1],ic:'mi_n_ultb'}:w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:ULTN.dang[0],d:ULTN.dang[1],ic:'sk_ultd2'};
+const ultOf=w=>w==='fist'?{n:ULTN.fist[0],d:ULTN.fist[1],ic:'mg_ultf'}:w==='spear'?{n:ULTN.spear[0],d:ULTN.spear[1],ic:'mi_n_ults'}:w==='blade'?{n:ULTN.blade[0],d:ULTN.blade[1],ic:'mi_n_ultb'}:w==='sword'?{n:ULTN.hwasan[0],d:ULTN.hwasan[1],ic:'sk_ult_h'}:{n:ULTN.dang[0],d:ULTN.dang[1],ic:'sk_ultd2'};
 const slotLv=i=>i<5?SLOT_LV.cs[i]:i===5?SLOT_LV.ex:i===6?SLOT_LV.sim:i===8?SLOT_LV.ult:i===9?31:i>=10?SLOT_LV.bj:1;
 const bjOpen=q=>!!q&&(q.lv>=SLOT_LV.bj||(q.rlm|0)>=BJ_RLM);
 /* 10칸 격자(윗줄 공격 5칸, 아랫줄 5칸). 비전 칸은 누르면 안내만(2a 에는 장착할 것이 없음). o = {q(제자, 호법이면 null), E(장착), sel(고른 칸), pick(칸 누름; 없으면 보기만), src(숙련 배지 누름)} */

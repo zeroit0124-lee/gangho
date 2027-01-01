@@ -62,6 +62,7 @@ function weaponHit(){
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
   if(L.baseS?.def.sub){L.baseS.def.sub==='staff'?staffThird():axeThird();return;}
+  if(L.w==='fist'){fistThird();return;}
   if(L.w==='blade'){bladeThird();return;}
   if(L.w==='spear'){spearThird();return;}
   const radius=P.range*(P.sec.edge?2:1),hit=mainHit();

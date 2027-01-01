@@ -64,7 +64,7 @@ function update(dt,rdt){
   if(P.tdg){P.tdgT=(P.tdgT||3)-dt;if(P.tdgT<=0){P.tdgT=Math.max(4,8*Math.pow(.9,P.tdg-1));const Rn=200+20*P.tdg;SND.sfx('sfx_poison_burst');ring(P.x,P.y,10,Rn,0.55,'#b06bff');sfx({k:'d_cloud',x:P.x,y:P.y+Rn*0.5,sc:Rn*2/(FXS.d_cloud?FXS.d_cloud.cw:120),dur:0.9,g:1,alpha:.7});query(P.x,P.y,Rn,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>Rn+e.r)continue;damage(e,35*atkMul()*(1+.25*(P.tdg-1)),e.x-P.x,e.y-P.y,200,false,false,true);if(!e.dead){e.psn=3;e.pT=3*P.dotK;}}}}
   if(P.orb){const n=P.orb,Ro=62;P.orbA+=3.4*dt;query(P.x,P.y,Ro+40,tmp);const hit=tmp.slice();for(let i=0;i<n;i++){const a=P.orbA+i*6.283/n,ox=P.x+Math.cos(a)*Ro,oy=P.y+Math.sin(a)*Ro;for(const e of hit){if(e.dead||(e.oT||0)>G.t)continue;const dx=e.x-ox,dy=e.y-oy;if(dx*dx+dy*dy<(e.r+14)*(e.r+14)){e.oT=G.t+0.45;damage(e,P.sec.s_syg?mainHit()*.8:16*atkMul(),e.x-P.x,e.y-P.y,P.sec.s_syg?60:220,false,true,true,P.sec.s_syg?P.ld.baseS:undefined);}}}}
   if(P.ld)discUpdate(dt);
-  if(P.pend>0){P.pend-=dt;if(P.pend<=0&&P.ld.w!=='dagger')swingHwasan(true);}
+  if(P.pend>0){P.pend-=dt;if(P.pend<=0&&P.ld.w!=='dagger')P.ld.w==='fist'?fistMain(true):swingHwasan(true);}
   csUpdate(dt);
   const pd=20*atkMul()*P.ddm;let j=0;
   for(const p of G.proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;let alive=p.life>0;

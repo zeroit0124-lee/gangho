@@ -44,13 +44,13 @@ function ldRecalc(){const L=P.ld,b=L.base;
   const E=S=>(S.k==='mv'?1:LVM[Math.max(1,S.lv)-1])*S.pw*(S.sx?1.25:1);
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
   if(who&&talFx(who,'take'))P.dmgTake*=talFx(who,'take');
-  const simS=L.sim,simE=simS?simS.pw*(simS.sx?1.25:1):1,simD=simS?SIM_DEF[simS.id]:null;
+  const simS=L.sim,simE=(simS?simS.pw*(simS.sx?1.25:1):1)*(L.w==='fist'?FIST.sim:1),simD=simS?SIM_DEF[simS.id]:null;
   let sp=false;const hel=who?headEl():null,EQF=eqpFx(who),EL=who?elderFx():{out:0,take:0};P.dmgTake*=(1-EQF.armor)*(1-EL.take);P.giK=1+EQF.gi;P.eqAtk=1+EQF.atk;
   const active=L.cs.filter(Boolean),cfg=COMBAT_CFG,T=P.traits;
   const secrets=who&&rlmOf(who)>=4?(who.eq.secrets||[]).slice(0,SECRET_N):[];
   const aura=who&&rlmOf(who)>=3&&who.eq.aura;
   const trait=simTrait(simD,simS?SIM_LVM[simS.lv-1]*simE*(1+talFx(who,'sim'))*(aura?1+cfg.aura:1):0);
-  P.dmgTake*=(1-trait.guard)*(1+perOf(who,'take'));P.flee=perOf(who,'flee');P.regen+=trait.regen*(P.woodHeal||1);P.yin=trait.weak;P.sap=Math.min(.4,trait.sap);P.healK=trait.sap?DEMON_HEAL:1;P.dotK=1+trait.dot;P.ultPow=trait.art;P.cleanse=trait.art>0;
+  if(L.w==='fist')P.dmgTake*=FIST.take;P.dmgTake*=(1-trait.guard)*(1+perOf(who,'take'));P.flee=perOf(who,'flee');P.regen+=trait.regen*(P.woodHeal||1);P.yin=trait.weak;P.sap=Math.min(.4,trait.sap);P.healK=trait.sap?DEMON_HEAL:1;P.dotK=1+trait.dot;P.ultPow=trait.art;P.cleanse=trait.art>0;
   P.ignP+=T.instinct||0;P.dmgTake*=1-(T.calm||0);P.giK*=1+(T.spirit||0);
   const traits=natureBonus(active),bonus=ART_BOOK[L.art]?.[5]||{};
   P.bonusLd=traits.중+(bonus.atk||0);
@@ -84,7 +84,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(sp)P.pierce++;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
-  if(L.cs.some(S=>S&&(S.w==='blade'||S.def.sub)&&S.m?.sp))P.targets+=2;
+  if(L.cs.some(S=>S&&(S.w==='blade'||S.w==='fist'||S.def.sub)&&S.m?.sp))P.targets+=2;
   P.critK=critK(L.baseS?.id);P.pen=L.w==='spear'&&!L.baseS?.def.sub?SPEAR_PEN+(L.cs.some(S=>S&&S.w==='spear'&&S.m?.sp)?.1:0):L.w==='sword'&&L.baseS?.def.basic==='thrust'?THRUST_PEN:0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   const uni=simS&&SIM_UNI[simS.id];
@@ -129,7 +129,7 @@ function upText(S){const n=S.lv+1;
     if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
     const fx=d.fx||S.id;if(fx==='yb'&&d.fx)return '튕김 +1';
     if(d.impl==='legacy'){if(UPSREF[fx])return UPS[UPSREF[fx][0]][UPSREF[fx][1]].d();if(NUPS[fx])return NUPS[fx].d();}
-    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':d.w==='blade'||d.sub?'베는 적 +2':d.w==='spear'?'방어력 관통 +10%p':'관통 +1')})[n];}
+    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':d.w==='blade'||d.w==='fist'||d.sub?'맞는 적 +2':d.w==='spear'?'방어력 관통 +10%p':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(SIM_UNI[S.id]?.s||S.id==='tn'?' · 효과 ×'+LVM[n-1]:'');
   if(S.k==='mv')return '재사용 ×'+MV_CDM[n-1]+(S.id==='nwb'?' · 바람 자국':S.id==='ggb'?' · 땅울림':'');
   return '효과 ×'+LVM[n-1];}
@@ -147,7 +147,7 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
 /* 공격 발동 */
 function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);bladeTick(dt);spearTick(dt);staffTick(dt);
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.def.basic==='slash'||['chop','swing','cleave'].includes(B.def.basic))swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
+      if(B.def.basic==='punch')fistMain();else if(B.def.basic==='slash'||['chop','swing','cleave'].includes(B.def.basic))swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
       P.cd=iv;}}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){
     if(S.def.on){   // 켜졌다 쉬는 초식: 사거리에 적이 있을 때 켜지고, 끝난 뒤부터 쉰다
