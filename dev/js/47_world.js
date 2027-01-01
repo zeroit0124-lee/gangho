@@ -16,8 +16,9 @@ const gwBots=(()=>{let m=null;return()=>m||=(()=>{const L=Array.from({length:GW.
   const far=L.slice(70);for(let b=2;b<=DUEL.bots;b++){const P_=b<=35?near:far;let i=0,l;do l=P_[_h(b*17+5,i++*29+b)%P_.length];while(used.has(l));used.add(l);out[b]=l;}return out;})();})();
 /* 유저가 들어설 수 있는 자리: 임의 문파가 없는 곳, 중원부터. 바깥 줄은 비운다 */
 const gwFree=(()=>{let m=null;return()=>m||=(()=>{const B=new Set(gwBots());return Array.from({length:GW.side**2},(_,i)=>i).filter(l=>!B.has(l)&&l%GW.side&&l%GW.side<GW.side-1&&l>=GW.side&&l<GW.side*(GW.side-1)).sort((a,b)=>gwMid(a)-gwMid(b));})();})();
-/* 내 자리. 서버가 정해 주기 전에는 문파 이름으로 고른다 */
-function gwHome(S=SECT.load()){const M=gMapData(S);if(!Number.isInteger(M.lot)||M.lot<0||M.lot>=GW.side**2){let h=0;for(const c of (S.name||'문파')+(S.founded||0))h=(h*31+c.charCodeAt(0))|0;M.lot=gwFree()[Math.abs(h)%30];}return M.lot;}
+/* 내 자리. 문파를 세울 때 지도에서 고른다(M.lot). 아직 고르지 않았으면 문파 이름으로 정한 임시 자리 */
+const gwChosen=(S=SECT.load())=>Number.isInteger(gMapData(S).lot)&&S.map.lot>=0&&S.map.lot<GW.side**2;
+function gwHome(S=SECT.load()){const M=gMapData(S);if(!gwChosen(S)){let h=0;for(const c of (S.name||'문파')+(S.founded||0))h=(h*31+c.charCodeAt(0))|0;return gwFree()[Math.abs(h)%30];}return M.lot;}
 /* 산채·철광 따위가 생길 아무 데나 한 곳(칸 좌표). 절반은 내 문파 가까이, 나머지는 멀리. 문파 자리·다른 터와 겹치지 않는다. 없으면 null */
 function gwRand(S,taken,rnd){const [hx,hy]=gwLot(gwHome(S));for(let t=0;t<200;t++){const a=rnd()*Math.PI*2,d=rnd()<.5?4+rnd()*8:12+rnd()*30,x=hx+Math.cos(a)*d,y=hy+Math.sin(a)*d;if(x<6||y<6||x>GW.n-6||y>GW.n-6)continue;
     const ci=Math.floor(x/GW.lot),cj=Math.floor(y/GW.lot);let ok=!taken.some(([u,v])=>Math.abs(u-x)<2.7&&Math.abs(v-y)<2.5);for(let j=cj-1;ok&&j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GW.side||j>=GW.side)continue;const [u,v]=gwLot(j*GW.side+i);if(Math.abs(u-x)<2.8&&Math.abs(v-y)<2.7){ok=false;break;}}
@@ -60,7 +61,7 @@ function gwChunk(ci,cj){const key=ci+','+cj;let c=gwMade.get(key);if(c)return c;
 const gwV={z:.85,view:null,land:null,ground:null,mini:null,pos:null};
 function gwView(){const view=el_('div','mapView'),size=el_('div','gwSize'),land=el_('div','mapLand'),ground=el_('div','gwGround'),marks=el_('div','gwMarks');land.append(ground,marks);size.append(land);view.append(size);
   const box=el_('div','gwBox'),tools=el_('div','gwTools'),pos=el_('div','gwPos'),mini=el_('canvas','gwMini');mini.width=mini.height=160;mini.setAttribute('role','img');mini.setAttribute('aria-label','작은 지도');
-  const b=(t,n,f)=>{const e=btn_('svBtn',t,f);e.setAttribute('aria-label',n);return e;};tools.append(b('＋','크게 보기',()=>gwZoom(gwV.z*1.3)),b('－','작게 보기',()=>gwZoom(gwV.z/1.3)),b('⌂','내 문파로',()=>gwGo(...gwLot(gwHome()))));
+  const b=(t,n,f)=>{const e=btn_('svBtn',t,f);e.setAttribute('aria-label',n);return e;};tools.append(b('＋','크게 보기',()=>gwZoom(gwV.z*1.3)),b('－','작게 보기',()=>gwZoom(gwV.z/1.3)),b('⌂','내 문파로',()=>gwGo(...gwLot(gMapPick?gMapPick.lot??gwFree()[0]:gwHome()))));
   box.append(view,mini,tools,pos);Object.assign(gwV,{view,size,land,ground,marks,mini,pos,box});
   let raf=0;view.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;gwDraw();});},{passive:true});
   // 마우스로 끌기(손가락은 화면이 알아서 넘긴다), 바퀴와 두 손가락으로 확대
@@ -81,9 +82,9 @@ function gwDraw(){const V=gwV,v=V.view;if(!v||!v.clientWidth)return;const C=GW.c
   for(const c of [...V.ground.children])if(!keep.has(c))c.remove();
   const k=GW.u*V.z,x=(v.scrollLeft+v.clientWidth/2)/k,y=(v.scrollTop+v.clientHeight/2)/k;V.pos.textContent=GW_R[gwAt(x,y)].n+' ('+Math.round(x)+', '+Math.round(y)+')';gwMiniDraw();
   // 멀리 있는 문파는 그리지 않는다
-  for(const e of V.marks.querySelectorAll('.mapSect')){const a=parseFloat(e.style.left)*V.z,b=parseFloat(e.style.top)*V.z;e.style.display=a>v.scrollLeft-260&&a<v.scrollLeft+v.clientWidth+120&&b>v.scrollTop-60&&b<v.scrollTop+v.clientHeight+260?'':'none';}}
+  for(const e of V.marks.querySelectorAll('.mapSect,.mapLot')){const a=parseFloat(e.style.left)*V.z,b=parseFloat(e.style.top)*V.z;e.style.display=a>v.scrollLeft-260&&a<v.scrollLeft+v.clientWidth+120&&b>v.scrollTop-60&&b<v.scrollTop+v.clientHeight+260?'':'none';}}
 let gwMiniBg=null;
 function gwMiniDraw(){const V=gwV,c=V.mini,g=c.getContext('2d'),s=160/GW.n,col={mid:[74,112,52],north:[150,176,208],blood:[128,58,52],toxic:[104,86,120],south:[92,112,44],thunder:[120,114,104]};
   if(!gwMiniBg){gwMiniBg=mkCv(80,80);const b=gwMiniBg.getContext('2d'),id=b.createImageData(80,80);for(let i=0;i<6400;i++){const q=col[gwAt((i%80)*2+1,Math.floor(i/80)*2+1)];id.data.set([...q,255],i*4);}b.putImageData(id,0,0);}
-  g.imageSmoothingEnabled=true;g.drawImage(gwMiniBg,0,0,160,160);const dot=(l,f,r)=>{const [x,y]=gwLot(l);g.fillStyle=f;g.beginPath();g.arc(x*s,y*s,r,0,7);g.fill();};for(const r of lootRows())dot(r.lot,r.user?'#c9b6ff':'#e9dcc0',r.user?3:1.8);for(const q of gMapData().sites){const [x,y]=q.spot;g.fillStyle=gMapFight(q)?'#ff6a55':'#8fe08a';g.fillRect(x*s-2,y*s-2,4.5,4.5);}dot(gwHome(),'#ffd23f',5);
+  g.imageSmoothingEnabled=true;g.drawImage(gwMiniBg,0,0,160,160);const dot=(l,f,r)=>{const [x,y]=gwLot(l);g.fillStyle=f;g.beginPath();g.arc(x*s,y*s,r,0,7);g.fill();};for(const r of lootRows())dot(r.lot,r.user?'#c9b6ff':'#e9dcc0',r.user?3:1.8);for(const q of gMapData().sites){const [x,y]=q.spot;g.fillStyle=gMapFight(q)?'#ff6a55':'#8fe08a';g.fillRect(x*s-2,y*s-2,4.5,4.5);}if(!gMapPick||gMapPick.lot!=null)dot(gMapPick?gMapPick.lot:gwHome(),'#ffd23f',5);
   const v=V.view,k=GW.u*V.z;g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(v.scrollLeft/k*s,v.scrollTop/k*s,v.clientWidth/k*s,v.clientHeight/k*s);}

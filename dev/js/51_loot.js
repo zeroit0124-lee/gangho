@@ -15,13 +15,13 @@ const lootBotLv=i=>Math.max(10,Math.min(BMAX,Math.round(duelBotLv(i)*.6)));
 function lootBot(i){const at=duelBot('team',i).at;let n=0;for(let c=0;c<9;c++)if(at[c]&&++n>3)at[c]=null;const lv=lootBotLv(i),g=(b,m)=>Math.floor(lvv(b,m,lv)*PROD_H*LOOT.share);
   return{def_n:3,def_lv:duelBotLv(i),at,gain:{gold:g('bank','gold'),herb:g('herb','herb'),ore:g('mine','ore'),hy:g('mine','hy')}};}
 /* 지도에 있는 문파 모두: 다른 유저와 임의 문파. 유저가 차지한 자리의 임의 문파는 빠진다 */
-function lootRows(){const L=lootData(),me=gwHome(),U=LNET.rows.filter(r=>r.lot!==me),used=new Set([me,...U.map(r=>r.lot)]),B=gwBots().map((lot,i)=>i&&!used.has(lot)?{key:'b'+i,bot:i,name:duelBotName(i),lv:lootBotLv(i),gate:lootBotLv(i),lot}:null).filter(Boolean);
+function lootRows(){const L=lootData(),me=gMapPick?-1:gwHome(),U=LNET.rows.filter(r=>r.lot!==me),used=new Set([me,...U.map(r=>r.lot)]),B=gwBots().map((lot,i)=>i&&!used.has(lot)?{key:'b'+i,bot:i,name:duelBotName(i),lv:lootBotLv(i),gate:lootBotLv(i),lot}:null).filter(Boolean);
   return[...U,...B].map(r=>({...r,spot:1000+r.lot,safe:!!L.hit[r.key]||Date.parse(r.shield||0)>SNOW()}));}
 const lootLay=qs=>{const at=Array(9).fill(null);for(const q of qs){const c=(eqWeapon(q.eq)==='sword'?DUEL_FRONT:DUEL_BACK).find(c=>!at[c]);at[c]=q;}return at;};
 /* 전투: 기록끼리 겨룬다. 관문 레벨 1마다 지키는 쪽의 생명력 +1% */
 function lootFight(mine,def,gate,seed,bot){const rec={name:'',lv:1,at:def},foe=duelTeam(bot?rec:duelClean(rec),false);if(!foe.at.some(Boolean))return true;for(const u of foe.at)if(u)u.hp*=1+LOOT.gate*gate;return duelRun(duelNew(duelTeam(duelClean({name:'',lv:1,at:mine}),false),foe,seed)).win;}
 const lootBusy=key=>gMapData().runs.some(r=>r.loot?.key===key&&!r.settled);
-function lootBlock(row,qs){if(!lootOn())return BDEF.main.n+' Lv'+LOOT.open+'에 열립니다';if(!row.rev&&!lootLeft())return'오늘 약탈 횟수를 모두 썼습니다';if(!row.rev&&Math.abs(row.lv-(SECT.load().lv.main|0))>LOOT.near)return'장문전 레벨 차이가 '+LOOT.near+' 안인 문파만 칠 수 있습니다';if(row.safe)return'보호 중인 문파입니다';if(lootBusy(row.key))return'이미 가고 있습니다';if(gMapData().runs.length>=gMapTeams())return'보낼 수 있는 팀이 없습니다';
+function lootBlock(row,qs){if(!lootOn())return BDEF.main.n+' Lv'+LOOT.open+'에 열립니다';if(!row.rev&&!lootLeft())return'오늘 약탈 횟수를 모두 썼습니다';if(!row.rev&&Math.abs(row.lv-(SECT.load().lv.main|0))>LOOT.near)return'장문전 레벨 차이가 '+LOOT.near+' 안인 문파만 칠 수 있습니다';if(row.safe)return'보호 중인 문파입니다';if(row.lv<LOOT.open)return'Lv'+LOOT.open+'이 안 된 문파는 칠 수 없습니다';if(lootBusy(row.key))return'이미 가고 있습니다';if(gMapData().runs.length>=gMapTeams())return'보낼 수 있는 팀이 없습니다';
   if(!qs.length||qs.length>GMAP_TEAM||qs.some(q=>!q||qbCan(q)))return'제자를 선택하세요';return'';}
 let lootWait=false;
 /* 출발. 성공하면 '' , 아니면 까닭 */
@@ -42,15 +42,16 @@ function lootPay(r,S){const o={gold:0},g=r.loot.gain;if(!r.ok)return o;o.gold=g.
 function lootHit(S,x){const G_=gateData(S),name=netCut(x.name||'무명',12),at=Date.parse(x.at)||SNOW();if(!x.win){S.fame=(S.fame|0)+3;gateLog(S,{at,k:'loot',who:name,st:'win',gold:0,n:1});return;}
   const p=prodData(S),o={at,k:'loot',who:name,st:'lose',n:1,gold:Math.min(Math.floor(S.cash),Math.max(0,x.gain?.gold|0))};S.cash-=o.gold;for(const m of ['herb','ore','hy']){const v=Math.min(Math.floor(p[m]),Math.max(0,x.gain?.[m]|0));if(v){p[m]-=v;o[m]=v;}}
   gateLog(S,o);if(typeof x.id==='string'&&typeof x.user==='string')lootData(S).revs.push({id:x.id,user:netCut(x.user,8),name,until:at+LOOT.rev});}
-/* 들어가고 싶은 자리: 지금 자리부터, 그다음 중원에서 가까운 빈 자리 */
-const lootWant=()=>[gwHome(),...gwFree()].filter((l,i,a)=>a.indexOf(l)===i);
-async function lootSync(force){if(!duelNetOn()||!lootOn()||LNET.st==='load'||!force&&SNOW()-LNET.at<LOOT.sync)return;LNET.st='load';LNET.at=SNOW();
+/* 들어가고 싶은 자리: 고른 자리부터, 그다음 거기서 가까운 빈 자리 */
+const lootWant=()=>{const [x,y]=gwLot(gwHome()),d=l=>Math.hypot(gwLot(l)[0]-x,gwLot(l)[1]-y);return[gwHome(),...gwFree().slice().sort((a,b)=>d(a)-d(b))].filter((l,i,a)=>a.indexOf(l)===i);};
+/* 내 자리는 문파를 세운 때부터 올려 둔다. 약탈은 서로 장문전 Lv10 부터 */
+async function lootSync(force){if(!duelNetOn()||!sectFounded()||!gwChosen()||LNET.st==='load'||!force&&SNOW()-LNET.at<LOOT.sync)return;LNET.st='load';LNET.at=SNOW();
   try{sectTick();const S=SECT.load(),L=lootData(S);if(L.pend){await netCall('loot_end',{p_id:L.pend.id,p_win:L.pend.win});delete L.pend;SECT.save();}
     const g=await netCall('loot_log');if(g.status==='ok'&&g.rows?.length){for(const x of g.rows)lootHit(S,x);SECT.save();}
-    const p=prodData(S),i=v=>Math.max(0,Math.floor(v));const put=await netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:S.lv.main|0,p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
+    const p=prodData(S),i=v=>Math.max(0,Math.floor(v));const put=await netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:Math.max(1,S.lv.main|0),p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
     if(put.status!=='ok')throw Error(put.status);if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){gMapData(S).lot=put.lot;SECT.save();}
     const j=await netCall('loot_map');if(j.status!=='ok')throw Error(j.status);LNET.shield=Date.parse(j.shield||0)||0;
-    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW.side**2).slice(0,400).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(10,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield}));LNET.st='ok';}
+    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW.side**2).slice(0,400).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield}));LNET.st='ok';}
   catch(e){console.warn('loot server',e);LNET.st='err';LNET.rows=[];}
   if(gMapOn())gMapRender();gMapBadge();}
 

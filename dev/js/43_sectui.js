@@ -9,8 +9,9 @@ function fdFirstRecruit(S){const D=DISC.load(),c=rcState(),n=Math.max(1,Math.min
   for(let i=0;i<n;i++){const apt=i?rcRoll(false,1,{pn:0,pp:0}):'cheon',q=rcNew(D,apt);rollDisc(q,false);if(!i){q.tal=mythTal();fitWeapon(q);}D.list.push(q);got.push(q.id);}
   S.free=(S.free|0)+FIRST_RC-n;c.f=1;return got;}
 /* 창설을 한 번에 저장. 이미 창설했거나 이름이 틀리면 null */
-function fdFound(name,wpn){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
+function fdFound(name,wpn,lot){const S=SECT.load();name=String(name).trim();if(S.founded||!FD_NAME.test(name))return null;
   S.lv.main=Math.max(1,S.lv.main|0);S.lv.inn=Math.max(1,S.lv.inn|0);S.name=name;S.wpn=wpn||null;S.founded=SNOW();unlockSeen(S);sectMirror(S);
+  if(lot!=null)gMapSettle(lot);
   const got=fdFirstRecruit(S);DISC.save();SECT.save();lobbyInfo();return got;}
 function fdTalText(q){const t=q.tal&&TAL_DEF[q.tal];if(t&&t.r>=2)return'◆ '+t.n+(t.r===3?'(전설)':'(신화)');
   const l=talents(q);return l.length>1?l.map(k=>LIFE_DEF[k]).join('·'):l.length?'재능 · '+LIFE_DEF[l[0]]:t?'◆ '+t.n:'재능 없음';}
@@ -34,9 +35,10 @@ function fdForm(host){const back=btn_('fdBack','‹',()=>show('#fdM',false));bac
   const grid=el_('div','fdWpns');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label','주무기');
   for(const [k,n] of WPNS){const b=btn_(null,n,()=>{fdWpn=k;SND.sfx('sfx_click');grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(k===fdWpn));grid.append(b);}
   const note=el_('p','fdNote','주무기 무공 피해 +5%, 다른 무기 무공 −3%');note.append(el_('br'),document.createTextNode('30일에 한 번 바꿀 수 있습니다'));
-  const go=el_('button','fdGo','창설 · 첫 무료 모집 3명');go.type='submit';
+  const go=el_('button','fdGo','강호에서 자리 고르기 ›');go.type='submit';
   box.addEventListener('submit',e=>{e.preventDefault();if(!FD_NAME.test(inp.value.trim())){err.textContent='한글·영문·숫자 2~8자로 적어 주세요';inp.focus();return;}
-    inp.blur();const got=fdFound(inp.value,fdWpn);if(!got){show('#fdM',false);return;}fdGot=got;SND.sfx('sfx_level_up');fdRender();});
+    inp.blur();const name=inp.value.trim();gMapChoose({name,done:l=>{if(LNET.rows.some(r=>r.lot===l))return false;const got=fdFound(name,fdWpn,l);if(!got){show('#mapM',false);show('#fdM',false);return;}
+      fdGot=got;SND.sfx('sfx_construction');gwGo(...gwLot(l));setTimeout(()=>{show('#mapM',false);SND.sfx('sfx_level_up');fdRender();},1100);}});});
   box.append(lab,err,el_('div','fdLab','주무기'),grid,note,go);host.append(back,box);}
 window.addEventListener('resize',()=>{if($('#fdM').classList.contains('on')&&fdGot)fdRender();});
 

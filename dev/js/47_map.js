@@ -62,9 +62,23 @@ const gMapDone=(S=SECT.load())=>S.map?S.map.runs.filter(r=>SNOW()>=r.until).leng
 /* ---------- 지도 화면 ---------- */
 let gMapList=false,gMapBody_=null,gMapSel=null,gMapIv=0,gMapIds=[];
 const gMapOn=()=>!!gMapBody_&&$('#mapM').classList.contains('on');
+/* ---------- 자리 고르기 (사용자 2027-01-01): 문파를 세울 때 강호 지도가 열리고, 고른 빈터에 문파가 들어선다. 이미 세운 문파는 지도를 처음 열 때 한 번 고른다 ---------- */
+let gMapPick=null;   // {lot, name, done(lot), back()}
+function gMapChoose(o){gMapPick={lot:null,...o};gMapShow();gwZoom(.7);gwGo(...gwLot(gwFree()[0]));}
+/* 고른 자리를 저장한다. 나가 있는 팀이 없으면 둘레의 산채와 철광을 새로 만든다 */
+function gMapSettle(lot){if(!gwFree().includes(lot)||LNET.rows.some(r=>r.lot===lot))return false;const S=SECT.load(),M=gMapData(S);M.lot=lot;if(!M.runs.length){M.sites=[];M.at=0;if(S.gate)S.gate.raid=null;}gMapTick(S);SECT.save();return true;}
+function gMapPickRender(pane,land){const P_=gMapPick,taken=new Set(LNET.rows.map(r=>r.lot)),head=el_('div','msHead'),b=btn_('msBack','‹',()=>{const f=P_.back;gMapPick=null;show('#mapM',false);f?.();lobbyInfo();});b.setAttribute('aria-label','뒤로');head.append(b,el_('h2',null,'문파를 세울 자리'));gMapBody_.querySelector('.mapHead').replaceChildren(head);
+  lootSites(land);for(const l of gwFree()){if(taken.has(l))continue;const on=P_.lot===l,e=btn_('mapAt mapLot'+(on?' on':''),null,()=>{P_.lot=on?null:l;SND.sfx('sfx_click');gMapRender();if(!on)gwGo(...gwLot(l));});e.dataset.lot=l;e.setAttribute('aria-label','빈터 '+gwLotTxt(l));if(on){const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';e.append(im,el_('b',null,P_.name));}else e.append(el_('b',null,'빈터'));gMapPlace(e,1000+l,on?[120,140,160,180][gMapStage()-1]:96);land.append(e);}
+  const c=el_('div','mapCard gwPick');if(P_.lot==null)c.append(el_('b',null,'빈터를 눌러 문파 자리를 정하세요'),el_('p','sd','지도를 끌어 강호를 둘러보세요. 산채와 철광은 정한 자리를 중심으로 생깁니다.'));
+  else{const [x,y]=gwLot(P_.lot),near=lootRows().filter(r=>Math.hypot(gwLot(r.lot)[0]-x,gwLot(r.lot)[1]-y)<14);c.append(el_('b',null,gwLotTxt(P_.lot)),el_('p','sd',near.length?'이웃 · '+near.slice(0,3).map(r=>r.name+' Lv'+r.lv).join(', ')+(near.length>3?' 외 '+(near.length-3)+'곳':''):'둘레에 이웃 문파가 없는 한적한 곳'));}
+  const go=btn_('svBtn red gwPickGo','여기에 문파 세우기',()=>{const l=P_.lot;if(l==null)return;gMapPick=null;if(P_.done(l)===false){gMapPick=P_;P_.lot=null;devToast('','이미 다른 문파가 들어선 자리입니다');}gMapRender();});go.disabled=P_.lot==null;
+  const act=el_('div','asgBtns');act.append(btn_('svBtn','추천 자리',()=>{const L=gwFree().filter(l=>!taken.has(l)).slice(0,40);P_.lot=L[Math.floor(Math.random()*L.length)];SND.sfx('sfx_click');gMapRender();gwGo(...gwLot(P_.lot));}),go);c.append(act);pane.append(c);gwDraw();}
+const gwLotTxt=l=>{const [x,y]=gwLot(l);return GW_R[gwAt(x,y)].n+' ('+Math.round(x)+', '+Math.round(y)+')';};
 function gMapOpen(){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}
+  if(!gwChosen()){gMapChoose({name:SECT.load().name||'우리 문파',done:l=>{if(!gMapSettle(l))return false;SND.sfx('sfx_construction');lootSync(true);}});return;}gMapPick=null;gMapShow();gwGo(...gwLot(gwHome()));lootSync();}
+function gMapShow(){
   if(!gMapBody_){gMapBody_=msScreen('mapM','강호 지도');gMapBody_.classList.add('mapWrap');gMapBody_.append(el_('div','mapHead'),gwView(),el_('div','mapPane'));window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(gMapOn())gwZoom(gwV.z);}));}
-  SND.sfx('sfx_click');sectTick();gMapSel=null;gMapIds=[];gMapList=false;show('#mapM',true);gMapRender();gwZoom(gwV.z);gwGo(...gwLot(gwHome()));clearInterval(gMapIv);gMapIv=setInterval(gMapClock,250);gwLoad().then(()=>{if(gMapOn()){gwV.ground.textContent='';gwDraw();}});lootSync();}
+  SND.sfx('sfx_click');sectTick();gMapSel=null;gMapIds=[];gMapList=false;show('#mapM',true);gMapRender();gwZoom(gwV.z);clearInterval(gMapIv);gMapIv=setInterval(gMapClock,250);gwLoad().then(()=>{if(gMapOn()){gwV.ground.textContent='';gwDraw();}});}
 /* 칸 좌표를 지도 그림 위치로 */
 const gwPx=spot=>gwXY(spot).map(v=>v*GW.u);
 function gMapPlace(b,spot,w){const [x,y]=gwPx(spot);b.style.width=w+'px';b.style.left=x-w/2+'px';b.style.top=y+w*.3+'px';}
@@ -77,12 +91,12 @@ let gMapFoeIm=null;
 function gMapFoe(e,t){const r=gateData().raid,d=e.dataset;if(!r)return;const p=Math.min(1,Math.max(0,(SNOW()-r.at)/Math.max(1,r.until-r.at)))*.85;e.style.left=+d.tx+(d.hx-d.tx)*p+'px';e.style.top=+d.ty+(d.hy-d.ty)*p+'px';
   if(!gMapFoeIm){gMapFoeIm=new Image();gMapFoeIm.src=MASSETS.bandit;}if(!gMapFoeIm.complete||!gMapFoeIm.naturalWidth)return;const g=e.firstChild.getContext('2d'),left=d.hx-d.tx<0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,74,52);if(left)g.setTransform(-1,0,0,1,74,0);g.drawImage(gMapFoeIm,(t%4)*74,52,74,52,0,0,74,52);}
 const GMAP_ST={go:'가는 중',act:'도착',back:'돌아오는 중',home:'귀환'};
-function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}gMapWalk();const now=SNOW();let over=false;
+function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}if(gMapPick)return;gMapWalk();const now=SNOW();let over=false;
   gMapBody_.querySelectorAll('[data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
   for(const e of gMapBody_.querySelectorAll('.mapTeam')){const r=gMapData().runs.find(r=>r.id===+e.dataset.run);if(r&&gMapPos(r).st!==e.dataset.st)over=true;}
   if(over){sectTick();gMapRender();}}
 const gMapImg=n=>'assets/map-'+n+'.webp';
-function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=SNOW(),pane=gMapBody_.querySelector('.mapPane'),py=pane.scrollTop,land=gwV.marks;
+function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=SNOW(),pane=gMapBody_.querySelector('.mapPane'),py=pane.scrollTop,land=gwV.marks;$('#mapM').classList.toggle('pick',!!gMapPick);if(gMapPick){land.textContent='';pane.textContent='';gMapPickRender(pane,land);return;}
   gMapBody_.querySelector('.mapHead').replaceChildren(msHead('mapM','강호 지도',(()=>{const b=btn_('svBtn mapInfo','팀 '+M.runs.length+' / '+gMapTeams()+(gMapList?' ▾':' ▸'),()=>{gMapList=!gMapList;gMapSel=null;SND.sfx('sfx_click');gMapRender();});b.setAttribute('aria-expanded',String(gMapList));return b;})()));land.textContent='';pane.textContent='';
   const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),at=1000+gwHome(S),[hx,hy]=gwPx(at);land.append(svg);
   const line=(e,spot,cls)=>{const [tx,ty]=gwPx(spot),l=document.createElementNS(NS,'line');Object.assign(e.dataset,{hx,hy,tx,ty});for(const [k,v] of [['x1',hx],['y1',hy],['x2',tx],['y2',ty]])l.setAttribute(k,v);if(cls)l.setAttribute('class',cls);svg.append(l);land.append(e);};

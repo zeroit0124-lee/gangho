@@ -194,3 +194,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 초상: 전신은 그린 그림의 가운데를 재서 맞추고, 얼굴 초상은 머리 위 여백을 맞춘다(33_look drawDiscPortrait). 천마레이드 둥근 초상의 자리는 55_cheonma CM_FACE.
 2027-01-01 관문: 건물이 10곳이 됐다(BKEYS 'gate', 당주 없음). 방어 배치는 asg 칸이 아니라 SECT.d.gate.def 를 쓰며 다른 자리와 겸한다. 습격 계획·판정은 gMapTick 안에서 gateTick·gatePlan 을 부른다. 문파 전경의 건물별 크기는 SV_MAP 에 건물 키로 적는다(가로 gate 150).
 2027-01-01 오픈월드 지도: 47_world.js 가 땅·자리·끌기를, 47_map.js 가 터와 팀을 맡는다. 터의 spot 은 [x, y] 칸 좌표, 문파는 1000+자리 번호. 한 장짜리 지도의 옛 저장(숫자 spot)은 gMapTick 이 옮긴다. 내 자리는 SECT.d.map.lot(서버가 정하면 그것). 약탈 서버 함수는 loot_dev.sql, 게임은 LNET 으로 연결하고 실패하면 임의 문파로 돈다.
+2027-01-01 문파 자리: 43_sectui fdForm → gMapChoose → fdFound(name, wpn, lot). 고른 자리는 SECT.d.map.lot, 아직이면 gwChosen() 이 거짓이고 gwHome() 은 임시 자리를 돌려준다.

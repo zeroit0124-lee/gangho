@@ -5,7 +5,7 @@ begin;
 create table public.dev_loot_sect(
   name text primary key references public.dev_duel_user on delete cascade,
   lot int not null unique check (lot between 0 and 399),
-  lv int not null check (lv between 10 and 30), gate int not null check (gate between 0 and 30),
+  lv int not null check (lv between 1 and 30), gate int not null check (gate between 0 and 30),
   def jsonb not null, def_n int not null check (def_n between 0 and 3), def_lv int not null,
   stock jsonb not null, rate jsonb not null,
   shield timestamptz, updated_at timestamptz not null default now());
@@ -52,7 +52,7 @@ declare st text; t jsonb; l int;
 begin
   st := public._dev_duel_auth(p_name, p_key); if st <> 'ok' then return jsonb_build_object('status', st); end if;
   t := public._dev_loot_team(p_def);
-  if t is null or p_lv is null or p_lv not between 10 and 30 or p_gate is null or p_gate not between 0 and p_lv then return jsonb_build_object('status', 'badteam'); end if;
+  if t is null or p_lv is null or p_lv not between 1 and 30 or p_gate is null or p_gate not between 0 and p_lv then return jsonb_build_object('status', 'badteam'); end if;
   perform pg_advisory_xact_lock(884201);
   select lot into l from public.dev_loot_sect where name = p_name;
   if l is null then
@@ -90,6 +90,7 @@ begin
   if used >= 30 then return jsonb_build_object('status', 'limit'); end if;
   select * into me from public.dev_loot_sect where name = p_name; if not found then return jsonb_build_object('status', 'nosect'); end if;
   select * into f from public.dev_loot_sect where name = p_foe and name <> p_name; if not found then return jsonb_build_object('status', 'gone'); end if;
+  if me.lv < 10 or f.lv < 10 then return jsonb_build_object('status', 'gone'); end if;    -- 약탈은 서로 장문전 Lv10 부터
   if p_rev is not null then
     if not exists (select 1 from public.dev_loot_run x where x.id = p_rev and x.foe = p_name and x.name = p_foe and x.win and x.land_at <= now() and x.land_at > now() - interval '3 days')
       or exists (select 1 from public.dev_loot_run x where x.rev = p_rev) then return jsonb_build_object('status', 'norev'); end if;

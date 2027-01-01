@@ -56,8 +56,20 @@ def check(b,url,size):
     m.locator('.mapHome').evaluate('e=>e.click()');assert page.locator('#sectM').is_visible();page.locator('#svMapB').click();assert m.is_visible();m.locator('.msBack').click();assert page.locator('#lobby').is_visible()
     assert not errors,errors[:3];print(size,'PASS',flush=True);page.context.close()
 
+def found(b,url,size):
+    """처음 하는 사람: 이름 → 강호 지도 → 빈터 → 그 자리에 문파. 이미 세운 문파는 지도를 처음 열 때 고른다"""
+    page=b.new_context(viewport=dict(width=size[0],height=size[1]),service_workers='block').new_page();page.set_default_timeout(9000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url,timeout=90000);page.evaluate("()=>{const S=SECT.load();S.ver=3;S.founded=0;SECT.save();show('#start',false);show('#lobby',true);fdOpen();}")
+    page.locator('#fdName').fill('청운문');page.locator('#fdM .fdGo').click();m=page.locator('#mapM');assert m.is_visible() and m.locator('.gwPickGo').is_disabled() and page.evaluate('SECT.load().founded')==0
+    m.locator('.msBack').click();assert not m.is_visible() and page.locator('#fdName').input_value()=='청운문';page.locator('#fdM .fdGo').click()
+    m.get_by_text('추천 자리').click();assert m.locator('.mapLot.on').count()==1;lot=page.evaluate('gwFree()[200]');page.evaluate('l=>gwGo(...gwLot(l))',lot);m.locator(f'.mapLot[data-lot="{lot}"]').click();m.locator('.gwPickGo').click()
+    page.locator('.fdCard').first.wait_for();assert not m.is_visible() and page.evaluate('[gwHome(),gwChosen(),SECT.load().name,DISC.load().list.length]')==[lot,True,'청운문',3]
+    page.evaluate("()=>{show('#fdM',false);gMapOpen();}");assert m.locator('.mapHome').count()==1 and m.locator('.mapLot').count()==0 and m.locator('.mapSite').count()==8
+    page.evaluate("()=>{show('#mapM',false);delete SECT.load().map.lot;gMapOpen();}");assert m.locator('.mapLot').count()>200;m.get_by_text('추천 자리').click();m.locator('.gwPickGo').click();assert m.locator('.mapHome').count()==1 and page.evaluate('gwChosen()')
+    assert not errors,errors[:3];print(size,'FOUND',flush=True);page.context.close()
+
 if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as sv, sync_playwright() as p:
         threading.Thread(target=sv.serve_forever,daemon=True).start();b=p.chromium.launch(executable_path=which('chromium'))
-        for s in [(390,844),(844,390)]:check(b,f'http://127.0.0.1:{sv.server_port}/dev/?test=1',s)
+        for s in [(390,844),(844,390)]:found(b,f'http://127.0.0.1:{sv.server_port}/dev/?test=1',s);check(b,f'http://127.0.0.1:{sv.server_port}/dev/?test=1',s)
         b.close()
