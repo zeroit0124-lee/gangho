@@ -24,3 +24,8 @@ main 루트를 태그의 파일로 돌리면 된다. 옛 화면으로 열어도 
 - `parts/part1~4.sql` = gh2.sql 에서 주석과 겹친 정의를 뺀 같은 내용(임시 DB에서 대조). 1~3은 운영 DB에 적용했고 함수 29개의 내용이 시험한 것과 같다(md5 b780bdfb…).
 - part4 도 적용(08:17). 함수 37개의 내용이 시험한 것과 같음(md5 f0868dab…), 공개 함수 22개, 안쪽 함수와 표는 비공개. 기존 players 3·runs 326 그대로.
 - 남은 것: main 루트 교체(승인 필요). 교체 전에 지금 main 에 태그를 붙인다.
+
+## 본섭 교체 (2027-01-02 08:3x)
+- part5(계정 삭제, docs/server/account_dev.sql 에서 만듦)를 테스트·운영 DB에 적용. main 루트를 V2(v284, 개발 8491ad3)로 교체: main c4d6369.
+- 되돌리기: `git checkout f64e5f1 -- index.html` 뒤 js/ 를 지우고 main 에 올린다(옛 그림 파일은 지우지 않고 남겨 두었다). 태그는 이 환경에서 올릴 수 없어 커밋 번호로 적는다.
+- 다음 본섭 갱신: /tmp/w/deploy_live.sh 와 같은 일 = build_live.py 결과(index.html·js·assets)를 main 루트에 겹쳐 넣기. 매번 사용자 승인.
