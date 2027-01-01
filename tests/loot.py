@@ -4,14 +4,14 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 from duel_net import SETUP
 
 RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load();S.lv.quest=20;S.lv.bank=20;S.lv.gate=10;for(const q of D.list){q.inj=0;q.injUntil=0;q.deviation=false;}
-  S.lv.main=9;ok(!lootRows().length,'lock');S.lv.main=20;S.map={at:qbWin(SNOW()),seq:9,sites:[],runs:[]};S.loot=null;
-  // 세 곳, 하루 동안 같고, 내 상위 셋과 비슷한 레벨
-  const R=lootRows(),avg=D.list.map(q=>q.lv).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0)/3;ok(R.length===3&&new Set(R.map(r=>r.key)).size===3&&R.every(r=>Math.abs(r.def_lv-avg)<=8&&r.at.filter(Boolean).length===3&&r.gain.gold>0&&r.lv>=10)&&JSON.stringify(R)===JSON.stringify(lootRows()),'rows');
+  S.lv.main=9;ok(!lootOn()&&lootBlock(lootRows()[0],[]).includes('10'),'lock');S.lv.main=20;S.map={lot:229,at:qbWin(SNOW()),seq:9,sites:[],runs:[]};S.loot=null;
+  // 지도 위 임의 문파 100곳: 자리가 겹치지 않고 늘 같다. 레벨 차이 5 안만 칠 수 있다
+  const all=lootRows(),near=all.filter(r=>Math.abs(r.lv-20)<=5),R=near.slice(0,3).map(r=>({...lootBot(r.bot),...r}));ok(all.length===100&&new Set(all.map(r=>r.lot)).size===100&&!all.some(r=>r.lot===gwHome())&&JSON.stringify(all)===JSON.stringify(lootRows())&&near.length>20&&R.every(r=>r.at.filter(Boolean).length===3&&r.gain.gold>0),'rows '+near.length);ok(lootBlock(all.find(r=>r.lv>26),[D.list[0]]).includes('레벨 차이'),'far level');
   const F=D.list.filter(q=>!qbCan(q)),ids=F.slice(-3).map(q=>q.id);ok(ids.length===3,'free');
   // 조건: 빈 팀, 횟수, 팀 수
   ok(await lootStart(R[0],[]),'empty');lootData().n=3;ok((await lootStart(R[0],ids)).includes('횟수'),'limit');lootData().n=0;
   // 승률이 한쪽으로 쏠리지 않는다(같은 레벨의 제자 셋이면 이길 때도 질 때도 있다)
-  let w=0;const at=JSON.parse(JSON.stringify(duelSnap('team',lootLay(F.slice(-3)))));for(let i=0;i<40;i++)w+=lootFight(at,R[i%3].at,R[i%3].gate,i*977+1,true)?1:0;
+  let w=0;const lv=F.slice(-3).reduce((a,q)=>a+q.lv,0)/3,T=all.slice().sort((a,b)=>Math.abs(duelBotLv(a.bot)-lv)-Math.abs(duelBotLv(b.bot)-lv)).slice(0,3).map(r=>({...lootBot(r.bot),...r}));const at=JSON.parse(JSON.stringify(duelSnap('team',lootLay(F.slice(-3)))));for(let i=0;i<40;i++)w+=lootFight(at,T[i%3].at,T[i%3].gate,i*977+1,true)?1:0;
   ok(lootFight(at,Array(9).fill(null),5,1)===true,'empty gate');
   // 출발 → 되돌릴 수 없음 → 보상
   const go=await lootStart(R[0],ids,()=>.3);ok(go===''&&lootLeft()===2&&qbCan(F.at(-1))==='출정 중','go '+go);const r=S.map.runs[0];ok(!gMapRecall(r)&&(await lootStart(R[0],[F[0].id])),'no recall');r.ok=1;r.leave=r.until=1;
@@ -30,7 +30,8 @@ def check(b,url,size):
         fn=r.url.split('/rpc/')[1];a=json.loads(r.post_data);j=dict(status='ok',rows=[],prizes=[])
         if 'loot' in fn:calls.append((fn,a))
         if fn=='dev_loot_log':j['rows']=T['log'];T['log']=[]
-        if fn=='dev_loot_map':j['rows']=[dict(user='다른이',name='<b>방</b>',lv=12,gate=8,def_n=2,def_lv=30)]
+        if fn=='dev_loot_map':j['rows']=[dict(user='다른이',name='<b>방</b>',lot=230,lv=18,gate=8,def_n=2,def_lv=30)]
+        if fn=='dev_loot_put':j['lot']=231
         if fn=='dev_loot_start':j.update(id='00000000-0000-0000-0000-000000000001',seed=7,mine=a['p_at'],gate=8,gain=dict(gold=1234,herb=3,ore=0,hy=0));j['def']=[None]*9
         if fn=='dev_loot_end':
             if T['end_fail']:return route.abort()
@@ -38,19 +39,19 @@ def check(b,url,size):
         route.fulfill(status=200,headers=H,body=json.dumps(j))
     page.route('**/*.supabase.co/**',api);page.goto(url,timeout=90000);page.evaluate(SETUP);page.reload(timeout=90000);print('win',page.evaluate(RULES),'/40')
     # 서버 없이: 임의 문파 셋
-    page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;gMapOpen();}");m=page.locator('#mapM');assert m.locator('.mapSect').count()==3
+    page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;gMapOpen();}");m=page.locator('#mapM');assert m.locator('.mapSect').count()==100
     # 서버 연결: 다른 유저가 먼저 보이고, 당한 기록과 복수가 나온다
     T['log']=[dict(id='00000000-0000-0000-0000-000000000009',user='다른이',name='백운방',win=True,gain=dict(gold=10),at='2999-01-01T00:00:00Z')]
     page.goto(url+'&duelnet=1',timeout=90000);page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;SECT.load().cash=50;gMapOpen();}");page.wait_for_function("__t.LNET.st==='ok'")
-    put=[a for f,a in calls if f=='dev_loot_put'][-1];assert put['p_lv']==20 and len(put['p_def'])==9 and put['p_rate']['gold']>0
-    assert m.locator('.mapSect').count()==3 and '<b>방</b>' in m.locator('.mapSect').first.inner_text() and '백운방' in m.locator('.gateNews').inner_text()
+    put=[a for f,a in calls if f=='dev_loot_put'][-1];assert put['p_lv']==20 and len(put['p_lots'])>200 and page.evaluate('gwHome()')==231 and len(put['p_def'])==9 and put['p_rate']['gold']>0
+    assert m.locator('.mapSect.user').count()==1 and '<b>방</b>' in m.locator('.mapSect.user').inner_text() and '백운방' in m.locator('.gateNews').inner_text()
     m.locator('.lootRev').get_by_text('복수하러 가기').click();assert '복수' in m.locator('.mapPane').inner_text();m.get_by_text('자동',exact=True).click();T['end_fail']=True;m.locator('.mapGoB').click();page.wait_for_function("gMapData().runs.length===1")
     st=[a for f,a in calls if f=='dev_loot_start'][-1];assert st['p_rev'].endswith('9') and st['p_foe']=='다른이';assert page.evaluate("()=>[lootLeft(),lootData().revs.length,lootData().pend.win]")==[3,0,True]
     # 못 보낸 결과는 다시 연결되면 보낸다
     T['end_fail']=False;page.evaluate("()=>lootSync(true)");page.wait_for_function("!lootData().pend");assert sum(f=='dev_loot_end' for f,_ in calls)==2
     page.evaluate("()=>{const r=gMapData().runs[0];r.leave=r.until=1;gMapRender();}");g=page.evaluate('ACC.gold');m.locator('.mapGet').click();assert page.evaluate('ACC.gold')==g+1234
     # 끊기면 임의 문파로
-    T['off']=True;page.evaluate("()=>lootSync(true)");page.wait_for_function("LNET.st==='err'");assert m.locator('.mapSect').count()==3 and '연결되지 않아' in m.locator('.mapPane').inner_text()
+    T['off']=True;page.evaluate("()=>lootSync(true)");page.wait_for_function("LNET.st==='err'");m.locator('.mapInfo').get_attribute('aria-expanded')=='true' or m.locator('.mapInfo').click();assert m.locator('.mapSect.user').count()==0 and m.locator('.mapSect').count()>=99 and '연결되지 않아' in m.locator('.mapPane').inner_text()
     assert not errors,errors[:3];print(size,'PASS',flush=True);page.context.close()
 
 if __name__=='__main__':
