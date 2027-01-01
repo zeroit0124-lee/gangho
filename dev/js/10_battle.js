@@ -2,7 +2,7 @@
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null});$('#hud').classList.remove('cmOn');
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
@@ -17,13 +17,13 @@ function nearest(maxR){let best=null,bd=maxR*maxR;for(const e of G.enemies){if(e
 /* ---------- 생성 ---------- */
 function edgePos(side){const m=60;switch(side){case 0:return[P.x+rand(-VW/2,VW/2),P.y-VH/2-m];case 1:return[P.x+VW/2+m,P.y+rand(-VH/2,VH/2)];case 2:return[P.x+rand(-VW/2,VW/2),P.y+VH/2+m];default:return[P.x-VW/2-m,P.y+rand(-VH/2,VH/2)];}}
 function pickType(n){const w=[['wolf',6],['bat',5]];if(n>=2)w.push(['bandit',Math.min(9,1+n)]);if(n>=4)w.push(['murim',Math.min(9,n-2)]);if(n>=8)w.push(['magyo',Math.min(10,n-6)]);let s=0;for(const x of w)s+=x[1];let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x[0];}return 'wolf';}
-function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const late=Math.max(0,G.t-600)/60,hm=(1+G.t/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,G.t/600)+Math.min(0.35,late/30);const hp=d.hp*hm*GRADE_REWARD[G.grade],pom=d.boss?100:d.elite?30:0;
+function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const T=G.t+(G.ef?EF_SET.t0:0),late=Math.max(0,T-600)/60,hm=(1+T/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,T/600)+Math.min(0.35,late/30);const hp=d.hp*hm*gMul('hp'),pom=d.boss?100:d.elite?30:0;
   const e={po:pom,pom,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t,x:pos[0],y:pos[1],hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};if(!d.boss&&!d.elite&&G.t>=900&&Math.random()<Math.min(0.5,(G.t-900)/1200))e.dmg=2;G.enemies.push(e);return e;}
-function startWave(){if(G.wave>=100)return;G.wave++;const n=G.wave;const c=n<=6?12+4*(n-1):n<=12?32+5*(n-6):Math.round(62+8*(n-12)+1.8*(n-12)*(n-12));G.spawnLeft+=c;G.spawnGap=Math.min(0.2,5/G.spawnLeft);G.spawnCd=0;G.waveT=waveSeconds(n);
-  const kind=waveKind(n);
-  if(kind){const e=spawnSpecial(kind==='elite'?'elite':'boss');e.final=kind==='final';if(e.final)banner('최종 결전',e.nm);}
+function startWave(){if(G.wave>=waveMax())return;G.wave++;const n=G.wave,m=n+(G.ef?EF_SET.skip:0);const c=m<=6?12+4*(m-1):m<=12?32+5*(m-6):Math.round(62+8*(m-12)+1.8*(m-12)*(m-12));G.spawnLeft+=c;G.spawnGap=Math.min(0.2,5/G.spawnLeft);G.spawnCd=0;G.waveT=waveSeconds(n);
+  const kind=G.ef?efKind(n):waveKind(n);
+  if(kind){const e=spawnSpecial(kind==='elite'?'elite':'boss');e.final=kind==='final';if(e.final)banner('최종 결전',e.nm);if(G.ef&&kind==='elite'&&n%10===0)spawnSpecial('elite');}
   if(n===10)banner('제 10 파','강호가 넓어진다 · 시야가 점점 넓어집니다');else if(n===1)banner((WM.m?WM.m.name+' 사냥터 · ':'')+'제 1 파','적 '+c+'명이 사방에서 몰려온다');else if(n===13||n%10===0)banner('제 '+n+' 파','적 '+c+'명이 사방에서 몰려온다');}
-function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=BOSSES[G.bossN++%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
+function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=G.ef?efFoe('boss'):BOSSES[G.bossN++%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=G.ef?efFoe('elite'):ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
 
 /* ---------- 전투 ---------- */
 function atkMul(){return 1+inK();}
@@ -87,7 +87,7 @@ function applyItem(it){SND.sfx('sfx_pickup');const d=IT[it.k];text(P.x,P.y-40,d.
    case 'magnet':for(const g of G.gems){g.mag=true;g.fast=true;}ring(P.x,P.y,10,320,0.6,'#5ad1e6');break;
    default:G.buffs[it.k]=15;}
 }
-const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*GRADE_ATK[G.grade||1]*((e&&e.dmg)||1);   // e.dmg: 15분 이후 강해진 일반 적 ×2
+const enemyHit=(kind,e)=>P.maxHp*HIT_R[kind]*gMul('atk')*((e&&e.dmg)||1);   // e.dmg: 15분 이후 강해진 일반 적 ×2
 const hitKind=e=>ET[e.t].boss?'boss':ET[e.t].elite?'elite':'mob';
 function heal(v,quiet){if(v<=0||P.hp<=0)return;if(stOn('inner'))v*=ST.inner.heal;const b=P.hp;P.hp=Math.min(P.maxHp,P.hp+v);if(!quiet&&P.hp-b>=1)text(P.x+14,P.y-30,'+'+Math.round(P.hp-b),'#7be08a');}
 /* 판 시작: 자질 → 최대 생명력·받는 피해 */
