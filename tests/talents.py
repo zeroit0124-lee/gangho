@@ -70,11 +70,11 @@ CASE = r"""async()=>{
  {const sword=person(1,{tal:'geomche'}),dag=person(2,{tal:'cheonsu',eq:newEq('dagger')}),none=person(3),nd=person(4,{eq:newEq('dagger')}),r=(q,b,id)=>pfMul(q,id)/pfMul(b,id);
   near(r(sword,none,'sj'),1.5,'sword mastery');near(r(sword,none,'bd'),1,'sword other');near(r(dag,nd,'bd'),1.5,'dagger mastery');near(r(dag,nd,'sj'),1,'dagger other');near(r(dag,nd,'iyc'),1.5,'common follows weapon');near(r(sword,none,'cj'),1.5,'common follows sword');}
  // 초빙·창설: 무기, 체질, 재능이 어긋나지 않는다.
- {const weapons={sword:0,dagger:0,blade:0},seen={geomche:0,cheonsu:0,sword1:0,dagger1:0};
+ {const weapons={sword:0,dagger:0,blade:0,spear:0},seen={geomche:0,cheonsu:0,sword1:0,dagger1:0};
   const check=q=>{const w=eqWeapon(q.eq),k=talWeapon(q.tal);ok(!k||k===w,'constitution '+q.tal+' '+w);ok(q.tal2.every(x=>!lifeWeapon(x)||lifeWeapon(x)===w),'talent '+q.tal2+' '+w);
    ok(new Set(q.tal2).size===q.tal2.length&&q.tal2.every(x=>LIFE_DEF[x])&&q.life===(q.tal2[0]||null),'list');weapons[w]++;for(const x of [q.tal,...q.tal2])if(x in seen)seen[x]++;};
   for(const apt of ['beom','su','gi','cheon','godk'])for(let i=0;i<8000;i++){const q=rollDisc(rcNew({list:[]},apt),true);check(q);ok(q.tal2.length>=LIFE_ROLL[apt][0]&&q.tal2.length<=2,'count');}
-  ok(Object.values(seen).every(n=>n>300),'all appear '+JSON.stringify(seen));for(const w in weapons)ok(Math.abs(weapons[w]/40000-1/3)<.03,'balance '+w+weapons[w]);
+  ok(Object.values(seen).every(n=>n>300),'all appear '+JSON.stringify(seen));for(const w in weapons)ok(Math.abs(weapons[w]/40000-1/4)<.03,'balance '+w+weapons[w]);
   for(let i=0;i<400;i++){reset();S.rc=null;S.free=0;fdFirstRecruit(S);D.list.forEach(check);ok(TAL_DEF[D.list[0].tal].r===2,'founder');}
   for(let i=0;i<2000;i++)ok(mythTal(Math.random,'sword')!=='cheonsu'&&mythTal(Math.random,'dagger')!=='geomche','treatment');}
  // 자질 18까지 반영, 시간은 0 아래로 가지 않음, 판 밖 합 상한

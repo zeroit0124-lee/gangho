@@ -16,6 +16,7 @@ const DUEL_FORM={
   tjh:{n:'태극진',c:[1,3,4,5,7],dmg:.15,take:.15},
   bd:{n:'비연진',c:[0,3,6],spd:.15},yb:{n:'연환진',c:[1,3,7],spd:.1,dmg:.05},shb:{n:'산화진',c:[0,4,6],dmg:.08,crit:.08},py:{n:'이화진',c:[1,4,7],crit:.15},
   mist:{n:'독무진',c:[0,3,6],dmg:.1,take:.05},dm:{n:'단문진',c:[2,5,7],dmg:.08,take:.05},gp:{n:'광풍진',c:[1,5,8],spd:.12,crit:.05},pd:{n:'패왕진',c:[1,2,5,7,8],dmg:.2,take:.08},
+  yk:{n:'육합진',c:[1,4,7],dmg:.1,crit:.03},yr:{n:'유룡진',c:[1,4,5],spd:.15},bs:{n:'파천진',c:[1,2,4,5,7],dmg:.18,crit:.08},
   tlm:{n:'천라진',c:[0,2,4,6,8],dmg:.2,spd:.1}};
 const DUEL_FN={dmg:'피해 +',spd:'공격 속도 +',crit:'치명타 +',dodge:'회피 +',take:'받는 피해 −'};
 const formTxt=F=>Object.keys(DUEL_FN).filter(k=>F[k]).map(k=>DUEL_FN[k]+Math.round(F[k]*100)+'%').join(' · ');
@@ -52,10 +53,10 @@ function duelStat(q,npc=false){
     const L=P.ld,B=L.baseS,T=P.traits,w=L.w,mul=S=>[1,1.15,1.3][S.def.gr]*(1+S.out)*(1+S.inLv),
       hit=DUEL.hit*P.dmgK*atkMul()*P.eqAtk*(1+T.weapon),
       helps=L.cs.filter((S,i)=>S&&i&&!(S.def.role==='atk'&&S.def.dmg)).length,
-      arts=L.cs.filter((S,i)=>S&&i&&S.def.role==='atk'&&S.def.dmg).map(S=>{const kind=['stab','line','hunt','venom'].includes(EXTRA_CS[S.id]?.[5])||['chh','nj2','yb2'].includes(S.id)?'one':'area';
+      arts=L.cs.filter((S,i)=>S&&i&&S.def.role==='atk'&&S.def.dmg).map(S=>{const kind=['stab','line','hunt','venom','jab','drive'].includes(EXTRA_CS[S.id]?.[5])||['chh','nj2','yb2'].includes(S.id)?'one':'area';
         return{id:S.id,n:MUG[S.id].n,kind,cd:Math.max(DUEL.artCd,S.def.cd||5)*P.cdK,dmg:hit*mul(S)*DUEL[kind]};});
-    const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps)*(CHOP[B.id]?.cd||1),iv:(w==='dagger'?1:.9*(CHOP[B.id]?.cd||1))*P.cdK,
-      take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),dodge:P.ignP||0,regen:P.regen||0,arts};
+    const u={w,base:B.id,lv:q.lv,n:q.n,look:q.look,id:q.id,hp:P.maxHp*(1+DUEL.hpLv*(q.lv-1)),dmg:hit*mul(B)*(1+.08*helps)*swingCd(B.id),iv:(w==='dagger'?1:.9*swingCd(B.id))*P.cdK,
+      take:P.dmgTake,crit:COMBAT_CFG.crit+(T.sharp||0)+(P.formCrit||0),critM:COMBAT_CFG.critMul+(T.vital||0)+(P.critX||0),dodge:P.ignP||0,pen:P.pen||0,regen:P.regen||0,arts};
     // 한 판 동안 터지는 심법 고유 효과와 비전은 대련에서 정해진 값으로 대신한다
     const X=P.simU?.duel||{},k=(X.dmg||1)*(Object.keys(P.sec).some(secretArt)?SECRET_DUEL.dmg:1);u.dmg*=k;for(const a of u.arts)a.dmg*=k;u.crit+=X.crit||0;u.hp*=X.hp||1;
     u.take*=(X.take||1)*(P.sec.shield?SECRET_DUEL.take:1)*(P.sec.reflect?SECRET_DUEL.back:1);if(P.sec.swiftStep)u.dodge+=SECRET_DUEL.dodge;
@@ -113,7 +114,7 @@ const duelLive=(B,side)=>B.U.filter(u=>u.side===side&&!u.dead);
 const duelHp=(B,side)=>{let a=0,b=0;for(const u of B.U)if(u.side===side){a+=Math.max(0,u.hp);b+=u.mhp;}return b?a/b:0;};
 function duelHit(B,s,u,dmg,big){if(u.dead)return;
   if(B.rnd()<u.dodge){B.fx.push({k:'txt',x:u.x,y:u.y-46,s:'회피',c:'#cfe0ff',t:0,d:.7});return;}
-  const cr=B.rnd()<s.crit,v=dmg*s.dmgK*(B.raid?1:1+DUEL.rage*Math.max(0,B.t-DUEL.sec))*(cr?s.critM:1)*(.92+B.rnd()*.16)*u.take,got=Math.min(v,u.hp);
+  const cr=B.rnd()<s.crit,v=dmg*s.dmgK*(B.raid?1:1+DUEL.rage*Math.max(0,B.t-DUEL.sec))*(cr?s.critM:1)*(.92+B.rnd()*.16)*(u.take<1?u.take+(1-u.take)*(s.pen||0):u.take),got=Math.min(v,u.hp);
   u.hp-=v;s.out+=got;u.hurtT=.18;if(u.beast)raidHit(B,s,got);
   B.fx.push({k:'txt',x:u.x+(B.rnd()-.5)*(u.beast?90:16),y:u.y-46-(u.beast?B.rnd()*40:0),s:fmt(Math.max(1,Math.round(v))),c:cr?'#ffd36b':big?'#ffb0a0':'#ffffff',big:cr||big,t:0,d:.75},{k:'hit',x:u.x,y:u.y-18,t:0,d:.22,fam:s.base});
   if(u.hp<=0){u.hp=0;u.dead=1;u.deadT=0;}}
@@ -272,7 +273,7 @@ function duelFrame(now){const V=duelShow;if(!V||!V.B)return;if(!$('#duelM').clas
   V.bar0.style.width=duelHp(V.B,0)*100+'%';if(V.r.raid){const v=raidScore(V.B),i=raidTier(v),nx=RAID.tier[i+1];V.score.textContent=fmt(v);V.tier.textContent=(i+1)+'단계'+(nx?' · 다음 '+fmt(nx[0]):' · 최고 단계');V.bar1.style.width=(1-V.B.t/RAID.sec)*100+'%';V.clock.textContent=String(Math.ceil(Math.max(0,RAID.sec-V.B.t)));}else V.bar1.style.width=duelHp(V.B,1)*100+'%';for(const {u,e,i,hp} of V.rows){i.style.width=u.hp/u.mhp*100+'%';hp.textContent=fmt(Math.ceil(u.hp))+'/'+fmt(Math.ceil(u.mhp));e.classList.toggle('dead',!!u.dead);}
   duelDraw(V);if(V.B.done&&V.end>.9&&!V.shown){V.shown=1;(V.r.raid?raidEnd:duelEnd)(V);}requestAnimationFrame(duelFrame);}
 function duelSound(L){for(const f of L){if(f.k==='slash'||f.k==='thrust')SND.sfx('sfx_sword_slash',{vol:.35,gap:.08});else if(f.k==='dart')SND.sfx('sfx_dart',{vol:.35,gap:.08});else if(f.k==='area')SND.sfx('sfx_sword_energy',{vol:.45,gap:.1});}}
-const DUEL_AREA={mh:'d_petal',shb:'d_petal',mist:'d_fog',tlm:'d_net',tjh:'h_taegeuk',nj:'h_storm',moon:'h_storm',dm:'b_slam',pd:'b_slam'};
+const DUEL_AREA={mh:'d_petal',shb:'d_petal',mist:'d_fog',tlm:'d_net',tjh:'h_taegeuk',nj:'h_storm',moon:'h_storm',dm:'b_slam',pd:'b_slam',bs:'b_slam'};
 function duelFx(g,f,Y){const t=f.t/f.d,S=n=>FXS[n],fade=Math.min(1,(1-t)*3);g.save();g.translate(f.x,Y(f.y+16)-16);g.imageSmoothingEnabled=false;
   if(f.k==='slash'&&S('h_cres')){const s=S('h_cres'),fr=s.fr[Math.min(s.fr.length-1,Math.floor(t*1.5*s.fr.length))];g.rotate(f.a);if(f.flip)g.scale(1,-1);g.globalAlpha=.75*fade;const k=f.r/62;g.drawImage(bladeFrame(fr,f.fam==='tjh'?(f.flip?'tjB':'tjA'):f.fam),-s.cw*k*.3,-s.ch*k/2,s.cw*k,s.ch*k);}
   else if(f.k==='thrust'&&S('h_thrust')){const s=S('h_thrust');let i=0;while(i<4&&t>=THR_AT[i+1])i++;g.rotate(f.a);g.globalAlpha=(f.art?.95:.72)*fade;const kx=f.len/THR_TIP,ky=f.art?.75:.5;g.drawImage(bladeFrame(s.fr[i],f.fam,THR_TINT[f.fam]||artColor(f.fam)),0,-s.ch*ky/2,s.cw*kx,s.ch*ky);}

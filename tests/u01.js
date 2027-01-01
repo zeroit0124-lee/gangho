@@ -32,7 +32,7 @@
     check(a.length===2&&a[0]!==a[1],'recruit');
     pool.add(a[0]);
   }
-  check([...pool].filter(k=>t.combatNames[k]).length===15&&!pool.has('sword2'),'pool');
+  check([...pool].filter(k=>t.combatNames[k]).length===16&&!pool.has('sword2'),'pool');
   const host=document.createElement('div');
   document.body.append(host);
   const empty=t.mwTraits(null).querySelector('.life');

@@ -59,6 +59,7 @@ function artDart(base,k,p){const S=FXS.d_arts,i=DART_IX[base];if(!S||i==null)ret
 /* 범위 그림 4장(시작·확장·최대·사라짐)을 반경 r 에 맞춘다 */
 function areaArt(key,r,k,t,turn=0,at=[0,.12,.28,.7]){const S=FXS[key];if(!S)return;let i=0;while(i<3&&t>=at[i+1])i++;ctx.rotate(t*turn);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*4);ctx.drawImage(S.fr[i],-r,-r,2*r,2*r);}
 function drawSkillBolt(p){
+  if(p.sh==='dragon'){drawDragon(p);return true;}
   const id=p.src?.id,base=p.artKey||setOf(id);
   if(!ART_BOOK[base]&&base!=='chh')return false;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));
@@ -175,7 +176,7 @@ function drawBlade(f,k,t){
 /* 찌르기 검광: 베기와 같은 픽셀 그림 5장(h_thrust). 그림의 끝(x 162)과 손 쪽 반폭(25)을 판정(37_combat triHit)의 길이·폭에 맞춘다 */
 /* 1초식은 자주 나가므로 2·3초식보다 작고 옅게 그린다. a = 진하기, w = 찌르기 폭, r = 베기 크기 (사용자 12/31) */
 const MAIN_FX={a:.62,w:.72,r:.88};
-const THR_TIP=162,THR_HALF=25,THR_AT=[0,.08,.18,.32,.68],THR_TINT={yus:'#2f9bff',nj:'#8d5cff',mh:'#ff4a8f'};
+const THR_TIP=162,THR_HALF=25,THR_AT=[0,.08,.18,.32,.68],THR_TINT={yus:'#2f9bff',nj:'#8d5cff',mh:'#ff4a8f',yk:'#3f9bff',yr:'#12c878',bs:'#8a4dff'};
 function drawThrust(f,k,t){const sheet=FXS.h_thrust;if(!sheet)return;const L=f.r1,fam=f.shape.family,c=artColor(fam),sx=L/THR_TIP,M=fam==='sj'?{a:.85,w:.9}:MAIN_FX,sy=f.shape.tri*1.12*M.w/THR_HALF;   // 태산압정(sj)은 3초식이라 더 또렷하게
   let i=0;while(i<4&&t>=THR_AT[i+1])i++;
   ctx.globalAlpha=M.a*Math.min(1,k*4);ctx.imageSmoothingEnabled=false;ctx.drawImage(bladeFrame(sheet.fr[i],fam,THR_TINT[fam]),0,-sheet.ch/2*sy,sheet.cw*sx,sheet.ch*sy);
@@ -205,6 +206,7 @@ function drawSkillBurst(f){
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
   const base=setOf(f.fx);
   if(f.fx.startsWith('slam:')){drawSlam(f,r,k,t);
+  }else if(f.fx==='bloom'){drawBloom(r,k,t);
   }else if(f.fx==='thrust'){drawThrust(f,k,t);
   }else if(f.fx==='yus3'){
     const reach=r*(1-k**4);

@@ -32,7 +32,7 @@ const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
 const normalTalents=q=>q?(q.tal2||(q.life?[q.life]:[])).slice(0,2):[];
 const inheritedTalent=q=>q&&(q.inherited||q.tal2?.[2]);
 const talents=q=>[...normalTalents(q),inheritedTalent(q)].filter(Boolean);
-const TAL_LINES={sword:['sword1','sword2','sword3'],dagger:['dagger1','dagger2','dagger3'],blade:['blade1','blade2','blade3']};
+const TAL_LINES={sword:['sword1','sword2','sword3'],dagger:['dagger1','dagger2','dagger3'],blade:['blade1','blade2','blade3'],spear:['spear1','spear2','spear3']};
 const talFamily=k=>Object.keys(TAL_LINES).find(f=>TAL_LINES[f].includes(k))||k;
 function advanceTalent(q,k){
   const line=TAL_LINES[talFamily(k)],next=line?.[line.indexOf(k)+1];
@@ -52,7 +52,7 @@ const LIFE_INFO={baekrak:['객잔 당주','모집에서 기재·천재가 나올
   sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['장원 철광 일꾼·철방 당주','장원: 현철 +120% · 철방: 제작 시간 25% 줄임'],singong:['철방 당주','중급 장비 확률 +10%p'],
   geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 당주','비급 조각 +30%'],gyeongse:['장문인','장원 생산과 호위 은자 +10% · 내전 장로이면 보너스 +2%']};
 const combatNames={
-  sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',blade1:'도술소질',blade2:'도재',blade3:'도신',
+  sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',blade1:'도술소질',blade2:'도재',blade3:'도신',spear1:'창술소질',spear2:'창재',spear3:'창신',
   instinct:'육감',sharp:'예리함',vital:'급소간파',swift:'신속',light:'경쾌',stout:'강인',
   iron:'철혈',resolve:'불굴',spirit:'기세충천',veteran:'백전노장',fury:'전투본능',calm:'침착'
 };
@@ -124,7 +124,7 @@ function sendAway(q,S=SECT.load()){const i=S.trn.indexOf(q.id),def=S.gate&&S.gat
   if(i>=0)S.trn[i]=q.id;q.post=i>=0?'train':null;}
 
 /* ---------- 당주·일꾼 배치 ---------- */
-const KYO_F={sword:'검',dagger:'암기',blade:'도',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
+const KYO_F={sword:'검',dagger:'암기',blade:'도',spear:'창',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
 const fieldOf=id=>CS_DEF[id]?CS_DEF[id].w:'sin';
 const sameAddr=(a,b)=>a.t===b.t&&a.b===b.b&&(a.t==='dang'||a.i===b.i);
 /* 칸 주소: 당주 {t:'dang',b} · 일꾼 {t:'wk',b,i} (b = WORK 의 은자·약초·철광) · 연무장 수련생 {t:'trn',b:'train',i} */

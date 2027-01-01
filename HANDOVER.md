@@ -216,3 +216,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 main e2c990d 에 dev 반영(사용자 승인): 심법 24종·비전무공 18종.
 2027-01-01 도의 전투 처리는 dev/js/59_blade.js, 값은 34_csdef 의 WPN·CHOP·FORMS·SECRET. 새 무기를 더할 때는 WPN 에 한 줄 더하고 WPN_K 를 쓰는 곳을 따른다(sectOf 는 근접·암기 전투 계열). 명인록 도 부문은 docs/server/rank_blade_dev.sql 을 테스트 서버에 적용해야 서버에 기록된다(승인 대기, 그전에는 기기 기록만).
 2027-01-01 main 1b451c0 에 dev 반영(사용자 승인): 도, 심법 이름. 테스트용 DB(gangho-dev)에 명인록 도 부문 적용(rank_blade_dev, 함수 본문의 무기 목록만 바꾸는 방식, 결과는 rank_blade_dev.sql 과 같음). 앞의 「승인 대기」를 대체한다.
+2027-01-01 창의 전투 처리는 dev/js/60_spear.js, 값은 34_csdef 의 THRUST·FORMS·SPEAR_PEN. 방어력은 10_battle 의 EN_DEF(적마다 e.def), 관통은 P.pen 또는 공격원 src.pen. 대부의 방어력 감소는 e.def 를 낮추는 방식으로 붙이면 된다. 명인록 창 부문은 docs/server/rank_spear_dev.sql 을 테스트 서버에 적용해야 서버에 기록된다(승인 대기).

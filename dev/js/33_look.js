@@ -12,7 +12,7 @@ const HAIR_STYLES=[['','기본'],['bun','상투'],['long','장발'],['tail','땋
 const ROBE_STYLES=[['','무복'],['dao','도복'],['wander','협객복'],['trim','금장 장포'],['cape','망토']];
 const SEX_N={m:'남',f:'여'},lookSex=(look,body)=>SEX_N[look?.sex]?look.sex:body==='dang'?'f':'m';
 const HERO_K=4.85,HERO_HK=9.7,HERO_W=94,HERO_H=66,HERO_AX=47,HERO_FOOT=64;
-const HERO_SW=[145,150,140,150,140,165,0,35,172,140];   // 자세마다 검의 각도
+const HERO_SW=[145,150,140,150,140,165,0,35,172,140],HERO_SP=[-48,-46,-51,-46,-51,-5,0,7,-16,-40],HERO_SG=[.3,.3,.3,.3,.3,.46,.56,.56,.5,.34];   // 창: 각도와 쥐는 자리   // 자세마다 검의 각도
 const styleIx=(L,id)=>Math.max(0,L.findIndex(x=>x[0]===(id||'')));
 const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 /* 파란 부분만 고른 색으로 바꾼 칸. 많이 쌓이지 않게 오래된 것부터 버린다 */
@@ -28,8 +28,8 @@ function heroPaint(g,body,look,pose,X,Y,o={}){const small=!!o.small,u=o.u||1,bob
     g.drawImage(c,0,top,M[0],M[1]-top,x,y+top*k,M[0]*k,(M[1]-top)*k);g.drawImage(c,0,0,M[0],top,x,y+dy,M[0]*k,top*k);return;}
   const sex=lookSex(look,body),n='b'+sex,M=HERO_M[n],m=M[z],row=styleIx(ROBE_STYLES,look.robeShape),K=small?HERO_K:1/u,hm=HERO_M.head[z],hk=small?1:u*.5;
   const bc=heroCell('hero-'+n,small,pose,row,'robe',look.robe||'blue'),k=small?1:u;g.drawImage(bc,X-m[2]*k,Y-m[3]*k,m[0]*k,m[1]*k);
-  if(body!=='dang'){const hx=X+R(M.h[row][pose*2]/K),hy=Y-R(M.h[row][pose*2+1]/K),blade=body==='blade',sw=HERO_IMG[blade?'hero-blade':'hero-sword'],r=9/K;
-    if(sw&&!sw.failed){g.save();g.translate(hx,hy);g.rotate(HERO_SW[pose]*Math.PI/180);if(Math.abs(HERO_SW[pose])>90)g.scale(1,-1);blade?g.drawImage(sw,-2/K,-26/K,124/K,50/K):g.drawImage(sw,2/K,-17/K,86/K,33/K);g.restore();
+  if(body!=='dang'){const hx=X+R(M.h[row][pose*2]/K),hy=Y-R(M.h[row][pose*2+1]/K),blade=body==='blade',spear=body==='spear',ang=(spear?HERO_SP:HERO_SW)[pose],sw=HERO_IMG[spear?'hero-spear':blade?'hero-blade':'hero-sword'],r=9/K;
+    if(sw&&!sw.failed){g.save();g.translate(hx,hy);g.rotate(ang*Math.PI/180);if(Math.abs(ang)>90)g.scale(1,-1);spear?g.drawImage(sw,-330*HERO_SG[pose]/K,-18/K,330/K,50/K):blade?g.drawImage(sw,-2/K,-26/K,124/K,50/K):g.drawImage(sw,2/K,-17/K,86/K,33/K);g.restore();
       g.save();g.beginPath();g.arc(hx,hy,r,0,6.283);g.clip();g.drawImage(bc,X-m[2]*k,Y-m[3]*k,m[0]*k,m[1]*k);g.restore();}}   // 주먹이 손잡이를 덮는다
   const hc=heroCell('hero-head',small,styleIx(HAIR_STYLES,look.hairShape),sex==='f'?2:pose===9?1:0,'hair',look.hair||'blk'),ny=Y-R((M.nk[row][pose]-11)/K)+(small?bob:bob*u*HERO_K);
   g.drawImage(hc,X-hm[2]*hk,ny-hm[3]*hk,hm[0]*hk,hm[1]*hk);}

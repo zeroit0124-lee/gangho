@@ -104,7 +104,7 @@ function studyRush(job){
   if(!cost||ACC.geum<cost)return false;
   store.set('gh-geum',String(ACC.geum-cost));job.until=SNOW();finishStudies();return true;
 }
-const studyTypes={all:'전체',sword:'검법',dagger:'암기',blade:'도법',common:'공통',sim:'심법',mv:'경공',ex:'외공',secret:'비전'};
+const studyTypes={all:'전체',sword:'검법',dagger:'암기',blade:'도법',spear:'창법',common:'공통',sim:'심법',mv:'경공',ex:'외공',secret:'비전'};
 const studyType=k=>CS_DEF[k]?.common?'common':CS_DEF[k]?.w||MUG[k].k;
 let studyFilter='all';
 function studyIcon(id){

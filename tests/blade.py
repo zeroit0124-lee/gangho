@@ -8,8 +8,8 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);};await prepareBattle();
  for(const k of ['mi_n_ultb','mi_n_eqb0','mi_n_eqb1','mi_n_eqb2'])ok((await fetch(SKI[k])).ok,k);ok(DISC.own('dm')&&!DISC.own('gp2'),'own');
  for(const k of Object.keys(WPN)){ok(EQ_WN[k]&&EQ_NAME[k].length===3&&TAL_LINES[k].length===3&&WPNS.some(w=>w[0]===k)&&studyTypes[k]&&RANK.fight.L.some(x=>x[0]===k),'weapon '+k);}
  ok(recruitTalents.includes('blade1')&&!recruitTalents.includes('blade2')&&combatTxt('blade1').startsWith('도 피해'),'talent');
- // 모집하면 세 무기가 모두 나온다
- const seen=new Set();for(let i=0;i<60;i++)seen.add(eqWeapon(rcNew(D,'gi').eq));ok(seen.size===3,'recruit '+[...seen]);
+ // 모집하면 네 무기가 모두 나온다
+ const seen=new Set();for(let i=0;i<60;i++)seen.add(eqWeapon(rcNew(D,'gi').eq));ok(seen.size===4,'recruit '+[...seen]);
  D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));D.study={};
  const make=(cs,o={})=>{const q={id:1,n:'시험',lv:50,rlm:4,apt:'gi',personality:'의협심',tal:null,tal2:o.tal||[],jl:{gn:5,ch:5,sb:5,ng:5,os:5,ss:5},gk:{},pf:{},look:{sex:'m',robe:'blue',hair:'blk'},exp:0,pt:0,post:null,qi:{years:1,at:SNOW()},eqp:{w:o.w||null,a:null,c:null},eq:{v:2,cs,ex:null,si:null,mv:'csb',aura:null,secrets:o.sec||[]}};
   D.list=[q];newGame('t');sect=sectOf(eqWeapon(q.eq));G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);buildWorld('plain');state='play';G.waveT=1e9;P.dx=1;P.dy=0;return q;};

@@ -22,7 +22,7 @@ function dash(){if(state!=='play'||P.dashCh<=0||stBar('slow','seal'))return;P.da
   dashFx('start');hudT=0;}
 
 /* ---------- 필살기 ---------- */
-const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다'],blade:['단악참','斷嶽斬 · 산을 가르는 참격을 잇달아 내려친다']};
+const ULTN={hwasan:['태극검진','太極劍陣 · 검진을 펼쳐 주변을 검기로 휩쓴다'],dang:['만천화우','滿天花雨 · 바라보는 방향으로 비도를 쏟아붓는다'],blade:['단악참','斷嶽斬 · 산을 가르는 참격을 잇달아 내려친다'],spear:['창룡출해','蒼龍出海 · 창끝에서 용이 잇달아 뛰쳐나가 꿰뚫는다']};
 /* 판 보상은 한 판에 한 번만 (G.rew) */
 /* 통과한 파 = 쓰러진 파 − 1. 지금 판 구조에는 100파 클리어가 없다 */
 function runPay(){const passed=G.clear?waveMax():Math.max(0,G.wave-1);const mult=gMul('rew'),own=G.fighter?.k==='head'?G.fighter.q:null;let s=G.clear?RUN.clear:0;for(let n=1;n<=passed;n++)s+=RUN.base+n;
@@ -46,7 +46,7 @@ function runReward(rec){
   if(rest.length)row(' rest',rest[0].n+(rest.length>1?' 외 '+(rest.length-1)+'개':''),'+'+(+g.add.toFixed(2))+'판');}
 
 /* 기세: 모든 증가에 P.ultK(내공 자질) 곱. 필살기가 나가는 동안에는 오르지 않는다 */
-const ultBusy=()=>!!(G.ultH||G.ultD||G.ultB);
+const ultBusy=()=>!!(G.ultH||G.ultD||G.ultB||G.ultS);
 function ultGain(v){if(!ultBusy())G.ult=Math.min(100,G.ult+v*(P.ultK||1)*(P.giK||1));}
 function ultKill(d){if(ultBusy())return;if(d.boss)ultGain(20);else if(d.elite)ultGain(10);else{const s=Math.floor(G.t);if(G.kgS!==s){G.kgS=s;G.kgN=0;}if(G.kgN<2){G.kgN++;ultGain(1);}}}
 /* 필살기의 판 밖 합: 제자는 주공격과 같은 값(숙련·장비·특성·장로), 기본 호법은 없음 */
@@ -54,10 +54,10 @@ const ultSrc=S=>P.ld&&P.ld.who==='head'&&P.ld.cs[0]?Object.assign({},S,{out:Math
 function ultimate(){if(state!=='play'||G.ult<100||ultBusy()||stBar('seal'))return;if(P.ld.ultLock){text(P.x,P.y-56,'필살기 칸은 제자 Lv.'+SLOT_LV.ult+'에 열립니다','#ffd36b',1.6);return;}
   G.ult=0;SND.sfx(P.sect==='dang'?'sfx_poison_needle':'sfx_sword_energy');G.ultFx=0.7;P.inv=Math.max(P.inv,1);hudT=0;
   ring(P.x,P.y,10,260,0.6,P.sect==='dang'?'#c59bff':'#7fb8ff');
-  const n=ULTN[P.ld.w==='blade'?'blade':P.sect];banner(n[0],n[1]);
-  if(P.ld.w==='blade')G.ultB={n:4,t:0};else if(P.sect==='hwasan')G.ultH={t:1.75,tick:0};else{G.ultD={n:12,tick:0,ang:Math.atan2(P.dy,P.dx)};sfx({k:'d_spin',follow:1,sc:1.25,dur:0.7});}}
+  const n=ULTN[ULTN[P.ld.w]?P.ld.w:P.sect];banner(n[0],n[1]);
+  if(P.ld.w==='blade')G.ultB={n:4,t:0};else if(P.ld.w==='spear')G.ultS={n:6,t:0};else if(P.sect==='hwasan')G.ultH={t:1.75,tick:0};else{G.ultD={n:12,tick:0,ang:Math.atan2(P.dy,P.dx)};sfx({k:'d_spin',follow:1,sc:1.25,dur:0.7});}}
 function updateUlt(dt,rdt){
-  ultGain(0.5*rdt);if(G.ultB)bladeUlt(dt);
+  ultGain(0.5*rdt);if(G.ultB)bladeUlt(dt);if(G.ultS)spearUlt(dt);
   if(G.ultH){const u=G.ultH;u.t-=dt;u.tick-=dt;P.inv=Math.max(P.inv,0.2);const R=150;
     if(u.tick<=0){u.tick=0.25;SND.sfx('sfx_sword_slash',{vol:.45,rate:1.15+Math.random()*0.2});const src=ultSrc(SRC_UH);query(P.x,P.y,R,tmp);const hit=tmp.slice();for(const e of hit){if(e.dead||Math.hypot(e.x-P.x,e.y-P.y)>R+e.r)continue;damage(e,42*atkMul(),e.x-P.x,e.y-P.y,160,false,true,true,src);}
       for(let i=0;i<3;i++){const a=Math.random()*6.283,rr=rand(40,R*0.8);sfx({k:'h_cres',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,ang:a+1.57*(Math.random()<.5?1:-1),sc:rand(0.9,1.2),dur:0.3,fl:Math.random()<.5});}
@@ -85,7 +85,7 @@ async function startGame(_ev,cm){
   startingBattle=true;
   try{await prepareBattle();if(!cm?.foe&&EF[huntId()])await efLoad(huntId());}finally{startingBattle=false;}
   const nm=(ACC.id||$('#nm').value||'').trim().slice(0,8)||'무명객';store.set('gh-sect',sect);const F=fighter();if(F.k==='head'){if(injLeft(F.q)&&!NOFIGHT[postOf(F.q)]){injPopup(F.q);return;}const w=fightBlock(F.q);if(w){devToast('',w);return;}}const _ks=sect;sect=F.k==='head'?sectOf(eqWeapon(F.q.eq)):F.s;newGame(nm);sect=_ks;G.rt0=performance.now();G.fighter=F;if(F.k==='head')discApply(F.q);else mgApply();hpInit(F);ldBuild(F);if(cm?.foe)cmBuild(cm.foe,cm.st);else{const id=huntId();if(EF[id])efStart(id);buildWorld(id);}
-  $('#ultHz').textContent=P.ld.w==='blade'?'嶽':P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[ultOf(P.ld.w).ic]+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();if(G.cm)cmBegin();else startWave();if(G.pendingLv>0)openLevelUp();}
+  $('#ultHz').textContent=P.ld.w==='blade'?'嶽':P.ld.w==='spear'?'龍':P.sect==='dang'?'雨':'劍';$('#ultBtn').style.setProperty('--ulti','url("'+SKI[ultOf(P.ld.w).ic]+'")');show('#title',false);show('#lobby',false);show('#over',false);show('#dex',false);show('#pause',false);show('#lvup',false);$('#hud').classList.add('on');state='play';hudT=0;consStart();if(G.cm)cmBegin();else startWave();if(G.pendingLv>0)openLevelUp();}
 function toTitle(){state='title';$('#hud').classList.remove('on');show('#over',false);show('#pause',false);show('#lvup',false);show('#title',true);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);renderBoards();loadBoard();}
 function showOver(){if(G.cm){cmEnd();return;}$('#over h2').textContent=G.clear?waveMax()+'파 돌파 · 승리':'강호에 쓰러지다';$('#over .seal').textContent=G.clear?'平定':'敗北';state='over';$('#hud').classList.remove('on');$('#bossbar').classList.remove('on');
   const rec={name:G.name,sect:P.disc?'disc':P.sect,score:score(),kills:G.kills,lv:P.lv,time:Math.floor(G.t),elites:G.elites,bosses:G.bosses};

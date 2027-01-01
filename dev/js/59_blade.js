@@ -32,5 +32,5 @@ function bladeZone(z,dt){if(z.k==='slam'){if(z.t<=0)bladeSlam(z.x,z.y,z.r,z.dmg,
 function bladeUlt(dt){const u=G.ultB;P.inv=Math.max(P.inv,.2);u.t-=dt;if(u.t>0)return;u.t=.38;u.n--;const a=Math.atan2(P.dy,P.dx),src=ultSrc(SRC_UB);P.atkT=P.atkMax=.36;
   if(u.n>0){const d=95;bladeSlam(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,125,105*atkMul(),'dm',src,.6);skillBurst('sj',P.x,P.y,190,.34,a,{family:'dm',half:1.5,flip:u.n%2===0});}
   else{bladeSlam(P.x,P.y,215,190*atkMul(),'pd',src,1.2);ring(P.x,P.y,20,230,.5,'#ffd36b');G.shake=Math.max(G.shake,10);G.ultB=null;}}
-function drawSlam(f,r,k,t){const S=FXS.b_slam;if(!S)return;const fam=f.fx.slice(5),i=t<.1?0:t<.26?1:t<.66?2:3,w=r*2.25;ctx.scale(1,.86);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*3);ctx.drawImage(fam!=='gp'?S.fr[i]:bladeFrame(S.fr[i],fam),-w/2,-w/2,w,w);}
+function drawSlam(f,r,k,t){const S=FXS.b_slam;if(!S)return;const fam=f.fx.slice(5),i=t<.1?0:t<.26?1:t<.66?2:3,w=r*2.25;ctx.scale(1,.86);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,k*3);ctx.drawImage(fam==='dm'||fam==='pd'?S.fr[i]:bladeFrame(S.fr[i],fam),-w/2,-w/2,w,w);}
 function drawGale(z){const a=Math.min(1,z.t/.3);ctx.translate(z.x,z.y);ctx.globalAlpha=.85*a;for(let i=0;i<3;i++){const s=1-i*.24,w=z.r*2.1*s;paintTrail('h_swirl','gp',(G.t*3+i*.33)%1,-w/2,-i*17-w*.32,w,w*.64);}}
