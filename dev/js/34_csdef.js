@@ -120,7 +120,7 @@ const ART_BOOK={
   moon:['월하난무','초승월','만월영','wave','quake',{area:.15,speed:.1},'#c5dcff'],
   tjh:['태극혜검','양의분광','태극회류','fan','quake',{area:.15,guard:.05},'#ff9279'],
   dwg:['단월검강','반월파','잔월관천','wave','line',{atk:.25},'#dfb5ff'],
-  syg:['소요검','유운검기','무극유영','wave','hunt',{speed:.15,area:.1},'#7bffdc'],
+  syg:['소요검','소요검기','무극유영','wave','hunt',{speed:.15,area:.1},'#7bffdc'],
   bd:['비도술','쌍비연','비도관일','fan','line',{count:1},'#ffca68'],
   yb:['연환비도','회풍비도','유영추적','wave','hunt',{bounce:1},'#ffb05c'],
   shb:['산화비영','화영분광','낙화진','fan','quake',{area:.2},'#ffd3da'],
@@ -276,7 +276,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('tlm','cs',2,'천라지망','網','#d9c8ff','사방 12방향으로 비도를 뿌린다. 암기 주공격','mi_DG04','dagger');
   add('byt','cs',2,'벽력탄','雷','#ffa04d','적 무리에 던져 폭발시킨다 (7초)','mi_byt','dagger');
   add('cm','sim',0,'청목심법','木','#9be36b','목(木) 속성 초식 강화','mi_IN01');
-  add('tg','sim',2,'태극신공','極','#f4f2f7','모든 초식 피해 +12.5%','mi_IN02');
+  add('tg','sim',2,'태극심결','極','#f4f2f7','모든 초식 피해 +12.5%','mi_IN02');
   add('gg','sim',0,'경금심법','金','#ffe27a','금(金) 속성 초식 강화','mi_IN03');
   add('hb','sim',0,'현빙심법','水','#8fd0ff','수(水) 속성 초식 강화','mi_IN04');
   add('jy','sim',0,'적염심법','火','#ff7a50','화(火) 속성 초식 강화','mi_IN05');
@@ -284,7 +284,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('sy','sim',0,'소음심법','陰','#b0a0e0','음(陰) 초식 강화','mi_sy');
   add('sg','sim',0,'소양심법','陽','#ffb070','양(陽) 초식 강화','mi_sg');
   for(const [id,n,hz,c] of [['bgg','백련공','鍊','#dfe6ee'],['jcg','장춘공','春','#b8f07a'],['yhg','열화공','烈','#ff9a3c'],['weg','월음공','月','#b48cff'],['syy','순양공','純','#ffe08a'],
-    ['tbg','태백신공','白','#ffe27a'],['mmh','자하신공','霞','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','태양신공','日','#ff6a50'],['bsm','금정신공','頂','#d8a860'],['tes','천마신공','魔','#8a6ae0'],['tys','구양신공','陽','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
+    ['tbg','태백신공','白','#ffe27a'],['mmh','자하심결','霞','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','태양신공','日','#ff6a50'],['bsm','금정심결','頂','#d8a860'],['tes','현음신공','玄','#8a6ae0'],['tys','반야심결','般','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
   add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복','mi_ycg');
   add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%','mi_cps');
   add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');
@@ -326,7 +326,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
     add(id,'secret',2,n,n[0],c,d+(secretArt(id)?' · 1초식이 '+SETS[secretArt(id)][0]+'일 때':''),'mi_n_'+id);
     MUG[id].cost=0;
   }
-  set('tc',{n:'태청공'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공 (사용자 2027-01-01 「다듬자」)
+  set('tc',{n:'태청공'});   // 심법 이름: 입문 ○○심법 · 상승 ○○공 · 절세 ○○신공·○○심결 (사용자 2027-01-01 「다듬자」)
   set('tdg',{k:'sim',gr:1,n:'혼원공',ln:undefined,hz:'混',c:'#d8d8e0',ic:'mi_n_tdg',cost:3});
   // 기존 장착 비용을 유지하고 모든 등록이 끝난 뒤 도감 등급을 통일한다.
   for(const k in CS_DEF)if(MUG[k]){MUG[k].k='cs';MUG[k].gr=CS_DEF[k].gr;}
