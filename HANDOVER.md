@@ -198,3 +198,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 지역 지도: 위의 「한 변 160칸·자리 400곳」은 지역 14곳(GW_REG, 자리 = 지역×49+칸, 모두 686)으로 바뀌었다. 좌표는 세계 전체에서 이어지고 gwV.reg 가 지금 보는 지역(null = 전경). 강과 바다는 gwWater, 자리의 쓰임은 gwPlan. 이름난 문파는 GW_SECT 에만 고치면 대련 순위 이름도 따라간다.
 2027-01-01 로비 지도 단추는 #pzMap(세로, pzRail)·#lzMap(가로). 시험도 이 이름을 쓴다.
 2027-01-01 가로 로비 자리는 index.html 마지막 스타일 묶음 「가로 로비 자리」 한 곳에서 정한다. 옛 명인록 판(.lzpanel)은 숨김, 새 단추 #lzRankB.
+2027-01-01 main 90af096 에 dev 반영(사용자 승인). loot_dev.sql 은 gangho-dev 에 적용, 함수 8개 본문이 저장소와 같음을 확인. 운영 서버는 미적용.
