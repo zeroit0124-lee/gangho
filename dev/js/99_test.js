@@ -11,7 +11,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
   mwCodex,mainArtState,mainArtSlot,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
-  missionTeam,pyoData,qbSlots,fitWeapon,
+  pyoData,pyoGold,qbData,teamData,teamSet,teamAuto,teamRun,gMapData,fitWeapon,
   waveKind,waveSeconds,combatProfile,score,runPay,runEnd,
   drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
   unlockLv,officerEff,PERSONALITY,
@@ -19,7 +19,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   study,mupOf,mupStart,mupClaim,mupRush,mupRate,mupHours,mupDone,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
   rcDecide,rcPending,offerCards,
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
-  bankRate,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,
+  bankRate,qbMul,workFactor,mentorBonus,caveHours,sectTick,
   mapDrops,mapOpen,mailList,mailSweep,
   duelBot,duelTeam,duelNext,duelAtRank,duelWeek,duelBotLv,duelBotName,duelRanks,
   get RNET(){return RNET},raidSync,raidMine,raidRun:duelRun,raidNew,raidPlay,raidData,raidBeast,raidScore,raidTier,raidTargets,raidLeft,raidOpen,raidEl,RAID,RAID_B,
@@ -48,7 +48,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   },
   GH_DEV:()=>GH_DEV,
   natureBonus,get CS_DEF(){return CS_DEF},get SIM_DEF(){return SIM_DEF},get EX_DEF(){return EX_DEF},get MV_DEF(){return MV_DEF},get MAIN_OF(){return MAIN_OF},
-  lootRows,lootStart,lootData,lootSync,lootFight,LNET,gateData,gateTick,gatePlan,gateRate,gateSet,gateTeam,gMapData,gMapTick,gMapStart,gMapClaim,gMapRecall,gMapPos,gMapOpen,gMapFail,gMapStage,svCollect,svResend,svCanResend,tsDo,tsBlock,tsMasterWhy,tsPupilWhy,tsGk,tsSkills,eldData,eldN,elderFx,eldVal,eldPower,eldWait,eldCan,armData,eqVal,eqName,eqRoll,eqpFx,eqDismantleLow,armStart,armClaim,armBlock,armOdds,craftOdds,armSec,armCap,armSlots,enhDo,enhBlock,enhRate,enhList,prodData,prodRate,prodHarvest,estateHarvest,workLv,prodTick,prodReady,qiConfirm,qiInit,qiTick,qiCap,qiRate,qiNeed,qiClash,qiItem,qiUse,eqSave,eqBlock,brewBlock,pillMake,pillBlock,danOdds,elixData,gkLeft,qbClaim,libCut,libTotal,missionEff,pyoStart,pyoClaim,pyoGold,pyoData,pyoSlots,asgSet,asgCan,rlmOf,capLv,canBreak,brkRate,brkTry,caveStart,caveClaim,caveCancel,discMig2c,discGain,injure,healOne,healAll,injMs,brewStart,brewClaim,brewSec,useCons,consReturn,ldSet,bagAdd,bagGive,bagOf,bagTake,bagCount,bagExpand,eqpSet,eqpOff,eqDismantle,eqSell,eqpFx,bagOpen,mailSend,mailTake,simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollLife,workRush,rushCost,qbStart,qbData,cave2,conflictOf,caveEvolve,recordTraining,brkBlock,gkAdd,guardBlock,advanceTalent,talentBook,combatNames,tsTalents,normalTalents,brkAsk,mwTraits,slotOpen,lifeSlots,talents,rcGodk,rcPaidRates,rcNew,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
+  lootRows,lootStart,lootData,lootSync,lootFight,LNET,gateData,gateTick,gatePlan,gateRate,gateSet,gateTeam,gMapData,gMapTick,gMapStart,gMapClaim,gMapRecall,gMapPos,gMapOpen,gMapFail,gMapStage,svCollect,svResend,svCanResend,tsDo,tsBlock,tsMasterWhy,tsPupilWhy,tsGk,tsSkills,eldData,eldN,elderFx,eldVal,eldPower,eldWait,eldCan,armData,eqVal,eqName,eqRoll,eqpFx,eqDismantleLow,armStart,armClaim,armBlock,armOdds,craftOdds,armSec,armCap,armSlots,enhDo,enhBlock,enhRate,enhList,prodData,prodRate,prodHarvest,estateHarvest,workLv,prodTick,prodReady,qiConfirm,qiInit,qiTick,qiCap,qiRate,qiNeed,qiClash,qiItem,qiUse,eqSave,eqBlock,brewBlock,pillMake,pillBlock,danOdds,elixData,gkLeft,qbClaim,libCut,libTotal,missionEff,pyoClaim,pyoGold,pyoData,asgSet,asgCan,rlmOf,capLv,canBreak,brkRate,brkTry,caveStart,caveClaim,caveCancel,discMig2c,discGain,injure,healOne,healAll,injMs,brewStart,brewClaim,brewSec,useCons,consReturn,ldSet,bagAdd,bagGive,bagOf,bagTake,bagCount,bagExpand,eqpSet,eqpOff,eqDismantle,eqSell,eqpFx,bagOpen,mailSend,mailTake,simBonus,csMods,pfRank,pfInfo,discMigrate,ghRestore1,ghRestore2,sectMig3,discMig2b,sectSync,bFinish,bdCost,bdTime,bdLock,lvv,slotsOf,dormCap,rollJl,rollLife,workRush,rushCost,qbData,cave2,conflictOf,caveEvolve,recordTraining,brkBlock,gkAdd,guardBlock,advanceTalent,talentBook,combatNames,tsTalents,normalTalents,brkAsk,mwTraits,slotOpen,lifeSlots,talents,rcGodk,rcPaidRates,rcNew,rollDisc,rollTal,talOut,pfMul,pfAdd,talFx,jlUp,asgDrop,pfSrcOpen,mwExpel,fdOpen,mainWpnAdj,rcDo,rcBlock,mythTal,bState,bStart,bRush,bShown,unlockSeen,svCollect,nextGoal,rcRates,rcCost,rcRoll,rcState,asgCan,asgSet,asgGet,asgRole,asgAuto,asgRank,dangEff,prodMul,headEl,TAL_DEF,LIFE_DEF,durTxt,dneed,BUILD_PAR,RUSH_GEUM,fighter,sectFounded,jl,realm,maxHpOf,legacyMirror,newEq,
   setPf(qi,id,v){const d=DISC.load();d.list[qi].pf[id]=v;DISC.save();},setHead(qi){const d=DISC.load();DISC.setHead(d.list[qi].id);},
 };
 /* ---------- 테스트 서버 지원: 모든 계정에 재화(금자·은자·비급 조각)만 채움. 건물·제자·무공은 주지 않는다 (ANSWERS 19:44) ---------- */
@@ -109,7 +109,7 @@ if(GH_DEV){
       card.textContent='';card.append(el_('p',null,'누구를 최대로 키울까요?'),el_('p','dlgSmall','Lv.'+DMAXLV+' · '+REALM.at(-1)[1]+' · 모든 무공 숙련 S · 내공 '+QI_LIMIT.at(-1)+'년. 되돌릴 수 없습니다.'),btn_('sbtn gold','제자 모두 ('+L.length+'명)',()=>ok(L)));
       for(const q of L)card.append(btn_('sbtn',q.n+' · Lv.'+q.lv+' · '+realm(q)[1],()=>ok([q])));
       card.append(btn_('sbtn sub','취소',()=>devSettings()));card.scrollTop=0;};
-    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
+    card.append(el_('p',null,'설정'),setSound(),el_('p','dlgSmall','테스트 서버 도구'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
       btn_('sbtn gold','무공 전체 개방',()=>{const n=devOpenArts();close();lobbyInfo();devToast('',n?'무공 '+n+'개 개방':'이미 모두 열려 있습니다');}),
       btn_('sbtn gold','무공 강화 모두 최대',()=>{const n=devMaxStudy();close();lobbyInfo();devToast('',n?'무공 '+n+'종 강화 최대':'이미 모두 최대입니다');}));
     if(DEV_ACC.includes(ACC.id))card.append(btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),

@@ -7,8 +7,8 @@ const BUNLOCK2={1:['inn','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],10
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
-/* 문파 정원: 객잔 Lv1·10·20·30 에 10·14·18·20명 (사용자 12/31). 어느 레벨에서도 모든 자리를 채운다 */
-const DORM_BASE=10,dormCap=L=>{L=Math.max(0,Math.min(BMAX,L|0));return DORM_BASE+Math.floor(Math.min(20,L)*4/10)+Math.floor(Math.max(0,L-20)/5);};
+/* 문파 정원: 객잔 Lv1·10·20·30 에 10·16·18·20명 (사용자 2027-01-01: Lv10 14→16). 모든 자리와 의사당 두 팀, 관문 방어를 함께 채운다 */
+const DORM_BASE=10,dormCap=L=>{L=Math.max(0,Math.min(BMAX,L|0));return DORM_BASE+Math.floor(Math.min(10,L)*6/10)+Math.floor(Math.min(10,Math.max(0,L-10))/5)+Math.floor(Math.max(0,L-20)/5);};
 const DNEED_LO=0.5,DANG_MAX=0.2,FIRST_RC=3;
 const APT_RANGE={dun:[1,4],beom:[2,5],su:[3,6],gi:[4,7],cheon:[5,8],godk:[8,10]};
 const APT_PF={dun:-0.2,beom:0,su:0.1,gi:0.2,cheon:0.35,godk:1};
@@ -180,58 +180,44 @@ const QB_DEF={bandit:{n:'산적 소탕',dur:1800,rlm:0,need:1,gold:[700,700],fai
   cult:{n:'마교 잠입',dur:28800,rlm:2,need:21,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,rlm:3,need:31,gold:[6000,10000],fail:.3,w:10,min:10},
   /* 마음 수행: 혼자 다녀오면 새 성격을 하나 깨닫는다. 바꿀지는 돌아와서 고른다 (사용자 2027-01-01) */
   heart:{n:'마음 수행',dur:14400,rlm:1,need:11,gold:[1000,2000],fail:0,w:10,solo:1}};
-/* 게시판에는 협행(QB_DEF)과 호위(PYO_DEF)가 섞여 나온다 (사용자 12/31). w = 나올 비중 */
+/* 협행(QB_DEF)과 호위(PYO_DEF)는 강호 지도에 장소로 생긴다(47_map, 사용자 2027-01-01). w = 나올 비중. 여기 남은 진행 칸(S.qb.run·S.pyo)은 그 전에 보낸 임무를 받기 위한 것이다 */
 const msDef=k=>QB_DEF[k]||PYO_DEF[k],qbFit=(q,k)=>rlmOf(q)>=msDef(k).rlm,rlmName=i=>REALM[i][1];
-const QB_CARDS=3,QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
+const QB_WIN=6*3600000,KST=9*3600000,qbWin=t=>Math.floor((t+KST)/QB_WIN),qbNext=now=>(qbWin(now)+1)*QB_WIN-KST;   // 한국 0·6·12·18시
 const qbData=(S=SECT.load())=>S.qb||(S.qb={at:0,seq:0,cards:[],run:[],back:[],lastN:1});
-/* 게시판 갱신: 시각 구간이 바뀌면 새 카드 3장. 바꿨으면 true */
-function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.cards.length>QB_CARDS)B.cards.length=QB_CARDS;if(B.at&&qbWin(B.at)===qbWin(now))return false;
-  // 보낼 수 있는 제자 가운데 가장 높은 경지로 갈 수 있는 등급까지만 나온다
-  const top=Math.max(0,...DISC.load().list.filter(q=>DISC.head()!==q&&!DISC.guardSlot(q)).map(rlmOf)),eye=roleTalent('quest','cheonri'),pool=Object.entries({...QB_DEF,...PYO_DEF}).filter(([,d])=>d.w&&L>=(d.min||1)&&d.rlm<=top).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
-  B.cards=Array.from({length:QB_CARDS},()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
+/* 지도에 생길 임무 종류와 비중: 보낼 수 있는 제자 가운데 가장 높은 경지로 갈 수 있는 것까지만 */
+function msPool(S=SECT.load()){const L=S.lv.quest|0,top=Math.max(0,...DISC.load().list.filter(q=>DISC.head()!==q&&!DISC.guardSlot(q)).map(rlmOf)),eye=roleTalent('quest','cheonri');
+  return L?Object.entries({...QB_DEF,...PYO_DEF}).filter(([,d])=>d.w&&L>=(d.min||1)&&d.rlm<=top).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]):[];}
 const gMapQ=id=>((SECT.load().map||{}).runs||[]).some(r=>r.qs.includes(id));
 const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
 const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':gMapQ(q.id)?'map':q.post;
 const qbOld=()=>DISC.load().list.filter(q=>q.post==='quest'&&q.mis);   // 옛 화면·옛 저장에서 보낸 협행(옛 규칙으로 받는다)
-const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length+pyoData().length};};
 /* 실패율: 기본 − 2%p × (최고 Lv − 필요 경지 첫 Lv, 0 이상) − 인원(2명 10%p, 지도의 3명 15%p), 최소 5%. 기본 0% 는 0 */
 const qbFail=(k,qs)=>missionFail(QB_DEF[k],qs);
 const missionFail=(d,qs)=>{return d.fail?Math.max(.05,d.fail-.02*Math.max(0,Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.1,.15][qs.length]-eldVal(2)/2):0;};
 /* 의사당에는 당주가 없다. 보낸 제자 중 신법 효율(+명사)이 가장 높은 한 명과 장문인이 협행 시간과 호위 은자를 맡는다 (사용자 12/31) */
 const missionEff=qs=>dangEff('quest')+mentorBonus('quest')+Math.max(0,...qs.map(q=>officerEff(q,'quest')+(hasLife(q,'myeongsa')?.1:0)));
-const qbDur=(k,qs)=>Math.round(QB_DEF[k].dur*[1,1,.65][Math.max(1,qs.length)]/(1+missionEff(qs)));   // 초
 const qbMul=()=>lvv('quest','rew',SECT.load().lv.quest|0)*(1+eldVal(2));
 /* 협행·호위에 보낼 수 없는 까닭. 장문인·호법·일꾼만 빼고 직책이 있어도 겸해서 간다 (사용자 12/31) */
 function qbCan(q){const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.deviation)return'주화입마';if(injLeft(q))return injWhy(q);if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';
   const r=asgRole(q.id);return r?.t==='wk'?roleName(r):'';}
-function qbStart(cid,ids){sectTick();const S=SECT.load(),B=qbData(S),D=DISC.load(),i=B.cards.findIndex(c=>c.id===cid),sl=qbSlots();
-  const qs=ids.map(id=>D.list.find(q=>q.id===id));if(i<0||sl.used>=sl.run||!qs.length||qs.length>sl.team||new Set(ids).size!==ids.length||qs.some(q=>!q||qbCan(q)))return false;
-  const k=B.cards[i].k;if(QB_DEF[k]?.solo&&qs.length>1)return false;if(!QB_DEF[k]||!qs.some(q=>qbFit(q,k)))return false;
-  const run={cid,k,qs:ids.slice(),until:SNOW()+qbDur(k,qs)*1000,fail:qbFail(k,qs),rew:qbMul()};
-  B.cards.splice(i,1);B.run.push(run);B.lastN=qs.length;B.back=B.back.filter(id=>!ids.includes(id));SECT.save();DISC.save();msHit('send');return true;}
+/* 협행마다 다른 덤: 현상수배 현철, 잠입 백년삼왕·비급 조각, 마음 수행 새 성격. R 을 주면 거기에 담고(우편), 아니면 바로 준다. 글을 돌려준다 */
+function msExtra(k,team,S,rnd,out,R){let t='';const d=QB_DEF[k];
+  if(k==='bounty'){const n=2+((rnd()*3)|0);if(R)R.iron=n;else bagOf(S).mat.hy+=n;out.hy=n;t+=' · 현철 +'+n;}
+  if(k==='cult'&&rnd()<SAN_P){const it={t:'cs',k:'sansam',x:0,n:1};out.san=1;t+=' · 백년삼왕 +1';if(R)R.item=it;else if(bagGive(it)==='mail')t+=' (행낭 가득 · 우편)';}
+  if(k==='heart'&&team[0]){const q=team[0],L=PERSONALITIES.filter(k=>k!==q.personality);q.perNew=L[Math.floor(rnd()*L.length)];out.per=q.id;t+=' · 새 성격 「'+q.perNew+'」';}
+  if(d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){if(R)R.scroll=1;else addScroll(1);out.frag=1;t+=' · 비급 조각 +1';}return t;}
 /* 끝난 진행 칸 하나의 판정·보상. 실패는 보상 30% (부상은 2b) */
 function qbClaim(run,rnd=Math.random){const S=SECT.load(),B=qbData(S),i=B.run.indexOf(run);if(i<0||SNOW()<run.until)return null;
   const D=DISC.load(),team=run.qs.map(id=>D.list.find(q=>q.id===id)).filter(Boolean),d=QB_DEF[run.k],ok=rnd()>=run.fail,gold=Math.round((d.gold[0]+rnd()*(d.gold[1]-d.gold[0]))*run.rew*(ok?1:.3)*perTeam(team,'gold','quest')),xp=Math.round(QUEST_XPH*d.dur/3600),out={ok,gold,geum:0,frag:0,msg:(ok?'성공! ':'실패… ')+'은자 +'+fmt(gold)};
-  if(ok&&run.k==='bounty'){const n=2+((rnd()*3)|0);bagOf(S).mat.hy+=n;out.hy=n;out.msg+=' · 현철 +'+n;}
-  if(ok&&run.k==='cult'&&rnd()<SAN_P){out.san=1;out.msg+=' · 백년삼왕 +1'+(bagGive({t:'cs',k:'sansam',x:0,n:1})==='mail'?' (행낭 가득 · 우편)':'');}
-  if(ok&&run.k==='heart'&&team[0]){const q=team[0],L=PERSONALITIES.filter(k=>k!==q.personality);q.perNew=L[Math.floor(rnd()*L.length)];out.per=q.id;out.msg+=' · 새 성격 「'+q.perNew+'」';}
+  if(ok)out.msg+=msExtra(run.k,team,S,rnd,out);
   if(!ok){for(const id of run.qs)injure(D.list.find(q=>q.id===id),'quest');out.msg+=' · 부상';}
   store.set('gh-gold',String(ACC.gold+gold));rlGold('quest',gold);
-  if(ok&&d.frag&&rnd()<d.frag*perTeam(team,'frag','quest')){addScroll(1);out.frag=1;out.msg+=' · 비급 조각 +1';}
   for(const id of run.qs){const q=D.list.find(q=>q.id===id);if(q)discGain(q,xp);}out.msg+=' · 경험치 +'+fmt(xgain(xp));
   if(ok)S.fame=(S.fame|0)+3;B.run.splice(i,1);B.back=[...run.qs,...B.back.filter(id=>!run.qs.includes(id))].slice(0,12);SECT.save();DISC.save();return out;}
-/* 모두 다시 보내기: 빈 진행 칸마다 실패율이 가장 낮은 카드, 방금 돌아온 제자 먼저, 인원은 직전과 같게. 장문인·호법·일꾼은 보내지 않는다 */
-function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D=DISC.load();if(sl.used>=sl.run)break;
-    const back=q=>{const i=B.back.indexOf(q.id);return i<0?99:i;};
-    const av=D.list.filter(q=>!qbCan(q)).sort((a,b)=>back(a)-back(b)||b.lv-a.lv||jl(b).sb-jl(a).sb);
-    const size=Math.min(sl.team,B.lastN||1,av.length);if(!size)break;let best=null;
-    for(const c of B.cards){if(!QB_DEF[c.k]||QB_DEF[c.k].solo)continue;const team=av.slice(0,size);if(!team.some(q=>qbFit(q,c.k))){const x=av.find(q=>qbFit(q,c.k));if(!x)continue;team[size-1]=x;}
-      const f=qbFail(c.k,team);if(!best||f<best.f)best={f,c,team};}
-    if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */
 function sectTick2(S,D,hr){
-  trnSync();finishStudies(S);qbRefresh(S,SNOW());gMapTick(S);if(!(hr>0))return;
+  trnSync();finishStudies(S);gMapTick(S);if(!(hr>0))return;
   if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q||trnOff(q))continue;const B=trainBonus(q),ids=eqOpenIds(q),own=trainMul(q);
@@ -324,8 +310,8 @@ const tierOf=L=>L>=20?3:L>=10?2:L>=1?1:0;
 const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
 /* 제작·영단 확률의 기준 레벨 값(1·10·20·30). fail = 실패, n = 일반제작·영단 중급, s = 특수제작 중급, root = 백년삼왕 영단 중급. 나머지가 하급이라 합은 늘 100% (사용자 12/31) */
-const LV_ANCH={craft:{fail:[.3,.2,.1,0],n:[0,.1,.2,.3],s:[.2,.4,.65,.9],root:[.4,.5,.6,.7]},inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,1600,5000,10000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]}};
-const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,2,3],team:[1,2,2]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},gate:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
+const LV_ANCH={craft:{fail:[.3,.2,.1,0],n:[0,.1,.2,.3],s:[.2,.4,.65,.9],root:[.4,.5,.6,.7]},inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,1600,5000,10000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29],gain:[1,1.1,1.35,1.5],gain2:[1,1.6,2.2,2.2]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]}};
+const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{ms:[3,4,5]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},gate:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
 /* {fail,low,mid}. safe = 실패 없음(그만큼 하급). 두 번 연속 실패하면 다음은 safe */
 const CRAFT_SAFE=2;
 function craftOdds(kind,L,up,safe){if(L<1)return{fail:0,low:1,mid:0};const fail=safe||kind==='root'?0:lvv('craft','fail',L),mid=Math.min(1-fail,lvv('craft',kind,L)+(up||0));return{fail,low:1-fail-mid,mid};}

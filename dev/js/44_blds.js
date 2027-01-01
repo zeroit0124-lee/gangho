@@ -64,100 +64,21 @@ function bodyTrain(P_){const S=SECT.load(),lv=S.lv.train|0;P_.append(el_('p','sd
   P_.append(g,el_('p','sd','접속하지 않아도 최대 48시간까지 쌓입니다. 다른 직책과 겸할 수 있고, 수련 중에도 출전할 수 있습니다.'));}
 /* 잠긴 칸 (구간에서 열림) */
 const lockSlot=(label,t)=>{const d=el_('div','asgSlot lock');d.append(el_('small',null,label),el_('i',null,'🔒'),el_('span',null,t));return d;};
-/* 자동 배치·파견: 필요 경지가 높은 임무부터, 자격 있는 가장 강한 한 명에 약한 제자를 붙여 보낸다. 인원은 남은 칸에 고르게 나눈다 */
-function missionSendAll(){
-  sectTick();const out={quest:0,pyo:0},cards=qbData().cards.slice().sort((a,b)=>msDef(b.k).rlm-msDef(a.k).rlm);
-  cards.forEach((c,i)=>{
-    const sl=qbSlots(),left=Math.min(sl.run-sl.used,cards.length-i),esc=!!PYO_DEF[c.k];if(left<1)return;
-    const av=DISC.load().list.filter(q=>!qbCan(q)).sort((a,b)=>b.lv-a.lv||jl(b).sb-jl(a).sb),fit=av.filter(q=>qbFit(q,c.k)),x=esc&&fit.find(q=>hasLife(q,'pyosa'))||fit[0];if(!x)return;
-    if(QB_DEF[c.k]?.solo)return;   // 마음 수행은 보낼 제자를 직접 고른다
-    const size=Math.min(sl.team,Math.ceil(av.length/left)),rest=(esc?fit:av).filter(q=>q!==x),ids=[x,...(size>1?rest.slice(1-size):[])].map(q=>q.id);
-    if(esc?pyoStart(c.k,ids,c.id):qbStart(c.id,ids))out[esc?'pyo':'quest']++;
-  });
-  return out;
-}
-/* 의사당: 자동 배치·파견 + 진행 칸 + 협행·호위가 섞인 게시판 3장 */
+/* 의사당: 팀 편성 + 나가 있는 팀 + 지도에 생긴 임무 (사용자 2027-01-01) */
 const QB_NOTE=f=>f?'시간만 줄입니다. 성공·실패는 받을 때 정해집니다'+(f<1?' (실패 '+Math.round(f*100)+'%)':''):'시간만 줄입니다. 보상은 그대로입니다';
-const qbRange=(a,m)=>{const x=Math.round(a[0]*m),y=Math.round(a[1]*m);return x===y?fmt(x):fmt(x)+'~'+fmt(y);};
-function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.append(el_('p','sd','협행은 실패할 수 있지만 특별한 보상이 있고, 호위는 실패 없이 은자를 받습니다.'));if(!lv)return;
-  const B=qbData(),sl=qbSlots(),now=SNOW(),done=(name,sub,btn)=>{const r=el_('div','srow'),b=el_('b',null,name+' ');b.append(sub);r.append(b);if(btn)r.append(btn);P_.append(r);};
-  const all=btn_('svBtn red missionAuto','⚡ 자동 배치 · 파견',()=>{sectTick();const o=missionSendAll(),t=[['협행',o.quest],['호위',o.pyo]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'팀').join(' · ');
-    SND.sfx('sfx_click');devToast('',t?t+' 출발':'보낼 수 있는 임무나 제자가 없습니다');sectRender();lobbyInfo();});
-  all.disabled=sl.used>=sl.run;P_.prepend(all);
-  P_.append(el_('div','sh','진행 중 '+sl.used+' / '+sl.run));
+function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.append(el_('p','sd','팀을 짜 두고 강호 지도에서 장소를 눌러 보냅니다. 토벌, 채굴, 협행, 호위, 약탈을 이 두 팀이 맡습니다.'));if(!lv)return;
+  if((S.map?.runs||[]).some(r=>SNOW()>=r.until))sectTick();const B=qbData(),M=gMapData(S),now=SNOW(),done=(name,sub,btn)=>{const r=el_('div','srow'),b=el_('b',null,name+' ');b.append(sub);r.append(b);if(btn)r.append(btn);P_.append(r);};
+  teamCards(P_,sectRender);P_.append(btn_('svBtn red questMap','강호 지도에서 보내기',()=>{show('#sectM',false);gMapOpen();}));
+  const solo=M.runs.find(r=>r.solo);if(solo){const end=now>=solo.until,sub=el_('small',null,(tsFind(solo.qs[0])||{n:'?'}).n+(end?' · 귀환!':' · '));if(!end)sub.append(tmEl('span',null,solo.until,'귀환까지 '));done('마음 수행',sub,teamRunBtn(solo,sectRender));}
   for(const r of B.run){const names=r.qs.map(id=>(D.list.find(q=>q.id===id)||{n:'?'}).n).join('·'),end=now>=r.until;
     const sub=end?el_('small',null,'귀환! '+names):el_('small',null,names+' · 실패 '+Math.round(r.fail*100)+'% · ');if(!end)sub.append(tmEl('span',null,r.until,'남은 '));
     const reward=end?btn_('svBtn red qbGet','받기',()=>{const o=qbClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);sectRender();lobbyInfo();}):rushBtn(r,QB_DEF[r.k].n+' · '+names,QB_NOTE(r.fail));
-    done(QB_DEF[r.k].n,sub,end?missionReturn(reward,r,false):reward);}
+    done(QB_DEF[r.k].n,sub,reward);}
   for(const q of qbOld()){const Q=QUESTS.find(x=>x.id===q.mis.id),end=now>=q.mis.until,sub=el_('small',null,end?'귀환! '+q.n:q.n+' · ');if(!end)sub.append(tmEl('span',null,q.mis.until,'남은 '));
     done(Q.n,sub,end?btn_('svBtn red qbGet','받기',()=>{const o=qClaim(q);devToast('',q.n+' '+o.msg);sectRender();lobbyInfo();}):rushBtn(q.mis,Q.n+' · '+q.n,QB_NOTE(1)));}
   escortRuns(P_);
-  if(!sl.used)P_.append(el_('p','sd','보낸 제자가 없습니다.'));
-  const head=el_('div','sh','임무 게시판 · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
-  for(const c of B.cards){const d=msDef(c.k),esc=!!PYO_DEF[c.k],row=el_('div','srow qbCard'+(esc?' pyoCard':'')),b=el_('b',null,d.n+' '),m=qbMul();
-    row.dataset.k=c.k;if(esc)b.append(el_('small',null,durTxt(d.h*3600)+' · 필요 '+rlmName(d.rlm)+' · 은자 '+fmt(pyoGold(c.k,[]))+' (1명) · 실패 없음'));
-    else b.append(el_('small',null,durTxt(qbDur(c.k,[]))+' · 필요 '+rlmName(d.rlm)+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+(d.solo?' · 혼자 · 새 성격 하나, 바꿀지는 돌아와서 선택':' · 기본 실패 '+Math.round(d.fail*100)+'%')));row.append(b);
-    missionControls(row,esc?'pyo':'quest',c.k,c.id);P_.append(row);}
-  if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
-  P_.append(el_('p','sd','보낸 제자 중 신법이 가장 높은 사람이 협행 시간을 줄이고 호위 은자를 늘립니다. 인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 65%·실패 −10%p). 호위는 2명이면 은자 1.6배, 표사 1명당 +10%입니다. 협행은 한 명만, 호위는 모두 필요 경지를 채워야 합니다. 협행은 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));}
-// 보낼 후보를 고른다. 실제 파견은 pyoStart·qbStart 의 검사를 다시 통과해야 한다.
-function missionTeam(kind,k){
-  const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots();
-  const list=DISC.load().list.filter(q=>!(escort?pyoWhy(q,k):qbCan(q)));
-  list.sort((a,b)=>(escort?Number(hasLife(b,'pyosa'))-Number(hasLife(a,'pyosa')):0)||b.lv-a.lv||jl(b).sb-jl(a).sb);
-  if(!escort){const i=list.findIndex(q=>qbFit(q,k));if(i<0)return [];list.unshift(...list.splice(i,1));}
-  return list.slice(0,sl.team).map(q=>q.id);
-}
-// 카드 안에서 편성을 미리 보고 출발할 때만 기존 파견 함수에 넘긴다.
-function missionControls(row,kind,k,cid){
-  const escort=kind==='pyo',sl=escort?pyoSlots():qbSlots(),def=(escort?PYO_DEF:QB_DEF)[k];
-  const team=el_('div','missionTeam'),summary=el_('small','qbSum');
-  const why=q=>escort?pyoWhy(q,k):qbCan(q);
-  let ids=[];
-  const go=btn_('svBtn red qbGo'+(escort?' pyoGo':''),'출발',()=>{
-    const party=ids.filter(id=>id!=null);if(!(escort?pyoStart(k,party,cid):qbStart(cid,party)))return devToast('','배치와 임무 조건을 확인하세요');
-    SND.sfx('sfx_click');devToast('',def.n+' 출발');sectRender();lobbyInfo();
-  });
-  function choose(i){
-    const box=sheetBox(def.n+' · 제자 선택'),list=el_('div','asgList');
-    const pick=id=>{ids[i]=id;sheetClose();paint();};
-    if(ids[i]!=null)box.append(btn_('svBtn','배치 해제',()=>pick(null)));
-    for(const q of DISC.load().list){
-      if(why(q)||ids.includes(q.id))continue;
-      const button=btn_('asgCand',null,()=>pick(q.id));
-      const note=asgRole(q.id)?' · '+roleName(asgRole(q.id))+' 겸직':q.post==='train'?' · 수련 겸직':'';
-      button.append(gradeCard({k:'q',id:q.id},'sm',44,60),el_('span','tx',q.n+' Lv'+q.lv+' '+rlmName(rlmOf(q))+' · 신법 '+jl(q).sb+(escort&&hasLife(q,'pyosa')?' · 표사 +10%':'')+note));
-      list.append(button);
-    }
-    if(!list.children.length)list.append(el_('p','sd','배치 가능한 제자가 없습니다.'));
-    box.append(list);
-  }
-  function paint(){
-    team.replaceChildren();
-    for(let i=0;i<(def.solo?1:sl.team);i++){
-      const q=tsFind(ids[i]),slot=btn_('svBtn',q?q.n+' '+rlmName(rlmOf(q)):'＋ 제자',()=>choose(i));
-      slot.disabled=sl.used>=sl.run;team.append(slot);
-    }
-    for(let i=sl.team;i<(def.solo?1:2);i++){const b=btn_('svBtn','🔒 Lv'+seatLv('quest','team',i));b.disabled=true;team.append(b);}
-    team.append(go);
-    const qs=ids.map(tsFind).filter(Boolean);
-    const full=sl.used>=sl.run;
-    go.disabled=full||!qs.length||qs.some(why)||!(escort||qs.some(q=>qbFit(q,k)));
-    summary.textContent=full?'진행 칸이 가득 찼습니다':!qs.length?'제자를 선택하세요':!escort&&!qs.some(q=>qbFit(q,k))?rlmName(def.rlm)+' 제자가 한 명 필요합니다':escort?
-      '은자 '+fmt(pyoGold(k,qs))+' · 성공 100%':durTxt(qbDur(k,qs))+' · 성공 '+Math.round(100*(1-qbFail(k,qs)))+'%';
-  }
-  row.append(team,summary);paint();
-}
-
-// 게시판에 같은 임무가 남아 있을 때만 동일 제자로 다시 보낸다.
-function missionReturn(reward,run,escort){
-  const box=el_('div','asgBtns');box.append(reward);
-  const card=qbData().cards.find(c=>c.k===run.k);
-  const again=btn_('svBtn','받고 재출발',()=>{
-    const result=escort?pyoClaim(run):qbClaim(run);
-    if(!result)return;
-    const qs=run.qs.slice(0,qbSlots().team),sent=escort?pyoStart(run.k,qs):qbStart(card.id,qs);
-    devToast('',result.msg+(sent?' · 재출발':' · 재출발 불가'));sectRender();lobbyInfo();
-  });
-  again.disabled=!card;box.append(again);return box;
-}
+  if(M.log?.length){P_.append(el_('div','sh','지난 출정'));for(const o of M.log.slice(0,5)){const b=btn_('srow miPast',null,()=>miOpen(o.id)),t=el_('b',null,miTitle(o)+' ');t.append(el_('small',null,miWin(o)+(o.ok?' 성공':' 실패')+' · '+ago(o.at)+(o.seen?'':' · 새 결과')));b.append(t,el_('span','toMap','결과 ›'));P_.append(b);}}
+  const L=M.sites.filter(s=>GMAP_K[s.k].ms&&!gMapBusy(M,s.id)),head=el_('div','sh','지도에 생긴 임무 '+L.length+' · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
+  for(const s of L){const b=btn_('srow qbCard',null,()=>{show('#sectM',false);gMapOpen();if(gwChosen())gMapGoTo(s);});b.dataset.k=s.k;const t=el_('b',null,gMapName(s)+' ');t.append(el_('small',null,GW_REG[gwRegAt(...s.spot)].n+' · '+gMapPrizeTxt(s)+gMapNeedTxt(s)));b.append(t,el_('span','toMap','지도 ›'));P_.append(b);}
+  if(!L.length)P_.append(el_('p','sd','맡지 않은 임무가 없습니다.'));
+  P_.append(el_('p','sd','임무는 6시간마다 생기고 12시간 동안 남습니다. 팀에서 신법이 가장 높은 제자가 시간을 줄이고 호위 은자를 늘립니다. 인원이 많을수록 잘 실패하지 않고, 호위는 2명 1.35배, 3명 1.6배를 받습니다(표사 1명당 +10%). 협행과 토벌은 한 명만 경지를 채우면 되고, 호위는 경지를 채운 제자만 갑니다. 실패해도 은자 30%와 경험치를 받습니다. 당주·장로·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));}
