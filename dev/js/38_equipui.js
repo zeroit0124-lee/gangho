@@ -1,5 +1,5 @@
 /* ---------- 1단계: 무공 10칸 그리기 · 무공 고르기 · 비급 구매 ---------- */
-const SLOT_N=['초식1','초식2','초식3','초식4','초식5','외공','심법','경공','필살기','강기',...Array.from({length:5},(_,i)=>'비전'+(i+1))];
+const SLOT_N=['초식1','초식2','초식3','초식4','초식5','외공','심법','경공','필살기','강기',...Array.from({length:SECRET_N},(_,i)=>'비전'+(i+1))];
 const SLOT_KEY=[null,null,null,null,null,'ex','si','mv','ult','aura'];
 let eqSel=null,eqSlot=null,eqFilter='all';
 const el_=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
@@ -48,7 +48,7 @@ function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
 /* 새 장착표(저장 전). 다른 칸에 있으면 맞바꿈 */
 function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
   if(i>=10){
-    E.secrets=E.secrets||Array(5).fill(null);
+    E.secrets=E.secrets||Array(SECRET_N).fill(null);
     const j=id?E.secrets.indexOf(id):-1;
     if(j>=0)E.secrets[j]=E.secrets[i-10];
     E.secrets[i-10]=id;

@@ -7,7 +7,7 @@ async function raidBoard(){RNET.b=await netRpc('raid_board',{p_name:raidWho()});
 /* 보내지 못한 결과를 다시 보낸다(10분이 지나면 서버가 닫는다) */
 async function raidPend(){const d=raidData();if(!d.pend)return;await netCall('raid_end',{p_id:d.pend.id,p_score:d.pend.score});delete d.pend;SECT.save();}
 async function raidClaim(){const j=await netCall('raid_claim');if(j.status!=='ok'||!j.prizes?.length)return;
-  for(const p of j.prizes){if(!(p.rank>=1)||!Object.hasOwn(RAID_B,p.beast))continue;const [,gold,jung]=raidPrize(p.rank),r={gold,jung,craid:coinWeek('raid',p.rank)};if(p.rank===1)r.titles=[RAID.title];mailSend({src:'raid',title:'신수레이드 주간 보상 · '+RAID_B[p.beast].n+' '+p.rank+'위',r});}
+  for(const p of j.prizes){if(!(p.rank>=1)||!Object.hasOwn(RAID_B,p.beast))continue;const [,gold,jung]=raidPrize(p.rank),r={gold,jung,coin:coinWeek('raid',p.rank)};if(p.rank===1)r.titles=[RAID.title];mailSend({src:'raid',title:'신수레이드 주간 보상 · '+RAID_B[p.beast].n+' '+p.rank+'위',r});}
   SECT.save();lobbyInfo();devToast('','신수레이드 주간 보상이 우편으로 도착했습니다');}
 async function raidSync(){if(!duelNetOn()||RNET.st==='load')return;RNET.st='load';
   try{await raidPend();await raidBoard();if(raidData().net)await raidClaim();RNET.st='ok';}catch(e){console.warn('raid server',e);RNET.st='err';}

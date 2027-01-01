@@ -31,7 +31,7 @@ function duelData(S=SECT.load()){const d=S.duel||(S.duel={}),t=duelDay();
 const duelPrize=rank=>DUEL.week.find(w=>rank<=w[0]);
 function duelWeek(S=SECT.load()){const d=duelData(S),wk=msDates().wk;if(!d.wk){d.wk=wk;return true;}if(wk<=d.wk)return false;d.wk=wk;
   if(d.net){for(const m in DUEL_MODE)d[m].wn=0;return true;}   // 유저 간 순위의 보상은 서버 순위로 준다(netClaim)
-  for(const m in DUEL_MODE){const x=d[m],n=x.wn|0;x.wn=0;if(!n||x.rank>50&&n<DUEL.weekMin)continue;const [,gold,scroll]=duelPrize(x.rank),r={gold,cduel:coinWeek('duel',x.rank)};if(scroll)r.scroll=scroll;if(x.rank===1)r.titles=[DUEL.title[m]];
+  for(const m in DUEL_MODE){const x=d[m],n=x.wn|0;x.wn=0;if(!n||x.rank>50&&n<DUEL.weekMin)continue;const [,gold,scroll]=duelPrize(x.rank),r={gold,coin:coinWeek('duel',x.rank)};if(scroll)r.scroll=scroll;if(x.rank===1)r.titles=[DUEL.title[m]];
     mailSend({src:'duel',title:'대련 주간 보상 · '+DUEL_MODE[m].n+' '+x.rank+'위',r});}return true;}
 const duelLeft=()=>Math.max(0,DUEL.day-(duelData().n|0));
 const duelLock=()=>!sectFounded()?'전투를 한 판 마치면 문파가 열립니다':(SECT.load().lv.main|0)<DUEL.open?'장문전 Lv'+DUEL.open+'에 열립니다':'';
@@ -77,7 +77,7 @@ function duelBot(m,i){
   // 40위 안은 세 명 진, 5위 안은 다섯 명 진을 쓴다
   const fk=size>1&&i<=40?pick(Object.keys(DUEL_FORM).filter(k=>ok(k)&&(DUEL_FORM[k].c.length===5)===(i<=5))):null;
   const one=(w,art)=>{let n;do n=pick(DUEL_SUR)+pick(DUEL_GIV);while(used.has(n));used.add(n);const set=art||pick(MAIN_OF[w].filter(ok)),cs=SETS[set].slice(1),
-      q={id:-1-used.size,n,lv,apt:'gi',rlm:rlmOf({lv,rlm:undefined}),jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,Math.round(5+3*top)])),st:{},pf:{},tal:null,look:{robe:pick(DYEK.robe),hair:pick(DYEK.hair)},eq:{cs:[...cs,null,null],ex:'cps',si:'tn',mv:'csb'}};
+      q={id:-1-used.size,n,lv,apt:'gi',rlm:rlmOf({lv,rlm:undefined}),jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,Math.round(5+3*top)])),st:{},pf:{},tal:null,look:{sex:pick(['m','f']),robe:pick(DYEK.robe),hair:pick(DYEK.hair)},eq:{cs:[...cs,null,null],ex:'cps',si:'tn',mv:'csb'}};
     for(const id of [...cs,'cps','tn'])q.pf[id]=PF_TIER.gi[Math.floor(top*4.6)-1]||0;return q;};
   const at=Array(9).fill(null);
   if(size===1)at[5]=one(pick(['sword','dagger']));
@@ -148,7 +148,7 @@ const duelRun=B=>{while(!B.done)duelStepB(B);return B;};
 
 const duelOut=B=>B.U.filter(u=>!u.side).map(u=>({n:u.n,out:Math.round(u.out),dead:u.dead}));
 /* 횟수·승패·은자·숙련·임무. 받은 은자를 돌려준다 */
-function duelReward(m,qs,win){const d=duelData(),x=d[m],gold=win?DUEL.win:DUEL.lose;d.n=(d.n|0)+1;coinOf().duel+=COIN.duel[win?'win':'lose'];x[win?'w':'l']++;x.wn=(x.wn|0)+1;
+function duelReward(m,qs,win){const d=duelData(),x=d[m],gold=win?DUEL.win:DUEL.lose;d.n=(d.n|0)+1;coinOf().n+=COIN.duel[win?'win':'lose'];x[win?'w':'l']++;x.wn=(x.wn|0)+1;
   store.set('gh-gold',String(ACC.gold+gold));rlGold('duel',gold);for(const q of qs)pfAdd(q,DUEL.pf[win?1:0]);DISC.save();SECT.save();msHit('arena');return gold;}
 /* 한 번 겨루기: 횟수를 쓰고 결과·보상을 바로 저장한다 */
 function duelPlay(m,rnd=Math.random){
@@ -255,7 +255,7 @@ function duelFight(r){
   const team=el_('div','duelTeams');V.rows=[];
   for(const s of [0,1]){const col=el_('div',s?'foe':'');const F=s?r.foe.form:r.mine.form;if(F)col.append(el_('p',null,jin(F)));
     if(r.raid&&s){V.score=el_('b','raidNow','0');V.tier=el_('small');col.append(el_('small',null,'준 피해량'),V.score,V.tier);}
-    for(const u of V.B.U.filter(u=>u.side===s&&!u.beast)){u.spr=duelSpr(u);const e=el_('div','duelUnit'),cv=el_('canvas'),t=el_('div'),b=el_('div','duelHpBar'),i=el_('i'),hp=el_('small');cv.width=cv.height=80;const body=u.w==='sword'?'hwasan':'dang';if(u.spr)drawDiscPortrait(cv,u.spr.idle[0].n,body,true);
+    for(const u of V.B.U.filter(u=>u.side===s&&!u.beast)){u.spr=duelSpr(u);const e=el_('div','duelUnit'),cv=el_('canvas'),t=el_('div'),b=el_('div','duelHpBar'),i=el_('i'),hp=el_('small');cv.width=cv.height=160;const body=u.w==='sword'?'hwasan':'dang';if(u.spr)drawDiscPortrait(cv,u.spr.idle[0].n,body,true);
       b.append(i,hp);t.append(el_('b',null,u.n+' Lv'+u.lv),b);e.append(cv,t);col.append(e);V.rows.push({u,e,i,hp});}team.append(col);}
   box.append(foot,top,view,team);
   SND.sfx('sfx_boss_spawn',{vol:.5});requestAnimationFrame(duelFrame);}
@@ -305,5 +305,5 @@ function duelEnd(V){const r=V.r,o=el_('div','duelRes'),c=el_('div');c.setAttribu
   c.append(el_('h3',r.win?'win':'lose',r.win?'승리':'패배'),el_('p',null,'상대 · '+duelVsName(r.m,r.foe)));
   c.append(el_('p','duelRank'+(r.rank<r.was?' up':''),r.rank<r.was?'순위 '+r.was+'위 → '+r.rank+'위':r.wait?'순위는 다시 연결되면 반영됩니다':'순위 유지 · '+r.rank+'위'+(r.win&&r.foe.rank>r.was?' (뒤 순위와의 대련)':'')));
   const top=Math.max(1,...r.out.map(u=>u.out));for(const u of r.out){const e=el_('div','duelOut'),t=el_('div'),i=el_('i');i.style.width=u.out/top*100+'%';t.append(i);e.append(el_('b',null,u.n),t,el_('span',null,fmt(u.out)));c.append(e);}
-  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 대련 코인 +'+COIN.duel[r.win?'win':'lose']+' · 숙련 +'+DUEL.pf[r.win?1:0]+'판'));
+  c.append(el_('p','duelGain','은자 +'+fmt(r.gold)+' · 무훈 코인 +'+COIN.duel[r.win?'win':'lose']+' · 숙련 +'+DUEL.pf[r.win?1:0]+'판'));
   const b=el_('div','asgBtns'),again=btn_('svBtn red','다시 대련 '+duelLeft()+'/'+DUEL.day,()=>{const m=r.m;duelShow=null;duelRender();duelGo(m);});again.disabled=!duelLeft();b.append(btn_('svBtn','배치로',()=>{duelShow=null;duelRender();}),again);c.append(b);o.append(c);V.box.append(o);}

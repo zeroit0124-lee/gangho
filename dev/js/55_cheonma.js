@@ -5,7 +5,7 @@ const CM={day:3,sec:180,gap:[2.6,2,1.6],at:[1,.6,.3],ult:20,title:'천하제일�
   /* 멀리 도망만 다니지 못하게: r 보다 멀리 t 초 있으면 예고 warn 뒤에 끌려가거나 상태이상에 걸린다. gap = 다시 쓰기까지 (사용자 2027-01-01) */
   far:{r:240,t:2,warn:.8,gap:5,to:95},
 
-  /* 단계 [권장 레벨, 체력, 피해 배율, 은자, 비급 조각, 레이드 코인, 절세 조각 확률, 첫 승리 비급 조각] */
+  /* 단계 [권장 레벨, 체력, 피해 배율, 은자, 비급 조각, 무훈 코인, 절세 조각 확률, 첫 승리 비급 조각] */
   st:[[10,14000,1,2000,5,1,0,30],[20,37000,1.15,4000,10,1,0,60],[30,62000,1.3,6000,15,2,0,90],[40,90000,1.5,8000,20,2,.05,120],[50,115000,1.75,10000,25,3,.1,150]],
   order:['monk','sword','heaven','blood','poison']};
 /* 상대: hp 체력 배율, dag 암기로 싸울 때 체력 배율, tip 상성. 무공 a: n 이름, d 피하는 법, r 닿는 거리(멀면 다가와서 쓴다) */
@@ -29,7 +29,7 @@ function cmPay(foe,st,win,cut,rnd=Math.random){
   const S=SECT.load(),d=cmData(S),[,,,gold,scroll,coin,jeol,first]=CM.st[st-1],r={gold:win?gold:Math.floor(gold*Math.max(0,Math.min(1,cut))),scroll:0,coin:0,jeol:0,first:0,open:0,title:''},bit=1<<(st-1);
   if(win){r.scroll=scroll;r.coin=coin;r.jeol=rnd()<jeol?1:0;if(!(d.first&bit)){d.first|=bit;r.first=first;}if(st===d.open&&st<CM.st.length){d.open=st+1;r.open=d.open;}
     if(st===CM.st.length){d.beat|=1<<CM.order.indexOf(foe);S.titles=S.titles||[];if(d.beat===(1<<CM.order.length)-1&&!S.titles.includes(CM.title)){S.titles.push(CM.title);r.title=CM.title;}}
-    coinOf(S).raid+=coin;bagOf(S).mat.jeol=(bagOf(S).mat.jeol|0)+r.jeol;addScroll(r.scroll+r.first);}
+    coinOf(S).n+=coin;bagOf(S).mat.jeol=(bagOf(S).mat.jeol|0)+r.jeol;addScroll(r.scroll+r.first);}
   store.set('gh-gold',String(ACC.gold+r.gold));rlGold('cm',r.gold);d.last=foe;d.foe=null;SECT.save();cmData(S,rnd);return r;}
 
 /* ---------- 그림 ---------- */
@@ -202,7 +202,7 @@ function cmEnd(){const C=G.cm;if(C.done)return;C.done=1;state='over';$('#hud').c
   const win=!!C.won,cut=1-Math.max(0,C.b.hp)/C.b.mhp,r=cmPay(C.foe,C.st,win,cut),box=cmRes(),c=el_('div','cmCard'),cv=el_('canvas');cv.width=cv.height=160;cmFace(cv,C.foe);box.textContent='';SND.sfx(win?'sfx_reward':'sfx_hurt');
   c.append(cv,el_('h3',win?'win':'',win?'승리':'패배'),el_('p',null,C.F.n+' '+C.st+'단계 · '+(win?mmss(Math.round(CM.sec-C.left))+' 만에 격파':C.over?'시간이 다 됐습니다':G.quit?'포기했습니다':'쓰러졌습니다')));
   if(!win)c.append(el_('p','cmDim','깎은 체력 '+Math.floor(cut*100)+'%'));
-  const g=el_('div','cmGain'),add=(ic,t)=>{const e=el_('span'),i=el_('img');if(ic){i.src=ic;i.alt='';e.append(i);}e.append(t);g.append(e);};if(r.gold)add(ITIC.gold||'','은자 +'+fmt(r.gold));if(r.scroll)add(ITIC.frag,'비급 조각 +'+r.scroll);if(r.first)add(ITIC.frag,'첫 승리 비급 조각 +'+r.first);if(r.coin)add(ITIC.craid,'레이드 코인 +'+r.coin);if(r.jeol)add(ITIC.jeol,'절세 비급 조각 +1');if(r.title)add('','칭호 「'+r.title+'」');c.append(g);
+  const g=el_('div','cmGain'),add=(ic,t)=>{const e=el_('span'),i=el_('img');if(ic){i.src=ic;i.alt='';e.append(i);}e.append(t);g.append(e);};if(r.gold)add(ITIC.gold||'','은자 +'+fmt(r.gold));if(r.scroll)add(ITIC.frag,'비급 조각 +'+r.scroll);if(r.first)add(ITIC.frag,'첫 승리 비급 조각 +'+r.first);if(r.coin)add(ITIC.coin,'무훈 코인 +'+r.coin);if(r.jeol)add(ITIC.jeol,'절세 비급 조각 +1');if(r.title)add('','칭호 「'+r.title+'」');c.append(g);
   if(r.open)c.append(el_('p','cmOpen',r.open+'단계가 열렸습니다'));
   const b=el_('div','btns');b.append(btn_('svBtn','로비로',()=>{show('#cmR',false);toLobby();}),btn_('svBtn red','다음 비무 '+cmLeft()+'/'+CM.day,()=>{show('#cmR',false);toLobby();cmOpen();}));c.append(b);box.append(c);show('#cmR',true);b.lastChild.focus({preventScroll:true});}
 function cmRes(){let m=$('#cmR');if(!m){m=el_('section','screen modal');m.id='cmR';m.setAttribute('aria-label','천마레이드 결과');$('#stage').append(m);}return m;}
@@ -216,7 +216,7 @@ function cmRender(){if(!cmBody_)return;const d=cmData(),F=CM_F[d.foe],left=cmLef
   t.append(el_('small',null,F.t),el_('b','raidN',F.n),el_('span',null,F.tip));if(d.beat)t.append(el_('span','raidBest','5단계 격파 '+CM.order.filter((_,i)=>d.beat>>i&1).length+'/'+CM.order.length));top.append(cv,t);L.append(top);
   const atk=el_('div','raidAtk');for(const x of F.a){const e=el_('p');e.append(el_('b',null,x.n),el_('span',null,x.d));atk.append(e);}{const A=CM_FAR[d.foe],e=el_('p');e.append(el_('b',null,A.n),el_('span',null,'멀리 떨어져 있으면 '+[A.pull&&'끌어당김',A.st&&ST[A.st].n].filter(Boolean).join('과 ')+'. 다가가거나 경공으로'));atk.append(e);}L.append(atk);
   const st=el_('div','cmSt');st.setAttribute('role','group');st.setAttribute('aria-label','단계');CM.st.forEach((s,i)=>{const b=btn_('',null,()=>{d.st=i+1;SECT.save();cmRender();});b.append(el_('b',null,(i+1)+'단계'),el_('small',null,i<d.open?'Lv'+s[0]:'잠김'));b.disabled=i>=d.open;b.setAttribute('aria-pressed',String(d.st===i+1));if(d.first>>i&1)b.classList.add('done');st.append(b);});
-  const s=CM.st[d.st-1],pz=el_('div','cmPz');[['은자 '+fmt(s[3])],['비급 조각 '+s[4]],['레이드 코인 '+s[5]],...(s[6]?[['절세 비급 조각 '+s[6]*100+'%']]:[]),...(d.first>>(d.st-1)&1?[]:[['첫 승리 비급 조각 '+s[7],'on']])].forEach(([x,c])=>pz.append(el_('span',c||'',x)));
+  const s=CM.st[d.st-1],pz=el_('div','cmPz');[['은자 '+fmt(s[3])],['비급 조각 '+s[4]],['무훈 코인 '+s[5]],...(s[6]?[['절세 비급 조각 '+s[6]*100+'%']]:[]),...(d.first>>(d.st-1)&1?[]:[['첫 승리 비급 조각 '+s[7],'on']])].forEach(([x,c])=>pz.append(el_('span',c||'',x)));
   const who=el_('div','cmWho'),on=me.g||(me.k==='head'?'head':me.s);who.setAttribute('role','group');who.setAttribute('aria-label','출전할 사람');
   for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const q=pk==='head'?DISC.head():DISC.guard(pk),b=btn_('',null,()=>{lbPick(pk);cmRender();}),c=el_('canvas');c.width=c.height=96;b.disabled=pk==='head'&&!q;b.setAttribute('aria-pressed',String(pk===on));if(q)lbFace(c,{k:'q',id:q.id});else if(pk!=='head')lbFace(c,{k:'hero',s:pk});b.append(c,el_('b',null,q?q.n:n),el_('small',null,q?'Lv'+q.lv+' · '+(eqWeapon(q.eq)==='sword'?'검':'암기'):pk==='head'?'없음':n));who.append(b);}
   R.append(el_('h3',null,'단계'),st,pz,el_('h3',null,'출전'),who);const why=me.k==='head'?fightBlock(me.q):'';

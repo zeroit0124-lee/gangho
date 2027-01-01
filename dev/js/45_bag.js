@@ -104,7 +104,7 @@ function bagCell(it,q){const b=btn_('bagCell'+(it.t==='eq'?' g'+it.g:'')+(bagPar
 function matRows(){const S=SECT.load(),B=bagOf(S),box=el_('div','matList');
   const row=(ic,n,v)=>{const r=el_('div','matRow');r.append(itImg(ITIC[ic]),el_('span',null,n),el_('b',null,v));box.append(r);};
   row('herb','약초',fmt(B.mat.herb));row('ore','철광석',fmt(B.mat.ore));row('hy','현철',fmt(B.mat.hy));if(B.mat.jung)row('jung','신수의 정수',fmt(B.mat.jung));row('frag','비급 조각',fmt(ACC.scroll));
-  if(B.mat.jeol)row('jeol','절세 비급 조각',fmt(B.mat.jeol)+(jeolLeft().length?'/'+JEOL.need:''));const co=coinOf(S);if(co.duel)row('cduel','대련 코인',fmt(co.duel));if(co.raid)row('craid','레이드 코인',fmt(co.raid));
+  if(B.mat.jeol)row('jeol','절세 비급 조각',fmt(B.mat.jeol)+(jeolLeft().length?'/'+JEOL.need:''));const co=coinOf(S);if(co.n)row('coin','무훈 코인',fmt(co.n));
   if((B.mat.jeol|0)>=(jeolLeft().length?JEOL.need:1))box.append(btn_('svBtn bagJeol',jeolLeft().length?'절세 무공 익히기 · 조각 '+JEOL.need:'절세 비급 조각 → 비급 조각 '+B.mat.jeol*JEOL.scroll+'개로 바꾸기',()=>{const m=jeolOpen();if(m){SND.sfx('sfx_level_up');bagRedraw();mwAsk(m,null,bagHost());}}));
   if(B.map.n||B.map.h||B.map.N||B.map.H){row('map','장보도 조각','일반 '+B.map.n+'/5 · 상급 '+B.map.h+'/5');row('map','완성 장보도','일반 '+B.map.N+' · 상급 '+B.map.H);}
   for(const k of ['N','H'])if(B.map[k]>0)box.append(btn_('svBtn',(k==='H'?'상급':'일반')+' 보물 찾기',()=>{

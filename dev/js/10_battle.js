@@ -16,14 +16,20 @@ function nearest(maxR){let best=null,bd=maxR*maxR;for(const e of G.enemies){if(e
 
 /* ---------- 생성 ---------- */
 function edgePos(side){const m=60;switch(side){case 0:return[P.x+rand(-VW/2,VW/2),P.y-VH/2-m];case 1:return[P.x+VW/2+m,P.y+rand(-VH/2,VH/2)];case 2:return[P.x+rand(-VW/2,VW/2),P.y+VH/2+m];default:return[P.x-VW/2-m,P.y+rand(-VH/2,VH/2)];}}
-function pickType(n){const w=[['wolf',6],['bat',5]];if(n>=2)w.push(['bandit',Math.min(9,1+n)]);if(n>=4)w.push(['murim',Math.min(9,n-2)]);if(n>=8)w.push(['magyo',Math.min(10,n-6)]);let s=0;for(const x of w)s+=x[1];let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x[0];}return 'wolf';}
-function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const T=G.t+(G.ef?EF_SET.t0:0),late=Math.max(0,T-600)/60,hm=(1+T/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,T/600)+Math.min(0.35,late/30);const hp=d.hp*hm*gMul('hp'),pom=d.boss?100:d.elite?30:0;
+/* 일반 사냥터마다 자주 나오는 적(비중 배수)과 첫 보스 (사용자 2027-01-01). 체력은 huntHp 로 네 곳의 평균을 맞춘다 */
+const HUNT_MOB={plain:{n:'산적',w:{bandit:2.2},b:0},forest:{n:'늑대',w:{wolf:2.6},b:1},river:{n:'원혼',w:{bat:2.2,magyo:1.4},b:5},mount:{n:'멧돼지',w:{murim:2.2},b:3}};
+const huntMul=()=>G.ef?null:HUNT_MOB[WM.id]?.w;
+function mobWeights(n,mul){const w=[['wolf',6],['bat',5]];if(n>=2)w.push(['bandit',Math.min(9,1+n)]);if(n>=4)w.push(['murim',Math.min(9,n-2)]);if(n>=8)w.push(['magyo',Math.min(10,n-6)]);return mul?w.map(([k,v])=>[k,v*(mul[k]||1)]):w;}
+const mobHp=w=>w.reduce((a,[k,v])=>a+ET[k].hp*v,0)/w.reduce((a,x)=>a+x[1],0);
+const huntHp=()=>{const m=huntMul();return m?mobHp(mobWeights(G.wave))/mobHp(mobWeights(G.wave,m)):1;};
+function pickType(n){const w=mobWeights(n,huntMul());let s=0;for(const x of w)s+=x[1];let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x[0];}return 'wolf';}
+function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const T=G.t+(G.ef?EF_SET.t0:0),late=Math.max(0,T-600)/60,hm=(1+T/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,T/600)+Math.min(0.35,late/30);const hp=d.hp*hm*gMul('hp')*(d.boss||d.elite?1:huntHp()),pom=d.boss?100:d.elite?30:0;
   const e={po:pom,pom,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t,x:pos[0],y:pos[1],hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};if(!d.boss&&!d.elite&&G.t>=900&&Math.random()<Math.min(0.5,(G.t-900)/1200))e.dmg=2;G.enemies.push(e);return e;}
 function startWave(){if(G.wave>=waveMax())return;G.wave++;const n=G.wave,m=n+(G.ef?EF_SET.skip:0);const c=m<=6?12+4*(m-1):m<=12?32+5*(m-6):Math.round(62+8*(m-12)+1.8*(m-12)*(m-12));G.spawnLeft+=c;G.spawnGap=Math.min(0.2,5/G.spawnLeft);G.spawnCd=0;G.waveT=waveSeconds(n);
   const kind=G.ef?efKind(n):waveKind(n);
   if(kind){const e=spawnSpecial(kind==='elite'?'elite':'boss');e.final=kind==='final';if(e.final)banner('최종 결전',e.nm);if(G.ef&&kind==='elite'&&n%10===0)spawnSpecial('elite');}
   if(n===10)banner('제 10 파','강호가 넓어진다 · 시야가 점점 넓어집니다');else if(n===1)banner((WM.m?WM.m.name+' 사냥터 · ':'')+'제 1 파','적 '+c+'명이 사방에서 몰려온다');else if(n===13||n%10===0)banner('제 '+n+' 파','적 '+c+'명이 사방에서 몰려온다');}
-function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=G.ef?efFoe('boss'):BOSSES[G.bossN++%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=G.ef?efFoe('elite'):ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
+function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=G.ef?efFoe('boss'):BOSSES[((HUNT_MOB[WM.id]?.b||0)+G.bossN++)%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=G.ef?efFoe('elite'):ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
 
 /* ---------- 전투 ---------- */
 function atkMul(){return 1+inK();}

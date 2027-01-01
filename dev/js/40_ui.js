@@ -153,11 +153,11 @@ function lobbyInfo(){requestAnimationFrame(fitNames);requestAnimationFrame(()=>l
 document.querySelectorAll('.lzs').forEach(b=>b.addEventListener('click',()=>{sect=b.dataset.s;store.set('gh-sect',sect);DISC.setUse(0);lobbyInfo();}));
 let heroOn=false;function heroLoop(){if(heroOn)return;heroOn=true;const c=$('#lzHero'),g=c.getContext('2d');let lastFrame=-1;
   const tick=t=>{if(!$('#lobby').classList.contains('on')){heroOn=false;return;}
-    // 대기 동작은 초당 네 장이므로 같은 프레임을 반복 합성하지 않는다.
-    const frameIndex=Math.floor(t/250);
+    // 숨 쉬는 동작은 초당 열 장이면 충분하다
+    const frameIndex=Math.floor(t/100);
     if(frameIndex===lastFrame){requestAnimationFrame(tick);return;}
-    lastFrame=frameIndex;g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;const PS=window.lbHeroSprite?lbHeroSprite():PSPR[sect];
-    if(PS){const fr=PS.idle[frameIndex%PS.idle.length],k=4;g.globalAlpha=.45;g.fillStyle='#000';g.beginPath();g.ellipse(160,282,62,12,0,0,6.283);g.fill();g.globalAlpha=1;g.drawImage(fr.n,160-PS.ax*k,286-PS.h*k,PS.w*k,PS.h*k);}
+    lastFrame=frameIndex;g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const H=PSPR.dang&&lbHeroLook();
+    if(H){g.globalAlpha=.45;g.fillStyle='#000';g.beginPath();g.ellipse(480,858,170,30,0,0,6.283);g.fill();g.globalAlpha=1;heroPaint(g,...H,0,490,866,{u:2.5,bob:.5-.5*Math.cos(t/480)});}
     const c2=$('#pzHero');if(c2&&c2.offsetParent){const g2=c2.getContext('2d');g2.clearRect(0,0,c2.width,c2.height);g2.drawImage(c,0,0);}
     requestAnimationFrame(tick);};requestAnimationFrame(tick);}
 

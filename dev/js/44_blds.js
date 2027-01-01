@@ -70,6 +70,7 @@ function missionSendAll(){
   cards.forEach((c,i)=>{
     const sl=qbSlots(),left=Math.min(sl.run-sl.used,cards.length-i),esc=!!PYO_DEF[c.k];if(left<1)return;
     const av=DISC.load().list.filter(q=>!qbCan(q)).sort((a,b)=>b.lv-a.lv||jl(b).sb-jl(a).sb),fit=av.filter(q=>qbFit(q,c.k)),x=esc&&fit.find(q=>hasLife(q,'pyosa'))||fit[0];if(!x)return;
+    if(QB_DEF[c.k]?.solo)return;   // 마음 수행은 보낼 제자를 직접 고른다
     const size=Math.min(sl.team,Math.ceil(av.length/left)),rest=(esc?fit:av).filter(q=>q!==x),ids=[x,...(size>1?rest.slice(1-size):[])].map(q=>q.id);
     if(esc?pyoStart(c.k,ids,c.id):qbStart(c.id,ids))out[esc?'pyo':'quest']++;
   });
@@ -95,7 +96,7 @@ function bodyQuest(P_){const S=SECT.load(),D=DISC.load(),lv=S.lv.quest|0;P_.appe
   const head=el_('div','sh','임무 게시판 · ');head.append(tmEl('span',null,qbNext(now),'새 임무까지 '));P_.append(head);
   for(const c of B.cards){const d=msDef(c.k),esc=!!PYO_DEF[c.k],row=el_('div','srow qbCard'+(esc?' pyoCard':'')),b=el_('b',null,d.n+' '),m=qbMul();
     row.dataset.k=c.k;if(esc)b.append(el_('small',null,durTxt(d.h*3600)+' · 필요 '+rlmName(d.rlm)+' · 은자 '+fmt(pyoGold(c.k,[]))+' (1명) · 실패 없음'));
-    else b.append(el_('small',null,durTxt(qbDur(c.k,[]))+' · 필요 '+rlmName(d.rlm)+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+' · 기본 실패 '+Math.round(d.fail*100)+'%'));row.append(b);
+    else b.append(el_('small',null,durTxt(qbDur(c.k,[]))+' · 필요 '+rlmName(d.rlm)+' · 은자 '+qbRange(d.gold,m)+(d.frag?' · 비급 조각 '+d.frag*100+'%':'')+(c.k==='cult'?' · 백년삼왕 5%':c.k==='bounty'?' · 현철 2~4':'')+(d.solo?' · 혼자 · 새 성격 하나, 바꿀지는 돌아와서 선택':' · 기본 실패 '+Math.round(d.fail*100)+'%')));row.append(b);
     missionControls(row,esc?'pyo':'quest',c.k,c.id);P_.append(row);}
   if(!B.cards.length)P_.append(el_('p','sd','이번 게시판의 임무를 모두 맡겼습니다.'));
   P_.append(el_('p','sd','보낸 제자 중 신법이 가장 높은 사람이 협행 시간을 줄이고 호위 은자를 늘립니다. 인원이 많으면 시간이 줄고 실패율이 내려갑니다 (2명 시간 65%·실패 −10%p). 호위는 2명이면 은자 1.6배, 표사 1명당 +10%입니다. 협행은 한 명만, 호위는 모두 필요 경지를 채워야 합니다. 협행은 실패해도 보상의 30%와 경험치를 받습니다. 당주·장로·수련 제자는 자리를 지킨 채 다녀오고, 장문인·호법·일꾼은 갈 수 없습니다.'));}
@@ -133,11 +134,11 @@ function missionControls(row,kind,k,cid){
   }
   function paint(){
     team.replaceChildren();
-    for(let i=0;i<sl.team;i++){
+    for(let i=0;i<(def.solo?1:sl.team);i++){
       const q=tsFind(ids[i]),slot=btn_('svBtn',q?q.n+' '+rlmName(rlmOf(q)):'＋ 제자',()=>choose(i));
       slot.disabled=sl.used>=sl.run;team.append(slot);
     }
-    for(let i=sl.team;i<2;i++){const b=btn_('svBtn','🔒 Lv'+seatLv('quest','team',i));b.disabled=true;team.append(b);}
+    for(let i=sl.team;i<(def.solo?1:2);i++){const b=btn_('svBtn','🔒 Lv'+seatLv('quest','team',i));b.disabled=true;team.append(b);}
     team.append(go);
     const qs=ids.map(tsFind).filter(Boolean);
     const full=sl.used>=sl.run;
