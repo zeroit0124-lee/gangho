@@ -11,7 +11,11 @@ const gateTeam=()=>gateData().def.slice(0,gateSeats()).map(tsFind).filter(q=>q&&
 /* 막을 확률: 협행과 같은 식(가장 높은 레벨, 인원)에 관문 레벨 1당 1%p. 방어 인원이 없으면 0 */
 const gateRate=(g,qs=gateTeam())=>!gateLv()||!qs.length?0:1-Math.max(.05,missionFail({fail:GATE.fail[g],need:GMAP_G.need[g]},qs)-GATE.lv*gateLv());
 function gateSet(i,id){const G_=gateData();if(i<0||i>=gateSeats()||id!=null&&(!tsFind(id)||G_.def.some((x,j)=>x===id&&j!==i)))return false;G_.def[i]=id;SECT.save();return true;}
-function gateAuto(){const G_=gateData(),L=DISC.load().list.filter(q=>!gateOff(q)).sort((a,b)=>b.lv-a.lv);for(let i=0;i<gateSeats();i++)G_.def[i]=L[i]?.id??null;SECT.save();}
+/* 빈 자리만 강한 순서로 채운다. 의사당 팀에 없는 제자부터 */
+function gateAuto(){const G_=gateData(),team=new Set(teamData().flat()),L=DISC.load().list.filter(q=>!gateOff(q)&&!G_.def.includes(q.id)).sort((a,b)=>team.has(a.id)-team.has(b.id)||b.lv-a.lv);let n=0;
+  for(let i=0;i<gateSeats();i++)if(!tsFind(G_.def[i])){const q=L.shift();G_.def[i]=q?q.id:null;if(q)n++;}SECT.save();return n;}
+/* 자동 배치 뒤의 안내. n = 채운 칸, left = 남은 빈 칸 */
+const autoTxt=(n,left)=>n?n+'칸 배치'+(left?' · 빈 칸 '+left:''):left?'배치할 제자가 없습니다':'빈 칸이 없습니다';
 const gateDrop=(id,S)=>{if(S.gate)S.gate.def=S.gate.def.map(x=>x===id?null:x);};
 /* 갱신 때(gMapTick) 부른다. lairs = 앞 시간대부터 남아 있는 소굴 */
 function gatePlan(S,lairs,now,rnd){if((S.lv.main|0)<unlockLv('gate')||gateData(S).raid||!lairs.length||rnd()>=GATE.p)return;const s=lairs[Math.floor(rnd()*lairs.length)];
@@ -32,7 +36,7 @@ function gateCards(P_,redraw,here){const G_=gateData(),r=G_.raid;
     if(!here)c.append(btn_('svBtn red gateGo',gateLv()?'방어 인원 배치':'관문 짓기',()=>{show('#mapM',false);sectOpen();sectSel='gate';sectRender();}));P_.append(c);}}
 /* 관문 화면 */
 function bodyGate(P_){const G_=gateData(),n=gateSeats(),grid=el_('div','asgRow gateRow');gateCards(P_,sectRender,true);
-  P_.append(el_('p','sd',UNLOCK_TXT.gate));const head=el_('div','sh','방어 인원 '+gateTeam().length+' / '+n),auto=btn_('svBtn gateAuto','자동 배치',()=>{gateAuto();SND.sfx('sfx_click');sectRender();});P_.append(head);
+  P_.append(el_('p','sd',UNLOCK_TXT.gate));const head=el_('div','sh','방어 인원 '+gateTeam().length+' / '+n),auto=btn_('svBtn gateAuto','자동 배치',()=>{const k=gateAuto();SND.sfx('sfx_click');devToast('',autoTxt(k,gateSeats()-gateData().def.slice(0,gateSeats()).filter(tsFind).length));sectRender();});P_.append(head);
   for(let i=0;i<3;i++){if(i>=n){grid.append(lockSlot('방어 '+(i+1),'Lv'+seatLv('gate','seat',i)));continue;}const q=tsFind(G_.def[i]),why=q?gateOff(q):'',b=btn_('asgSlot gateSlot'+(why?' away':''),null,()=>gatePick(i));b.append(el_('small',null,'방어 '+(i+1)));
     if(q)b.append(gradeCard({k:'q',id:q.id},'seat',72,90),el_('span',null,q.n),el_('em',null,why||'Lv'+q.lv+' · '+rlmName(rlmOf(q))));else b.append(el_('i',null,'+'),el_('span',null,'비어 있음'));grid.append(b);}
   P_.append(grid,auto);const top=Math.min(3,Math.max(0,...DISC.load().list.map(rlmOf)));
