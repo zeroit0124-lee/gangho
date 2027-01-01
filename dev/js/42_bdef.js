@@ -120,7 +120,8 @@ function asgDrop(id,S=SECT.load()){if(S.elder&&S.elder.includes(id)){S.elder=S.e
 const seatOff=q=>{const p=postOf(q);return ['quest','pyo','map'].includes(p)&&!q.mis?'':NOFIGHT[p]||'';};
 /* 폐관을 떠날 때: 다른 자리는 비우고 수련 칸은 남긴다. 폐관·시술·부상 동안은 수련이 멈춘다 */
 const trnOff=q=>seatOff(q)||injWhy(q);
-function sendAway(q,S=SECT.load()){const i=S.trn.indexOf(q.id);asgDrop(q.id,S);if(i>=0)S.trn[i]=q.id;q.post=i>=0?'train':null;}
+function sendAway(q,S=SECT.load()){const i=S.trn.indexOf(q.id),def=S.gate&&S.gate.def.slice();asgDrop(q.id,S);if(def)S.gate.def=def;   // 관문 자리는 남는다(돌아올 때까지 막지 못할 뿐)
+  if(i>=0)S.trn[i]=q.id;q.post=i>=0?'train':null;}
 
 /* ---------- 당주·일꾼 배치 ---------- */
 const KYO_F={sword:'검',dagger:'암기',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
@@ -236,9 +237,13 @@ const lifeFit=(q,a)=>a.t==='trn'?false:a.t==='wk'?(WK_LIFE[a.b]||[]).some(l=>has
 function asgRank(a){const D=DISC.load(),left=q=>{const v=pfLeft(q);return v===null?1e9:v;},
     key=q=>a.t==='trn'?[trainBonus(q).fv,-left(q),q.lv]:a.t==='elder'?[eldPower(q,a.i),q.lv]:[lifeFit(q,a)?1:0,a.t==='dang'?chiefSum(q,a.b):abOf(q,a.b),q.lv];
   return D.list.slice().sort((x,y)=>{const bx=asgCan(x,a)?1:0,by=asgCan(y,a)?1:0;if(bx!==by)return bx-by;const p=key(x),r=key(y);for(let i=0;i<p.length;i++)if(p[i]!==r[i])return r[i]-p[i];return 0;});}
-/* 자동 배치: 빈 칸만 */
+/* 자동 배치 공통 규칙(사용자 2027-01-01): 빈 칸만 채우고, 이미 어느 자리에 있는 제자는 빼거나 옮기지 않는다 */
 function asgAuto(list){let n=0;for(const a of list){if(asgGet(a)!=null)continue;
     const q=asgRank(a).find(q=>!asgCan(q,a)&&!(a.t==='elder'&&injLeft(q)));if(q&&asgSet(a,q.id))n++;}return n;}
+/* 장원 자동 배치: 맞는 재능 → 관련 자질. 일꾼은 출정할 수 없으므로 의사당 팀에 든 제자는 남겨 둔다 */
+function wkAuto(){const team=new Set(teamData().flat()),free=[];let n=0;for(let i=0;i<3;i++)for(const b of openWorks())if(i<slotsOf(b,'wk',workLv(b))&&asgGet({t:'wk',b,i})==null)free.push({t:'wk',b,i});
+  for(const fit of [true,false])for(const a of free){if(asgGet(a)!=null)continue;const q=asgRank(a).find(q=>!asgCan(q,a)&&!team.has(q.id)&&(!fit||lifeFit(q,a)));if(q&&asgSet(a,q.id))n++;}
+  return{n,left:free.length-n};}
 /* 당주 효과: 관련 자질 1점당 2%, 상한 18점 36% (사용자 12/28 19:00) */
 function dangQ(b){const id=SECT.load().dang[homeB(b)];return id==null?null:DISC.load().list.find(q=>q.id===id)||null;}
 const statEff=v=>Math.min(JL_MAX,v)/10*DANG_MAX;

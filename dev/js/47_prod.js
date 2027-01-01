@@ -23,7 +23,7 @@ function estateHarvest(rnd=Math.random){const o=prodHarvest(rnd),S=SECT.load(),v
 /* 장원 화면: 은자·약초·철광 세 칸(위 = 시간당 생산량, 가운데 = 일꾼, 아래 = 일꾼 효과) + 쌓인 양 막대 */
 function bodyEstate(P_){const S=SECT.load(),p=prodData(S),g=el_('div','estGrid'),bars=el_('div','estBars'),top=el_('div','dangLine');
   const get=btn_('svBtn red','모두 수확',()=>{const o=estateHarvest(),t=[o.gold?'은자 +'+fmt(o.gold):'',prodTxt(o)].filter(Boolean).join(' · ');SND.sfx('sfx_reward');devToast('',t||'백년삼왕은 나오지 않았습니다');sectRender();lobbyInfo();});
-  get.id='bankGet';get.disabled=!estateReady();top.append(el_('p','sd',UNLOCK_TXT.bank),get);
+  get.id='bankGet';get.disabled=!estateReady();const auto=btn_('svBtn asgAutoB','⚡ 자동 배치',()=>{const o=wkAuto();SND.sfx('sfx_click');devToast('',!o.n&&o.left?'배치할 제자가 없습니다 · 의사당 팀은 남겨 둡니다':autoTxt(o.n,o.left));sectRender();});top.append(el_('p','sd',UNLOCK_TXT.bank),auto,get);
   const bar=(name,v,rate,own)=>{const max=rate*PROD_H,box=el_('div'),b=el_('div','prodBar'),f=el_('i');f.style.width=Math.min(100,max?v/max*100:0).toFixed(1)+'%';
     b.append(f,el_('span',null,fmt(Math.floor(v))+' / '+fmt(Math.floor(max))));box.append(el_('p','bdStat',name+' · 보유 '+fmt(own)),b);bars.append(box);};
   for(const k of WORKS){const box=el_('div','estBox'),out=el_('div','estOut');box.dataset.work=k;box.append(el_('div','sh',WORK[k].n),out);g.append(box);

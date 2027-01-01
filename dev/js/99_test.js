@@ -11,7 +11,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   get G(){return G},get P(){return P},get DISC(){return DISC},get SECT(){return SECT},get MUG(){return MUG},get MG(){return MG},
   get state(){return state},store,openLevelUp,choose,spawnEnemy,showOver,startGame,
   mwCodex,mainArtState,mainArtSlot,slotGrid,slotCands,eqWith,slotId,SETS,SECRET,setOf,EXTRA_CS,
-  pyoData,pyoGold,qbData,teamData,teamSet,teamAuto,teamRun,gMapData,fitWeapon,
+  pyoData,pyoGold,qbData,teamData,teamSet,teamAuto,wkAuto,teamRun,gMapData,fitWeapon,
   waveKind,waveSeconds,combatProfile,score,runPay,runEnd,
   drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
   unlockLv,officerEff,PERSONALITY,

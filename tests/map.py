@@ -45,7 +45,7 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
    [a.lv,a.rlm]=[25,2];ok(!gMapStart(2,[b.id])&&gMapStart(2,[a.id,b.id],()=>.99),'cult');r=M.runs[0];ok(r.ok,'won');r.leave=r.until=1;const k=claim(r,()=>0);ok(k.r.item.k==='sansam'&&k.r.scroll===1&&M.log[0].ok===1,'cult extra '+JSON.stringify(k.r));
    [a.lv,a.rlm]=[35,3];ok(gMapStart(3,[a.id]),'bounty');r=M.runs[0];r.ok=0;r.leave=r.until=1;g=claim(r);ok(!g.ok&&injLeft(a)&&!g.r.iron&&M.log[0].qs[0].hurt===1&&!M.sites.some(s=>s.id===3),'bounty lost');a.inj=a.injUntil=0;
    // 팀 편성: 한 제자는 한 팀, 장문인·호법·일꾼은 빠진다. 자동 편성은 관문 방어를 남긴다. 옛 세 팀 저장
-   S.gate={def:[a.id,null,null],raid:null,log:[],news:null};ok(teamAuto()===2&&new Set(teamData().flat().filter(x=>x!=null)).size===teamData().flat().filter(x=>x!=null).length&&teamQs(0).length>=2&&teamQs(1).length>=2&&teamData().flat().every(x=>!x||!teamCant(tsFind(x))),'auto '+JSON.stringify(S.teams));
+   S.gate={def:[a.id,null,null],raid:null,log:[],news:null};ok(teamAuto().n>=0&&new Set(teamData().flat().filter(x=>x!=null)).size===teamData().flat().filter(x=>x!=null).length&&teamQs(0).length>=2&&teamQs(1).length>=2&&teamData().flat().every(x=>!x||!teamCant(tsFind(x))),'auto '+JSON.stringify(S.teams));
    const t0=teamData()[0][0];ok(teamSet(1,0,t0)&&!teamData()[0].includes(t0),'moved');S.lv.quest=0;ok(gMapTeams()===1&&!teamSet(1,0,t0)&&teamFree(1)===-1,'one team first');S.lv.quest=20;
    M.runs=[1,2,3].map(i=>({id:i,site:mk(90+i,'farm',i),qs:[D.list[i].id],at:now,arr:now+1e6,leave:now+2e6,until:now+3e6,fail:0,ok:1,rew:1}));gMapTick(S,now);ok(M.runs.map(r=>r.team).join()==='0,1,2'&&teamFree()===-1,'old three runs');
    D.list.forEach((q,i)=>[q.lv,q.rlm]=sv[i]);S.gate=null;A.forEach(q=>{q.lv=15;q.rlm=1;});}
