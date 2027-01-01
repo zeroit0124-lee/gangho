@@ -36,6 +36,7 @@ function runReward(rec){
   for(const [a,b] of G.ef?efFinish():efUnlock()?[['정예 사냥터','열렸습니다']]:[])cell(a,b);
   const extraScroll=Object.values(G.frags||{}).reduce((a,b)=>a+b,0);if(sc+extraScroll)cell('비급 조각','+'+fmt(sc+extraScroll));
   if(g){cell('경험치','+'+fmt(xgain(g.ex)));cell(g.q.n,g.lv>g.lv0?'Lv '+g.lv0+' → '+g.lv:'Lv '+g.lv);const nw=SLOT_N.filter((_,i)=>slotLv(i)>g.lv0&&slotLv(i)<=g.lv);if(nw.length)cell('새 칸 열림',nw.join(' · '));}else cell('협객 경험치','+'+fmt(xgain(rec.score)));
+  for(const [a,b] of G.ef?[]:wakeRun(pay.passed))cell(a,b);
   for(const [a,b] of END)cell(a,b);
   rlRun(rec,pay,g?g.add:0);if(G.wave>=1){msBest(G.wave);msHit('fight');msHit('boss',G.bosses);}
   const goal=nextGoal();if(goal){const e=document.createElement('span');e.className='rsNext';e.textContent=goal;box.append(e);}

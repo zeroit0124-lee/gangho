@@ -31,6 +31,7 @@ function secThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=secAng();
   if(S.s_moon){const t=nearest(280);if(t)G.sz.push({k:'moon',x:t.x-26*(t.x<P.x?-1:1),y:t.y,tx:t.x,ty:t.y,face:t.x<P.x?-1:1,t:.18,dmg:hit*2.2});}
   if(S.s_tjh){P.secYin=!P.secYin;const R=120,red=P.secYin;sfx({k:'h_swirl',fam:red?'tjA':'tjB',x:P.x,y:P.y+4,sc:R*2.05/96,dur:.45,alpha:.85});ring(P.x,P.y,14,R,.4,red?'#ff3b46':'#2f8bff');secBurst(P.x,P.y,R,hit*(red?1:.5),null,B);if(!red)secSlow(P.x,P.y,R,2);}
   if(S.s_dwg){artBolt(B,a,'wave',hit*2,'dwg');const p=G.np.at(-1);p.r*=2.3;p.life*=1.5;SND.sfx('sfx_sword_energy',{vol:.6,rate:.8});G.shake=Math.max(G.shake,3);}
+  if(S.s_mk)for(let i=0;i<6;i++)artBolt(B,a+i*1.0472,'wave',hit*.8,'mk');
   if(S.s_shb){const n=9;for(let i=0;i<n;i++)secDart(a+(i/(n-1)-.5)*1.3,hit);skillBurst('shb3',P.x,P.y,60,.4);}
   if(S.s_py){const n=14;bfx('py',P.x+Math.cos(a)*70,P.y-6+Math.sin(a)*70,200,.4,a);SND.sfx('sfx_dart',{vol:.5,rate:1.3});for(let i=0;i<n;i++){const b=a+(i/(n-1)-.5)*1.2,sp=560+(i%3)*50;G.np.push({x:P.x,y:P.y-6,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,life:.7*P.natureArea,r:6,dmg:hit*.4,pierce:2,hits:[],sh:'needle',src:B});}}
   if(S.s_mist){const t=nearest(RNG_D),r=90;const x=t?t.x:P.x,y=t?t.y:P.y;G.sz.push({k:'fog',x,y,r,t:3,n:0,dmg:hit*.25});sfx({k:'d_fog',x,y:y+4,sc:r*2.1/160,dur:3,g:1,alpha:.72,at:[0,.04,.1,.88]});SND.sfx('sfx_poison_burst',{vol:.4});}}
