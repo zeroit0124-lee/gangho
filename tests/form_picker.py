@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   page.locator('.eqChip',has_text='암기').click()
   assert page.locator('.firstStrip button').count()==9
   page.locator('.eqChip',has_text='전체').click()
-  assert page.locator('.firstStrip button').count()==45
+  assert page.locator('.firstStrip button').count()==50
   page.locator('button[data-form=mh]').click()
   page.locator('.eqAct').click()
   assert page.evaluate('__t.DISC.load().list.at(-1).eq.cs.join()')=='mh,iyc,,,'

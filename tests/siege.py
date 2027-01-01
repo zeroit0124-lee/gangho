@@ -25,6 +25,8 @@ def check(b,url,size):
     z=page.locator(f'#{pre}zMap');assert '침공' in z.inner_text();z.click();m=page.locator('#mapM');m.locator('.gwReg.home').click();c=m.locator('.siegeCard');t=c.inner_text();assert '남궁세가' in t and '무당파' in t and '막을 가능성' in t and '도착까지' in t,t
     page.screenshot(path=f'/tmp/w/ui/siege_{size[0]}.png');m.locator('.siegeGo').click();s=page.locator('#sectM');assert s.locator('.siegeCard').count()==1 and s.locator('.gateSlot').count()==3;page.screenshot(path=f'/tmp/w/ui/siege_gate_{size[0]}.png')
     page.evaluate("()=>{SECT.load().siege.cur.until=1;sectTick();sectRender();}");assert s.locator('.siegeCard').count()==0 and '침공' in s.locator('.gateLog').first.inner_text()
+    page.evaluate("()=>{const S=SECT.load();S.lv.main=19;S.ups=[];store.set('gh-gold','99999999');ACC.gold=99999999;sectSel='main';sectRender();}");s.locator('.bdGo').first.click();a=s.locator('.siegeAsk');assert '침공' in a.inner_text() and '관문' in a.inner_text();page.screenshot(path=f'/tmp/w/ui/siege_ask_{size[0]}.png')
+    bx=a.locator('> div').bounding_box();assert bx['y']>=0 and bx['y']+bx['height']<=size[1],bx;a.get_by_text('나중에').click();assert page.evaluate("()=>bState('main').st")=='ok';s.locator('.bdGo').first.click();a.get_by_text('승급',exact=True).click();assert page.evaluate("()=>bState('main').st")=='busy'
     assert not errors,errors;print(size,'ok')
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as p:
