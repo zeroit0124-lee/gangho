@@ -64,23 +64,26 @@ let gMapList=false,gMapBody_=null,gMapSel=null,gMapIv=0,gMapIds=[];
 const gMapOn=()=>!!gMapBody_&&$('#mapM').classList.contains('on');
 /* ---------- 자리 고르기 (사용자 2027-01-01): 문파를 세울 때 강호 지도가 열리고, 고른 빈터에 문파가 들어선다. 이미 세운 문파는 지도를 처음 열 때 한 번 고른다 ---------- */
 let gMapPick=null;   // {lot, name, done(lot), back()}
-function gMapChoose(o){gMapPick={lot:null,...o};gMapShow();gwZoom(.7);gwGo(...gwLot(gwFree()[0]));}
+function gMapChoose(o){gMapPick={lot:null,...o};gMapShow();}
 /* 고른 자리를 저장한다. 나가 있는 팀이 없으면 둘레의 산채와 철광을 새로 만든다 */
 function gMapSettle(lot){if(!gwFree().includes(lot)||LNET.rows.some(r=>r.lot===lot))return false;const S=SECT.load(),M=gMapData(S);M.lot=lot;if(!M.runs.length){M.sites=[];M.at=0;if(S.gate)S.gate.raid=null;}gMapTick(S);SECT.save();return true;}
-function gMapPickRender(pane,land){const P_=gMapPick,taken=new Set(LNET.rows.map(r=>r.lot)),head=el_('div','msHead'),b=btn_('msBack','‹',()=>{const f=P_.back;gMapPick=null;show('#mapM',false);f?.();lobbyInfo();});b.setAttribute('aria-label','뒤로');head.append(b,el_('h2',null,'문파를 세울 자리'));gMapBody_.querySelector('.mapHead').replaceChildren(head);
-  lootSites(land);for(const l of gwFree()){if(taken.has(l))continue;const on=P_.lot===l,e=btn_('mapAt mapLot'+(on?' on':''),null,()=>{P_.lot=on?null:l;SND.sfx('sfx_click');gMapRender();if(!on)gwGo(...gwLot(l));});e.dataset.lot=l;e.setAttribute('aria-label','빈터 '+gwLotTxt(l));if(on){const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';e.append(im,el_('b',null,P_.name));}else e.append(el_('b',null,'빈터'));gMapPlace(e,1000+l,on?[120,140,160,180][gMapStage()-1]:96);land.append(e);}
-  const c=el_('div','mapCard gwPick');if(P_.lot==null)c.append(el_('b',null,'빈터를 눌러 문파 자리를 정하세요'),el_('p','sd','지도를 끌어 강호를 둘러보세요. 산채와 철광은 정한 자리를 중심으로 생깁니다.'));
+function gMapPickRender(pane,land){const P_=gMapPick,taken=new Set(LNET.rows.map(r=>r.lot)),reg=gwV.reg;gMapHead(reg==null?'문파를 세울 지역':GW_REG[reg].n+' · 문파를 세울 자리',()=>{const f=P_.back;gMapPick=null;show('#mapM',false);f?.();lobbyInfo();});
+  if(reg!=null){lootSites(land);for(const l of gwFree()){if(taken.has(l)||gwRegOf(l)!==reg)continue;const on=P_.lot===l,e=btn_('mapAt mapLot'+(on?' on':''),null,()=>{P_.lot=on?null:l;SND.sfx('sfx_click');gMapRender();if(!on)gwGo(...gwLot(l));});e.dataset.lot=l;e.setAttribute('aria-label','빈터 '+gwLotTxt(l));if(on){const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';e.append(im,el_('b',null,P_.name));}else e.append(el_('b',null,'빈터'));gMapPlace(e,1000+l,on?[120,140,160,180][gMapStage()-1]:96);land.append(e);}}
+  const c=el_('div','mapCard gwPick');if(reg==null)c.append(el_('b',null,'어느 지역에 문파를 세울까요?'),el_('p','sd','지역을 누르면 그곳의 지도가 열립니다.'));else if(P_.lot==null||gwRegOf(P_.lot)!==reg)c.append(el_('b',null,'빈터를 눌러 문파 자리를 정하세요'),el_('p','sd','이 지역과 이웃 지역에 산채와 철광이 생깁니다.'));
   else{const [x,y]=gwLot(P_.lot),near=lootRows().filter(r=>Math.hypot(gwLot(r.lot)[0]-x,gwLot(r.lot)[1]-y)<14);c.append(el_('b',null,gwLotTxt(P_.lot)),el_('p','sd',near.length?'이웃 · '+near.slice(0,3).map(r=>r.name+' Lv'+r.lv).join(', ')+(near.length>3?' 외 '+(near.length-3)+'곳':''):'둘레에 이웃 문파가 없는 한적한 곳'));}
-  const go=btn_('svBtn red gwPickGo','여기에 문파 세우기',()=>{const l=P_.lot;if(l==null)return;gMapPick=null;if(P_.done(l)===false){gMapPick=P_;P_.lot=null;devToast('','이미 다른 문파가 들어선 자리입니다');}gMapRender();});go.disabled=P_.lot==null;
-  const act=el_('div','asgBtns');act.append(btn_('svBtn','추천 자리',()=>{const L=gwFree().filter(l=>!taken.has(l)).slice(0,40);P_.lot=L[Math.floor(Math.random()*L.length)];SND.sfx('sfx_click');gMapRender();gwGo(...gwLot(P_.lot));}),go);c.append(act);pane.append(c);gwDraw();}
-const gwLotTxt=l=>{const [x,y]=gwLot(l);return GW_R[gwAt(x,y)].n+' ('+Math.round(x)+', '+Math.round(y)+')';};
+  const go=btn_('svBtn red gwPickGo','여기에 문파 세우기',()=>{const l=P_.lot;if(l==null)return;gMapPick=null;if(P_.done(l)===false){gMapPick=P_;P_.lot=null;devToast('','이미 다른 문파가 들어선 자리입니다');}gMapRender();});go.disabled=P_.lot==null||reg==null||gwRegOf(P_.lot)!==reg;if(reg==null)go.hidden=true;
+  const act=el_('div','asgBtns');act.append(btn_('svBtn','추천 자리',()=>{const L=gwFree().filter(l=>!taken.has(l)&&(reg==null||gwRegOf(l)===reg)).slice(0,40);if(!L.length)return;P_.lot=L[Math.floor(Math.random()*L.length)];SND.sfx('sfx_click');gMapRender();gwGo(...gwLot(P_.lot));}),go);c.append(act);pane.append(c);gwDraw();}
+const gwLotTxt=l=>gwTxt(...gwLot(l));
+/* 머리 줄: 지역 지도에서는 전경으로, 전경에서는 닫는다 */
+function gMapHead(title,close,...right){const h=el_('div','msHead'),b=btn_('msBack','‹',()=>{if(gwV.reg!=null){SND.sfx('sfx_click');gwExit();}else close();});b.setAttribute('aria-label',gwV.reg!=null?'전경으로':gMapPick?'뒤로':'로비로');h.append(b,el_('h2',null,title),...right);gMapBody_.querySelector('.mapHead').replaceChildren(h);}
 function gMapOpen(){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}{const S=SECT.load();if(S.ver===3&&!S.founded){fdOpen();return;}}
-  if(!gwChosen()){gMapChoose({name:SECT.load().name||'우리 문파',done:l=>{if(!gMapSettle(l))return false;SND.sfx('sfx_construction');lootSync(true);}});return;}gMapPick=null;gMapShow();gwGo(...gwLot(gwHome()));lootSync();}
+  if(!gwChosen()){gMapChoose({name:SECT.load().name||'우리 문파',done:l=>{if(!gMapSettle(l))return false;SND.sfx('sfx_construction');lootSync(true);}});return;}gMapPick=null;gMapShow();lootSync();}
 function gMapShow(){
-  if(!gMapBody_){gMapBody_=msScreen('mapM','강호 지도');gMapBody_.classList.add('mapWrap');gMapBody_.append(el_('div','mapHead'),gwView(),el_('div','mapPane'));window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(gMapOn())gwZoom(gwV.z);}));}
-  SND.sfx('sfx_click');sectTick();gMapSel=null;gMapIds=[];gMapList=false;show('#mapM',true);gMapRender();gwZoom(gwV.z);clearInterval(gMapIv);gMapIv=setInterval(gMapClock,250);gwLoad().then(()=>{if(gMapOn()){gwV.ground.textContent='';gwDraw();}});}
+  if(!gMapBody_){gMapBody_=msScreen('mapM','강호 지도');gMapBody_.classList.add('mapWrap');gMapBody_.append(el_('div','mapHead'),el_('div','gwSky'),gwView(),el_('div','mapPane'));window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(gMapOn())gwZoom(gwV.z);}));}
+  SND.sfx('sfx_click');sectTick();gMapSel=null;gMapIds=[];gMapList=false;gwV.reg=null;show('#mapM',true);gMapRender();clearInterval(gMapIv);gMapIv=setInterval(gMapClock,250);gwLoad().then(()=>{if(gMapOn()&&gwV.reg!=null){gwV.ground.textContent='';gwDraw();}});}
 /* 칸 좌표를 지도 그림 위치로 */
-const gwPx=spot=>gwXY(spot).map(v=>v*GW.u);
+const gwPx=spot=>{const [x,y]=gwXY(spot),R=GW_REG[gwV.reg];return[(x-R.c*GW.n)*GW.u,(y-R.r*GW.n)*GW.u];};
+const gwHere=spot=>gwRegAt(...gwXY(spot))===gwV.reg;
 function gMapPlace(b,spot,w){const [x,y]=gwPx(spot);b.style.width=w+'px';b.style.left=x-w/2+'px';b.style.top=y+w*.3+'px';}
 /* 길 위의 제자: 목적지 쪽을 보고 걷고, 일할 때는 칼을 휘두른다 */
 function gMapWalk(){const M=gMapData(),t=Math.floor(performance.now()/180);for(const e of gMapBody_.querySelectorAll('.mapRun')){if(e.dataset.run==='raid'){gMapFoe(e,t);continue;}const r=M.runs.find(r=>r.id===+e.dataset.run);if(!r)continue;const {p,st}=gMapPos(r),d=e.dataset,x=+d.hx+(d.tx-d.hx)*p,y=+d.hy+(d.ty-d.hy)*p;
@@ -91,23 +94,24 @@ let gMapFoeIm=null;
 function gMapFoe(e,t){const r=gateData().raid,d=e.dataset;if(!r)return;const p=Math.min(1,Math.max(0,(SNOW()-r.at)/Math.max(1,r.until-r.at)))*.85;e.style.left=+d.tx+(d.hx-d.tx)*p+'px';e.style.top=+d.ty+(d.hy-d.ty)*p+'px';
   if(!gMapFoeIm){gMapFoeIm=new Image();gMapFoeIm.src=MASSETS.bandit;}if(!gMapFoeIm.complete||!gMapFoeIm.naturalWidth)return;const g=e.firstChild.getContext('2d'),left=d.hx-d.tx<0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,74,52);if(left)g.setTransform(-1,0,0,1,74,0);g.drawImage(gMapFoeIm,(t%4)*74,52,74,52,0,0,74,52);}
 const GMAP_ST={go:'가는 중',act:'도착',back:'돌아오는 중',home:'귀환'};
-function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}if(gMapPick)return;gMapWalk();const now=SNOW();let over=false;
+function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}if(gMapPick)return;if(gwV.reg!=null)gMapWalk();const now=SNOW();let over=false;
   gMapBody_.querySelectorAll('[data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
   for(const e of gMapBody_.querySelectorAll('.mapTeam')){const r=gMapData().runs.find(r=>r.id===+e.dataset.run);if(r&&gMapPos(r).st!==e.dataset.st)over=true;}
   if(over){sectTick();gMapRender();}}
 const gMapImg=n=>'assets/map-'+n+'.webp';
-function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=SNOW(),pane=gMapBody_.querySelector('.mapPane'),py=pane.scrollTop,land=gwV.marks;$('#mapM').classList.toggle('pick',!!gMapPick);if(gMapPick){land.textContent='';pane.textContent='';gMapPickRender(pane,land);return;}
-  gMapBody_.querySelector('.mapHead').replaceChildren(msHead('mapM','강호 지도',(()=>{const b=btn_('svBtn mapInfo','팀 '+M.runs.length+' / '+gMapTeams()+(gMapList?' ▾':' ▸'),()=>{gMapList=!gMapList;gMapSel=null;SND.sfx('sfx_click');gMapRender();});b.setAttribute('aria-expanded',String(gMapList));return b;})()));land.textContent='';pane.textContent='';
+function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=SNOW(),pane=gMapBody_.querySelector('.mapPane'),py=pane.scrollTop,land=gwV.marks;$('#mapM').classList.toggle('pick',!!gMapPick);$('#mapM').classList.toggle('over',gwV.reg==null);gMapBody_.querySelector('.gwSky').replaceChildren(...(gwV.reg==null?[gwOver()]:[]));if(gMapPick){land.textContent='';pane.textContent='';gMapPickRender(pane,land);return;}
+  gMapHead(gwV.reg==null?'강호 전경':GW_REG[gwV.reg].n,()=>{show('#mapM',false);lobbyInfo();},(()=>{const b=btn_('svBtn mapInfo','팀 '+M.runs.length+' / '+gMapTeams()+(gMapList?' ▾':' ▸'),()=>{gMapList=!gMapList;gMapSel=null;SND.sfx('sfx_click');gMapRender();});b.setAttribute('aria-expanded',String(gMapList));return b;})());land.textContent='';pane.textContent='';
+  if(gwV.reg!=null){
   const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),at=1000+gwHome(S),[hx,hy]=gwPx(at);land.append(svg);
   const line=(e,spot,cls)=>{const [tx,ty]=gwPx(spot),l=document.createElementNS(NS,'line');Object.assign(e.dataset,{hx,hy,tx,ty});for(const [k,v] of [['x1',hx],['y1',hy],['x2',tx],['y2',ty]])l.setAttribute(k,v);if(cls)l.setAttribute('class',cls);svg.append(l);land.append(e);};
   lootSites(land);
-  const home=btn_('mapAt mapHome',null,()=>{show('#mapM',false);sectOpen();});{const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';home.append(im,el_('b',null,(S.name||'우리 문파')+' Lv'+Math.max(1,S.lv.main|0)));home.setAttribute('aria-label',(S.name||'우리 문파')+' 들어가기');}gMapPlace(home,at,[120,140,160,180][gMapStage()-1]);land.append(home);
-  for(const s of M.sites){const busy=gMapBusy(M,s.id),b=btn_('mapAt mapSite'+(gMapSel===s.id?' on':'')+(gMapFight(s)?' foe':''),null,()=>{gMapSel=gMapSel===s.id?null:s.id;gMapIds=[];SND.sfx('sfx_click');gMapRender();});b.dataset.site=s.id;
+  const home=btn_('mapAt mapHome',null,()=>{show('#mapM',false);sectOpen();});{const im=el_('img');im.src=gMapImg('sect'+gMapStage());im.alt='';home.append(im,el_('b',null,(S.name||'우리 문파')+' Lv'+Math.max(1,S.lv.main|0)));home.setAttribute('aria-label',(S.name||'우리 문파')+' 들어가기');}gMapPlace(home,at,[120,140,160,180][gMapStage()-1]);if(gwHere(at))land.append(home);
+  for(const s of M.sites){if(!gwHere(s.spot))continue;const busy=gMapBusy(M,s.id),b=btn_('mapAt mapSite'+(gMapSel===s.id?' on':'')+(gMapFight(s)?' foe':''),null,()=>{gMapSel=gMapSel===s.id?null:s.id;gMapIds=[];SND.sfx('sfx_click');gMapRender();});b.dataset.site=s.id;
     const im=el_('img');im.src=gMapImg(s.k);im.alt='';b.append(im);if(s.occ){const f=el_('img','occ');f.src=gMapImg('flag');f.alt='';b.append(f);}b.append(el_('b',null,GMAP_K[s.k].n+(gMapFight(s)?' · '+rlmName(s.g):'')));if(busy)b.append(el_('em',null,'출정 중'));b.setAttribute('aria-label',gMapName(s)+(gMapFight(s)?' 필요 '+rlmName(s.g):''));gMapPlace(b,s.spot,92);land.append(b);}
   for(const r of M.runs){const e=el_('div','mapRun'),cv=el_('canvas');cv.width=94;cv.height=66;e.append(cv);e.dataset.run=r.id;line(e,r.site.spot);}
-  {const r=S.gate?.raid;if(r){const e=el_('div','mapRun raid'),cv=el_('canvas');cv.width=74;cv.height=52;e.append(cv);e.dataset.run='raid';line(e,r.spot,'raid');}}
+  {const r=S.gate?.raid;if(r){const e=el_('div','mapRun raid'),cv=el_('canvas');cv.width=74;cv.height=52;e.append(cv);e.dataset.run='raid';line(e,r.spot,'raid');}}}
   const sel=M.sites.find(s=>s.id===gMapSel),near=lootSel();if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else if(near)lootPane(pane,near);else{gateCards(pane,gMapRender);gMapTeamPane(pane,M,now);lootCards(pane);}
-  gwDraw();gMapWalk();pane.scrollTop=py;}
+  if(gwV.reg!=null){gwDraw();gMapWalk();}else if(!pane.children.length)pane.append(el_('p','sd','지역을 누르면 그곳의 지도가 열립니다.'));pane.scrollTop=py;}
 /* 고른 곳: 내용, 제자 세 칸, 출발 */
 function gMapSitePane(P_,s){const full=gMapData().runs.length>=gMapTeams(),fight=gMapFight(s),c=el_('div','mapCard'),h=el_('b',null,gMapName(s)+' ');h.append(el_('small',null,gMapPrizeTxt(s)+(fight?' · 필요 '+rlmName(s.g)+' 한 명':' · 누구나 · 실패 없음')));c.append(h);
   const sum=el_('small','qbSum'),go=btn_('svBtn red mapGoB','출발',()=>{if(!gMapStart(s.id,gMapIds.filter(Boolean)))return devToast('','배치와 조건을 확인하세요');SND.sfx('sfx_click');devToast('',gMapName(s)+'(으)로 출발');gMapSel=null;gMapIds=[];gMapList=true;gMapRender();lobbyInfo();});
@@ -127,6 +131,6 @@ function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r);if(
     if(st==='home')act.append(btn_('svBtn red mapGet','받기',()=>{const o=gMapClaim(r);if(!o)return;SND.sfx(o.ok?'sfx_reward':'sfx_hurt');devToast('',o.msg);gMapRender();lobbyInfo();}));
     else{if(st==='go'&&!r.recall&&!r.loot)act.append(btn_('svBtn mapBack','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');gMapRender();}}));act.append(rushBtn(r,gMapName(r.site)+' · '+names,'팀이 바로 돌아옵니다',$('#mapM'),gMapRender));}
     row.append(act);P_.append(row);}
-  if(!gMapList)return;const t=el_('p','sd','지도를 끌어 산채와 철광을 찾아보세요. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
+  if(!gMapList)return;const t=el_('p','sd','산채와 철광은 우리 지역과 이웃 지역에 생깁니다. 멀리 있을수록 많이 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗고 쳐들어옵니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
 /* 로비 지도 단추: 습격이 오는 중이면 「습격」, 돌아온 팀이 있으면 그 수 */
 function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid||S.gate?.news?'습격':n?String(n):'';for(const id of ['#lmMap','#pmMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}

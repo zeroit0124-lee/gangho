@@ -5,7 +5,7 @@ from duel_net import SETUP
 RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load(),now=SNOW(),w=qbWin(now);S.lv.quest=20;S.lv.bank=20;
   S.lv.main=9;S.lv.gate=0;ok(!bShown('gate')&&bdLock('gate').includes('10')&&!DANG_B.includes('gate'),'lock');S.lv.main=10;ok(bShown('gate')&&bState('gate').st!=='main','open');
   for(const q of D.list){q.lv=15;q.rlm=1;q.inj=0;q.injUntil=0;q.deviation=false;}const L=D.list.slice(0,4).map(q=>q.id);
-  const mk=(id,k,i,g,born)=>({id,k,spot:[80+i*4,96],g,born}),set=born=>{S.map={lot:229,at:w-1,seq:50,runs:[],sites:[mk(1,'band',0,1,born),mk(2,'farm',4,0,born)]};S.gate={def:[null,null,null],raid:null,log:[],news:null};};
+  const mk=(id,k,i,g,born)=>({id,k,spot:[80+i*4,96],g,born}),set=born=>{S.map={lot:gwFree()[6],at:w-1,seq:50,runs:[],sites:[mk(1,'band',0,1,born),mk(2,'farm',4,0,born)]};S.gate={def:[null,null,null],raid:null,log:[],news:null};};
   // 습격: 장문전 Lv10 부터, 앞 시간대부터 남은 소굴만, 절반쯤
   let n=0;for(let i=0;i<120;i++){set(w-1);gMapTick(S,now);const r=S.gate.raid;if(r){n++;ok(r.id===1&&r.until-now>=36e5&&r.until-now<=108e5,'time');}}ok(n>35&&n<85,'half '+n);
   S.lv.main=9;for(let i=0;i<30;i++){set(w-1);gMapTick(S,now);ok(!S.gate.raid,'early');}S.lv.main=10;set(w);gatePlan(S,[],now,()=>0);ok(!S.gate.raid,'no lair');
@@ -29,7 +29,7 @@ def check(b,url,size):
     page.goto(url,timeout=90000);page.evaluate(SETUP);page.reload(timeout=90000);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;lobbyInfo();}");pre='p' if size[1]>size[0] else 'l'
     b_=page.locator(f'#{pre}mMap');assert '습격' in b_.inner_text();b_.click();m=page.locator('#mapM')
-    assert m.locator('.gateNews').count()==1 and m.locator('.gateRaid').count()==1 and m.locator('.mapRun.raid').count()==1 and '0%' in m.locator('.gateRaid').inner_text()
+    assert m.locator('.gateNews').count()==1;m.locator('.gwReg.home').click();assert m.locator('.gateNews').count()==1 and m.locator('.gateRaid').count()==1 and m.locator('.mapRun.raid').count()==1 and '0%' in m.locator('.gateRaid').inner_text()
     m.locator('.gateNews').get_by_text('확인').click();assert m.locator('.gateNews').count()==0
     m.locator('.gateGo').click();s=page.locator('#sectM');assert s.is_visible() and '관문' in s.locator('.bdHead').inner_text() and s.locator('.gateSlot').count()==3
     s.locator('.gateSlot').first.click();s.locator('.asgCand').first.click();assert '방어 인원 1 / 3' in s.inner_text()

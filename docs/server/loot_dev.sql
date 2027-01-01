@@ -1,10 +1,10 @@
 -- 강호 지도 3단계 · 다른 유저의 성과 약탈 (테스트용 gangho-dev 전용). duel_dev.sql 을 먼저 적용해야 한다: 이름·열쇠 확인과 배치 검사를 함께 쓴다
 -- 모든 이름이 dev_loot_ 로 시작한다. 운영 표와 gh_ 함수는 읽지도 바꾸지도 않는다. 되돌리기: 파일 끝의 「지우기」
 begin;
--- 강호 지도에 들어선 문파. lot = 지도의 자리 번호(0~399, 한 자리에 한 문파). stock = 올린 때 장원에 쌓여 있던 양, rate = 시간당 생산량
+-- 강호 지도에 들어선 문파. lot = 지도의 자리 번호(0~685, 한 자리에 한 문파). stock = 올린 때 장원에 쌓여 있던 양, rate = 시간당 생산량
 create table public.dev_loot_sect(
   name text primary key references public.dev_duel_user on delete cascade,
-  lot int not null unique check (lot between 0 and 399),
+  lot int not null unique check (lot between 0 and 685),
   lv int not null check (lv between 1 and 30), gate int not null check (gate between 0 and 30),
   def jsonb not null, def_n int not null check (def_n between 0 and 3), def_lv int not null,
   stock jsonb not null, rate jsonb not null,
@@ -57,7 +57,7 @@ begin
   select lot into l from public.dev_loot_sect where name = p_name;
   if l is null then
     delete from public.dev_loot_sect where updated_at < now() - interval '30 days';
-    select x.v into l from unnest(p_lots[1:400]) with ordinality x(v, n) where x.v between 0 and 399 and not exists (select 1 from public.dev_loot_sect s where s.lot = x.v) order by x.n limit 1;
+    select x.v into l from unnest(p_lots[1:700]) with ordinality x(v, n) where x.v between 0 and 685 and not exists (select 1 from public.dev_loot_sect s where s.lot = x.v) order by x.n limit 1;
     if l is null then return jsonb_build_object('status', 'full'); end if;
   end if;
   update public.dev_duel_user set sect = left(coalesce(p_sect, ''), 12), updated_at = now() where name = p_name;
@@ -76,7 +76,7 @@ begin
   return jsonb_build_object('status', 'ok', 'shield', case when me.shield > now() then me.shield end, 'rows', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from (
     select s.name as user, coalesce(nullif(u.sect, ''), s.name) as name, s.lot, s.lv, s.gate, s.def_n, s.def_lv, case when s.shield > now() then s.shield end as shield
     from public.dev_loot_sect s join public.dev_duel_user u on u.name = s.name
-    where s.name <> p_name order by s.updated_at desc limit 400) x));
+    where s.name <> p_name order by s.updated_at desc limit 700) x));
 end $$;
 
 -- 3) 약탈 출발: 서버가 상대의 방어와 씨앗, 가져올 양을 정한다 (하루 3번은 게임이 지키고, 서버는 테스트를 위해 30번까지. 운영용은 3번)

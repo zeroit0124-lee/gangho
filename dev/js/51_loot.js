@@ -1,5 +1,5 @@
 /* ---------- 이웃 문파 약탈 (강호 지도 3단계, 사용자 2027-01-01, docs/GANGHO_MAP.md) ----------
-   넓은 강호에 자리 잡은 문파 가운데 장문전 레벨 차이가 5 안인 곳을 친다. 서버에 연결되면 다른 유저도 보이고, 나머지는 대련의 임의 문파다.
+   강호에 자리 잡은 문파 가운데 장문전 레벨 차이가 5 안인 곳을 친다. 서버에 연결되면 다른 유저도 보이고, 나머지는 대련의 임의 문파다.
    제자 셋을 보내 상대 관문의 방어 인원과 대련과 같은 전투를 한다. 결과는 떠날 때 정해지고 팀이 도착해야 보인다.
    이기면 상대 장원에 쌓인 생산량의 10%. 당한 성은 8시간 보호. 나를 약탈한 유저에게는 횟수를 쓰지 않고 한 번 되갚을 수 있다(3일 안).
    저장 = SECT.d.loot {day, n, hit:{}, revs:[], pend}. 서버 = docs/server/loot_dev.sql (테스트 서버 전용) */
@@ -51,13 +51,13 @@ async function lootSync(force){if(!duelNetOn()||!sectFounded()||!gwChosen()||LNE
     const p=prodData(S),i=v=>Math.max(0,Math.floor(v));const put=await netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:Math.max(1,S.lv.main|0),p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
     if(put.status!=='ok')throw Error(put.status);if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){gMapData(S).lot=put.lot;SECT.save();}
     const j=await netCall('loot_map');if(j.status!=='ok')throw Error(j.status);LNET.shield=Date.parse(j.shield||0)||0;
-    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW.side**2).slice(0,400).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield}));LNET.st='ok';}
+    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW_LOTS).slice(0,700).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield}));LNET.st='ok';}
   catch(e){console.warn('loot server',e);LNET.st='err';LNET.rows=[];}
   if(gMapOn())gMapRender();gMapBadge();}
 
 /* ---------- 지도 화면 조각 ---------- */
 /* 이웃 성 단추 */
-function lootSites(land){for(const r of lootRows()){const b=btn_('mapAt mapSect'+(gMapSel===r.key?' on':''),null,()=>{gMapSel=gMapSel===r.key?null:r.key;gMapIds=[];SND.sfx('sfx_click');gMapRender();}),im=el_('img');b.dataset.spot=r.spot;b.dataset.key=r.key;im.src=gMapImg('sect'+gMapStage(r.lv));im.alt='';im.loading='lazy';b.append(im,el_('b',null,r.name+' Lv'+r.lv));if(r.user)b.classList.add('user');if(r.safe||lootBusy(r.key))b.append(el_('em',null,lootBusy(r.key)?'출정 중':'보호'));gMapPlace(b,r.spot,[104,118,132,146][gMapStage(r.lv)-1]*(r.bot===1?1.5:1));b.setAttribute('aria-label','문파 '+r.name+' Lv'+r.lv);land.append(b);}}
+function lootSites(land){for(const r of lootRows()){if(gwRegOf(r.lot)!==gwV.reg)continue;const art=r.bot&&GW_SECT[r.bot-1]?.[4],b=btn_('mapAt mapSect'+(gMapSel===r.key?' on':''),null,()=>{gMapSel=gMapSel===r.key?null:r.key;gMapIds=[];SND.sfx('sfx_click');gMapRender();}),im=el_('img');b.dataset.spot=r.spot;b.dataset.key=r.key;im.src=gMapImg(art?'x-'+art:'sect'+gMapStage(r.lv));if(r.bot&&r.bot<=GW_SECT.length)b.classList.add('top');im.alt='';im.loading='lazy';b.append(im,el_('b',null,r.name+' Lv'+r.lv));if(r.user)b.classList.add('user');if(r.safe||lootBusy(r.key))b.append(el_('em',null,lootBusy(r.key)?'출정 중':'보호'));gMapPlace(b,r.spot,[104,118,132,146][gMapStage(r.lv)-1]*(art?1.3:1));b.setAttribute('aria-label','문파 '+r.name+' Lv'+r.lv);land.append(b);}}
 /* 고른 이웃: 이웃이면 줄, 복수면 복수 줄 */
 const lootSel=()=>{const s=gMapSel;if(typeof s!=='string')return null;if(s.startsWith('r:')){const r=lootData().revs.find(r=>'r:'+r.id===s);if(!r)return null;const x=lootRows().find(x=>x.user===r.user);return{...x,key:'u'+r.user,user:r.user,name:r.name,rev:r.id,spot:x?.spot??1000+gwBots()[1]};}const r=lootRows().find(r=>r.key===s);return r?r.bot?{...lootBot(r.bot),...r}:r:null;};
 function lootPane(P_,r){const c=el_('div','mapCard'),h=el_('b',null,(r.rev?'복수 · ':'')+r.name+' ');h.append(el_('small',null,r.lv?'Lv'+r.lv+' · 방어 '+r.def_n+'명'+(r.def_n?' (평균 Lv'+r.def_lv+')':'')+' · 관문 Lv'+r.gate+(r.user?' · 다른 유저':''):'다른 유저'));c.append(h,el_('p','sd','이기면 '+(r.gain?lootTxt(r.gain):'장원에 쌓인 생산량의 10%')+(r.rev?' · 횟수를 쓰지 않습니다':'')));
