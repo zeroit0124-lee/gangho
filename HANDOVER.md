@@ -210,3 +210,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 화면 겹침 순서: #sectM 55, #missM 56, #gdM 57. 건물 화면 위에 여는 새 창은 55보다 커야 한다.
 2027-01-01 main eeae214 에 dev 반영(사용자 승인): 의사당 진행 보기 가려짐 수정.
 2027-01-01 세로 무공 고르기 화면: 초식 칸이면 초식 5칸, 나머지 칸이면 외공~비전 7칸만 위에 보인다(CSS만, @container stage portrait 의 .dual.pick).
+2027-01-01 습격은 산채 한 곳(gate.raid.id)에서 온다. gateLair·gateHunt 로 그곳과 토벌하러 간 팀을 찾는다. 규칙과 수치는 바꾸지 않음.

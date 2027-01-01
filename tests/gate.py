@@ -20,6 +20,8 @@ RULES=r"""()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC.load
   raid();S.gate.def=[null,null,null];S.gate.raid.until=now-1;gateTick(S,now,()=>0);ok(S.gate.news.st==='lose'&&S.gate.news.n===0,'empty');
   // 소굴을 토벌하면 사라지고, 습격이 오는 동안 소굴은 12시간이 지나도 남는다
   raid();S.map.sites=S.map.sites.filter(s=>s.id!==1);S.cash=10000;gateTick(S,now);ok(!S.gate.raid&&S.gate.news.st==='stop'&&S.cash===10000,'stop');raid();S.map.at=w-1;S.map.sites[0].born=w-3;gMapTick(S,now);ok(S.map.sites.some(s=>s.id===1)&&S.gate.raid,'stay');
+  // 다른 산채를 토벌하면 습격은 그대로, 보낸 산채를 토벌하면 사라진다. 지면 그대로
+  const hunt=(sid,win)=>{raid();S.map.sites.push(mk(7,'band',8,1,w));const s=S.map.sites.find(s=>s.id===sid);S.map.runs=[{id:90,site:{...s},qs:[L[3]],at:now-9e5,arr:now-6e5,leave:now-1,until:now+6e5,ok:win,team:0,rew:1,up:[1,1]}];const late=gateHunt(S);gMapTick(S,now);return [!!S.gate.raid,!!late,S.map.sites.some(s=>s.id===sid)].join();};ok(hunt(7,1)==='true,false,false','other');ok(hunt(1,1)==='false,true,false'&&S.gate.news.st==='stop','lair');ok(hunt(1,0)==='true,true,true','lost');S.map.runs=[];
   // 파문하면 자리가 빈다
   asgDrop(L[1],S);ok(S.gate.def[1]===null&&S.gate.def[0]===L[0],'drop');
   raid();S.gate.news={at:now-6e5,k:'horse',st:'lose',n:0,gold:500};S.gate.log=[S.gate.news];S.gate.def=[null,null,null];SECT.save();DISC.save();}"""
@@ -31,9 +33,11 @@ def check(b,url,size):
     b_=page.locator(f'#{pre}zMap');assert '습격' in b_.inner_text();b_.click();m=page.locator('#mapM')
     assert m.locator('.gateNews').count()==1;m.locator('.gwReg.home').click();assert m.locator('.gateNews').count()==1 and m.locator('.gateRaid').count()==1 and m.locator('.mapRun.raid').count()==1 and '0%' in m.locator('.gateRaid').inner_text()
     m.locator('.gateNews').get_by_text('확인').click();assert m.locator('.gateNews').count()==0
+    m.locator('.gateFind').click();assert m.locator('.mapSite.raidOf').count()==1;assert '습격이 사라집니다' in m.locator('.raidNote').inner_text();m.locator('.mapX').click()
     m.locator('.gateGo').click();s=page.locator('#sectM');assert s.is_visible() and '관문' in s.locator('.bdHead').inner_text() and s.locator('.gateSlot').count()==3
     s.locator('.gateSlot').first.click();s.locator('.asgCand').first.click();assert '방어 인원 1 / 3' in s.inner_text()
     s.locator('.gateAuto').click();assert '방어 인원 3 / 3' in s.inner_text() and s.locator('.gateLog').count()==1
+    s.locator('.gateFind').click();m.locator('.raidNote').wait_for();assert not s.is_visible();page.evaluate("()=>{show('#mapM',false);sectOpen();sectSel='gate';sectRender();}")
     s.locator('.bdBack').click();c=s.locator('.svCell[data-k=gate]');assert c.count()==1 and '관문' in c.inner_text()
     assert not errors,errors[:3];print(size,'PASS',flush=True);page.context.close()
 
