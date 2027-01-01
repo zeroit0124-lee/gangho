@@ -185,3 +185,4 @@ U15 강화 표는 45_bag EN_T 한 곳(성공률·재료), 등급 한계 EN_CAP. 
 U16 거리 견제는 55_cheonma CM.far(거리·시간)와 CM_FAR(상대별 끌어당김 pull·상태이상 st), 함수 cmFar·cmDrag.
 U16 정예 사냥터는 57_field 한 파일(설정 EF_SET, 곳마다 EF). 전투 중 G.ef={id,st}. 등급 배율을 읽을 때는 GRADE_* 대신 gMul('hp'|'atk'|'rew'), 마지막 파는 waveMax(). 저장은 S.ef(open·st·day·n)와 gh-hunt·gh-eg. 그림은 고를 때 efLoad 로 늦게 받는다.
 U16 정예 사냥터 다섯 곳 완성(dev/js/57_field.js 의 EF 표). 남만·혈곡·독지·천산의 특산 개수·확률은 사용자가 그대로 승인(2027-01-01).
+U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/js/47_lib.js). study()는 연구만 맡는다.

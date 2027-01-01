@@ -16,7 +16,7 @@ if(/[?&]test=1(&|$)/.test(location.search)&&(GH_DEV||/^(localhost|127\.0\.0\.1|\
   drawDiscPortrait,dyeCanvas,buildDiscSpr,PSPR,passetsP,HAIR_STYLES,ROBE_STYLES,DYE,lookUI,
   unlockLv,officerEff,PERSONALITY,
   trainBonus,sectTick2,
-  study,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
+  study,mupOf,mupStart,mupClaim,mupRush,mupRate,mupHours,mupDone,studyLevel,studyOptions,studyPanel,finishStudies,studyRush,studyCost,
   rcDecide,rcPending,offerCards,
   procedureStart,procedureList,procedureFinish,procedurePrice,fightBlock,
   bankRate,qbDur,qbMul,workFactor,mentorBonus,caveHours,sectTick,
@@ -75,7 +75,7 @@ if(GH_DEV){
     for(const j of studyJobs(S))addScroll(j.amount);S.studies=[];   // 연구 중이던 것은 조각을 돌려준다
     let n=0;for(const id of ids){if(!DISC.own(id))n++;const ref=MUG[id].ref;if(ref)MG.load().unl[ref]=1;D.own[id]=1;}
     MG.save();DISC.save();SECT.save();return n;};
-  window.devMaxStudy=function(){const D=DISC.load(),max=LIB_TUNE.cost.length;let n=0;D.study=D.study||{};for(const k of libGroups())if((D.study[k]||0)<max){D.study[k]=max;n++;}DISC.save();return n;};
+  window.devMaxStudy=function(){const D=DISC.load(),S=SECT.load(),max=LIB_TUNE.cost.length,u=mupOf(S);let n=0;if(u.job)addScroll(u.job.amount);u.job=null;u.bad={};SECT.save();D.study=D.study||{};for(const k of libGroups())if((D.study[k]||0)<max){D.study[k]=max;n++;}DISC.save();return n;};
   /* 장경각 화면 맨 위의 테스트 단추 */
   window.devLib=function(upgrade,redraw){const r=el_('div','asgBtns');
     r.append(btn_('svBtn',upgrade?'테스트 · 무공 강화 모두 최대':'테스트 · 무공 전체 개방',()=>{const n=upgrade?devMaxStudy():devOpenArts();SND.sfx('sfx_level_up');redraw();devToast('',n?upgrade?'무공 '+n+'종 강화 최대':'무공 '+n+'개 개방':upgrade?'이미 모두 최대입니다':'이미 모두 열려 있습니다');}));return r;};

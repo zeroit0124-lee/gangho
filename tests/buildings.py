@@ -78,6 +78,10 @@ def check(browser,url,size):
     page.locator('#sectM .mwAsk .gold').click()
     page.locator('#svBody [data-view="upgrade"]').click()
     action.click()
+    assert run("return t.studyLevel('sj')===0&&t.mupOf().job.k==='sj'") and '가속' in action.inner_text()
+    run("t.mupOf().job.until=1;t.uiTest('lib')")
+    page.locator('#svBody [data-view="upgrade"]').click()
+    assert action.inner_text()=='결과 확인';action.click()
     assert run("return t.studyLevel('sj')===1&&+t.store.get('gh-scroll')===85")
     ids=run("""
       const [a,b]=D.list.slice(-2);
