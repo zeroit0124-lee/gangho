@@ -44,11 +44,14 @@ function lootHit(S,x){const G_=gateData(S),name=netCut(x.name||'무명',12),at=D
 /* 들어가고 싶은 자리: 고른 자리부터, 그다음 거기서 가까운 빈 자리 */
 const lootWant=()=>{const [x,y]=gwLot(gwHome()),d=l=>Math.hypot(gwLot(l)[0]-x,gwLot(l)[1]-y);return[gwHome(),...gwFree().slice().sort((a,b)=>d(a)-d(b))].filter((l,i,a)=>a.indexOf(l)===i);};
 /* 내 자리는 문파를 세운 때부터 올려 둔다. 약탈은 서로 장문전 Lv10 부터 */
-async function lootSync(force){if(!duelNetOn()||!sectFounded()||!gwChosen()||LNET.st==='load'||!force&&SNOW()-LNET.at<LOOT.sync)return;LNET.st='load';LNET.at=SNOW();
+async function lootSync(force){if(!duelNetOn()||!sectFounded()||!gwChosen()||LNET.leave||LNET.st==='load'||!force&&SNOW()-LNET.at<LOOT.sync)return;LNET.st='load';LNET.at=SNOW();
   try{sectTick();const S=SECT.load(),L=lootData(S);if(L.pend){await netCall('loot_end',{p_id:L.pend.id,p_win:L.pend.win});delete L.pend;SECT.save();}
     const g=await netCall('loot_log');if(g.status==='ok'&&g.rows?.length){for(const x of g.rows)lootHit(S,x);SECT.save();}
-    const p=prodData(S),i=v=>Math.max(0,Math.floor(v));const put=await netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:Math.max(1,S.lv.main|0),p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
-    if(put.status!=='ok')throw Error(put.status);if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){const M=gMapData(S);M.lot=put.lot;M.free=1;SECT.save();devToast('','먼저 들어선 문파가 있어 가까운 빈자리로 옮겼습니다. 지도에서 한 번 무료로 다시 고를 수 있습니다');}
+    const p=prodData(S),i=v=>Math.max(0,Math.floor(v)),up=()=>netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:Math.max(1,S.lv.main|0),p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
+    let put=await up();if(put.status==='sealed'){const M=gMapData(S);if(M.claim&&(await netCall('loot_move',{p_lot:gwHome(S)})).status==='ok')put=await up();else{sealOn(S);return;}}
+    if(put.status!=='ok')throw Error(put.status);delete gMapData(S).sealed;
+    const M0=gMapData(S);if(M0.claim){if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)&&(await netCall('loot_move',{p_lot:gwHome(S)})).status==='ok')put.lot=gwHome(S);delete M0.claim;SECT.save();}   // 새로 고른 자리: 서버에 옛 자리가 남아 있으면 그리로 옮긴다
+    if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){const M=gMapData(S);M.lot=put.lot;M.free=1;SECT.save();devToast('','먼저 들어선 문파가 있어 가까운 빈자리로 옮겼습니다. 지도에서 한 번 무료로 다시 고를 수 있습니다');}
     const j=await netCall('loot_map');if(j.status!=='ok')throw Error(j.status);LNET.shield=Date.parse(j.shield||0)||0;
     LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW_LOTS).slice(0,700).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield,away:!!r.away}));LNET.st='ok';guardSync(S,Date.parse(j.pass||0)||0);}
   catch(e){console.warn('loot server',e);LNET.st='err';LNET.rows=[];}
