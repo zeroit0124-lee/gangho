@@ -256,3 +256,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-02 v282를 테스트 서버에 반영(main f64e5f1). seal_dev.sql 은 아직 적용 전: Supabase 확인 창이 사용자에게 보이지 않아 취소됐다. 적용 전에는 봉문과 「처음부터」의 자리 비우기가 작동하지 않는다. 남은 옛 문파 줄 지우기도 승인 대기.
 2027-01-02 07:5x seal_dev.sql 을 테스트용 DB에 적용하고, 남은 옛 문파 네 줄(검운403·196·785·658)을 dev_loot_sect 에서 지웠다(사용자 승인). 다음: 본섭 DB의 로그인 함수와 표 구조 읽기 확인(승인 필요, docs/server/live/README.md).
 2027-01-02 본섭 DB(ancceapiqayvnjvtmaug)의 함수·표 구조를 읽기만 했다(사용자 승인). players 약 3명, runs 약 282줄. gh_save 는 20,000바이트 제한이라 gh2_save 를 변경안에 더함. 다음(각각 승인 필요): players·runs 백업 → gh2.sql 적용 → main 루트 교체.
+2027-01-02 본섭 DB: 백업과 gh2 1~3묶음 적용(사용자 승인), part4 는 확인 창에 답이 없어 적용 전. 이어갈 때 docs/server/live/README.md 「적용 상태」를 먼저 본다.
