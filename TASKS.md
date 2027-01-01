@@ -220,3 +220,4 @@ U16 Claude 9810d8c 2027-01-01 천마레이드 거리 견제(끌어당김·상태
 U16/U18 Claude 8e50a46 2027-01-01 정예 사냥터 틀과 북해 dev/js/57_field(신규)·10_battle·11_world·12_update·13_render·14_flow·41_lobby·52_notice·56_status, dev/index.html, dev/assets/ef-north-*, tests/field(신규)·balance_levels 및 문서. 완료, 테스트 서버 반영. 남만·혈곡·독지·천산은 다음.
 U16 Claude 1af2c14 2027-01-01 정예 사냥터 남만·혈곡·독지·천산 dev/js/57_field, dev/index.html, dev/assets/ef-*, tests/field·balance_levels, 52_notice 및 문서. 완료, 테스트 서버 반영.
 U16 Claude d595e94 2027-01-01 무공 강화 시간·실패 보정 dev/js/47_lib·43_sectui·99_test·52_notice, dev/index.html, tests/library·u08.js·buildings 및 문서. 완료, 테스트 서버 반영.
+U02/U17 Claude b504eda 2027-01-01 화면 배치 점검(로비·모든 창·전투) dev/index.html, dev/js 03_env·40_ui·44_blds·45_bag·57_field, 단추·액자 그림 잔점 제거 및 문서. 완료, 테스트 서버 반영 대기.

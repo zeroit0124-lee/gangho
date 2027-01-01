@@ -13,6 +13,6 @@ if(GH_DEV){
   try{if(localStorage.getItem('ghdev-build')!==DEV_SAVE){
     for(const k of Object.keys(localStorage))if(k.startsWith('ghdev-'))localStorage.removeItem(k);
     localStorage.setItem('ghdev-build',DEV_SAVE);}}catch(_){}
-  document.body.insertAdjacentHTML('beforeend','<div id="devBadge" style="position:fixed;right:0;top:50%;transform:translateY(-50%);white-space:nowrap;writing-mode:vertical-rl;z-index:2147483647;pointer-events:none;padding:5px 0;border-radius:3px 0 0 3px;background:rgba(200,30,40,.75);color:#fff;font:bold 8px/9px sans-serif">테스트 서버 · 경험치·숙련·드랍 ×'+DEV_X+' · 서버 저장 안 됨</div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="devBadge" style="position:fixed;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;z-index:2147483647;pointer-events:none;padding:0 6px;border-radius:0 0 4px 4px;background:rgba(200,30,40,.75);color:#fff;font:bold 7px/8px sans-serif">테스트 서버 · 경험치 등 ×'+DEV_X+' · 서버 저장 안 됨</div>');
   document.title='[테스트] '+document.title;
 }
