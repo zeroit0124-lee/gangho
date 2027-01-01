@@ -19,7 +19,8 @@ function mwOpen(tab){mwTab=tab||mwTab;eqSlot=null;
 let mwBackTo=null; // 모집 카드에서 연 상태창은 닫으면 모집 화면으로
 function mwClose(){$('#mwM').querySelectorAll('.pfSrc').forEach(e=>e.remove());mwGuideHome();show('#mwM',false);eqSlot=null;sheetClose();lobbyInfo();const f=mwBackTo;mwBackTo=null;if(f)f();}
 /* 확인·안내 창. ok 가 있으면 [취소][확인] */
-function mwAsk(text,ok,host=$('#mwM')){host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
+/* keep = 열려 있는 선택창을 닫지 않고 그 위에 띄운다(재능 설명) */
+function mwAsk(text,ok,host=$('#mwM'),keep=false){if(!keep)host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());
   const o=el_('div','mwAsk'),c=el_('div');c.setAttribute('role','alertdialog');c.append(el_('p',null,text));const r=el_('div','mwAskB');
   if(ok)r.append(btn_('sbtn sub','취소',()=>o.remove()));r.append(btn_('sbtn gold','확인',()=>{o.remove();if(ok)ok();}));c.append(r);o.append(c);host.append(o);}
 function mwStep(d){const L=mwPeople(),i=Math.max(0,L.findIndex(p=>mwSame(p,mwSel)));mwSel=L[(i+d+L.length)%L.length];eqSlot=null;mwTab='st';SND.sfx('sfx_click');mwRender();}

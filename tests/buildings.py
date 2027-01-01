@@ -88,6 +88,22 @@ def check(browser,url,size):
       for(const q of [a,b]){t.qiInit(q);q.qi.years=40;q.qi.lock='none';q.eq.si='tn'}
       b.deviation=true;t.uiTest('elder');return [a.id,b.id]
     """)
+    # 재능 설명을 봐도 고르던 창은 그대로 남는다 (전수 스승·제자, 연무장 배치)
+    run("for(const q of D.list){q.tal2=q.tal2?.length?q.tal2:['sword2'];}t.uiTest('elder')")
+    page.locator('#svBody [data-view="transfer"]').click()
+    page.locator('.tsCard[data-role="m"]').click()
+    pick=page.locator('#sectM .tsPick');assert pick.count()==1
+    assert run("const m={lv:40},w=l=>t.tsPupilWhy(m,{lv:l});return w(39)===''&&w(40)===''&&w(41)!==''&&t.tsPupilWhy(m,m)!==''")
+    pick.locator('[data-trait]').first.click()
+    assert page.locator('#sectM .mwAsk').count()==2
+    page.locator('#sectM .mwAsk').last.locator('.gold').click()
+    assert pick.count()==1 and page.locator('#sectM .mwAsk').count()==1
+    pick.locator('.pfX').click()
+    run("candSheet({t:'trn',b:'train',i:0})")
+    sheet=page.locator('#sectM .asgSheet');sheet.locator('[data-trait]').first.click()
+    page.locator('#sectM .mwAsk .gold').click()
+    assert sheet.count()==1
+    sheet.get_by_text('닫기').click()
     page.locator('#svBody [data-view="wash"]').click()
     assert page.locator('.washStart').is_disabled()
     page.locator('.washSlot').click()

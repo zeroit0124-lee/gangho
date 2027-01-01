@@ -6,7 +6,7 @@ const tsOpen_=()=>(SECT.load().lv.main|0)>=TS_MAIN;
 /* 스승이 될 수 없는 까닭. 당주·일꾼·연무장은 전수할 때 자동으로 풀린다 */
 function tsMasterWhy(q){if(rlmOf(q)<3)return'절정 미만';if(DISC.head()===q)return'장문인';if(DISC.guardSlot(q))return'호법';if(eldData().includes(q.id))return'장로';
   const p=postOf(q);if(NOFIGHT[p])return NOFIGHT[p];if(q.post==='quest'&&q.mis)return'협행 중';if(q.post==='cave'&&q.mis)return'폐관수련 중';return'';}
-const tsPupilWhy=(m,q)=>procedureOf(q)?'시술 중':!m?'스승 먼저':q===m?'스승':q.lv>=m.lv?'스승보다 Lv 낮아야 함':'';
+const tsPupilWhy=(m,q)=>procedureOf(q)?'시술 중':!m?'스승 먼저':q===m?'스승':q.lv>m.lv?'스승보다 Lv 높음':'';
 /* 전해지는 것 */
 const tsSkills=m=>eqOpenIds(m);
 function tsTalents(m,p){
@@ -37,7 +37,7 @@ const tsSelect=(role,id)=>{if(role==='m'){tsM=id;tsMu=[...tsSkills(tsFind(id))].
 function tsDialog(cls,title){const host=$('#sectM');host.querySelectorAll('.mwAsk,.pfSrc').forEach(e=>e.remove());const o=el_('div','mwAsk '+cls),c=el_('div');c.setAttribute('role','dialog');c.setAttribute('aria-label',title);o.append(c);host.append(o);return{o,c,close:()=>o.remove()};}
 function tsPick(role){const d=tsDialog('tsPick',role==='m'?'스승 고르기':'받는 제자 고르기'),h=el_('div','mwSheetH'),m=tsFind(tsM);
   h.append(el_('h4','eqTitle',role==='m'?'스승 고르기':'받는 제자 고르기'),btn_('mwBtn pfX','✕',d.close));h.lastChild.setAttribute('aria-label','닫기');
-  d.c.append(h,el_('p','mwNote',role==='m'?'절정 이상 · 장문인·호법·장로, 떠나 있는 제자는 불가':'스승보다 레벨이 낮은 제자'));
+  d.c.append(h,el_('p','mwNote',role==='m'?'절정 이상 · 장문인·호법·장로, 떠나 있는 제자는 불가':'스승과 레벨이 같거나 낮은 제자'));
   const why=q=>role==='m'?tsMasterWhy(q):tsPupilWhy(m,q),L=el_('div','mwRecs');
   for(const q of DISC.load().list.slice().sort((a,b)=>(why(a)?1:0)-(why(b)?1:0)||b.lv-a.lv)){const w=why(q),b=btn_('mwRec'+(w?' off':''),null,()=>{tsSelect(role,q.id);d.close();SND.sfx('sfx_click');sectRender();});b.disabled=!!w;b.dataset.id=q.id;
     b.append(gradeCard({k:'q',id:q.id},'sm',44,60));const n=el_('b',null,q.n);if(w)n.append(el_('em',null,w));b.append(n,el_('span',null,'Lv.'+q.lv+' · '+realm(q)[1]+' · '+APT[q.apt||'beom']));L.append(withTraits(b,q));}

@@ -72,7 +72,7 @@ const recruitTalents=Object.keys(LIFE_DEF).filter(k=>{
 });
 /* 선천 특성·재능 설명 창: 어디서 눌러도 같은 창 (그 화면 위에) */
 const traitText=(kind,k)=>kind==='born'?TAL_DEF[k].n+' ('+TAL_R[TAL_DEF[k].r]+') · '+TAL_DEF[k].d+(TAL_OFF.includes(k)?' · 준비 중(목 속성 심법과 함께 적용)':''):LIFE_DEF[k]+' (재능) · 적용: '+LIFE_INFO[k][0]+' · '+LIFE_INFO[k][1];
-const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'));
+const traitShow=(kind,k,from)=>mwAsk(traitText(kind,k),null,from.closest('.screen'),true);
 function traitChip(kind,k){const b=btn_('mwChip'+(kind==='born'?' born':''),kind==='born'?'◆ '+TAL_DEF[k].n:LIFE_DEF[k],()=>traitShow(kind,k,b));b.dataset.trait=k;return b;}
 /* 카드가 통째로 단추인 곳은 카드 밖에 특성 줄을 둔다 */
 function traitRow(q,label){const born=q&&q.tal&&TAL_DEF[q.tal]?[traitChip('born',q.tal)]:[],life=talents(q).filter(k=>LIFE_DEF[k]).map(k=>traitChip('life',k));

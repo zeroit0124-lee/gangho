@@ -60,6 +60,7 @@
   const pupil=t.rcNew(D,'su');
   pupil.tal2=['sword2','muhak'];
   D.list.unshift(pupil);
+  {const lv=pupil.lv;pupil.lv=m.lv;check(t.tsPupilWhy(m,pupil)==='','same level');pupil.lv=m.lv+1;check(t.tsPupilWhy(m,pupil)!=='','higher level');pupil.lv=m.lv;check(t.tsPupilWhy(m,m)!=='','self');}
   const skills=t.tsSkills(m).slice(0,2);
   check(t.tsDo(m.id,pupil.id,skills,['iron']),'transfer');
   check(t.talents(pupil).join()==='sword2,muhak,iron'&&!D.list.includes(m),'slots');
