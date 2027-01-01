@@ -109,7 +109,7 @@ if(GH_DEV){
       card.textContent='';card.append(el_('p',null,'누구를 최대로 키울까요?'),el_('p','dlgSmall','Lv.'+DMAXLV+' · '+REALM.at(-1)[1]+' · 모든 무공 숙련 S · 내공 '+QI_LIMIT.at(-1)+'년. 되돌릴 수 없습니다.'),btn_('sbtn gold','제자 모두 ('+L.length+'명)',()=>ok(L)));
       for(const q of L)card.append(btn_('sbtn',q.n+' · Lv.'+q.lv+' · '+realm(q)[1],()=>ok([q])));
       card.append(btn_('sbtn sub','취소',()=>devSettings()));card.scrollTop=0;};
-    card.append(el_('p',null,'설정 · 테스트 서버'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
+    card.append(el_('p',null,'설정'),setSound(),el_('p','dlgSmall','테스트 서버 도구'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
       btn_('sbtn gold','무공 전체 개방',()=>{const n=devOpenArts();close();lobbyInfo();devToast('',n?'무공 '+n+'개 개방':'이미 모두 열려 있습니다');}),
       btn_('sbtn gold','무공 강화 모두 최대',()=>{const n=devMaxStudy();close();lobbyInfo();devToast('',n?'무공 '+n+'종 강화 최대':'이미 모두 최대입니다');}));
     if(DEV_ACC.includes(ACC.id))card.append(btn_('sbtn','처음부터',wipe1),btn_('sbtn','문파 처음부터',ask),

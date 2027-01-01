@@ -200,3 +200,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-01 가로 로비 자리는 index.html 마지막 스타일 묶음 「가로 로비 자리」 한 곳에서 정한다. 옛 명인록 판(.lzpanel)은 숨김, 새 단추 #lzRankB.
 2027-01-01 main 90af096 에 dev 반영(사용자 승인). loot_dev.sql 은 gangho-dev 에 적용, 함수 8개 본문이 저장소와 같음을 확인. 운영 서버는 미적용.
 2027-01-01 협행·호위 보내기는 gMapStart(장소, 제자, rnd, 팀) 하나다. qbStart·pyoStart·게시판 함수는 없앴고 S.qb.run·S.pyo 는 옛 진행분을 받는 용도로만 남았다. 임무 종류의 비중은 42_bdef msPool.
+2027-01-01 로비 아이콘은 41_lobby LBMENU·LBACT·LBSYS, 자리는 index.html 「로비 아이콘: 네 묶음」. 상점 단추 이름은 #lzShop·#pzShop.

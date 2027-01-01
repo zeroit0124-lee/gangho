@@ -37,7 +37,7 @@ def check(browser,url,size):
             j=dict(status='ok',wk='2026-12-28',rank=3 if rows and a['p_kind']=='fight' else None,total=len(rows),rows=rows)
         route.fulfill(status=200,headers=H,body=json.dumps(j))
     page.route('**/*.supabase.co/**',api);page.goto(url+'&duelnet=1',timeout=90000);page.evaluate(SETUP);page.evaluate(RULES);page.reload(timeout=90000);page.evaluate("()=>{show('#start',false);show('#lobby',true);msReady=true;lobbyInfo();}");pre='p' if size[1]>size[0] else 'l'
-    page.locator(f'#{pre}mShop').click();shop=page.locator('#shopM');assert shop.get_by_role('tab').all_inner_texts()==['일반','금자','무훈']
+    page.locator(f'#{pre}zShop').click();shop=page.locator('#shopM');assert shop.get_by_role('tab').all_inner_texts()==['일반','금자','무훈']
     shop.locator('[data-id=sohwan]').click();shop.get_by_text('확인',exact=True).click();assert '품절' in shop.locator('[data-id=sohwan]').inner_text() and shop.locator('[data-id=sohwan]').is_disabled()
     page.evaluate("()=>{coinOf().n=300;SECT.save();}");shop.get_by_role('tab',name='무훈').click();assert '300' in shop.locator('.shopTop').inner_text();shop.locator('[data-id=qi3]').click();shop.locator('.shopEls').get_by_text('수',exact=True).click();assert page.evaluate("()=>bagCount('qi_3_water',0)")==1 and '180' in shop.locator('.shopTop').inner_text()
     assert page.evaluate("()=>{const r=document.querySelector('#shopM .msWrap').getBoundingClientRect();return [...document.querySelectorAll('#shopM .shopCell')].every(b=>{const q=b.getBoundingClientRect();return q.right<=r.right+1&&b.scrollWidth<=b.clientWidth+1;});}");shop.locator('.msBack').click()

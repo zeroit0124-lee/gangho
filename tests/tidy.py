@@ -16,12 +16,12 @@ def check(browser,url,size):
     page.goto(url,timeout=90000);pre='p' if size[1]>size[0] else 'l'
     # 처음 하는 사람: 아직 못 쓰는 단추는 없다
     page.evaluate("()=>{show('#start',false);show('#lobby',true);lobbyInfo();}")
-    for k in ['mMw','mShop','mDuel','zBag','zRaid','zCm']:assert not page.locator(f'#{pre}{k}').is_visible(),k
-    assert page.locator(f'#{pre}mUnion').count()==0
+    for k in ['mMw','zShop','mDuel','zBag','zRaid','zCm']:assert not page.locator(f'#{pre}{k}').is_visible(),k
+    assert not page.locator(f'#{pre}mUnion').is_visible()
     # 문파가 열리면 「새」 표시와 함께 나타나고, 누르면 표시가 사라진다
     page.evaluate("()=>{const S=SECT.load();S.ver=3;S.founded=1;S.b.train=1;SECT.save();lobbyInfo();}")
-    assert page.locator(f'#{pre}mShop .lbNew').is_visible() and not page.locator(f'#{pre}mDuel').is_visible()
-    page.locator(f'#{pre}mShop').click();page.locator('#shopM .msBack').click();assert not page.locator(f'#{pre}mShop .lbNew').is_visible() and page.locator(f'#{pre}mMw .lbNew').is_visible()
+    assert page.locator(f'#{pre}zShop .lbNew').is_visible() and not page.locator(f'#{pre}mDuel').is_visible()
+    page.locator(f'#{pre}zShop').click();page.locator('#shopM .msBack').click();assert not page.locator(f'#{pre}zShop .lbNew').is_visible() and page.locator(f'#{pre}mMw .lbNew').is_visible()
     page.evaluate("()=>{SECT.load().lv.main=30;lobbyInfo();}");assert page.locator(f'#{pre}mDuel').is_visible() and page.locator(f'#{pre}zRaid').is_visible()
     # 옛 저장: 비전 다섯 중 앞의 둘만 남는다
     page.evaluate(SETUP);page.evaluate("()=>{const q=DISC.load().list[0];q.eq.secrets=[null,'reflect','edge','rain',null];DISC.save();}");page.reload(timeout=90000)

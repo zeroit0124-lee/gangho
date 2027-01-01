@@ -1085,18 +1085,25 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 /* 가로 로비 자리 */
 #lobby .lz>.lzpanel,#lobby .lz>.lzi[data-ui=logo]{display:none}
 #lobby .lz>.r_lzGold{left:30%!important}#lobby .lz>.r_lzGeum{left:40.2%!important}#lobby .lz>.r_lzScroll{left:50.4%!important}
-#lobby .lz>button.lzRail,#lobby .lz>button.lzTop{position:absolute;min-width:0!important;min-height:0!important;padding:0;cursor:pointer}
-#lobby .lz>button.lzRail[hidden],#lobby .lz>button.lzTop[hidden]{display:none}#lobby .lz>button.lzRail:not([hidden]){display:block}#lobby .lz>button.lzTop:not([hidden]){display:flex;align-items:center;justify-content:center}
-#lobby .lz>button.lzRail{left:.6%!important;right:auto!important;top:calc(16.8% + var(--i)*16.5%)!important;height:max(14.6%,44px)!important;width:auto!important;aspect-ratio:1}
-#lobby .lz>button.lzRail>img{width:100%;height:100%;object-fit:contain;display:block}
-#lobby .lz>button#lzMap,#lobby .lz>button#lzBag{margin:.4% 0 0 .4%;height:max(12.6%,44px)!important;border:1px solid #b98a34;border-radius:12px;background:linear-gradient(#4a1712,#1a0c08);box-shadow:0 2px 6px #0008}#lobby .lz>button#lzMap>img,#lobby .lz>button#lzBag>img{border-radius:11px}
-#lobby .lz>button.lzTop{left:auto!important;right:calc(var(--i)*max(41px,5.7%))!important;top:0!important;width:max(40px,5.4%)!important;height:max(44px,10%)!important;background:none;border:0}
-#lobby .lz>button.lzTop>img{width:92%;height:auto;max-height:100%;object-fit:contain}#lobby .lz>button.lzTop>.railT{bottom:-5px;padding:0 5px;font-size:max(10px,.95cqw)}
-#lobby .lz>button#lmShop>.railT{bottom:8%;width:74%;padding:1px 0;text-align:center;line-height:1.5}#lobby .lz>#lzRankB>img{padding:12%;box-sizing:border-box;border:1px solid #b98a34;border-radius:20%;background:linear-gradient(#4a1712,#1a0c08)}
+/* 로비 아이콘: 네 묶음 */
+#lobby .lbMenu,#lobby .lbAct,#lobby .lbSys,#lobby .lbRank{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-width:0!important;min-height:0!important;line-height:0;cursor:pointer}
+#lobby .lbMenu:not([hidden]),#lobby .lbAct:not([hidden]),#lobby .lbSys:not([hidden]),#lobby .lbRank:not([hidden]){display:block!important}#lobby .lbMenu[hidden],#lobby .lbAct[hidden],#lobby .lbSys[hidden],#lobby .lbRank[hidden],#lobby .p2ic.sndT[hidden]{display:none!important}
+#lobby .lbMenu>img,#lobby .lbAct>img,#lobby .lbSys>img,#lobby .lbRank>img{width:100%!important;height:100%!important;object-fit:contain;padding:0!important;border:0!important;background:none!important;display:block;filter:drop-shadow(0 2px 3px #0009)}
+#lobby .lbMenu .railT{font-size:13px;bottom:-5px;padding:1px 9px;border:1px solid #b98a34;color:#ffe9b8}#lobby .lbMenu.soon>img{filter:grayscale(.85) brightness(.6)}.lbSoonT{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);padding:1px 6px;border-radius:7px;background:#000b;color:#e6d6b4;font:700 11px/1.5 "Noto Sans KR",sans-serif;white-space:nowrap}
+#lobby .lz>button.gA,#lobby .lz>button.gB,#lobby .lz>button.gC,#lobby .lz>button.gD{position:absolute;right:auto!important;aspect-ratio:1;width:auto!important}
+#lobby .lz>button.gA{left:.4%!important;top:calc(18% + var(--i)*20.6%)!important;height:17.4%!important}
+#lobby .lz>button.gB{left:11.4%!important;top:calc(19.6% + var(--i)*20.6%)!important;height:max(13%,44px)!important}
+#lobby .lz>button.gC{left:auto!important;right:calc(.2% + var(--i)*max(45px,6.4%))!important;top:.8%!important;height:max(10%,40px)!important}
+#lobby .lz>button.gD{left:auto!important;right:2.2%!important;top:51.5%!important;height:13.6%!important}
+#lobby .pv2>.lbSys{position:absolute;top:3.6cqw!important;right:calc(2.5cqw + var(--i)*12.4cqw)!important;width:11cqw!important;height:11cqw!important}
+#lobby .pzRail{top:36cqw;gap:3.4cqw}#lobby .pzRail .lbAct{position:relative;width:max(46px,13cqw);height:max(46px,13cqw)}
+#lobby #pzRaid,#lobby #pzCm,#lobby #pzRankB{position:absolute;width:16cqw!important;height:16cqw!important;right:3cqw!important}#lobby #pzRaid{top:36cqw!important}#lobby #pzCm{top:58cqw!important}#lobby #pzRankB{top:80cqw!important;z-index:3}
+@container stage (orientation:portrait) and (max-height:700px){#lobby #pzRaid,#lobby #pzCm,#lobby #pzRankB{width:14cqw!important;height:14cqw!important}#lobby #pzRaid{top:34.5cqw!important}#lobby #pzCm{top:53cqw!important}#lobby #pzRankB{top:71.5cqw!important}}
+#lobby .pzMenu{gap:3cqw;padding-bottom:3.4cqw}#lobby .pzMenu .lbMenu{width:20cqw;height:20cqw;position:relative}
 #lobby .lz>canvas#lzHero{left:33.5%!important;top:25%!important;width:33%!important;height:45%!important;margin-top:0}
 #lobby .lz>div#pick3{left:37%!important;top:71%!important;width:26%!important;margin-top:0}
 #lobby .lz>button#lzNext{left:33%!important;width:34%!important;top:15%!important;bottom:auto!important;height:44px!important;min-height:44px}
-#lobby .lz>button#lzCm,#lobby .lz>button#lzRaid{left:auto!important;right:1.5%;width:10%;top:18.5%}#lobby .lz>button#lzCm{top:42%}
+#lobby .lz>button#lzCm,#lobby .lz>button#lzRaid{left:auto!important;right:2.2%;width:7.65%;top:15.5%}#lobby .lz>button#lzCm{top:33.5%}
 #lobby .lz>button#lzHunt{left:auto!important;right:.6%;width:25.6%!important;top:auto!important;bottom:18.5%;height:44px!important;font-size:max(12px,1.3cqw)}
 #lobby .lz>button.lbItem{width:max(44px,6.4%)!important;min-width:44px;bottom:2%!important;top:auto!important}#lobby .lz>button#lzItem1{left:58.6%!important}#lobby .lz>button#lzItem2{left:66.2%!important}
 </style>
@@ -1376,7 +1383,7 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/38_equipui.js?v=241"></script>
 <script src="js/39_munwon.js?v=241"></script>
 <script src="js/40_ui.js?v=241"></script>
-<script src="js/41_lobby.js?v=247"></script>
+<script src="js/41_lobby.js?v=249"></script>
 <script src="js/43_sectui.js?v=248"></script>
 <script src="js/44_blds.js?v=248"></script>
 <script src="js/48_quest.js?v=248"></script>
@@ -1392,6 +1399,6 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/56_status.js?v=237"></script>
 <script src="js/57_field.js?v=240"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=248"></script>
+<script src="js/99_test.js?v=249"></script>
 </body>
 </html>
