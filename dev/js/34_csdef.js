@@ -284,7 +284,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('sy','sim',0,'소음심법','陰','#b0a0e0','음(陰) 초식 강화','mi_sy');
   add('sg','sim',0,'소양심법','陽','#ffb070','양(陽) 초식 강화','mi_sg');
   for(const [id,n,hz,c] of [['bgg','백련공','鍊','#dfe6ee'],['jcg','장춘공','春','#b8f07a'],['yhg','열화공','烈','#ff9a3c'],['weg','월음공','月','#b48cff'],['syy','순양공','純','#ffe08a'],
-    ['tbg','태백신공','白','#ffe27a'],['mmh','회춘신공','回','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','삼매신공','眞','#ff6a50'],['bsm','반석신공','盤','#d8a860'],['tes','태음신공','太','#8a6ae0'],['tys','태양신공','陽','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
+    ['tbg','태백신공','白','#ffe27a'],['mmh','자하신공','霞','#4fe08a'],['hbg','빙백신공','氷','#8fe0ff'],['smj','태양신공','日','#ff6a50'],['bsm','금정신공','頂','#d8a860'],['tes','천마신공','魔','#8a6ae0'],['tys','구양신공','陽','#ffb03c']])add(id,'sim',SIM_DEF[id].gr,n,hz,c,'','mi_n_'+id);
   add('ycg','ex',0,'연체공','柔','#9be3b0','받는 피해 -10% · 초당 생명력 0.5% 회복','mi_ycg');
   add('cps','ex',0,'철포삼','鐵','#c8ccd8','받는 피해 -8%','mi_cps');
   add('csb','mv',0,'초상비','飛','#cfe0ff','기본 경공 · 이동 속도 +5%','sk_dash');

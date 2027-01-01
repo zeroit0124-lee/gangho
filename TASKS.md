@@ -238,3 +238,4 @@ U19 Claude 2027-01-01 새 무기 「도」(단문도법·광풍쾌도·패도무
 U19 Claude 2027-01-01 강적 방어력 규칙, 새 무기 「창」 dev/js 무공·전투·장비·재능·대련·도감, dev/js/60_spear(신규), dev/assets, tests/spear(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-01 대련 무공 균형 조정과 짧은 사거리 공격 속도 보정 dev/js/49_duel·34_csdef, tests/balance_duel(신규) 및 문서. 완료. 테스트 서버 반영 대기.
 U19 Claude 2027-01-01 검 치명타 특화(치명타는 방어력 무시) dev/js/10_battle·34_csdef·36_loadout·37_fx·49_duel, tests 및 문서. 완료. 테스트 서버 반영 대기.
+U19 Claude 2027-01-01 절세 심법 이름 정리 dev/js/34_csdef·58_secret 및 문서. 완료. 테스트 서버 반영 대기.
