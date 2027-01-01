@@ -120,7 +120,7 @@ const ART_BOOK={
   moon:['월하난무','초승월','만월영','wave','quake',{area:.15,speed:.1},'#c5dcff'],
   tjh:['태극혜검','양의분광','태극회류','fan','quake',{area:.15,guard:.05},'#ff9279'],
   dwg:['단월검강','반월파','잔월관천','wave','line',{atk:.25},'#dfb5ff'],
-  syg:['소요검','소요검기','무극유영','wave','hunt',{speed:.15,area:.1},'#7bffdc'],
+  syg:['태청검','태청검기','태청유영','wave','hunt',{speed:.15,area:.1},'#7bffdc'],
   bd:['비도술','쌍비연','비도관일','fan','line',{count:1},'#ffca68'],
   yb:['연환비도','회풍비도','유영추적','wave','hunt',{bounce:1},'#ffb05c'],
   shb:['산화비영','화영분광','낙화진','fan','quake',{area:.2},'#ffd3da'],
@@ -213,7 +213,7 @@ const SECRET={
   s_moon:['월영분신','moon','#c5dcff','3타마다 달그림자 분신이 가까운 적을 벰'],
   s_tjh:['태극무극','tjh','#ff9279','3타마다 붉은 폭발과 푸른 둔화가 번갈아 퍼짐'],
   s_dwg:['단월참천','dwg','#dfb5ff','3타마다 앞으로 거대한 반월 검기'],
-  s_syg:['소요유','syg','#7bffdc','검기 두 자루가 늘 주위를 돎'],
+  s_syg:['태청검영','syg','#7bffdc','검기 두 자루가 늘 주위를 돎'],
   rain:['비도귀원','bd','#ffca68','던진 비도가 돌아오며 한 번 더 맞힘'],
   s_yb:['연환무궁','yb','#ffb05c','한 번에 던지는 비도 +1'],
   s_shb:['산화만천','shb','#ffd3da','3타마다 비도 9자루를 부채꼴로 뿌림'],
@@ -270,7 +270,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   MUG.aura.g=0;
   add('yus','cs',1,'유성검법','流','#ffe27a','이동 방향으로 길게 찌르며 앞으로 파고든다. 검 주초식','mi_SW02','sword');
   add('dwg','cs',2,'단월검강','斷','#ffe0a0','앞으로 꿰뚫는 큰 검기를 날린다 (5초)','mi_SW03','sword');
-  add('syg','cs',2,'소요검','逍','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주공격','mi_SW04','sword');
+  add('syg','cs',2,'태청검','太','#cfe0ff','검기가 내 주위를 쉬지 않고 돈다. 검 주공격','mi_SW04','sword');
   add('shb','cs',1,'산화비영','散','#e6e0c8','적 쪽으로 비도 5자루를 부채꼴로 던진다 (3초)','mi_DG02','dagger');
   add('chh','cs',1,'추혼침','追','#9fd8ff','적을 쫓는 침 2개가 중독시킨다 (5초)','mi_DG03','dagger');
   add('tlm','cs',2,'천라지망','網','#d9c8ff','사방 12방향으로 비도를 뿌린다. 암기 주공격','mi_DG04','dagger');

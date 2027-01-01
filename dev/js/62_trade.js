@@ -3,7 +3,7 @@
    무공을 모두 연 뒤의 조각은 공용 비급 조각으로 1대1. 강화는 모두 공용 비급 조각. 저장 = SECT.d.book {무공:수}, SECT.d.amity {문파:{v,at}}. 수치는 임시값 */
 const TRADE={lv:10,n:2,near:50,amity:10,loot:2,quell:4,hate:-30,max:100,day:2};
 /* 문파가 가르치는 무공. 아직 만들지 않은 무공은 만들 때 더한다. 비어 있는 문파는 공용 비급 조각을 준다 */
-const SECT_ART={소림사:['tys'],무당파:['tjh','tg'],화산파:['mh','mmh'],아미파:['moon','bsm'],곤륜파:['tbg'],청성파:['ygs'],공동파:['gj'],모용세가:['dwg'],사천당가:['py'],북해빙궁:['hbg'],태양궁:['smj'],동영:['hy'],천산파:['dsm','tes']};
+const SECT_ART={소림사:['tys'],무당파:['tjh','tg'],화산파:['mh','mmh'],아미파:['moon','bsm'],곤륜파:['syg','tbg'],청성파:['ygs'],공동파:['gj'],모용세가:['dwg'],사천당가:['py'],북해빙궁:['hbg'],태양궁:['smj'],동영:['hy'],천산파:['dsm','tes']};
 const ART_SECT=Object.fromEntries(Object.entries(SECT_ART).flatMap(([n,L])=>L.map(k=>[k,n])));
 const bookOf=(k,S=SECT.load())=>(S.book||={})[k]|0;
 const artLeft=k=>groupSkills(k).filter(id=>!DISC.own(id)).length;
