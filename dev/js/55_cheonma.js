@@ -47,8 +47,8 @@ function cmFace(cv,foe,full){const im=cmImg(foe),draw=()=>{const g=cv.getContext
 /* ---------- 전투 시작 ---------- */
 function cmBuild(foe,st){const F=CM_F[foe],w=P.ld.w;Object.assign(WM,{id:'arena',m:null,obs:[],dec:[],grid:new Map()});GC.clear();
   for(const S of P.ld.cs)if(S)S.lv=5;ldRecalc();P.x=-150;P.y=20;P.dx=1;P.dy=0;P.face=1;
-  const hp=cmHp(foe,st,w),e={cm:1,po:100,pom:100,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t:'boss',x:150,y:20,hp,mhp:hp,spd:CM.spd,r:26,exp:0,flash:0,kx:0,ky:0,ph:0,face:-1,dead:false,st:0,dt:3,nm:F.n,pose:'idle',poseT:0,alpha:1};
-  G.enemies.push(e);G.boss=e;$('#bossbar b').textContent=F.n+' · '+st+'단계';
+  const def=enDef('boss'),hp=cmHp(foe,st,w)*(1-def),e={cm:1,def,po:100,pom:100,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t:'boss',x:150,y:20,hp,mhp:hp,spd:CM.spd,r:26,exp:0,flash:0,kx:0,ky:0,ph:0,face:-1,dead:false,st:0,dt:3,nm:F.n,pose:'idle',poseT:0,alpha:1};
+  G.enemies.push(e);G.boss=e;$('#bossbar b').textContent=F.n+' · '+st+'단계'+defTag(e);
   G.cm={foe,F,st,mul:CM.st[st-1][2],b:e,left:CM.sec,next:2,ult:0,busy:0,q:[],z:[],s:[],ghost:[],log:[],win:0,say:0,phase:0};ZOOM=cmZoom();$('#hud').classList.add('cmOn');}
 function cmBegin(){const C=G.cm;banner(C.F.n+' · '+C.F.t,C.F.tip);SND.sfx('sfx_boss_spawn');}
 async function cmStart(){const d=cmData();if(cmLock()||!cmLeft()||state==='play')return false;const F=fighter();if(F.k==='head'&&fightBlock(F.q)){cmSay(fightBlock(F.q));return false;}
@@ -222,7 +222,7 @@ function cmRender(){if(!cmBody_)return;const d=cmData(),F=CM_F[d.foe],left=cmLef
   const who=el_('div','cmWho'),on=me.g||(me.k==='head'?'head':me.s);who.setAttribute('role','group');who.setAttribute('aria-label','출전할 사람');
   for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const q=pk==='head'?DISC.head():DISC.guard(pk),b=btn_('',null,()=>{lbPick(pk);cmRender();}),c=el_('canvas');c.width=c.height=96;b.disabled=pk==='head'&&!q;b.setAttribute('aria-pressed',String(pk===on));if(q)lbFace(c,{k:'q',id:q.id});else if(pk!=='head')lbFace(c,{k:'hero',s:pk});b.append(c,el_('b',null,q?q.n:n),el_('small',null,q?'Lv'+q.lv+' · '+WPN[eqWeapon(q.eq)].n:pk==='head'?'없음':n));who.append(b);}
   R.append(el_('h3',null,'단계'),st,pz,el_('h3',null,'출전'),who);const why=me.k==='head'?fightBlock(me.q):'';
-  R.append(el_('p','cmTip',why||(w==='dagger'&&F.dag!==1?'암기로 싸우면 상대 체력이 '+F.dag+'배입니다.':w==='dagger'&&d.foe==='heaven'?'암기 피해가 60% 줄어듭니다. 검과 도가 유리합니다.':w==='sword'&&d.foe==='sword'?'검 피해가 25% 줄어듭니다. 도와 암기가 유리합니다.':'장착한 무공이 모두 최대 레벨로 시작합니다. 제한 시간 3분.')));
+  R.append(el_('p','cmTip',why||(w==='dagger'&&F.dag!==1?'암기로 싸우면 상대 체력이 '+F.dag+'배입니다.':w==='dagger'&&d.foe==='heaven'?'암기 피해가 60% 줄어듭니다. 검·도·창이 유리합니다.':w==='sword'&&d.foe==='sword'?'검 피해가 25% 줄어듭니다. 다른 무기가 유리합니다.':'장착한 무공이 모두 최대 레벨로 시작합니다. 제한 시간 3분.')));
   box.append(L,R);const go=btn_('duelGo',left?'비무 시작':'오늘 비무를 모두 마쳤습니다',cmStart);go.disabled=!left||!!why;const foot=el_('div','duelFoot');foot.append(go);
   if(GH_DEV){foot.append(btn_('svBtn','테스트 · 다음 상대',()=>{d.foe=CM.order[(CM.order.indexOf(d.foe)+1)%CM.order.length];SECT.save();cmRender();cmBadge();}),btn_('svBtn','테스트 · 단계·횟수 채우기',()=>{d.open=CM.st.length;d.n=0;SECT.save();cmRender();cmBadge();}));}
   cmBody_.append(msHead('cmM','천마레이드',el_('span','duelLeft','오늘 '+left+'/'+CM.day+'번')),box,foot);box.scrollTop=keep;}

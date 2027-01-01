@@ -21,7 +21,7 @@ let hookLock=0;
 const FLY_HIT=.5;   // 비검 한 자루 피해 = 기본 공격 1타의 절반
 function flySwords(a0){for(let i=0;i<P.fly;i++){const a=a0+(i-(P.fly-1)/2)*0.2;
   G.proj.push({x:P.x,y:P.y-4,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,life:0.7*P.natureArea,pierce:2+P.fly,bounce:0,hits:[],m:2.2*P.flyM,fs:1,src:P.ld.ygsS,dmg:mainHit()*FLY_HIT*P.flyM});}}
-function mainHitHook(B){if(B.w!=='sword')return;
+function mainHitHook(B){if(B.w!=='sword'&&B.w!=='spear')return;
   if(P.ny)discLeaf();
   flySwords(Math.atan2(P.dy,P.dx));
   if(P.dbl&&!hookLock&&B.def.basic==='thrust'){hookLock=1;thrustMain(P.ld.iycS&&Object.assign({},B,{out:P.ld.iycS.out,inLv:P.ld.iycS.inLv}));hookLock=0;}
@@ -31,7 +31,7 @@ const triHit=(e,dx,dy,L,HW)=>{const x=e.x-P.x,y=e.y-P.y,t=Math.max(0,Math.min(L,
 function thrustOne(S,key,a,hit,shot){const T=THRUST[key],L=T.len*RS*S.m.area,HW=T.w*RS*Math.sqrt(S.m.area),dx=Math.cos(a),dy=Math.sin(a);let landed=false;
   query(P.x+dx*L/2,P.y+dy*L/2,L/2+HW,tmp);
   for(const e of tmp.slice())if(!e.dead&&triHit(e,dx,dy,L,HW)){landed=true;damage(e,hit,dx,dy,0,false,true,false,S);}
-  skillBurst('thrust',P.x,P.y-6,L,.34,a,{tri:HW,family:setOf(key)});
+  skillBurst('thrust',P.x,P.y-6,L,.34,a,{tri:HW,family:key==='sp3'?P.ld.baseS.id:setOf(key)});
   if(key==='yus'&&P.sec.s_yus)secBurst(P.x+dx*L,P.y+dy*L,75,hit*.9,'yus3');
   if(landed&&shot&&!shot.done){shot.done=true;if(!shot.hook)weaponHit();}}
 function thrustTick(dt){const q=P.thr;if(!q)return;let j=0;for(const o of q){o.t-=dt;if(o.t<=0){thrustOne(o.S,o.key,o.a,o.hit,o.shot);SND.sfx('sfx_sword_slash',{vol:.5,rate:1.45});}else q[j++]=o;}q.length=j;}
@@ -61,6 +61,7 @@ function weaponHit(){
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
   if(L.w==='blade'){bladeThird();return;}
+  if(L.w==='spear'){spearThird();return;}
   const radius=P.range*(P.sec.edge?2:1),hit=mainHit();
   skillBurst('weaponSword',P.x,P.y,radius,.38);if(P.sec.edge)ring(P.x,P.y,P.range,radius,.3,'#9fc3ff');
   secThird();

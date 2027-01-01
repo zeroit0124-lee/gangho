@@ -2,7 +2,7 @@
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],ultB:null,sz:[],secQ:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],ultB:null,ultS:null,sz:[],secQ:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
@@ -23,13 +23,15 @@ function mobWeights(n,mul){const w=[['wolf',6],['bat',5]];if(n>=2)w.push(['bandi
 const mobHp=w=>w.reduce((a,[k,v])=>a+ET[k].hp*v,0)/w.reduce((a,x)=>a+x[1],0);
 const huntHp=()=>{const m=huntMul();return m?mobHp(mobWeights(G.wave))/mobHp(mobWeights(G.wave,m)):1;};
 function pickType(n){const w=mobWeights(n,huntMul());let s=0;for(const x of w)s+=x[1];let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x[0];}return 'wolf';}
-function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const T=G.t+(G.ef?EF_SET.t0:0),late=Math.max(0,T-600)/60,hm=(1+T/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,T/600)+Math.min(0.35,late/30);const hp=d.hp*hm*gMul('hp')*(d.boss||d.elite?1:huntHp()),pom=d.boss?100:d.elite?30:0;
-  const e={po:pom,pom,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t,x:pos[0],y:pos[1],hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};if(!d.boss&&!d.elite&&G.t>=900&&Math.random()<Math.min(0.5,(G.t-900)/1200))e.dmg=2;G.enemies.push(e);return e;}
+/* 강적 방어력 (사용자 2027-01-01): 정예·우두머리만 받는 피해가 준다. 그만큼 생명력을 낮춰, 관통이 없는 무기의 싸움 길이는 전과 같다. 수치는 임시값 */
+const EN_DEF={elite:.2,boss:.3},enDef=t=>EN_DEF[t]||0,defTag=e=>e.def?' · 방어력 '+Math.round(e.def*100)+'%':'';
+function spawnEnemy(t,side){const d=ET[t];const pos=edgePos(side===undefined?(G.spawnIdx++%4):side);const T=G.t+(G.ef?EF_SET.t0:0),late=Math.max(0,T-600)/60,hm=(1+T/60*0.35)*(1+(d.boss||d.elite?0.02:0.04)*late*late),sm=1+Math.min(0.5,T/600)+Math.min(0.35,late/30);const def=enDef(t),hp=(1-def)*d.hp*hm*gMul('hp')*(d.boss||d.elite?1:huntHp()),pom=d.boss?100:d.elite?30:0;
+  const e={po:pom,pom,brk:0,bl:0,blT:0,blk:0,blD:0,hitT:null,root:0,frz:0,vulT:0,id:++G.eid,t,x:pos[0],y:pos[1],def,hp,mhp:hp,spd:d.spd*(d.boss||d.elite?1:sm),r:d.r,exp:d.exp,flash:0,kx:0,ky:0,ph:Math.random()*10,face:1,dead:false,st:0,dt:3,ax:0,ay:0};if(!d.boss&&!d.elite&&G.t>=900&&Math.random()<Math.min(0.5,(G.t-900)/1200))e.dmg=2;G.enemies.push(e);return e;}
 function startWave(){if(G.wave>=waveMax())return;G.wave++;const n=G.wave,m=n+(G.ef?EF_SET.skip:0);const c=m<=6?12+4*(m-1):m<=12?32+5*(m-6):Math.round(62+8*(m-12)+1.8*(m-12)*(m-12));G.spawnLeft+=c;G.spawnGap=Math.min(0.2,5/G.spawnLeft);G.spawnCd=0;G.waveT=waveSeconds(n);
   const kind=G.ef?efKind(n):waveKind(n);
   if(kind){const e=spawnSpecial(kind==='elite'?'elite':'boss');e.final=kind==='final';if(e.final)banner('최종 결전',e.nm);if(G.ef&&kind==='elite'&&n%10===0)spawnSpecial('elite');}
   if(n===10)banner('제 10 파','강호가 넓어진다 · 시야가 점점 넓어집니다');else if(n===1)banner((WM.m?WM.m.name+' 사냥터 · ':'')+'제 1 파','적 '+c+'명이 사방에서 몰려온다');else if(n===13||n%10===0)banner('제 '+n+' 파','적 '+c+'명이 사방에서 몰려온다');}
-function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=G.ef?efFoe('boss'):BOSSES[((HUNT_MOB[WM.id]?.b||0)+G.bossN++)%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1];banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=G.ef?efFoe('elite'):ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
+function spawnSpecial(t){const e=spawnEnemy(t,(Math.random()*4)|0);if(t==='boss'){const b=G.ef?efFoe('boss'):BOSSES[((HUNT_MOB[WM.id]?.b||0)+G.bossN++)%BOSSES.length];e.sk=b[0];e.nm=b[1];e.patT=4;G.boss=e;SND.sfx('sfx_boss_spawn');$('#bossbar b').textContent=b[1]+defTag(e);banner(b[1]+' 출현',b[2]);}else{SND.sfx('sfx_warning');const b=G.ef?efFoe('elite'):ELITES[G.eliteN++%ELITES.length];e.sk=b[0];e.nm=b[1];banner(b[1]+' 출현',b[2]);}return e;}
 
 /* ---------- 전투 ---------- */
 function atkMul(){return 1+inK();}
@@ -60,6 +62,7 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
 function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;if(e.cm&&!(d=cmGuard(e,d,src)))return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
   if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(P.eqAtk||1)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
+  if(e.def&&src!==SRC_BLEED)d*=1-e.def*(1-(src?.pen??P.pen??0));   // 강적 방어력. 창은 일부를 꿰뚫는다
   const T=P.traits,C=COMBAT_CFG;
   if(T){
     if(ET[e.t].boss)d*=1+(T.veteran||0);

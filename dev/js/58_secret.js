@@ -51,7 +51,8 @@ function secUpdate(dt){const U=P.simU;P.uniT=Math.max(0,(P.uniT||0)-dt);
     if(q.boom==='fire')secBurst(q.x,q.y,U.r,mainHit()*U.hit,'byt',SRC_BOOM);
     else{ring(q.x,q.y,8,U.r,.4,'#8a6ae0');for(const e of query(q.x,q.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<=U.r+e.r)e.yinT=P.yinDur;}
     secBusy=false;}
-  for(const z of G.sz.splice(0)){z.t-=dt;if(z.k==='gale'||z.k==='slam'){bladeZone(z,dt);if(z.t>0)G.sz.push(z);continue;}
+  for(const z of G.sz.splice(0)){z.t-=dt;if(z.k==='fall'){if(z.t<=0)spearLand(z);else G.sz.push(z);continue;}
+    if(z.k==='gale'||z.k==='slam'){bladeZone(z,dt);if(z.t>0)G.sz.push(z);continue;}
     if(z.k==='plum'||z.k==='fog'){z.n-=dt;if(z.n<=0&&z.t>0){z.n=.5;for(const e of query(z.x,z.y,z.r,[]))if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<=z.r+e.r){damage(e,z.dmg,0,0,0,false,false,true,P.ld.baseS);if(z.k==='fog'&&!e.dead){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}}}}
     else if(z.t<=0){
       if(z.k==='moon'){sfx({k:'h_moon',x:z.tx,y:z.ty+16,sc:.9,dur:.5,at:[0,.07,.18,.68]});SND.sfx('sfx_sword_slash',{vol:.4,rate:1.4});secBurst(z.tx,z.ty,70,z.dmg,null);}
@@ -59,7 +60,7 @@ function secUpdate(dt){const U=P.simU;P.uniT=Math.max(0,(P.uniT||0)-dt);
     if(z.t>0)G.sz.push(z);}}
 
 function secDraw(vis){
-  for(const z of G.sz){if(z.k==='slam'||!vis(z.x,z.y))continue;ctx.save();if(z.k==='gale')drawGale(z);
+  for(const z of G.sz){if(z.k==='slam'||!vis(z.x,z.y))continue;ctx.save();if(z.k==='gale')drawGale(z);else if(z.k==='fall')drawFall(z);
     else if(z.k==='plum'){const a=Math.min(1,z.t/.4,(2-z.t)/.15);ctx.globalAlpha=.3*a;ctx.fillStyle='#ff6f9f';ctx.beginPath();ctx.ellipse(z.x,z.y,z.r,z.r*.6,0,0,6.283);ctx.fill();ctx.globalAlpha=.9*a;ctx.translate(z.x,z.y);ctx.scale(1,.62);for(let i=0;i<22;i++){const q=i*2.4+G.t*1.3,d=z.r*Math.sqrt((i+.5)/22);fxPetal(Math.cos(q)*d,Math.sin(q)*d,q+G.t*4,8+i%4*2,i%3?'#ff84ad':'#ffe4ee');}}
     else if(z.k==='shade'||z.k==='moon'){   // 잔상·분신: 경공 잔상과 같은 그림에 달빛 테
       const PS=PSPR[P.disc&&PSPR.disc?'disc':P.sect],S0=PS?.dash?.[1];ctx.globalAlpha=.3;ctx.fillStyle=z.k==='moon'?'#a9bcff':'#7fc8ff';ctx.beginPath();ctx.ellipse(z.x,z.y-8,15,24,0,0,6.283);ctx.fill();
