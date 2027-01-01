@@ -62,7 +62,7 @@ function sectRender(){if(!$('#sectM').classList.contains('on'))return;const host
 /* 진행·완료 세기. done = 끝난 것 전부(머리 글), got = 그중 「모두 받기」가 받는 것(폐관 제외), quest = 끝난 협행. 진행 = 진행 중 일 + 공사 */
 function svCount(){const S=SECT.load(),D=DISC.load(),now=SNOW();let run=S.ups.length,done=0,cave=0,quest=0;
   for(const q of D.list)if(q.mis&&(q.post==='quest'||q.post==='cave')){if(now<q.mis.until)run++;else if(q.post==='quest'){done++;quest++;}}
-  for(const r of qbData(S).run)if(now<r.until)run++;else{done++;quest++;}for(const c of cave2(S))if(now<c.until)run++;else{done++;cave++;}for(const r of pyoData(S))if(now<r.until)run++;else done++;for(const j of [...elixData().pots,...armData(S).jobs])if(j){if(now<j.until)run++;else done++;}const m=mupOf(S).job;if(m){if(now<m.until)run++;else done++;}return{run,done,got:done-cave,quest};}
+  for(const r of qbData(S).run)if(now<r.until)run++;else{done++;quest++;}for(const c of cave2(S))if(now<c.until)run++;else{done++;cave++;}for(const r of [...pyoData(S),...(S.map?.runs||[])])if(now<r.until)run++;else done++;for(const j of [...elixData().pots,...armData(S).jobs])if(j){if(now<j.until)run++;else done++;}const m=mupOf(S).job;if(m){if(now<m.until)run++;else done++;}return{run,done,got:done-cave,quest};}
 /* 「모두 받기」 버튼 조건 = svCollect 가 실제로 받는 것 */
 function svCanCollect(){return svCount().got>0||estateReady();}
 /* 모두 받기: 장원 · 협행 · 호위 · 연단 · 제작 (폐관은 제외). 결과는 화면 아래 카드 하나에 */
@@ -73,14 +73,15 @@ function svCollect(){sectTick();const S=SECT.load(),D=DISC.load(),now=SNOW(),out
   const mat=o=>{for(const m of ['herb','ore','hy','san','mail'])if(o[m])out.mat[m]=(out.mat[m]||0)+o[m];};
   for(const r of qbData(S).run.slice()){const o=qbClaim(r);if(o){bad(o,r.qs);out.quest++;out.gold+=o.gold;out.frag+=o.frag;mat({hy:o.hy,san:o.san});}}
   for(const r of pyoData(S).slice()){const o=pyoClaim(r);if(o){out.pyo++;out.gold+=o.gold;}}
+  for(const r of gMapData(S).runs.slice()){const o=gMapClaim(r);if(o&&!o.recall){bad(o,r.qs);out.map=(out.map|0)+1;out.gold+=o.gold;mat(o);}}
   if(estateReady()){const o=estateHarvest();out.gold+=o.gold;mat(o);}
   for(let i=0;i<3;i++){const b=brewClaim(i),a=armClaim(i);for(const [o,k] of [[b,'elix'],[a,'arm']])if(o){if(o.fail){out.broke++;mat(o.back);}else{out[k]++;if(o.to==='mail')out.mail++;}}}
   const up=mupClaim();
   const lines=[[out.gold&&'은자 +'+fmt(out.gold),out.geum&&'금자 +'+out.geum,out.frag&&'비급 조각 +'+out.frag,prodTxt(out.mat)].filter(Boolean).join(' · '),
-    [['협행',out.quest],['호위',out.pyo],['영단',out.elix],['제작',out.arm],['제작·조제 실패',out.broke]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
+    [['협행',out.quest],['호위',out.pyo],['출정',out.map],['영단',out.elix],['제작',out.arm],['제작·조제 실패',out.broke]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '),
     up?mupTxt(up):'',
     out.mail?out.mail+'건은 행낭이 가득 차 우편으로':'',
-    out.fail?'협행 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
+    out.fail?'협행·출정 실패 '+out.fail+(out.hurt.length?' · 부상: '+out.hurt.join(', '):''):''].filter(Boolean);
   if(lines.length){SND.sfx('sfx_reward');svRes={got:lines,sent:null,fail:out.fail};}sectRender();lobbyInfo();return out;}
 /* 모두 다시 보내기: 호위(게시판에 같은 호위가 있으면 직전 사람) → 협행 → 연단·제작(직전 투입을 재료가 있으면) */
 function pyoRepeat(skip){let n=0;for(const last of (SECT.load().pyoLast||[]).slice()){const sl=pyoSlots();if(sl.used>=sl.run)break;if(!qbData().cards.some(c=>c.k===last.k))continue;
@@ -97,7 +98,7 @@ function svResend(){sectTick();const skip=[],pyo=pyoRepeat(skip),quest=qbAutoSen
   const sent=[['협행',quest],['호위',pyo],['영단',elix],['제작',arm]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
   const why={};for(const w of skip)why[w]=(why[w]||0)+1;const sk=skip.length?'건너뜀 '+skip.length+': '+Object.keys(why).join(' · '):'';
   if(sent||sk)svRes={got:svRes?svRes.got:null,sent:[sent||'보낸 것 없음',sk].filter(Boolean)};else devToast('','보낼 수 있는 임무·제자가 없습니다');sectRender();lobbyInfo();return quest+pyo+elix+arm;}
-function svResCard(){const c=el_('div','svRes');c.setAttribute('role','status');for(const [k,t] of [['got','받음'],['sent','다시 보냄']])if(svRes[k]){c.append(el_('b',null,t));for(const l of svRes[k])c.append(el_('p',l.startsWith('협행 실패')?'svBad':null,l));}
+function svResCard(){const c=el_('div','svRes');c.setAttribute('role','status');for(const [k,t] of [['got','받음'],['sent','다시 보냄']])if(svRes[k]){c.append(el_('b',null,t));for(const l of svRes[k])c.append(el_('p',l.startsWith('협행·출정 실패')?'svBad':null,l));}
   c.append(btn_('svBtn','닫기',()=>{svRes=null;c.remove();}));return c;}
 /* 전경 한 칸의 아래 줄: 공사 > 완료 > 진행 > 배치·쌓임 */
 function svStat(k){const S=SECT.load(),D=DISC.load(),u=S.ups.find(u=>u.k===k),lv=S.lv[k]|0,now=SNOW();
@@ -144,7 +145,7 @@ function svRender(host){const S=SECT.load(),c=svCount(),par=BUILD_PAR(S.lv.main)
   const cnt=el_('span','svSmall svRight','진행 '+c.run+' · ');cnt.append(el_('b',null,'완료 '+c.done));l1.append(back,nm,cnt);
   const all=btn_('svBtn red','모두 받기',svCollect);all.id='svAll';all.disabled=!svCanCollect();
   const again=btn_('svBtn','모두 다시 보내기',svResend);again.id='svAgain';again.disabled=!svCanResend();
-  act.append(all,again);head.append(l1,act);host.append(head);
+  const wmap=btn_('svBtn','강호 지도',()=>{sectClose();gMapOpen();});wmap.id='svMapB';act.append(all,again,wmap);head.append(l1,act);host.append(head);
   const grid=el_('div','svGrid svMap'),map=el_('div','svLand');for(const k of BKEYS)map.append(bShown(k)?svCell(k):svLock(k));grid.append(map);
   host.append(grid);if(svRes)host.append(svResCard());
   const foot=el_('div','svFoot');
@@ -173,9 +174,9 @@ function bdRush(k){const t=bState(k);if(t.st!=='busy')return;const done=()=>{if(
   r.append(btn_('sbtn sub','취소',()=>o.remove()),btn_('sbtn gold','금자 '+t.geum+' · 끝내기',()=>{o.remove();done();}));
   c.append(el_('p','bdBig','건설 가속'),el_('p',null,'금자 '+t.geum+'로 지금 끝냅니다'),el_('p',null,BDEF[k].n+' Lv'+t.lv+' → Lv'+t.nx+' · 남은 '+left),el_('p',null,'가진 금자 '+fmt(ACC.geum)+' → '+fmt(ACC.geum-t.geum)),r);o.append(c);$('#sectM').append(o);}
 /* 폐관·협행 즉시 완료 단추와 확인 창. svClock 이 금자 값을 1초마다 다시 쓴다 */
-function rushBtn(o,name,note){const g=rushCost(o),b=btn_('svBtn red rush wkRush',g?'가속 · 금자 '+g:'무료 완료',()=>{
-    const g=rushCost(o),done=()=>{if(!workRush(o)){sectRender();return;}SND.sfx('sfx_level_up');sectRender();lobbyInfo();};if(SNOW()>=o.until){sectRender();return;}if(!g){done();return;}if(ACC.geum<g)return;
-    const d=dlgBox($('#sectM'),'바로 완료');d.c.append(el_('p',null,name),el_('p',null,'금자 '+g+'로 지금 끝냅니다 · 남은 '+durTxt((o.until-SNOW())/1000)),el_('p','dlgSmall',note),el_('p','dlgSmall','가진 금자 '+fmt(ACC.geum)+' → '+fmt(ACC.geum-g)));
+function rushBtn(o,name,note,host=$('#sectM'),redraw=sectRender){const g=rushCost(o),b=btn_('svBtn red rush wkRush',g?'가속 · 금자 '+g:'무료 완료',()=>{
+    const g=rushCost(o),done=()=>{if(!workRush(o)){redraw();return;}SND.sfx('sfx_level_up');redraw();lobbyInfo();};if(SNOW()>=o.until){redraw();return;}if(!g){done();return;}if(ACC.geum<g)return;
+    const d=dlgBox(host,'바로 완료');d.c.append(el_('p',null,name),el_('p',null,'금자 '+g+'로 지금 끝냅니다 · 남은 '+durTxt((o.until-SNOW())/1000)),el_('p','dlgSmall',note),el_('p','dlgSmall','가진 금자 '+fmt(ACC.geum)+' → '+fmt(ACC.geum-g)));
     d.btns(btn_('sbtn sub','취소',d.close),btn_('sbtn gold','금자 '+g+' · 끝내기',()=>{d.close();done();}));});
   b.dataset.until=o.until;b.dataset.rush='1';b.disabled=ACC.geum<g;return b;}
 /* 다음 Lv 효과 비교. 본문이 새 레벨 수치를 쓰는 건물부터 적는다 */
@@ -227,8 +228,8 @@ function cardSlot(a,label,extra,tap){const id=asgGet(a),q=id!=null&&DISC.load().
   b.setAttribute('aria-label',BDEF[homeB(a.b)].n+' '+(a.t==='wk'?WORK[a.b].n+' ':'')+label+(q?' '+q.n:' 빈 칸')+(extra||[]).map(t=>t?' · '+t:'').join(''));return b;}
 const slotTitle=a=>BDEF[homeB(a.b)].n+' '+(a.t==='dang'?'당주':a.t==='wk'?WORK[a.b].n+' 일꾼':a.t==='elder'?ELD_SEAT[a.i].n:'수련생');
 /* 임명 판은 문파(#sectM)와 문원(#mwM) 두 곳에서 열린다 */
-const inMw=()=>$('#mwM').classList.contains('on'),asgHost=()=>inMw()?$('#mwM'):$('#sectM'),asgRefresh=()=>{if(inMw()){mwRender();lobbyInfo();}else sectRender();};
-const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet,#mwM .asgSheet').forEach(e=>e.remove());
+const inMw=()=>$('#mwM').classList.contains('on'),asgHost=()=>inMw()?$('#mwM'):gMapOn()?$('#mapM'):$('#sectM'),asgRefresh=()=>{if(inMw()){mwRender();lobbyInfo();}else sectRender();};
+const sheetClose=()=>document.querySelectorAll('#sectM .asgSheet,#mwM .asgSheet,#mapM .asgSheet').forEach(e=>e.remove());
 function sheetBox(title){sheetClose();const o=el_('div','asgSheet'),box=el_('div'),head=el_('div','asgHead');o.addEventListener('click',e=>{if(e.target===o)sheetClose();});
   box.setAttribute('role','dialog');box.setAttribute('aria-label',title);head.append(el_('b',null,title),btn_('svBtn','닫기',sheetClose));box.append(head);o.append(box);asgHost().append(o);return box;}
 function slotMenu(a,q){const box=sheetBox(slotTitle(a)+' · '+q.n),r=el_('div','asgBtns');

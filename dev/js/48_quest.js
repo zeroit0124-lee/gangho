@@ -109,8 +109,8 @@ function msInit(S){if(S.ms)return false;S.ms={att:{n:0,last:''},st:{},new:0};con
   if(S.founded)for(const s of STORY[0].steps)M.st[s.id]=1;
   for(const c of STORY)for(const s of c.steps)if(!M.st[s.id]&&s.ok()){M.st[s.id]=1;n++;const r=Object.assign({},s.r);if(GEUM_UP[s.id]){r.geum-=GEUM_UP[s.id];if(!r.geum)delete r.geum;}addR(sum,r);}
   if(n){mailSend({src:'story',title:'스토리 보상 '+n+'건',r:sum});}return true;}
-/* 첫 협행 전에는 게시판에 Lv1 도 갈 수 있는 산적 소탕이 한 장은 있게 (첫날 안내가 막히지 않게) */
-function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>x.k==='bandit'))return false;c[0].k='bandit';return true;}
+/* 첫 협행 전에는 게시판에 Lv1 도 갈 수 있는 임무(근거리 호위)가 한 장은 있게 (첫날 안내가 막히지 않게) */
+function msFirstCard(S){const c=S.qb&&S.qb.cards;if(!S.ms||S.ms.sent||!c||!c.length||c.some(x=>msDef(x.k).rlm===0))return false;c[0].k='near';return true;}
 let msReady=false,msBusy=false,msSig='';
 function msTick(){if(!msReady||msBusy)return;msBusy=true;
   try{eqwCheck();msDue();const S=SECT.load();let ch=msInit(S);ch=msRoll(S)||ch;ch=msComplete(S)||ch;ch=msFirstCard(S)||ch;ch=duelWeek(S)||ch;if(S.duel?.net&&NET.st==='off')setTimeout(netSync,0);ch=mailSweep()||ch;if(ch)SECT.save();

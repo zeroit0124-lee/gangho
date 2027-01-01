@@ -1,5 +1,6 @@
 /* ---------- 의사당 호위 (옛 표국, 사용자 12/31 통합). 진행 칸과 인원은 의사당과 함께 쓴다. 진짜 값은 SECT.d.pyo = [{k,qs,until,rew}], 보낸 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
-const PYO_DEF={near:{n:'근거리 호위',h:1,rlm:0,w:30,gold:1000},mid:{n:'중거리 호위',h:4,rlm:1,w:25,gold:4500},far:{n:'원거리 호위',h:12,rlm:2,w:15,gold:15000}};
+/* near·mid 의 비중은 산적 소탕·마적 토벌이 지도로 옮겨 가며 올렸다(잠입·현상수배가 나올 확률은 그대로) */
+const PYO_DEF={near:{n:'근거리 호위',h:1,rlm:0,w:55,gold:1000},mid:{n:'중거리 호위',h:4,rlm:1,w:50,gold:4500},far:{n:'원거리 호위',h:12,rlm:2,w:15,gold:15000}};
 const PYO_TEAM=[0,1,1.6],PYO_XPH=200;
 const pyoData=(S=SECT.load())=>S.pyo||(S.pyo=[]);
 const pyoQ=id=>(SECT.load().pyo||[]).some(r=>r.qs.includes(id));

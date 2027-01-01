@@ -112,11 +112,12 @@ const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWea
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+pfWeapon(q,id)));
 /* 모든 칸에서 빼기 (파문·삭제) */
 function asgDrop(id,S=SECT.load()){if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
+  if(S.map){for(const r of S.map.runs)r.qs=r.qs.filter(x=>x!==id);S.map.runs=S.map.runs.filter(r=>r.qs.length);}
   if(S.qb){for(const r of S.qb.run)r.qs=r.qs.filter(x=>x!==id);S.qb.run=S.qb.run.filter(r=>r.qs.length);}
   clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
 
 /* 협행·호위는 당주·장로·수련과 겸한다. 폐관·시술은 겸할 수 없다 (사용자 12/31). 옛 협행(q.mis)은 옛 규칙 */
-const seatOff=q=>{const p=postOf(q);return ['quest','pyo'].includes(p)&&!q.mis?'':NOFIGHT[p]||'';};
+const seatOff=q=>{const p=postOf(q);return ['quest','pyo','map'].includes(p)&&!q.mis?'':NOFIGHT[p]||'';};
 /* 폐관을 떠날 때: 다른 자리는 비우고 수련 칸은 남긴다. 폐관·시술·부상 동안은 수련이 멈춘다 */
 const trnOff=q=>seatOff(q)||injWhy(q);
 function sendAway(q,S=SECT.load()){const i=S.trn.indexOf(q.id);asgDrop(q.id,S);if(i>=0)S.trn[i]=q.id;q.post=i>=0?'train':null;}
@@ -174,7 +175,8 @@ const WK_UP=.2;
 function bankRate(){const L=SECT.load().lv.bank|0;if(!L)return 0;const w=wkList('bank');return lvv('bank','gold',L)*(prodMul('bank')+w.reduce((v,q)=>v+workMul(q,'bank')*(WK_UP+(hasLife(q,'sangjae')?.5:0)),0));}
 /* ---------- 의사당 (PLAN §3-7). 진짜 값은 SECT.d.qb, 떠난 제자의 post 는 비워 둔다(옛 화면 거울) ---------- */
 /* rlm = 필요 경지(한 명만 충족하면 출발), need = 그 경지의 첫 레벨(실패율 계산용) (사용자 12/31) */
-const QB_DEF={bandit:{n:'산적 소탕',dur:1800,rlm:0,need:1,gold:[700,700],fail:0,w:40},horse:{n:'마적 토벌',dur:7200,rlm:1,need:11,gold:[1500,3500],fail:.15,w:30},
+/* 산적 소탕·마적 토벌은 강호 지도(47_map)로 옮겼다(w 0 = 새로 나오지 않음, 이미 나온 것과 보낸 것은 그대로) */
+const QB_DEF={bandit:{n:'산적 소탕',dur:1800,rlm:0,need:1,gold:[700,700],fail:0,w:0},horse:{n:'마적 토벌',dur:7200,rlm:1,need:11,gold:[1500,3500],fail:.15,w:0},
   cult:{n:'마교 잠입',dur:28800,rlm:2,need:21,gold:[8000,14000],fail:.25,w:20,frag:.3},bounty:{n:'현상수배',dur:14400,rlm:3,need:31,gold:[6000,10000],fail:.3,w:10,min:10},
   /* 마음 수행: 혼자 다녀오면 새 성격을 하나 깨닫는다. 바꿀지는 돌아와서 고른다 (사용자 2027-01-01) */
   heart:{n:'마음 수행',dur:14400,rlm:1,need:11,gold:[1000,2000],fail:0,w:10,solo:1}};
@@ -185,15 +187,17 @@ const qbData=(S=SECT.load())=>S.qb||(S.qb={at:0,seq:0,cards:[],run:[],back:[],la
 /* 게시판 갱신: 시각 구간이 바뀌면 새 카드 3장. 바꿨으면 true */
 function qbRefresh(S,now,rnd=Math.random){const L=S.lv.quest|0;if(!L)return false;const B=qbData(S);if(B.cards.length>QB_CARDS)B.cards.length=QB_CARDS;if(B.at&&qbWin(B.at)===qbWin(now))return false;
   // 보낼 수 있는 제자 가운데 가장 높은 경지로 갈 수 있는 등급까지만 나온다
-  const top=Math.max(0,...DISC.load().list.filter(q=>DISC.head()!==q&&!DISC.guardSlot(q)).map(rlmOf)),eye=roleTalent('quest','cheonri'),pool=Object.entries({...QB_DEF,...PYO_DEF}).filter(([,d])=>L>=(d.min||1)&&d.rlm<=top).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
+  const top=Math.max(0,...DISC.load().list.filter(q=>DISC.head()!==q&&!DISC.guardSlot(q)).map(rlmOf)),eye=roleTalent('quest','cheonri'),pool=Object.entries({...QB_DEF,...PYO_DEF}).filter(([,d])=>d.w&&L>=(d.min||1)&&d.rlm<=top).map(([k,d])=>[k,d.w*(eye&&(k==='cult'||k==='bounty')?1+eye:1)]),sum=pool.reduce((a,c)=>a+c[1],0);
   B.cards=Array.from({length:QB_CARDS},()=>{let x=rnd()*sum,i=0;while(i<pool.length-1&&x>=pool[i][1])x-=pool[i++][1];return{id:++B.seq,k:pool[i][0]};});B.at=now;return true;}
+const gMapQ=id=>((SECT.load().map||{}).runs||[]).some(r=>r.qs.includes(id));
 const awayQ=id=>((SECT.load().qb||{}).run||[]).some(r=>r.qs.includes(id));
 const caveQ=id=>(SECT.load().cave2||[]).some(c=>c.q===id);
-const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':q.post;
+const postOf=q=>procedureOf(q)?'procedure':awayQ(q.id)?'quest':caveQ(q.id)?'cave':pyoQ(q.id)?'pyo':gMapQ(q.id)?'map':q.post;
 const qbOld=()=>DISC.load().list.filter(q=>q.post==='quest'&&q.mis);   // 옛 화면·옛 저장에서 보낸 협행(옛 규칙으로 받는다)
 const qbSlots=()=>{const L=SECT.load().lv.quest|0;return{run:slotsOf('quest','run',L),team:slotsOf('quest','team',L),used:qbData().run.length+qbOld().length+pyoData().length};};
-/* 실패율: 기본 − 2%p × (최고 Lv − 필요 경지 첫 Lv, 0 이상) − 인원(2명 10%p), 최소 5%. 기본 0% 는 0 */
-const qbFail=(k,qs)=>{const d=QB_DEF[k];return d.fail?Math.max(.05,d.fail-.02*Math.max(0,Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.1][qs.length]-eldVal(2)/2):0;};
+/* 실패율: 기본 − 2%p × (최고 Lv − 필요 경지 첫 Lv, 0 이상) − 인원(2명 10%p, 지도의 3명 15%p), 최소 5%. 기본 0% 는 0 */
+const qbFail=(k,qs)=>missionFail(QB_DEF[k],qs);
+const missionFail=(d,qs)=>{return d.fail?Math.max(.05,d.fail-.02*Math.max(0,Math.max(0,...qs.map(q=>q.lv))-d.need)-[0,0,.1,.15][qs.length]-eldVal(2)/2):0;};
 /* 의사당에는 당주가 없다. 보낸 제자 중 신법 효율(+명사)이 가장 높은 한 명과 장문인이 협행 시간과 호위 은자를 맡는다 (사용자 12/31) */
 const missionEff=qs=>dangEff('quest')+mentorBonus('quest')+Math.max(0,...qs.map(q=>officerEff(q,'quest')+(hasLife(q,'myeongsa')?.1:0)));
 const qbDur=(k,qs)=>Math.round(QB_DEF[k].dur*[1,1,.65][Math.max(1,qs.length)]/(1+missionEff(qs)));   // 초
@@ -227,7 +231,7 @@ function qbAutoSend(){sectTick();let n=0;for(;;){const sl=qbSlots(),B=qbData(),D
     if(!best||!qbStart(best.c.id,best.team.map(q=>q.id)))break;n++;}return n;}
 /* 시간이 흐른 만큼의 생산·수련 (hr 시간, 최대 48) */
 function sectTick2(S,D,hr){
-  trnSync();finishStudies(S);qbRefresh(S,SNOW());if(!(hr>0))return;
+  trnSync();finishStudies(S);qbRefresh(S,SNOW());gMapTick(S);if(!(hr>0))return;
   if(S.lv.bank){const r=bankRate(),cap=r*PROD_H;if(S.cash<cap)S.cash=Math.min(cap,S.cash+r*hr);}   // 배치를 빼서 상한이 줄어도 쌓인 은자는 그대로
   const L=S.lv.train|0;if(L){const xp=lvv('train','xp',L)*prodMul('train'),pf=lvv('train','pf',L)/12*prodMul('train');
     for(const id of S.trn){const q=id!=null&&D.list.find(q=>q.id===id);if(!q||trnOff(q))continue;const B=trainBonus(q),ids=eqOpenIds(q),own=trainMul(q);

@@ -5,22 +5,22 @@ const HUNT=['plain','forest','river','mount'];
 const huntGrade=()=>Math.max(1,Math.min(5,store.get('gh-grade')|0));
 let gradeChoice=1;
 const huntId=()=>{const v=store.get('gh-hunt');return HUNT.includes(v)||window.efCan&&efCan(v)?v:'plain';};
-const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],['Shop','상점',()=>PV2.m_shop],['Duel','대련',()=>LBIC.arena]];   // 연맹은 만들 때 다시 넣는다
+const LBMENU=[['Sect','문파',()=>PV2.m_sect],['Mw','문원',()=>PV2.m_member],['Shop','상점',()=>PV2.m_shop],['Map','강호 지도',()=>'assets/map-btn.webp'],['Duel','대련',()=>LBIC.arena]];   // 연맹은 만들 때 다시 넣는다
 /* 단추는 쓸 수 있게 됐을 때 나타난다 (사용자 2027-01-01). 처음 열리면 누를 때까지 「새」 표시 */
-const LB_OPEN={Mw:()=>sectFounded(),Shop:()=>sectFounded(),Bag:()=>sectFounded(),Rank:()=>sectFounded(),Duel:()=>!duelLock(),Raid:()=>!raidLock(),Cm:()=>!cmLock()};
-const LB_IDS={Mw:['#lmMw','#pmMw'],Shop:['#lmShop','#pmShop'],Bag:['#lzBag','#pzBag'],Rank:['#pzRankB'],Duel:['#lmDuel','#pmDuel'],Raid:['#lzRaid','#pzRaid'],Cm:['#lzCm','#pzCm']};
+const LB_OPEN={Map:()=>sectFounded(),Mw:()=>sectFounded(),Shop:()=>sectFounded(),Bag:()=>sectFounded(),Rank:()=>sectFounded(),Duel:()=>!duelLock(),Raid:()=>!raidLock(),Cm:()=>!cmLock()};
+const LB_IDS={Map:['#lmMap','#pmMap'],Mw:['#lmMw','#pmMw'],Shop:['#lmShop','#pmShop'],Bag:['#lzBag','#pzBag'],Rank:['#pzRankB'],Duel:['#lmDuel','#pmDuel'],Raid:['#lzRaid','#pzRaid'],Cm:['#lzCm','#pzCm']};
 function lbGates(){let seen;try{seen=JSON.parse(store.get('gh-lbseen'));}catch(_){}
   const open=Object.keys(LB_OPEN).filter(k=>LB_OPEN[k]());if(!Array.isArray(seen)){seen=open;store.set('gh-lbseen',JSON.stringify(seen));}   // 이미 하던 사람에게는 표시하지 않는다
   for(const k in LB_IDS)for(const id of LB_IDS[k]){const b=$(id);if(!b)continue;b.hidden=!open.includes(k);let n=b.querySelector('.lbNew');const on=open.includes(k)&&!seen.includes(k);
     if(!n){n=el_('i','lbNew','새');b.append(n);b.addEventListener('click',()=>{const L=JSON.parse(store.get('gh-lbseen')||'[]');if(!L.includes(k)){L.push(k);store.set('gh-lbseen',JSON.stringify(L));}document.querySelectorAll(LB_IDS[k].join()).forEach(e=>e.querySelector('.lbNew').hidden=true);});}n.hidden=!on;}}
 const lbSoon=what=>devToast('',what+' · 준비 중 · 다음 단계에 열립니다');
 function lbMenuGo(k){if(k==='Sect'){if(!sectFounded()){devToast('','전투를 한 판 마치면 문파가 열립니다');return;}sectOpen();}
-  else if(k==='Mw'){mwSel=null;mwOpen('st');}else if(k==='Duel')duelOpen();else if(k==='Shop')shopOpen();}
+  else if(k==='Mw'){mwSel=null;mwOpen('st');}else if(k==='Duel')duelOpen();else if(k==='Shop')shopOpen();else if(k==='Map')gMapOpen();}
 function lbPick(k){if(k==='head'){if(!DISC.head()){infoOpen(sectFounded()?'문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다':'전투를 한 판 마치고 문원 › 임명에서 장문인을 임명하면 출전할 수 있습니다');return;}DISC.setUse(1);}
   else{sect=k;store.set('gh-sect',k);DISC.setUse(0);}SND.sfx('sfx_click');lobbyInfo();}
 function lbMake(pre,k){
   if(k==='menu'){return LBMENU.map(([id,n,src])=>{const b=btn_('lbMenu',null,()=>lbMenuGo(id));b.id=pre+'m'+id;b.setAttribute('aria-label',n);const im=el_('img');im.src=src();im.alt='';b.append(im);
-    if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
+    if(id==='Map')b.append(el_('b','lbT','지도'));if(id==='Sect')b.append(el_('i','lbLock','잠김'));return b;});}
   if(k==='pick'){const box=el_('div','lbPick');box.id=pre==='l'?'pick3':'pzPick3';for(const [pk,n] of [['hwasan','무당 호법'],['head','장문인'],['dang','당문 호법']]){const b=btn_('lbSlot'+(pk==='head'?' mid':''),null,()=>lbPick(pk));b.dataset.pk=pk;b.setAttribute('aria-label',n);
       const im=el_('img','fr');im.src=UIA[pk==='hwasan'?'rf_blue':pk==='dang'?'rf_purple':'rf_gold'];im.alt='';const cv=el_('canvas');cv.width=192;cv.height=192;b.append(cv,im,el_('b',null,pk==='head'?'장문인':pk==='hwasan'?'무당':'당문'));box.append(b);}return box;}
   if(k==='hunt'){const b=btn_('lbHunt',null,huntOpen);b.id=pre+'zHunt';return b;}
@@ -35,7 +35,7 @@ function lbMake(pre,k){
   lz.querySelectorAll('.lzres').forEach(e=>{const b=e.querySelector('b');if(b)e.classList.add('r_'+b.id);});
   const more=btn_('lzRankAll','순위 ▾',()=>{renderBoards();show('#rankM',true);});more.id='lzRankAll';lz.querySelector('.lzrank').prepend(more);
   const toast=lz.querySelector('.z-toast'),at=(e,css)=>{e.style.cssText+=css;lz.insertBefore(e,toast);return e;};
-  lbMake('l','menu').forEach((b,i)=>at(b,'left:.6%;width:8.8%;height:16.2%;top:'+(17.5+i*19.6)+'%'));
+  lbMake('l','menu').forEach((b,i)=>at(b,'left:.6%;width:8.8%;height:16.2%;top:'+(16.9+i*16.3)+'%'));
   at($('#lzHero'),'left:35%;top:13.5%;width:28%;height:40%');
   const plate=lz.querySelector('.lzplate');at(plate,'left:32.5%;top:54%;width:33%');plate.id='lzWho';
   at(lbMake('l','pick'),'left:36%;top:62.5%;width:26%');
