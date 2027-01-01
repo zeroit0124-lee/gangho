@@ -83,6 +83,7 @@ if(GH_DEV){
     raid:['다음 신수로 바꾸기',()=>{RAID.order.push(RAID.order.shift());raidBadge();}],
     mat:['강화 재료·은자·무훈 코인 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;coinOf().n+=300;store.set('gh-gold',String(ACC.gold+150000));}],
     storm:['뇌우의 밤 열기 (오늘)',()=>{const d=stormData();d.test=msDates().day;d.n=0;}],
+    guard:['보호패·이동패 받기',()=>{for(const k of ['guard8','guard24','movepass'])bagAdd({t:'cs',k,x:0,n:1});}],
     shop:['상점 물건 다시 채우기',()=>{shopData().b={};}]};
   window.devTool=k=>{DEV_TOOLS[k][1]();SECT.save();lobbyInfo();};
   // 승급은 테스트 서버 공통. 초기화와 기록 기능은 기존 계정 제한을 유지한다.

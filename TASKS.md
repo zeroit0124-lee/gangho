@@ -256,5 +256,6 @@ U19 Claude 2027-01-02 혈교·살문·녹림·장강수로채 무공(혈마도�
 U19 Claude 2027-01-02 글자 아이콘을 대신할 GPT 그림 요청문 docs/ICON_REQUEST.md. 요청문 완료, 사용자에게서 그림 받는 중(10장).
 U19 Claude 2027-01-02 뇌우의 밤(주간 이벤트) dev/js/72_storm(신규)·47_map·47_world·12_update·14_flow·57_field·99_test, tests/storm(신규) 및 문서. 완료. 테스트 서버 반영.
 U19 Claude 2027-01-02 천마레이드 상향, 설정 「본섭과 똑같이 하기」 dev/js/55_cheonma·03_env·42_bdef·43_sectui·99_test, tests/live(신규)·cheonma. 완료. 테스트 서버 반영.
-U20 Claude 2027-01-02 본섭 준비: 옛 저장 옮기기 시험(tests/live_mig), 운영용 SQL 초안(docs/server/live), 테스트 도구를 뺀 묶음(tools/build_live.py). 본섭 DB와 main 루트는 손대지 않음. 완료(개발 브랜치 v279). 테스트 서버 반영 대기.
-U21 Claude 2027-01-02 아이콘 그림 151개, 천마레이드 상대 선택·상대별 단계, 본섭 시작 우편, 이펙트 점검(56종). 완료(개발 브랜치 v279). 테스트 서버 반영 대기.
+U20 Claude 2027-01-02 본섭 준비: 옛 저장 옮기기 시험(tests/live_mig), 운영용 SQL 초안(docs/server/live), 테스트 도구를 뺀 묶음(tools/build_live.py). 본섭 DB와 main 루트는 손대지 않음. 완료(개발 브랜치 v279). 테스트 서버 반영.
+U21 Claude 2027-01-02 아이콘 그림 151개, 천마레이드 상대 선택·상대별 단계, 본섭 시작 우편, 이펙트 점검(56종). 완료(개발 브랜치 v279). 테스트 서버 반영.
+U22 Claude 2027-01-02 문파 자리 표시·겹침 안내, 3일 미접속 보호, 보호패·이동패, 시작 우편 보강. 완료(개발 브랜치 v280). 테스트용 DB에 guard_dev.sql 적용. 테스트 서버 반영 대기.

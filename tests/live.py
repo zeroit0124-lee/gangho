@@ -16,6 +16,8 @@ with sync_playwright() as p:
         page.evaluate("()=>{show('#start',false);finishEnter('시험');SECT.load().name='새문파';SECT.save();}");page.wait_for_timeout(300);assert page.evaluate("()=>(+store.get('gh-gold')||0)<100000&&(+store.get('gh-geum')||0)<1000")
         # 문파를 처음 세울 때 시작 우편 한 통
         r=page.evaluate("()=>{const S=SECT.load();S.founded=0;S.name='';const g=()=>mailList().filter(m=>m.r.geum===1000&&m.r.gold===100000).length,a=g();const one=fdFound('새문파','sword',null),b=g(),two=fdFound('또세움','sword',null),c=g(),G=+store.get('gh-gold')||0,J=+store.get('gh-geum')||0;const m=mailList().find(m=>m.r.geum===1000);return[a,!!one,b,two,c,mailKeep(m),mailBlocked(m)||''];}");assert r==[0,True,1,None,1,True,''],r
+        # 이미 문파를 세워 둔 저장도 들어올 때 한 번 받는다
+        r=page.evaluate("()=>{const S=SECT.load();S.mail=[];delete S.gift0;const c=()=>mailList().filter(m=>m.r.geum===1000).length;finishEnter('시험');const a=c();finishEnter('시험');return[a,c()];}");assert r==[1,1],r;page.evaluate("()=>{show('#start',false);show('#lobby',true);}")
         page.evaluate("()=>devSettings()");t=m.inner_text();assert '무공 전체 개방' not in t and '강화 재료' not in t and '본섭과 같은 규칙' in t,t;page.screenshot(path=f'/tmp/w/ui/live_set_{s[0]}.png')
         m.get_by_text('테스트 규칙으로 돌아가기').click()
         with page.expect_navigation():m.get_by_text('테스트 규칙으로',exact=True).click()

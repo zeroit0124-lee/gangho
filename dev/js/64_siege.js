@@ -32,7 +32,8 @@ function siegeTick(S=SECT.load(),now=SNOW(),rnd=Math.random){if((S.lv.main|0)<SI
   if(G_.hurt&&now>=G_.hurt.until){G_.hurt=null;ch=true;}
   if(!G_.next&&!G_.cur){G_.next=now+864e5;return true;}   // 처음 열리면 하루 뒤부터
   const c=G_.cur;
-  if(c){if(now<c.until)return ch;const T=siegeTeams(c,S),win=siegeFight(T,c.seed);G_.cur=null;G_.next=Math.max(now,c.until)+SIEGE.every-864e5;siegeEnd(S,c,T,win,now,rnd);return true;}
+  if(c){if(now<c.until)return ch;if(guardAt(c.until,S)){G_.cur=null;G_.next=Math.max(now,c.until)+SIEGE.every-864e5;gateLog(S,{at:c.until,k:'siege',who:c.name,st:'guard'});return true;}   // 보호패
+    const T=siegeTeams(c,S),win=siegeFight(T,c.seed);G_.cur=null;G_.next=Math.max(now,c.until)+SIEGE.every-864e5;siegeEnd(S,c,T,win,now,rnd);return true;}
   if(now<G_.next)return ch;const L=siegeFoes(S);if(!L.length){G_.next=now+864e5;return true;}
   const i=L[Math.floor(rnd()*L.length)];G_.cur={i,name:duelBotName(i),n:siegeN(S),lv:siegeLv(S),seed:1+Math.floor(rnd()*2**30),at:now,until:siegeWhen(now)};return true;}
 function siegeEnd(S,c,T,win,now,rnd){const o={at:c.until,k:'siege',who:c.name,st:win?'win':'lose',n:T.n+T.al.length,al:T.al};

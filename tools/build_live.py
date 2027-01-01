@@ -15,7 +15,7 @@ def sql():
     D=R/'docs/server';rd=lambda f:(D/f).read_text()
     def body(t):   # begin; ~ commit; 사이만
         return t.split('\nbegin;\n',1)[1].rsplit('\ncommit;',1)[0]
-    duel,raid,rank,loot,fist=[body(rd(f)) for f in ('duel_dev.sql','raid_dev.sql','rank_dev.sql','loot_dev.sql','rank_fist_dev.sql')]
+    duel,raid,rank,loot,fist,guard=[body(rd(f)) for f in ('duel_dev.sql','raid_dev.sql','rank_dev.sql','loot_dev.sql','rank_fist_dev.sql','guard_dev.sql')]
     # 명인록 무기 다섯: 표의 조건까지 rank_fist_dev 가 바꾼다
     a=duel.index('create function public._dev_duel_auth(');b=duel.index('end $$;',a)+7
     duel=duel[:a]+'''create function public._dev_duel_auth(p_name text, p_key text) returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
@@ -29,8 +29,9 @@ begin
   return 'ok';
 end $$;'''+duel[b:]
     duel=one(duel,'if used >= 50 then','if used >= 5 then');raid=one(raid,'if used >= 20 then','if used >= 2 then')
-    loot=one(loot,'where name = p_name and created_at >=','where name = p_name and rev is null and created_at >=');loot=one(loot,'if used >= 30 then','if p_rev is null and used >= 3 then');loot=one(loot,'if me.lv < 10 or f.lv < 10','if me.lv < 20 or f.lv < 20')
-    t='\n\n'.join(['-- 1. 대련',duel,'-- 2. 신수레이드',raid,'-- 3. 명인록',rank,fist,'-- 4. 약탈',loot])
+    def lim(t):t=one(t,'where name = p_name and created_at >=','where name = p_name and rev is null and created_at >=');return one(t,'if used >= 30 then','if p_rev is null and used >= 3 then')
+    loot=one(lim(loot),'if me.lv < 10 or f.lv < 10','if me.lv < 20 or f.lv < 20');guard=lim(guard)
+    t='\n\n'.join(['-- 1. 대련',duel,'-- 2. 신수레이드',raid,'-- 3. 명인록',rank,fist,'-- 4. 약탈',loot,'-- 5. 문파 자리와 보호',guard])
     t=re.sub(r'--[^\n]*(테스트|운영용은|운영 표|gangho-dev)[^\n]*\n','\n',t)
     t=t.replace('-- 유저: 이 기기에서 만든 임의 열쇠로 구분한다. 열쇠 원문은 저장하지 않는다.','-- 유저: 운영 계정 이름. key_hash 는 쓰지 않아 늘 비어 있다(비밀번호를 저장하지 않는다)').replace('-- 처음 보는 이름이면 등록하고, 있는 이름이면 열쇠가 맞아야 한다','-- 계정 확인')
     t=t.replace('_dev_','_gh2_').replace('dev_','gh2_');assert 'dev_' not in t

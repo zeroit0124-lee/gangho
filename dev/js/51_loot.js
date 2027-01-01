@@ -17,7 +17,7 @@ function lootBot(i){const at=duelBot('team',i).at;let n=0;for(let c=0;c<9;c++)if
   return{def_n:3,def_lv:duelBotLv(i),at,gain:{gold:g('bank','gold'),herb:g('herb','herb'),ore:g('mine','ore'),hy:g('mine','hy')}};}
 /* 지도에 있는 문파 모두: 다른 유저와 임의 문파. 유저가 차지한 자리의 임의 문파는 빠진다 */
 function lootRows(){const L=lootData(),me=gMapPick?-1:gwHome(),U=LNET.rows.filter(r=>r.lot!==me),used=new Set([me,...U.map(r=>r.lot)]),B=gwBots().map((lot,i)=>i&&!used.has(lot)?{key:'b'+i,bot:i,name:duelBotName(i),lv:lootBotLv(i),gate:lootBotLv(i),lot}:null).filter(Boolean);
-  return[...U.filter(r=>lootUser()&&lootUser(r.lv)),...B].map(r=>({...r,spot:1000+r.lot,safe:!!L.hit[r.key]||Date.parse(r.shield||0)>SNOW()}));}
+  return[...U,...B].map(r=>({...r,spot:1000+r.lot,safe:!!L.hit[r.key]||!!r.away||Date.parse(r.shield||0)>SNOW()}));}
 const lootLay=qs=>{const at=Array(9).fill(null);for(const q of qs){const c=(eqWeapon(q.eq)!=='dagger'?DUEL_FRONT:DUEL_BACK).find(c=>!at[c]);at[c]=q;}return at;};
 /* 전투: 기록끼리 겨룬다. 관문 레벨 1마다 지키는 쪽의 생명력 +1% */
 function lootFight(mine,def,gate,seed,bot){const rec={name:'',lv:1,at:def},foe=duelTeam(bot?rec:duelClean(rec),false);if(!foe.at.some(Boolean))return true;for(const u of foe.at)if(u)u.hp*=1+LOOT.gate*gate;return duelRun(duelNew(duelTeam(duelClean({name:'',lv:1,at:mine}),false),foe,seed)).win;}
@@ -30,7 +30,7 @@ async function lootStart(row,ids,rnd=Math.random,t=null){sectTick();if((t=teamFr
   const S=SECT.load(),M=gMapData(S),L=lootData(S),go=Math.round(gwMin(row.spot)*60/(1+missionEff(qs))),at=duelSnap('team',lootLay(qs));let win;if(row.bot)row={...lootBot(row.bot),...row};let gain=row.quell?{}:row.gain;
   if(row.user){lootWait=true;try{const j=await netCall('loot_start',{p_foe:row.user,p_at:at,p_sec:go,p_rev:row.rev||null});
       if(j.status!=='ok'){LNET.at=0;return{shield:'다른 약탈을 당해 보호 중인 문파입니다',gone:'더 이상 갈 수 없는 문파입니다',norev:'복수할 수 있는 기간이 지났습니다',limit:'오늘 서버 기록을 모두 썼습니다'}[j.status]||'이 팀은 보낼 수 없습니다';}
-      win=lootFight(j.mine,j.def,j.gate|0,j.seed|0);gain=Object.fromEntries(LOOT_M.map(k=>[k,Math.max(0,Math.min(72000,j.gain?.[k]|0))]));L.pend={id:j.id,win};SECT.save();
+      win=lootFight(j.mine,j.def,j.gate|0,j.seed|0);gain=Object.fromEntries(LOOT_M.map(k=>[k,Math.max(0,Math.min(72000,j.gain?.[k]|0))]));L.pend={id:j.id,win};guardSync(S,0);SECT.save();
       try{const e=await netCall('loot_end',{p_id:j.id,p_win:win});delete L.pend;if(e.status==='ok')win=e.win;}catch(e){console.warn('loot end',e);}
     }catch(e){console.warn('loot start',e);LNET.st='err';return'서버에 연결되지 않았습니다';}finally{lootWait=false;}
   }else win=lootFight(at,row.at,row.gate,Math.floor(rnd()*2**31),true);
@@ -48,11 +48,14 @@ async function lootSync(force){if(!duelNetOn()||!sectFounded()||!gwChosen()||LNE
   try{sectTick();const S=SECT.load(),L=lootData(S);if(L.pend){await netCall('loot_end',{p_id:L.pend.id,p_win:L.pend.win});delete L.pend;SECT.save();}
     const g=await netCall('loot_log');if(g.status==='ok'&&g.rows?.length){for(const x of g.rows)lootHit(S,x);SECT.save();}
     const p=prodData(S),i=v=>Math.max(0,Math.floor(v));const put=await netCall('loot_put',{p_sect:netCut(S.name||'',12),p_lots:lootWant(),p_lv:Math.max(1,S.lv.main|0),p_gate:gateLv(),p_def:duelSnap('team',lootLay(gateTeam())),p_stock:{gold:i(S.cash),herb:i(p.herb),ore:i(p.ore),hy:i(p.hy)},p_rate:{gold:i(bankRate()),herb:i(prodRate('herb')),ore:i(prodRate('ore')),hy:i(prodRate('hy'))}});
-    if(put.status!=='ok')throw Error(put.status);if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){gMapData(S).lot=put.lot;SECT.save();}
+    if(put.status!=='ok')throw Error(put.status);if(Number.isInteger(put.lot)&&put.lot!==gwHome(S)){const M=gMapData(S);M.lot=put.lot;M.free=1;SECT.save();devToast('','먼저 들어선 문파가 있어 가까운 빈자리로 옮겼습니다. 지도에서 한 번 무료로 다시 고를 수 있습니다');}
     const j=await netCall('loot_map');if(j.status!=='ok')throw Error(j.status);LNET.shield=Date.parse(j.shield||0)||0;
-    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW_LOTS).slice(0,700).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield}));LNET.st='ok';}
+    LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW_LOTS).slice(0,700).map(r=>({lot:r.lot,key:'u'+netCut(r.user,8),user:netCut(r.user,8),name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:r.gate|0,def_n:r.def_n|0,def_lv:r.def_lv|0,shield:r.shield,away:!!r.away}));LNET.st='ok';guardSync(S,Date.parse(j.pass||0)||0);}
   catch(e){console.warn('loot server',e);LNET.st='err';LNET.rows=[];}
   if(gMapOn())gMapRender();gMapBadge();}
+
+/* 문파를 세우기 전에도 다른 유저의 자리를 보여 준다 */
+async function lootLots(force){if(!duelNetOn()||LNET.st==='ok'&&!force)return;try{const j=await netRpc('loot_lots',{});if(j.status!=='ok')return;LNET.rows=(j.rows||[]).filter(r=>Number.isInteger(r.lot)&&r.lot>=0&&r.lot<GW_LOTS&&!(sectFounded()&&r.lot===gMapData().lot)).slice(0,700).map(r=>({lot:r.lot,key:'x'+r.lot,user:'?',name:netCut(r.name,12),lv:Math.max(1,Math.min(BMAX,r.lv|0)),gate:0,def_n:0,def_lv:0}));LNET.at=0;}catch(e){console.warn('loot lots',e);}}
 
 /* ---------- 지도 화면 조각 ---------- */
 /* 이웃 성 단추 */
@@ -61,6 +64,7 @@ function lootSites(land){for(const r of lootRows()){if(gwRegOf(r.lot)!==gwV.reg)
 const lootSel=()=>{const s=gMapSel;if(typeof s!=='string')return null;if(s.startsWith('r:')){const r=lootData().revs.find(r=>'r:'+r.id===s);if(!r)return null;const x=lootRows().find(x=>x.user===r.user);return{...x,key:'u'+r.user,user:r.user,name:r.name,rev:r.id,spot:x?.spot??1000+gwBots()[1]};}const r=lootRows().find(r=>r.key===s);return r?r.bot?{...lootBot(r.bot),...r}:r:null;};
 function lootPane(P_,r){const c=el_('div','mapCard'),h=el_('b',null,(r.rev?'복수 · ':'')+r.name+' ');h.append(el_('small',null,r.lv?'Lv'+r.lv+' · 방어 '+r.def_n+'명'+(r.def_n?' (평균 Lv'+r.def_lv+')':'')+' · 관문 Lv'+r.gate+(r.user?' · 다른 유저':''):'다른 유저'));const side=sideOf(r.name),al=alignLoot(r.name);if(side)h.append(el_('small','side '+side,' · '+SIDE_N[side]));if(side&&!r.rev){h.append(el_('small',null,' · 우호도 '+amityOf(r.name)));c.append(h);sectTabs(c,r,gMapRender);if(sectAct==='trade'){tradePane(c,r);c.append(btn_('svBtn mapX','닫기',()=>{gMapSel=null;gMapRender();}));P_.append(c);return;}if(sectAct==='quell')r={...r,quell:1};}
   if(r.quell)c.append(...(h.parentNode?[]:[h]),el_('p','sd','이기면 무공 조각 '+TRADE.quell+' · 명성 · 성향 정 쪽으로 '+ALIGN.lair+' · 자원 없음 · 우호도 '+TRADE.hate+' · 약탈 횟수를 함께 씁니다'));else c.append(...(h.parentNode?[]:[h]),el_('p','sd','이기면 '+(side?'무공 조각 '+TRADE.loot+' · ':'')+(r.gain?lootTxt(r.gain):'장원에 쌓인 생산량의 10%')+(r.rev?' · 횟수를 쓰지 않습니다':'')+(al?' · 성향 마 쪽으로 '+-al:' · 성향 변화 없음')));
+  if(r.user&&guardOn())c.append(el_('p','sd lootWhy','보호패를 쓰는 중입니다. 다른 유저를 약탈하면 보호가 풀립니다'));
   const block=lootBlock(r,[]);   // 팀을 고르기 전에 막히는 까닭
   if(block&&block!=='제자를 선택하세요')c.append(el_('p','sd lootWhy',block));
   teamRows(c,qs=>{const p=qs.filter(q=>!qbCan(q)),why=lootBlock(r,p);return{ids:p.map(q=>q.id),why:why==='제자를 선택하세요'?'갈 수 있는 제자가 없습니다':why,txt:'왕복 '+durTxt(gwMin(r.spot)*120/(1+missionEff(p))+GMAP_ACT)+' · 떠나면 되돌릴 수 없음'};},

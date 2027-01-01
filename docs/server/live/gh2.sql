@@ -531,8 +531,83 @@ end $$;
 revoke all on function public._gh2_loot_team(jsonb), public._gh2_loot_nums(jsonb,numeric), public._gh2_loot_gain(public.gh2_loot_sect),
   public.gh2_loot_put(text,text,text,int[],int,int,jsonb,jsonb,jsonb), public.gh2_loot_map(text,text), public.gh2_loot_start(text,text,text,jsonb,int,uuid), public.gh2_loot_end(text,text,uuid,boolean), public.gh2_loot_log(text,text) from public, anon, authenticated;
 grant execute on function public.gh2_loot_put(text,text,text,int[],int,int,jsonb,jsonb,jsonb), public.gh2_loot_map(text,text), public.gh2_loot_start(text,text,text,jsonb,int,uuid), public.gh2_loot_end(text,text,uuid,boolean), public.gh2_loot_log(text,text) to anon;
+
+-- 5. 문파 자리와 보호
+
+alter table public.gh2_loot_sect add column pass_until timestamptz;   -- 보호패가 끝나는 때
+
+-- 0) 차 있는 자리. 문파를 세우기 전에도 보므로 계정을 묻지 않고, 문파 이름과 레벨만 보인다
+create function public.gh2_loot_lots() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('status', 'ok', 'rows', coalesce(jsonb_agg(jsonb_build_object('lot', s.lot, 'name', coalesce(nullif(u.sect, ''), '이름 없는 문파'), 'lv', s.lv)), '[]'::jsonb))
+  from public.gh2_loot_sect s join public.gh2_duel_user u on u.name = s.name where s.updated_at > now() - interval '30 days' $$;
+
+-- 2) 지도: 보호가 끝나는 때(약탈 뒤 보호와 보호패 가운데 늦은 것)와 오래 비운 문파 표시, 내 보호패
+create or replace function public.gh2_loot_map(p_name text, p_key text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare st text; me public.gh2_loot_sect;
+begin
+  st := public._gh2_duel_auth(p_name, p_key); if st <> 'ok' then return jsonb_build_object('status', st); end if;
+  select * into me from public.gh2_loot_sect where name = p_name; if not found then return jsonb_build_object('status', 'nosect'); end if;
+  return jsonb_build_object('status', 'ok', 'shield', case when me.shield > now() then me.shield end, 'pass', case when me.pass_until > now() then me.pass_until end, 'rows', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from (
+    select s.name as user, coalesce(nullif(u.sect, ''), s.name) as name, s.lot, s.lv, s.gate, s.def_n, s.def_lv, s.updated_at < now() - interval '3 days' as away,
+      case when greatest(s.shield, s.pass_until) > now() then greatest(s.shield, s.pass_until) end as shield
+    from public.gh2_loot_sect s join public.gh2_duel_user u on u.name = s.name
+    where s.name <> p_name and s.updated_at > now() - interval '30 days' order by s.updated_at desc limit 700) x));
+end $$;
+
+-- 3) 약탈 출발. 보호패를 쓰는 중에 다른 유저를 치면 내 보호패가 풀린다
+create or replace function public.gh2_loot_start(p_name text, p_key text, p_foe text, p_at jsonb, p_sec int, p_rev uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare st text; t jsonb; me public.gh2_loot_sect; f public.gh2_loot_sect; r public.gh2_loot_run; used int;
+begin
+  st := public._gh2_duel_auth(p_name, p_key); if st <> 'ok' then return jsonb_build_object('status', st); end if;
+  t := public._gh2_loot_team(p_at); if t is null or (t->>'n')::int < 1 then return jsonb_build_object('status', 'badteam'); end if;
+  perform pg_advisory_xact_lock(884201);                                                -- 두 명이 같은 성을 동시에 치지 못하게
+  select count(*) into used from public.gh2_loot_run where name = p_name and rev is null and created_at >= public._gh2_duel_day()::timestamp at time zone 'Asia/Seoul';
+  if p_rev is null and used >= 3 then return jsonb_build_object('status', 'limit'); end if;
+  select * into me from public.gh2_loot_sect where name = p_name; if not found then return jsonb_build_object('status', 'nosect'); end if;
+  select * into f from public.gh2_loot_sect where name = p_foe and name <> p_name; if not found then return jsonb_build_object('status', 'gone'); end if;
+  if me.lv < 20 or f.lv < 20 then return jsonb_build_object('status', 'gone'); end if;    -- 약탈은 서로 장문전 Lv20 부터
+  if p_rev is not null then
+    if not exists (select 1 from public.gh2_loot_run x where x.id = p_rev and x.foe = p_name and x.name = p_foe and x.win and x.land_at <= now() and x.land_at > now() - interval '3 days')
+      or exists (select 1 from public.gh2_loot_run x where x.rev = p_rev) then return jsonb_build_object('status', 'norev'); end if;
+  elsif abs(f.lv - me.lv) > 5 then return jsonb_build_object('status', 'gone'); end if;
+  -- 보호 중이거나, 3일 동안 오지 않았거나, 다른 약탈대가 이미 가고 있으면 칠 수 없다
+  if f.shield > now() or f.pass_until > now() or f.updated_at < now() - interval '3 days' or exists (select 1 from public.gh2_loot_run x where x.foe = p_foe and ((x.ended_at is null and x.created_at > now() - interval '10 minutes') or (x.win and x.land_at > now()))) then return jsonb_build_object('status', 'shield'); end if;
+  update public.gh2_loot_sect set pass_until = null where name = p_name and pass_until is not null;
+  delete from public.gh2_loot_run x where x.created_at < now() - interval '30 days';
+  insert into public.gh2_loot_run(name, foe, lv, seed, at, def, gate, gain, rev, land_at)
+    values (p_name, p_foe, (t->>'lv')::int, floor(random() * 2147483647)::int, p_at, f.def, f.gate, public._gh2_loot_gain(f), p_rev, now() + make_interval(secs => greatest(300, least(3600, coalesce(p_sec, 1800))))) returning * into r;
+  return jsonb_build_object('status', 'ok', 'id', r.id, 'seed', r.seed, 'mine', r.at, 'def', r.def, 'gate', r.gate, 'gain', r.gain);
+end $$;
+
+-- 6) 보호패 쓰기: 8시간 또는 24시간. 이미 쓰는 중이면 더 쓸 수 없다
+create function public.gh2_loot_guard(p_name text, p_key text, p_hours int) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare st text; u timestamptz;
+begin
+  st := public._gh2_duel_auth(p_name, p_key); if st <> 'ok' then return jsonb_build_object('status', st); end if;
+  if p_hours is null or p_hours not in (8, 24) then return jsonb_build_object('status', 'bad'); end if;
+  update public.gh2_loot_sect set pass_until = now() + make_interval(hours => p_hours) where name = p_name and (pass_until is null or pass_until <= now()) returning pass_until into u;
+  if u is null then return jsonb_build_object('status', case when exists (select 1 from public.gh2_loot_sect where name = p_name) then 'on' else 'nosect' end); end if;
+  return jsonb_build_object('status', 'ok', 'until', u);
+end $$;
+
+-- 7) 자리 옮기기: 빈자리로만
+create function public.gh2_loot_move(p_name text, p_key text, p_lot int) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare st text;
+begin
+  st := public._gh2_duel_auth(p_name, p_key); if st <> 'ok' then return jsonb_build_object('status', st); end if;
+  if p_lot is null or p_lot not between 0 and 685 then return jsonb_build_object('status', 'bad'); end if;
+  perform pg_advisory_xact_lock(884201);
+  if not exists (select 1 from public.gh2_loot_sect where name = p_name) then return jsonb_build_object('status', 'nosect'); end if;
+  delete from public.gh2_loot_sect where lot = p_lot and name <> p_name and updated_at < now() - interval '30 days';
+  if exists (select 1 from public.gh2_loot_sect where lot = p_lot and name <> p_name) then return jsonb_build_object('status', 'taken'); end if;
+  update public.gh2_loot_sect set lot = p_lot, updated_at = now() where name = p_name;
+  return jsonb_build_object('status', 'ok', 'lot', p_lot);
+end $$;
+
+revoke all on function public.gh2_loot_lots(), public.gh2_loot_guard(text,text,int), public.gh2_loot_move(text,text,int) from public, anon, authenticated;
+grant execute on function public.gh2_loot_lots(), public.gh2_loot_guard(text,text,int), public.gh2_loot_move(text,text,int) to anon;
 commit;
 
 -- 지우기 (필요할 때만 직접 실행. 대련·레이드·명인록·약탈 기록이 모두 사라진다)
--- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_log', 'gh2_loot_map', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
+-- do $x$ declare r record; begin for r in select oid::regprocedure f from pg_proc where pronamespace = 'public'::regnamespace and proname = any(array['_gh2_duel_auth', '_gh2_duel_check', '_gh2_duel_day', '_gh2_duel_int', '_gh2_duel_settle', '_gh2_duel_wk', '_gh2_loot_gain', '_gh2_loot_nums', '_gh2_loot_team', '_gh2_raid_beast', '_gh2_raid_bots', '_gh2_raid_cap', '_gh2_raid_rank', '_gh2_raid_wk', 'gh2_duel_board', 'gh2_duel_claim', 'gh2_duel_end', 'gh2_duel_log', 'gh2_duel_put', 'gh2_duel_start', 'gh2_fight_put', 'gh2_loot_end', 'gh2_loot_guard', 'gh2_loot_log', 'gh2_loot_lots', 'gh2_loot_map', 'gh2_loot_move', 'gh2_loot_put', 'gh2_loot_start', 'gh2_raid_board', 'gh2_raid_claim', 'gh2_raid_end', 'gh2_raid_start', 'gh2_rank_board']) loop execute 'drop function ' || r.f || ' cascade'; end loop; end $x$;
 -- drop table public.gh2_loot_run, public.gh2_loot_sect, public.gh2_fight_best, public.gh2_raid_best, public.gh2_raid_run, public.gh2_duel_state, public.gh2_duel_week, public.gh2_duel_match, public.gh2_duel_rank, public.gh2_duel_team, public.gh2_duel_user cascade;

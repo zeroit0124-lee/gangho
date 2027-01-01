@@ -23,11 +23,12 @@ function gatePlan(S,lairs,now,rnd){if((S.lv.main|0)<unlockLv('gate')||gateData(S
 function gateLog(S,o){const G_=gateData(S);G_.log.unshift(o);G_.log.length=Math.min(G_.log.length,GATE.log);G_.news=o;}
 function gateTick(S=SECT.load(),now=SNOW(),rnd=Math.random){const G_=S.gate,r=G_?.raid;if(!r)return false;
   if(!gMapData(S).sites.some(s=>s.id===r.id)){G_.raid=null;gateLog(S,{at:now,k:r.k,st:'stop'});return true;}   // 소굴을 먼저 토벌했다
-  if(now<r.until)return false;G_.raid=null;const qs=gateTeam(),win=rnd()<gateRate(r.g,qs);
+  if(now<r.until)return false;G_.raid=null;if(guardAt(r.until,S)){gateLog(S,{at:r.until,k:r.k,st:'guard'});return true;}   // 보호패
+  const qs=gateTeam(),win=rnd()<gateRate(r.g,qs);
   if(win){const gold=Math.round(GMAP_G.gold[r.g][0]*GATE.gold*gMapMul());store.set('gh-gold',String(ACC.gold+gold));rlGold('quest',gold);S.fame=(S.fame|0)+3;gateLog(S,{at:r.until,k:r.k,st:'win',gold,n:qs.length});}
   else{const o={at:r.until,k:r.k,st:'lose',n:qs.length,gold:Math.floor(S.cash*GATE.lose)},p=prodData(S);S.cash-=o.gold;for(const m of ['herb','ore','hy']){const v=Math.floor(p[m]*GATE.lose);if(v){p[m]-=v;o[m]=v;}}gateLog(S,o);}
   return true;}
-const gateText=o=>{if(o.k==='siege')return siegeText(o);if(o.k==='loot'&&o.st==='win')return'「'+o.who+'」의 약탈을 막았습니다 · 명성 +3';const n=o.k==='loot'?'「'+o.who+'」의':GMAP_K[o.k].who;if(o.st==='stop')return n+' 습격이 사라졌습니다 · 먼저 토벌';if(o.st==='win')return n+' 습격을 막았습니다 · 은자 +'+fmt(o.gold);
+const gateText=o=>{if(o.st==='guard')return'보호패가 '+(o.k==='siege'?'「'+o.who+'」의 침공':GMAP_K[o.k].who+' 습격')+'을 막았습니다';if(o.k==='siege')return siegeText(o);if(o.k==='loot'&&o.st==='win')return'「'+o.who+'」의 약탈을 막았습니다 · 명성 +3';const n=o.k==='loot'?'「'+o.who+'」의':GMAP_K[o.k].who;if(o.st==='stop')return n+' 습격이 사라졌습니다 · 먼저 토벌';if(o.st==='win')return n+' 습격을 막았습니다 · 은자 +'+fmt(o.gold);
   const L=[o.gold?'은자 −'+fmt(o.gold):'',...['herb','ore','hy'].map(m=>o[m]?MAT_N[m]+' −'+fmt(o[m]):'')].filter(Boolean);return n+' '+(o.k==='loot'?'약탈':'습격')+'을 막지 못했습니다 · '+(L.length?'장원에 쌓인 '+L.join(' · '):'잃은 것 없음')+(o.n?'':' · 방어 인원 없음');};
 /* 습격을 보낸 소굴과 그곳으로 간 팀. late = 토벌이 끝나기 전에 습격이 닿는다 */
 const gateLair=(S=SECT.load())=>S.gate?.raid?gMapData(S).sites.find(s=>s.id===S.gate.raid.id):null;
