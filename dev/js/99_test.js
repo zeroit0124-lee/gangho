@@ -63,7 +63,7 @@ if(GH_DEV){
     SECT.load();SECT.save();DISC.load();DISC.save();devGrant();};
   /* [처음부터]: 이 기기의 테스트 저장(ghdev-)을 모두 지우고 새로 연다. 운영 저장(gh-)은 건드리지 않는다. 다시 들어오면 새 계정 + 테스트 지급 */
   window.devWipe=function(){store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
-    try{Object.keys(localStorage).filter(k=>k.startsWith('ghdev-')).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
+    try{Object.keys(localStorage).filter(k=>k.startsWith(SAVE_PRE)).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
   /* 테스트 서버 전용 육성 도구 (사용자 12/31). 자질·재능·장비·장착과 주화입마·부상은 바꾸지 않는다 */
   window.devMaxDisc=function(list=DISC.load().list){
     sectTick();for(const q of list){q.lv=DMAXLV;q.exp=0;q.rlm=REALM.length-1;
@@ -83,6 +83,7 @@ if(GH_DEV){
     raid:['다음 신수로 바꾸기',()=>{RAID.order.push(RAID.order.shift());raidBadge();}],
     cm:['다음 천마레이드 상대로 바꾸기',()=>{const d=cmData();d.foe=CM.order[(CM.order.indexOf(d.foe)+1)%CM.order.length];cmBadge();}],
     mat:['강화 재료·은자·무훈 코인 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;coinOf().n+=300;store.set('gh-gold',String(ACC.gold+150000));}],
+    storm:['뇌우의 밤 열기 (오늘)',()=>{const d=stormData();d.test=msDates().day;d.n=0;}],
     shop:['상점 물건 다시 채우기',()=>{shopData().b={};}]};
   window.devTool=k=>{DEV_TOOLS[k][1]();SECT.save();lobbyInfo();};
   // 승급은 테스트 서버 공통. 초기화와 기록 기능은 기존 계정 제한을 유지한다.
@@ -115,7 +116,9 @@ if(GH_DEV){
       card.textContent='';card.append(el_('p',null,'누구를 최대로 키울까요?'),el_('p','dlgSmall','Lv.'+DMAXLV+' · '+REALM.at(-1)[1]+' · 모든 무공 숙련 S · 내공 '+QI_LIMIT.at(-1)+'년. 되돌릴 수 없습니다.'),btn_('sbtn gold','제자 모두 ('+L.length+'명)',()=>ok(L)));
       for(const q of L)card.append(btn_('sbtn',q.n+' · Lv.'+q.lv+' · '+realm(q)[1],()=>ok([q])));
       card.append(btn_('sbtn sub','취소',()=>devSettings()));card.scrollTop=0;};
-    card.append(el_('p',null,'설정'),setSound(),el_('p','dlgSmall','테스트 서버 도구'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
+    const mode=()=>{card.textContent='';card.append(el_('p',null,GH_LIVE?'테스트 규칙으로 돌아갈까요?':'본섭과 똑같이 해 볼까요?'),el_('p','dlgSmall',GH_LIVE?'본섭 규칙으로 하던 문파는 그대로 남고, 테스트 문파로 돌아갑니다.':'경험치·드랍 100배, 높은 모집 확률, 재화 지급, 테스트 도구가 모두 꺼집니다. 본섭에 처음 들어온 사람처럼 새 문파로 시작하고, 지금 테스트 문파는 그대로 남아 언제든 돌아올 수 있습니다.'),btn_('sbtn gold',GH_LIVE?'테스트 규칙으로':'본섭 규칙으로 시작',()=>liveMode(!GH_LIVE)),btn_('sbtn sub','취소',()=>devSettings()));};
+    if(GH_LIVE){card.append(el_('p',null,'설정'),setSound(),el_('p','dlgSmall','지금 본섭과 같은 규칙입니다. 대련·레이드 순위는 테스트 서버의 것을 씁니다.'),btn_('sbtn gold','테스트 규칙으로 돌아가기',mode),btn_('sbtn','본섭 규칙으로 처음부터',wipe('본섭 규칙으로 하던 문파와 제자를 모두 지우고 새로 시작합니다. 테스트 문파는 지우지 않습니다.','지우고 처음부터',devWipe)),btn_('sbtn sub','닫기',close));m.textContent='';m.append(card);show('#setM',true);return true;}
+    card.append(el_('p',null,'설정'),setSound(),btn_('sbtn gold','본섭과 똑같이 하기',mode),el_('p','dlgSmall','테스트 서버 도구'),btn_('sbtn gold','건설된 건물 최대 레벨',maxBuilt),btn_('sbtn gold','제자 최대 육성',maxDisc),
       btn_('sbtn gold','무공 전체 개방',()=>{const n=devOpenArts();close();lobbyInfo();devToast('',n?'무공 '+n+'개 개방':'이미 모두 열려 있습니다');}),
       btn_('sbtn gold','무공 강화 모두 최대',()=>{const n=devMaxStudy();close();lobbyInfo();devToast('',n?'무공 '+n+'종 강화 최대':'이미 모두 최대입니다');}));
     for(const k in DEV_TOOLS)card.append(btn_('sbtn',DEV_TOOLS[k][0],()=>{devTool(k);SND.sfx('sfx_click');devToast('',DEV_TOOLS[k][0]+' · 완료');}));
@@ -127,5 +130,5 @@ if(GH_DEV){
     card.append(btn_('sbtn sub','닫기',close));
     m.textContent='';m.append(card);show('#setM',true);return true;};
   const fe=finishEnter;
-  window.finishEnter=finishEnter=function(id,nick){fe(id,nick);devGrant();};
+  window.finishEnter=finishEnter=function(id,nick){fe(id,nick);if(DEV_RULE)devGrant();};
 }
