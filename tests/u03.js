@@ -7,12 +7,12 @@
     if(t.mainArtSlot({lv:19},{cs:ids}).classList.contains('active'))throw Error('locked main art');
   }
   const first=t.slotCands(q,0).map(c=>c.id);
-  if(first.length!==15||Object.keys(t.SETS).some(id=>!first.includes(id)))throw Error('first slot coverage');
+  if(first.length!==18||Object.keys(t.SETS).some(id=>!first.includes(id)))throw Error('first slot coverage');
   const eq=t.newEq('sword');eq.cs[1]='mh';
   if(t.eqWith({...q,eq},0,{id:'mh'}).cs.join()!=='mh,,,,')throw Error('duplicate first');
   const normal=document.createElement('div'),ult=document.createElement('div');
   t.mwCodex(normal,'mg');t.mwCodex(ult,'ult');
-  if(ult.querySelectorAll('.mwDexRow').length!==2||!ult.textContent.includes('Lv.30'))throw Error('ultimate tab');
+  if(ult.querySelectorAll('.mwDexRow').length!==3||!ult.textContent.includes('Lv.30'))throw Error('ultimate tab');
   for(const n of ['태극검진','만천화우']){
     if(normal.textContent.includes(n)||!ult.textContent.includes(n))throw Error(n);
   }

@@ -29,12 +29,12 @@ function duelClean(rec){
   let id=-100;
   const one=q=>{q=obj(q);const e=obj(q.eq),b=obj(q.b),lk=obj(q.look),lv=int(q.lv,1,DMAXLV),cs0=has(SETS,arr(e.cs)[0])?e.cs[0]:'sj',w=CS_DEF[cs0].w,pf={},study={},eqp={w:null,a:null,c:null};
     for(const k in obj(q.pf))if(has(MUG,k))pf[k]=num(q.pf[k],0,99);for(const k in obj(b.study))if(has(MUG,k))study[k]=int(b.study[k],0,LIB_TUNE.cost.length);
-    for(const p of ['w','a','c']){const it=obj(q.eqp)[p];if(!it||typeof it!=='object')continue;const g=int(it.g,0,2),R=EQ_ROLL[p][g],o={t:'eq',p,g,en:0};if(it.v!=null)o.v=int(it.v,R[0],R[1]);if(p==='w')o.w=it.w==='dagger'?'dagger':'sword';if(p==='c'){const k=obj(it.op).k;if(!['dmg','atk','out','armor','cdr','spd','gi'].includes(k))continue;o.op={k};}eqp[p]=o;}
+    for(const p of ['w','a','c']){const it=obj(q.eqp)[p];if(!it||typeof it!=='object')continue;const g=int(it.g,0,2),R=EQ_ROLL[p][g],o={t:'eq',p,g,en:0};if(it.v!=null)o.v=int(it.v,R[0],R[1]);if(p==='w')o.w=has(WPN,it.w)?it.w:'sword';if(p==='c'){const k=obj(it.op).k;if(!['dmg','atk','out','armor','cdr','spd','gi'].includes(k))continue;o.op={k};}eqp[p]=o;}
     return{id:id--,n:netCut(q.n||'무명',8),lv,rlm:Math.min(int(q.rlm,0,4),Math.floor((lv-1)/10)),apt:has(APT,q.apt)?q.apt:'beom',jl:Object.fromEntries(Object.keys(JLN).map(k=>[k,int(obj(q.jl)[k],1,JL_MAX)])),wu:int(q.wu,0,JL_MAX),st:{},pf,
       tal:has(TAL_DEF,q.tal)?q.tal:null,tal2:arr(q.tal2).filter(k=>typeof k==='string').slice(0,4),personality:has(PERSONALITY,q.per)?q.per:null,permanentDamage:!!q.pd,
       eq:{cs:[cs0,...[1,2,3,4].map(i=>{const k=arr(e.cs)[i];return has(CS_DEF,k)&&(CS_DEF[k].common||CS_DEF[k].w===w)&&CS_DEF[k].role!=='main'?k:null;})],ex:has(EX_DEF,e.ex)?e.ex:null,si:has(SIM_DEF,e.si)?e.si:null,mv:has(MV_DEF,e.mv)?e.mv:'csb',aura:e.aura?'aura':null,secrets:arr(e.secrets).filter(k=>has(SECRET,k)).slice(0,SECRET_N)},eqp,
-      look:{sex:has(SEX_N,lk.sex)?lk.sex:w==='sword'?'m':'f',robe:has(DYE.robe,lk.robe)?lk.robe:'blue',hair:has(DYE.hair,lk.hair)?lk.hair:'blk',hairShape:HAIR_STYLES.some(s=>s[0]===lk.hairShape)?lk.hairShape:'',robeShape:ROBE_STYLES.some(s=>s[0]===lk.robeShape)?lk.robeShape:''},
-      b:{study,el:num(b.el,0,.25,0),hs:has(SIM_DEF,b.hs)?b.hs:null,wpn:['sword','dagger'].includes(b.wpn)?b.wpn:null}};};
+      look:{sex:has(SEX_N,lk.sex)?lk.sex:w==='dagger'?'f':'m',robe:has(DYE.robe,lk.robe)?lk.robe:'blue',hair:has(DYE.hair,lk.hair)?lk.hair:'blk',hairShape:HAIR_STYLES.some(s=>s[0]===lk.hairShape)?lk.hairShape:'',robeShape:ROBE_STYLES.some(s=>s[0]===lk.robeShape)?lk.robeShape:''},
+      b:{study,el:num(b.el,0,.25,0),hs:has(SIM_DEF,b.hs)?b.hs:null,wpn:WPN_K.includes(b.wpn)?b.wpn:null}};};
   const at=arr(rec.at).slice(0,9).map(q=>q&&typeof q==='object'?one(q):null);while(at.length<9)at.push(null);
   return{name:netCut(rec.name||'무명',12),lv:int(rec.lv,1,DMAXLV),at};}
 

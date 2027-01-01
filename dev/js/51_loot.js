@@ -17,7 +17,7 @@ function lootBot(i){const at=duelBot('team',i).at;let n=0;for(let c=0;c<9;c++)if
 /* 지도에 있는 문파 모두: 다른 유저와 임의 문파. 유저가 차지한 자리의 임의 문파는 빠진다 */
 function lootRows(){const L=lootData(),me=gMapPick?-1:gwHome(),U=LNET.rows.filter(r=>r.lot!==me),used=new Set([me,...U.map(r=>r.lot)]),B=gwBots().map((lot,i)=>i&&!used.has(lot)?{key:'b'+i,bot:i,name:duelBotName(i),lv:lootBotLv(i),gate:lootBotLv(i),lot}:null).filter(Boolean);
   return[...U,...B].map(r=>({...r,spot:1000+r.lot,safe:!!L.hit[r.key]||Date.parse(r.shield||0)>SNOW()}));}
-const lootLay=qs=>{const at=Array(9).fill(null);for(const q of qs){const c=(eqWeapon(q.eq)==='sword'?DUEL_FRONT:DUEL_BACK).find(c=>!at[c]);at[c]=q;}return at;};
+const lootLay=qs=>{const at=Array(9).fill(null);for(const q of qs){const c=(eqWeapon(q.eq)!=='dagger'?DUEL_FRONT:DUEL_BACK).find(c=>!at[c]);at[c]=q;}return at;};
 /* 전투: 기록끼리 겨룬다. 관문 레벨 1마다 지키는 쪽의 생명력 +1% */
 function lootFight(mine,def,gate,seed,bot){const rec={name:'',lv:1,at:def},foe=duelTeam(bot?rec:duelClean(rec),false);if(!foe.at.some(Boolean))return true;for(const u of foe.at)if(u)u.hp*=1+LOOT.gate*gate;return duelRun(duelNew(duelTeam(duelClean({name:'',lv:1,at:mine}),false),foe,seed)).win;}
 const lootBusy=key=>gMapData().runs.some(r=>r.loot?.key===key&&!r.settled);

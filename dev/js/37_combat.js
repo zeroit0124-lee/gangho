@@ -4,7 +4,7 @@ const SRC_HY={id:'hy',mot:'mvhit',po:.5,rh:0,bl:1};
 const SRC_UH={id:'ultw',w:'sword',mot:'slash',po:1,ult:1,rh:.24},SRC_UD={id:'ultw',w:'dagger',mot:'throw',po:.5,ult:1};
 function hitFx(e,d,kx,ky,src){
   if(e.reaper)return;
-  if(P.poison&&P.ld.w==='sword'&&src===P.ld.baseS){
+  if(P.poison&&P.ld.w!=='dagger'&&src===P.ld.baseS){
     e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;
   }
   if(EXTRA_CS[src.id]&&!MOVED[src.id]||src.id==='iyc'||src.id==='ygs')
@@ -60,6 +60,7 @@ function weaponHit(){
   if(++L.artHits<3)return;
   L.artHits=0;
   if(L.w==='dagger'){L.artPending=(L.artPending||0)+1;return;}
+  if(L.w==='blade'){bladeThird();return;}
   const radius=P.range*(P.sec.edge?2:1),hit=mainHit();
   skillBurst('weaponSword',P.x,P.y,radius,.38);if(P.sec.edge)ring(P.x,P.y,P.range,radius,.3,'#9fc3ff');
   secThird();

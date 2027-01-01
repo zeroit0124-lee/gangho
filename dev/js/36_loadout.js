@@ -71,7 +71,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
     const fx=d.fx||S.id;if(d.fx)L.byId[fx]=S;   // 옮긴 효과는 원래 효과 이름으로 찾는다
     if(d.basic){L.baseS=S;
       if(d.basic==='throw'){P.cnt=b.cnt+m.cnt;P.rate=b.rate*m.cd;if(m.sp)P.pierce++;}
-      else{P.range=b.range*SLASH.reach*m.area;P.swing=b.swing*m.cd;}}
+      else{const C=CHOP[S.id];P.range=b.range*(C?.reach||SLASH.reach)*m.area;P.swing=b.swing*(C?.cd||1)*m.cd;if(C)P.targets+=C.n;}}
     else if(fx==='ny')P.ny=S.lv+x;
     else if(fx==='yb')P.bounce=S.lv+x;
     else if(S.id==='iyc'){P.dbl=S.lv;S.inLv=.1*(S.lv-1);L.iycS=S;}
@@ -83,6 +83,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(sp)P.pierce++;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
+  if(L.cs.some(S=>S&&S.w==='blade'&&S.m?.sp))P.targets+=2;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   const uni=simS&&SIM_UNI[simS.id];
   if(uni){const e=E(simS),s=uni.s||{};if(uni.tn)P.tnP=uni.tn/e;P.bonusLd+=(s.atk||0)*e;P.cdK/=1+(s.spd||0)*e;P.dmgTake*=1-(s.take||0)*e;P.formCrit+=(s.crit||0)*e;P.critX=(s.critX||0)*e;P.giK*=1+(s.gi||0)*e;if(uni.weakT)P.yinDur=uni.weakT;P.simU=uni;}
@@ -126,7 +127,7 @@ function upText(S){const n=S.lv+1;
     if(S.id==='gt')return '검 타격 대상 또는 비도 관통 +1';
     const fx=d.fx||S.id;if(fx==='yb'&&d.fx)return '튕김 +1';
     if(d.impl==='legacy'){if(UPSREF[fx])return UPS[UPSREF[fx][0]][UPSREF[fx][1]].d();if(NUPS[fx])return NUPS[fx].d();}
-    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':'관통 +1')})[n];}
+    return ({2:'판 안 피해 +20%',3:d.lv3==='cnt'?(S.id==='tlm3'?'+4방향':'투사체 +1'):'범위 ×1.2',4:'재사용 ×0.85',5:'판 안 피해 +30% · '+(d.w==='sword'?'출혈 최대 5중첩':d.w==='blade'?'베는 적 +2':'관통 +1')})[n];}
   if(S.k==='sim')return '속성 보너스 ×'+SIM_LVM[n-1]+(SIM_UNI[S.id]?.s||S.id==='tn'?' · 효과 ×'+LVM[n-1]:'');
   if(S.k==='mv')return '재사용 ×'+MV_CDM[n-1]+(S.id==='nwb'?' · 바람 자국':S.id==='ggb'?' · 땅울림':'');
   return '효과 ×'+LVM[n-1];}
@@ -142,9 +143,9 @@ function autoPick(){const D=Object.keys(SD_DEF).filter(k=>P.ld.sd[k]<5);
   else{cardApply({t:'fb'});text(P.x,P.y-40,FALLBACK.name,'#a6edc9',1.2);}}
 
 /* 공격 발동 */
-function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);
+function csUpdate(dt){const L=P.ld,B=L.baseS;if(P.thr?.length)thrustTick(dt);bladeTick(dt);
   if(B){P.cd-=dt;if(P.cd<=0){const iv=(L.w==='dagger'?P.rate:P.swing)*cdMul();
-      if(B.def.basic==='slash')swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
+      if(B.def.basic==='slash'||B.def.basic==='chop')swingHwasan();else if(B.def.basic==='thrust')thrustMain(B);else{fireDang();if(P.dbl)fireDang(true);}
       P.cd=iv;}}
   if(typeof CSF!=='undefined')for(const S of L.cs)if(S&&S.lv>0&&S.def.impl==='new'&&S.def.role==='atk'){
     if(S.def.on){   // 켜졌다 쉬는 초식: 사거리에 적이 있을 때 켜지고, 끝난 뒤부터 쉰다

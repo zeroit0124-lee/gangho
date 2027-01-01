@@ -50,7 +50,7 @@ const msVisible=p=>MS_DEF[p].filter(x=>!x.open||x.open());
 /* 스토리 */
 const anyQ=f=>DISC.load().list.some(f),maxPf=()=>DISC.load().list.reduce((n,q)=>Object.keys(q.pf||{}).reduce((m,id)=>MUG[id]?Math.max(m,pfRank(q,id)):m,n),0);
 const ownList=()=>Object.keys(MUG).filter(k=>MUG[k].g>0&&DISC.own(k));
-const mainSet=w=>({sword:['sj','yus','syg'],dagger:['bd','yb','tlm']})[w].every(k=>DISC.own(k));
+const mainSet=w=>({sword:['sj','yus','syg'],dagger:['bd','yb','tlm'],blade:['dm','gp','pd']})[w].every(k=>DISC.own(k));
 const step=(id,n,r,ok)=>({id,n,r,ok});
 const STORY=[
   {k:'g',n:'첫날 안내',steps:[
@@ -68,7 +68,7 @@ const STORY=[
   {k:'hunt',n:'사냥터',steps:[[20,{gold:2000}],[30,{gold:3000}],[50,{gold:8000}],[100,{gold:20000,geum:10}]].map(([w,r])=>step('w'+w,'첫 '+w+'파',r,()=>((SECT.load().ms||{}).best|0)>=w))},
   {k:'mg',n:'무공 수집',steps:[[5,3000],[10,8000],[15,15000],[20,30000]].map(([c,g])=>step('c'+c,'무공 '+c+'개',{gold:g},()=>ownList().length>=c))
     .concat([[0,'입문',10],[1,'상승',20],[2,'절세',40]].map(([g,n,v])=>step('gr'+g,'첫 '+n+' 무공',{scroll:v},()=>ownList().some(k=>MUG[k].gr===g))))
-    .concat([['sword','검'],['dagger','암기']].map(([w,n])=>step('set_'+w,n+' 주공격 완성',{gold:10000,titles:[n+'의 주인']},()=>mainSet(w))))}];
+    .concat(WPN_K.map(w=>[w,WPN[w].n]).map(([w,n])=>step('set_'+w,n+' 주공격 완성',{gold:10000,titles:[n+'의 주인']},()=>mainSet(w))))}];
 
 /* 상승 무공이 금자가 된 만큼 초반 단계에 금자를 더한다(기존 보상에 더함, 합 10). 표시·우편 모두 STORY 의 r 을 쓴다.
    소급 없음: 받은 단계는 다시 안 보내고, 처음 켤 때 이미 이뤄 둔 단계(msInit)에는 이 몫을 뺀다 */

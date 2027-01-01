@@ -2,7 +2,7 @@
 let state='title',sect='hwasan',P=null;const G={};const tmp=[];
 const keys={};let joy=null;
 function newGame(name){
-  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],sz:[],secQ:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
+  Object.assign(G,{t:0,wave:0,waveT:0,spawnLeft:0,spawnGap:0.5,spawnCd:0,spawnIdx:0,kills:0,elites:0,bosses:0,enemies:[],proj:[],slashes:[],gems:[],items:[],parts:[],texts:[],rings:[],ghosts:[],sfx:[],shake:0,hurt:0,eid:0,boss:null,overT:0,pendingLv:0,buffs:{atk:0,spd:0,aspd:0},ct:0,grade:huntGrade(),clear:false,auto:0,lvRe:1,skipN:0,rew:0,nextItemAt:50,itemT:10,ult:0,kgS:-1,kgN:0,rew:0,eliteN:0,bossN:0,corpses:[],hazards:[],ultH:null,ultD:null,ultFx:0,reaper:null,clouds:[],dz:[],np:[],bolts:[],ultB:null,sz:[],secQ:[],frags:{},tjT:0,nextElite:90,nextBoss:180,name,cm:null,ef:null});$('#hud').classList.remove('cmOn');
   P={x:0,y:0,r:12,hp:3,maxHp:3,inv:0,dx:0,dy:1,face:1,moving:false,anim:0,lv:1,exp:0,next:need(1),sect,cd:0.4,cnt:1,rate:0.85,pierce:1,range:70,swing:0.68,targets:3,lx:0,ly:0,dashCd:0,dashT:-1,dvx:0,dvy:1,combo:0,ups:[0,0,0,0,0,0,0,0],moon:0,tjh:0,mist:0,tdg:0,flyM:1,dblB:0,mdmg:1,ddm:1,plife:1,psnM:1,poison:0,orb:0,orbA:0,dbl:0,pend:0,ng:0,bounce:0,bonus:0,jl:null,chDr:0,dashD:1,dashPost:.12,dashCdM:1,dashMax:1,dashCh:1,dashOn:0,ayb:0,hyE:0,dsm:0,dmgTake:1,ignP:0,drT:0,regen:0,bonusLd:0,cdK:1,spdM:1,yin:0,dotK:1,ultPow:0,cleanse:0,cleanseT:0,gnOut:0,sx:{},ld:null};
   heartKey='';
 }
@@ -44,16 +44,16 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
   if(!ex&&P.dbl)P.pend=.15;
   P.atkT=P.atkMax=.36;P.atkFin=false;
   SND.sfx('sfx_sword_slash',{vol:.7,rate:.94+Math.random()*.12});
-  const ang=Math.atan2(P.dy,P.dx),Rr=P.range;
+  const ang=Math.atan2(P.dy,P.dx),Rr=P.range,half=CHOP[P.ld.baseS.id]?.half||SLASH.half;
   query(P.x,P.y,Rr,tmp);const cand=[];
   for(const e of tmp){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>Rr+e.r)continue;
-    {let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>SLASH.half+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
+    {let da=Math.atan2(dy,dx)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half+Math.min(0.6,e.r/Math.max(d,1)))continue;}cand.push([d,e]);}
   cand.sort((a,b)=>a[0]-b[0]);const lim=P.targets;const dmg=mainHit();
   for(let i=0;i<Math.min(lim,cand.length);i++){const e=cand[i][1];damage(e,dmg,e.x-P.x,e.y-P.y,540,false,true,false,(ex&&P.ld.iycS)||P.ld.baseS);}
   const landed=!ex&&lim>0&&cand.length>0;
   if(landed)weaponHit();
   if(!landed||P.ld.artHits!==0)
-    skillBurst('sj',P.x,P.y,Rr,.3,ang,{family:P.ld.baseS.id,flip:(P.combo+(ex?1:0))%2===0});
+    skillBurst('sj',P.x,P.y,Rr,.3,ang,{family:P.ld.baseS.id,half,flip:(P.combo+(ex?1:0))%2===0});
   if(Math.abs(Math.cos(ang))>.2)P.face=Math.cos(ang)<0?-1:1;
   flySwords(ang);
   const np=7;for(let i=0;i<np;i++){const a=ang+rand(-0.8,0.8),rr=Rr*rand(0.5,1);part(P.x+Math.cos(a)*rr,P.y+Math.sin(a)*rr,Math.cos(a)*rand(20,70),Math.sin(a)*rand(20,70)-20,rand(0.4,0.9),Math.random()<.7?'#6fb4ff':'#e6f3ff',3);}}

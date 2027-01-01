@@ -32,7 +32,7 @@ const talFx=(q,k)=>{const t=q&&q.tal&&TAL_DEF[q.tal];return(t&&t.fx[k])||0;};
 const normalTalents=q=>q?(q.tal2||(q.life?[q.life]:[])).slice(0,2):[];
 const inheritedTalent=q=>q&&(q.inherited||q.tal2?.[2]);
 const talents=q=>[...normalTalents(q),inheritedTalent(q)].filter(Boolean);
-const TAL_LINES={sword:['sword1','sword2','sword3'],dagger:['dagger1','dagger2','dagger3']};
+const TAL_LINES={sword:['sword1','sword2','sword3'],dagger:['dagger1','dagger2','dagger3'],blade:['blade1','blade2','blade3']};
 const talFamily=k=>Object.keys(TAL_LINES).find(f=>TAL_LINES[f].includes(k))||k;
 function advanceTalent(q,k){
   const line=TAL_LINES[talFamily(k)],next=line?.[line.indexOf(k)+1];
@@ -52,7 +52,7 @@ const LIFE_INFO={baekrak:['객잔 당주','모집에서 기재·천재가 나올
   sinui:['의약당 당주','새로 입는 부상 시간 50% 줄임'],jeryeon:['장원 철광 일꾼·철방 당주','장원: 현철 +120% · 철방: 제작 시간 25% 줄임'],singong:['철방 당주','중급 장비 확률 +10%p'],
   geonchuk:['장문인','공사 시간 30% 줄임'],hakjae:['장경각 당주','비급 조각 +30%'],gyeongse:['장문인','장원 생산과 호위 은자 +10% · 내전 장로이면 보너스 +2%']};
 const combatNames={
-  sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',
+  sword1:'검술소질',sword2:'검재',sword3:'검신',dagger1:'암기소질',dagger2:'암기기재',dagger3:'암기종사',blade1:'도술소질',blade2:'도재',blade3:'도신',
   instinct:'육감',sharp:'예리함',vital:'급소간파',swift:'신속',light:'경쾌',stout:'강인',
   iron:'철혈',resolve:'불굴',spirit:'기세충천',veteran:'백전노장',fury:'전투본능',calm:'침착'
 };
@@ -61,7 +61,7 @@ Object.assign(LIFE_DEF,combatNames);
 const COMBAT_TXT={instinct:'회피 +#%p',sharp:'치명타 확률 +#%p',vital:'치명타 피해 +#%p',swift:'공격 속도 +#%',light:'이동 속도 +#%',stout:'최대 생명력 +#%',iron:'상태이상 저항 +#%p (지금은 보스 바닥 공격의 둔화를 막음)',
   resolve:'생명력 30% 이하일 때 받는 피해 −#%',spirit:'기세 획득 +#%',veteran:'보스에게 주는 피해 +#%',fury:'생명력 30% 이하일 때 피해 +#%',calm:'받는 피해 −#%'};
 const combatTxt=k=>{const line=TAL_LINES[talFamily(k)],n=v=>+(v*100).toFixed(1);
-  if(line)return(talFamily(k)==='sword'?'검':'암기')+' 피해 +'+n(COMBAT_CFG.weapon[line.indexOf(k)])+'% · 폐관수련으로 성장: '+line.map((id,i)=>LIFE_DEF[id]+' '+n(COMBAT_CFG.weapon[i])+'%').join(' → ');
+  if(line)return WPN[talFamily(k)].n+' 피해 +'+n(COMBAT_CFG.weapon[line.indexOf(k)])+'% · 폐관수련으로 성장: '+line.map((id,i)=>LIFE_DEF[id]+' '+n(COMBAT_CFG.weapon[i])+'%').join(' → ');
   return COMBAT_TXT[k].replace('#',n(COMBAT_CFG[k]))+(k==='veteran'?' · 대장로이면 보너스 +2%':'');};
 for(const k of Object.keys(combatNames)){
   LIFE_INFO[k]=['출전',combatTxt(k)];
@@ -84,7 +84,7 @@ const talPool=r=>Object.keys(TAL_DEF).filter(k=>TAL_DEF[k].r===r&&!TAL_OFF.inclu
 function talPick(apt,rnd=Math.random){let x=rnd()*100,r=0;const w=TAL_RW[apt];for(;r<3;r++){x-=w[r];if(x<0)break;}const L=talPool(r);return L[Math.floor(rnd()*L.length)];}
 const rollTal=(apt,paid,rnd=Math.random)=>rnd()<(TAL_P[apt]||0)*(paid?1.5:1)?talPick(apt,rnd):null;
 /* 특성이 정하는 무기: 선천검체 = 검, 천수지체 = 암기, 검술·암기 계열 재능 = 그 무기 */
-const talWeapon=k=>['sword','dagger'].find(w=>TAL_DEF[k]?.fx[w])||null;
+const talWeapon=k=>WPN_K.find(w=>TAL_DEF[k]?.fx[w])||null;
 const lifeWeapon=k=>TAL_LINES[talFamily(k)]?talFamily(k):null;
 /* w 를 주면 그 무기와 맞지 않는 무기 체질은 뺀다(벌모세수) */
 const mythTal=(rnd=Math.random,w=null)=>{const L=talPool(2).filter(k=>!w||!talWeapon(k)||talWeapon(k)===w);return L[Math.floor(rnd()*L.length)];};
@@ -95,10 +95,10 @@ function rollDisc(q,paid){q.jl=rollJl(q.apt);q.tal=rollTal(q.apt,paid);q.tal2=ro
 /* 초빙한 제자의 무기를 특성에 맞춘다. 선천 → 먼저 뽑은 무기 재능 → 원래 무기 순. 어긋난 무기 재능은 다른 재능으로 바꾼다 (사용자 12/31) */
 function fitWeapon(q,rnd=Math.random){
   const w=talWeapon(q.tal)||q.tal2.map(lifeWeapon).find(Boolean)||eqWeapon(q.eq);
-  q.tal2=q.tal2.map(k=>{
-    if(!lifeWeapon(k)||lifeWeapon(k)===w)return k;
+  q.tal2.forEach((k,i)=>{
+    if(!lifeWeapon(k)||lifeWeapon(k)===w)return;
     const L=recruitTalents.filter(x=>!lifeWeapon(x)&&!q.tal2.includes(x));
-    return L[Math.floor(rnd()*L.length)];
+    q.tal2[i]=L[Math.floor(rnd()*L.length)];   // 어긋난 재능이 둘이어도 같은 것으로 바뀌지 않는다
   });
   q.life=q.tal2[0]||null;
   if(eqWeapon(q.eq)!==w)q.eq=newEq(w);
@@ -107,7 +107,7 @@ function fitWeapon(q,rnd=Math.random){
 /* 판 밖 합에 더할 특성 값 (초식 정의 d, 장착 심법 정의 sim). 초식에 속성이 없으면 장착한 심법의 속성으로 판정한다 (사용자 12/31) */
 function talOut(q,d,sim){d={w:d.w,el:d.el||(d.yy?null:sim?.el),yy:d.yy||(d.el?null:sim?.yy)};return talFx(q,'all')+(d.yy==='yang'?talFx(q,'yang'):d.yy==='yin'?talFx(q,'yin'):0)+(d.el==='metal'?talFx(q,'metal'):0)+(d.el&&d.el!=='none'?talFx(q,'oheng'):0)+(d.w==='sword'||d.w==='dagger'?talFx(q,d.w):0);}
 /* 무기 체질의 숙련 보너스. 공통 초식은 지금 든 무기로 본다 */
-const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWeapon(q.eq):d.w;return talFx(q,w==='sword'?'pfSword':'pfDagger');};
+const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWeapon(q.eq):d.w;return talFx(q,w==='sword'?'pfSword':w==='dagger'?'pfDagger':'pfBlade');};
 /* 숙련 획득 배율: 선천 재능 등급 + 특성 */
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+pfWeapon(q,id)));
 /* 모든 칸에서 빼기 (파문·삭제) */
@@ -124,7 +124,7 @@ function sendAway(q,S=SECT.load()){const i=S.trn.indexOf(q.id),def=S.gate&&S.gat
   if(i>=0)S.trn[i]=q.id;q.post=i>=0?'train':null;}
 
 /* ---------- 당주·일꾼 배치 ---------- */
-const KYO_F={sword:'검',dagger:'암기',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
+const KYO_F={sword:'검',dagger:'암기',blade:'도',sin:'신공'};   // 지금 무공이 있는 분야만 (신공 = 외공·심법·경공)
 const fieldOf=id=>CS_DEF[id]?CS_DEF[id].w:'sin';
 const sameAddr=(a,b)=>a.t===b.t&&a.b===b.b&&(a.t==='dang'||a.i===b.i);
 /* 칸 주소: 당주 {t:'dang',b} · 일꾼 {t:'wk',b,i} (b = WORK 의 은자·약초·철광) · 연무장 수련생 {t:'trn',b:'train',i} */

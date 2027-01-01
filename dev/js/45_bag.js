@@ -8,13 +8,13 @@ const ITIC={jung:'assets/raid-orb.webp',hoebok:'assets/2dbddf7eab82.webp',haedok
 const CSM={hoebok:{n:'금창약',slot:1,d:x=>'생명 '+(x?45:30)+'% 회복'},daehwan:{n:'대환단',slot:1,d:x=>'생명 '+(x?75:50)+'% 회복'},
   gongryeok:{n:'공력단',slot:1,d:x=>'기세 100%'+(x?' · 1.5배':'')},haedok:{n:'피독단',slot:1,d:x=>stCureTxt('haedok',x)},
   sohwan:{n:'소환단',slot:1,d:x=>'판 시작 Lv +'+(x?3:2)+' (자동 사용)'},chiryo:{n:'요상단',slot:1,d:x=>stCureTxt('chiryo',x)+' · 전투 밖에서는 부상을 치료'},sansam:{n:'백년삼왕',slot:0,d:()=>'내공 +1년 (속성 없음) · 영단에 넣으면 영약이 나옴'}};
-const EQ_GN=['하급','중급','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN={sword:'검',dagger:'암기'};
+const EQ_GN=['하급','중급','명품','신병'],EQ_PN={w:'무기',a:'호신구',c:'장신구'},EQ_WN=Object.fromEntries(WPN_K.map(w=>[w,WPN[w].n]));
 const OP_N={dmg:'피해',cdr:'경공 재사용 감소',spd:'이동 속도',gi:'기세 충전'};
 /* 하급·중급은 만들 때 범위 안에서 수치(it.v)가 정해진다 (사용자 12/31). 무기 = 공격력(기본 100에 더함), 호신구 = 방어력, 장신구 = %.
    명품은 신수의 정수로 만들고, 신병은 아직 만들 수 없다. EQ_BASE 는 it.v 가 없는 옛 장비와 신병의 값 */
 const EQ_ROLL={w:[[5,9],[11,18],[19,24]],a:[[4,7],[9,14],[15,19]],c:[[3,5],[6,9],[10,13]]};
 const EQ_BASE={w:[7,14,21,30],a:[6,12,17,22],c:[4,7,11,15]},EQ_STEP={w:1.5,a:.5,c:.5};
-const EQ_NAME={sword:['철검','강철검','청강검'],dagger:['철비도','강철비도','청강비도'],a:['철갑','강철갑','현철갑'],c:['청옥패','백옥패','자옥패']};
+const EQ_NAME={sword:['철검','강철검','청강검'],dagger:['철비도','강철비도','청강비도'],blade:['철도','강철도','청강도'],a:['철갑','강철갑','현철갑'],c:['청옥패','백옥패','자옥패']};
 /* 등급별 기준값. 분해·팔기 값만 여기서 계산하고, 제작 비용은 47_arm ARM_KIND */
 const EQ_CRAFT=[{ore:10,silver:500},{ore:30,silver:3000},{ore:80,silver:15000,hy:2},{hy:30,silver:50000}];
 const eqRoll=(p,g,rnd=Math.random)=>{const r=EQ_ROLL[p][g];return r?r[0]+((rnd()*(r[1]-r[0]+1))|0):null;};
@@ -28,7 +28,7 @@ const bagPct=v=>(+(v*100).toFixed(1))+'%';
 const eqRange=(p,g)=>{const r=EQ_ROLL[p][g];return r?r[0]+'~'+r[1]:'';};
 const eqEffText=it=>it.p==='w'?'공격력 +'+eqVal(it)+' (주초식 무기가 다르면 절반)':it.p==='a'?'방어력 +'+eqVal(it)+' (받는 피해 −'+bagPct(defCut(eqVal(it)))+')':OP_N[(it.op||{}).k]+' +'+eqVal(it)+'%';
 const itName=it=>it.t==='eq'?eqName(it):(it.x?'극품 ':'')+CSM[it.k].n;
-const itIcon=it=>it.t==='cs'?ITIC[it.k]:it.p==='w'?SKI[icOf(MAIN_OF[it.w||'sword'][0])]:ITIC[it.p];
+const itIcon=it=>it.t==='cs'?ITIC[it.k]:it.p==='w'&&it.w==='blade'?SKI['mi_n_eqb'+Math.min(2,it.g)]:it.p==='w'?SKI[icOf(MAIN_OF[it.w||'sword'][0])]:ITIC[it.p];
 
 /* 행낭 준비. 2a 에서 우편으로 받아 S.mat 에 쌓아 둔 것은 옮긴다(약초·철광석 = 재료, hy = 금창약, cure = 요상단). 여러 번 불러도 같다 */
 function bagInit(S){const B=S.bag||(S.bag={it:[],mat:{},map:{n:0,h:0,N:0,H:0},ld:[null,null],cap:BAG.cap,seq:0});

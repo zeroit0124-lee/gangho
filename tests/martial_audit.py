@@ -22,7 +22,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory='dev')) as se
             body=Path('dev/js/99_test.js').read_text()+"""
 window.audit=async()=>{
  await startGame();await formsReady;
- if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==52)throw Error('form icons');
+ if(new Set(Object.keys(CS_DEF).map(id=>SKI[icOf(id)])).size!==61)throw Error('form icons');
  let hits=[];
  const original=damage;
  damage=(e,...args)=>{
@@ -32,12 +32,12 @@ window.audit=async()=>{
  };
  const baseP=structuredClone(P),baseG=structuredClone(G);
  const results={};
- for(const [id,d] of Object.entries({...CS_DEF,ultH:{w:'sword',role:'ult'},ultD:{w:'dagger',role:'ult'}})){
+ for(const [id,d] of Object.entries({...CS_DEF,ultH:{w:'sword',role:'ult'},ultD:{w:'dagger',role:'ult'},ultB:{w:'blade',role:'ult'}})){
    P=structuredClone(baseP); Object.assign(G,structuredClone(baseG));
    const L=P.ld;
    L.w=d.w;
-   P.sect=d.w==='sword'?'hwasan':'dang';
-   L.cs=[mkSlot('cs',0,d.role==='main'?id:d.w==='sword'?'sj':'bd',0)];
+   P.sect=sectOf(d.w);
+   L.cs=[mkSlot('cs',0,d.role==='main'?id:WPN[d.w]?.basic||'bd',0)];
    if(d.role!=='main'&&d.role!=='ult')L.cs.push(mkSlot('cs',1,id,0));
    for(const s of L.cs)s.lv=1;
    ldRecalc();
@@ -65,7 +65,7 @@ window.audit=async()=>{
    }
    const ok=second?second.hp<1e7:id==='md'?poison&&hits.includes('dot'):hits.includes(d.role==='ult'?'ultw':id);
    if(id==='yb2'&&enemy.hp>=1e7)throw Error('bounce source');
-   if(!ok||independent&&motion||d.role==='main'&&!motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
+   if(!ok||independent&&motion&&id!=='ultB'||d.role==='main'&&!motion)throw Error(id+' '+hits.join(',')+' motion '+motion);
    results[id]=[...new Set(hits)].join(',')+' '+(motion?'atk':'-')+(poison?' poison':'');
  }
  for(const ids of [['sj'],['bd']]){
@@ -106,8 +106,8 @@ window.audit=async()=>{
  for(const [label,[name,...ids]] of Object.entries(SETS)){
    const key=ids[0];
    P=structuredClone(baseP);Object.assign(G,structuredClone(baseG));
-   const d=CS_DEF[key],sword=d.w==='sword';
-   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=50;q.eq=newEq(sword?'sword':'dagger');
+   const d=CS_DEF[key],blade=d.w==='blade',sword=d.w!=='dagger';
+   const q=rcNew(DISC.load(),'su');rollDisc(q,false);q.personality='의협심';q.lv=50;q.eq=newEq(d.w);
    const slots=d.role==='main'?ids:[q.eq.cs[0],...ids];
    q.eq.cs=slots.concat(Array(5-slots.length).fill(null));
    for(const id of slots)DISC.load().own[id]=1;
@@ -122,12 +122,12 @@ window.audit=async()=>{
    const enemy=spawnEnemy('wolf');
    for(let n=1;n<=3;n++){
      Object.assign(enemy,{hp:1e7,x:P.x+42,y:P.y,r:15});buildGrid();
-     if(B.def.basic==='slash')swingHwasan();
+     if(B.def.basic==='slash'||blade)swingHwasan();
      else if(B.def.basic==='throw')fireDang();
      else thrustMain(B);
      if(!sword)for(let j=0;j<5;j++)update(1/60,1/60);
      if(L.artHits!==n%3)throw Error('count '+key+' '+n);
-     const fx=G.rings.some(f=>f.fx===(sword?'weaponSword':'weaponDarts'));
+     const fx=G.rings.some(f=>f.fx===(blade?'slam:'+key:sword?'weaponSword':'weaponDarts'));
      if(fx!==(n===3))throw Error('effect '+key+' '+n);
    }
    render();results[label+'Triple']='PASS';
@@ -136,7 +136,7 @@ window.audit=async()=>{
  for(const [base,[,one,two,three]] of Object.entries(SETS)){
    const d=CS_DEF[one],k=[1,1.15,1.3][d.gr];
    if(!d.basic||d.role!=='main'||d.pf||d.impl!=='base'||CSF[one])throw Error('plain first '+one);
-   if(Math.abs(d.dmg/BASIC_DMG[d.basic]-k)>.005)throw Error('grade damage '+one);
+   if(Math.abs(d.dmg/BASIC_DMG[d.basic]/(CHOP[one]?.dmg||1)-k)>.005)throw Error('grade damage '+one);
    if([two,three].some(id=>CS_DEF[id].basic||CS_DEF[id].role==='main'))throw Error('second forms '+base);
  }
  if(Object.keys(MOVED).length!==11||Object.entries(MOVED).some(([id,[from]])=>setOf(id)!==from))throw Error('moved effects');
@@ -187,7 +187,7 @@ window.audit=async()=>{
      if(P.ld.w==='dagger')for(let j=0;j<6;j++)update(1/60,1/60);
      if(P.ld.artHits!==n%3||e.hp>=1e7)throw Error('primary hit '+key+' '+n);
    }
-   if(!G.rings.some(f=>f.fx===(P.ld.w==='sword'?'weaponSword':'weaponDarts')))throw Error('primary special '+key);
+   if(!G.rings.some(f=>f.fx===(P.ld.w==='blade'?'slam:'+key:P.ld.w==='sword'?'weaponSword':'weaponDarts')))throw Error('primary special '+key);
    render();results[key+'First']='PASS';
  }
  for(const id of ['sx','tsap']){

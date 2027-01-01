@@ -46,5 +46,5 @@
  S.lv.lib=old;
  const panel=document.createElement("div");t.studyPanel(panel);
  const grades=Array.from(panel.querySelectorAll(".studyRow"),r=>t.MUG[r.dataset.skill].gr);
- if(grades.length!==74||grades.some((g,i)=>i&&g<grades[i-1]))throw Error("catalog order");
+ if(grades.length!==80||grades.some((g,i)=>i&&g<grades[i-1]))throw Error("catalog order");
 }

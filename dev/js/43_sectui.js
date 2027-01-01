@@ -1,5 +1,5 @@
 /* ---------- 2a: 문파 화면. 지금은 문파 창설 창 + 첫 무료 모집 (PLAN §4-1, 시안 S2_A7) ---------- */
-const WPNS=[['sword','검'],['dagger','암기'],[null,'없음']]   // 지금 무공이 있는 무기만. 새 무기 무공이 들어오면 여기에 추가;
+const WPNS=[...WPN_K.map(w=>[w,WPN[w].n]),[null,'없음']];   // 무공이 있는 무기만
 const FD_NAME=/^[가-힣A-Za-z0-9]{2,8}$/;
 let fdName='',fdWpn=null,fdGot=null;
 function fdOpen(){fdName='';fdWpn=null;fdGot=null;show('#fdM',true);fdRender();}

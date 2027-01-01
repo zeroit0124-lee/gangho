@@ -4,12 +4,12 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-6,m+' '+a+' '+b);await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};
  // 여덟 속성 × 세 등급이 하나씩, 이름·설명·그림이 모두 다르다
  const seen={};for(const [k,s] of Object.entries(SIM_DEF)){const t=(s.yy||s.el)+s.gr;ok(!seen[t],'dup '+t);seen[t]=k;}ok(Object.keys(seen).length===24,'24');
- const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===18&&new Set(all.map(k=>MUG[k].n)).size===42&&new Set(all.map(k=>SKI[icOf(k)])).size===42,'names icons');
+ const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===21&&new Set(all.map(k=>MUG[k].n)).size===45&&new Set(all.map(k=>SKI[icOf(k)])).size===45,'names icons');
  for(const k of all){const r=await fetch(SKI[icOf(k)]);ok(r.ok&&MUG[k].d&&!/undefined|NaN/.test(MUG[k].d),'asset '+k);}
  for(const [a] of Object.entries(SETS))ok(Object.values(SECRET).some(s=>s[1]===a),'secret of '+a);
  const D=DISC.load();D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));D.study={};
  const make=(cs,si,secrets=[],rlm=4)=>{const pf={},q={id:1,n:'시험',lv:rlm>3?50:35,rlm,apt:'gi',personality:'의협심',tal:null,tal2:[],jl:{gn:5,ch:5,sb:5,ng:5,os:5,ss:5},gk:{},pf,look:{robe:DYEK.robe[0],hair:'blk'},exp:0,pt:0,post:null,qi:{years:1,at:SNOW()},eqp:{w:null,a:null,c:null},eq:{v:2,cs:[cs,null,null,null,null],ex:null,si,mv:'csb',aura:null,secrets}};
-  D.list=[q];newGame('t');sect=CS_DEF[cs].w==='sword'?'hwasan':'dang';G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);buildWorld('plain');state='play';G.waveT=1e9;P.inv=0;return q;};
+  D.list=[q];newGame('t');sect=sectOf(CS_DEF[cs].w);G.fighter={k:'head',q};discApply(q);hpInit(G.fighter);ldBuild(G.fighter);buildWorld('plain');state='play';G.waveT=1e9;P.inv=0;return q;};
  const foe=(x,y,hp=1e7)=>{const e=spawnEnemy('bandit');e.x=x;e.y=y;e.hp=e.mhp=hp;e.spd=0;buildGrid();return e;};
  // 1초식이 그 무공일 때만, 초절정만
  make('sj',null,['edge','s_ny']);ok(P.sec.edge&&!P.sec.s_ny,'match');make('sj',null,['edge'],3);ok(!P.sec.edge,'realm');make('ny',null,['edge','shield']);ok(!P.sec.edge&&P.sec.shield&&P.gj,'free');
@@ -17,7 +17,8 @@ RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.
  // 회전 베기 범위 2배
  for(const [s,want] of [[[],false],[['edge'],true]]){make('sj',null,s);const e=foe(P.range*1.6,0),h=e.hp;P.ld.artHits=2;weaponHit();ok((e.hp<h)===want,'edge range '+want);}
  // 3타 비전은 모두 실제로 피해를 준다
- for(const [id,[n,a]] of Object.entries(SECRET)){if(!SETS[a]||['edge','s_yus','s_syg','rain','s_yb','s_tlm'].includes(id))continue;const run=s=>{make(a,null,s);P.cd=1e9;P.dx=1;P.dy=0;const e=foe(95,0),h=e.hp;secThird();for(let i=0;i<60;i++)update(1/30,1/30),P.cd=1e9;return h-e.hp;};ok(run([id])>run([]),n);}
+ const crit0=COMBAT_CFG.crit;COMBAT_CFG.crit=0;for(const [id,[n,a]] of Object.entries(SECRET)){if(!SETS[a]||['edge','s_yus','s_syg','rain','s_yb','s_tlm'].includes(id))continue;const run=s=>{make(a,null,s);P.cd=1e9;P.dx=1;P.dy=0;const e=foe(95,0),h=e.hp;(CS_DEF[a].w==='blade'?bladeThird:secThird)();for(let i=0;i<60;i++)update(1/30,1/30),P.cd=1e9;return h-e.hp;};ok(run([id])>run([]),n);}
+ COMBAT_CFG.crit=crit0;
  // 비도귀원: 되돌아오는 비도는 다시 되돌아가지 않는다
  make('bd',null,['rain']);P.cd=1e9;foe(150,0);fireDang();let ret=0;for(let i=0;i<120;i++){update(1/30,1/30);P.cd=1e9;if(G.proj.some(p=>p.ret))ret++;}ok(ret>0&&!G.proj.length&&!G.secQ.length,'return');
  // 금강호신·반탄진기

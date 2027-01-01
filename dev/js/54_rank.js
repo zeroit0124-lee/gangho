@@ -1,16 +1,16 @@
 /* ---------- 명인록 주간 시즌 (사용자 2027-01-01, docs/server/RANK_SERVER.md) ----------
    전투(검·암기) · 레이드(신수) · 대련(개인전·단체전), 이번 시즌과 지난 시즌. 시즌은 월요일 0시부터 한 주. 테스트용 서버에서만 켜지고, 꺼져 있으면 이 기기의 기록을 보여 준다 */
-const RANK={fight:{n:'전투',L:[['sword','검'],['dagger','암기']]},raid:{n:'레이드',L:RAID_ART.map(b=>[b,RAID_B[b].n])},duel:{n:'대련',L:[['solo','개인전'],['team','단체전']]}};
+const RANK={fight:{n:'전투',L:WPN_K.map(w=>[w,WPN[w].n])},raid:{n:'레이드',L:RAID_ART.map(b=>[b,RAID_B[b].n])},duel:{n:'대련',L:[['solo','개인전'],['team','단체전']]}};
 let rkKind='fight',rkBack=0;const rkSub={fight:'sword',raid:raidBeast(),duel:'solo'},rkCache={},rkSt={};
 const rkKey=()=>rkKind+rkSub[rkKind]+rkBack,rkMe=()=>store.get('gh-duelname')||'';
 /* 이 기기의 이번 시즌 전투 최고 기록 {wk, sword:{score,…}, dagger:{…}}. sent = 서버로 보낸 점수 */
 function rkOwn(){let o={};try{o=JSON.parse(store.get('gh-fightwk')||'{}')||{};}catch(_){}const wk=msDates().wk;return o.wk===wk?o:{wk};}
-async function rkSend(){if(!duelNetOn())return;const o=rkOwn();for(const w of ['sword','dagger']){const r=o[w];if(!r||r.sent)continue;
+async function rkSend(){if(!duelNetOn())return;const o=rkOwn();for(const w of WPN_K){const r=o[w];if(!r||r.sent)continue;
     try{const j=await netCall('fight_put',{p_sect:netCut(SECT.load().name||'',12),p_weapon:w,p_score:r.score,p_lv:r.lv,p_secs:r.secs,p_bosses:r.bosses,p_who:r.who});const n=rkOwn();if(n[w]&&n[w].score===r.score){n[w].sent=1;if(j.status==='ok')n[w].rank=j.rank;store.set('gh-fightwk',JSON.stringify(n));}delete rkCache['fight'+w+0];}
     catch(e){console.warn('rank put',e);return;}}}
-async function rkFight(rec){if(!(rec.score>0))return;const F=G.fighter,w=(F.k==='head'?eqWeapon(F.q.eq):F.s==='dang'?'dagger':'sword')==='dagger'?'dagger':'sword',o=rkOwn();
+async function rkFight(rec){if(!(rec.score>0))return;const F=G.fighter,w=F.k==='head'?eqWeapon(F.q.eq):F.s==='dang'?'dagger':'sword',o=rkOwn();
   if(!o[w]||rec.score>o[w].score){o[w]={score:rec.score,lv:Math.max(1,rec.lv|0),secs:Math.max(1,rec.time|0),bosses:rec.bosses|0,who:netCut(F.k==='head'?F.q.n:F.s==='dang'?'당문 호법':'무당 호법',10)};store.set('gh-fightwk',JSON.stringify(o));}
-  const say=$('#osave'),tx=(w==='sword'?'검':'암기')+' 부문';say.textContent=tx+' · 이번 시즌 최고 '+fmt(o[w].score)+'점';if(duelNetOn()&&!o[w].sent){await rkSend();const r=rkOwn()[w];if(state==='over'&&r?.rank)say.textContent=tx+' '+r.rank+'위 · 이번 시즌 최고 '+fmt(r.score)+'점';}rkPaint();}
+  const say=$('#osave'),tx=WPN[w].n+' 부문';say.textContent=tx+' · 이번 시즌 최고 '+fmt(o[w].score)+'점';if(duelNetOn()&&!o[w].sent){await rkSend();const r=rkOwn()[w];if(state==='over'&&r?.rank)say.textContent=tx+' '+r.rank+'위 · 이번 시즌 최고 '+fmt(r.score)+'점';}rkPaint();}
 /* 새 명인록은 이 기기 최고 점수도 함께 지킨다 */
 if(GH_DEV){const old=submitScore;window.submitScore=submitScore=async rec=>{if(rec.score>localBest){localBest=rec.score;store.set('gh-best',String(rec.score));}try{await rkFight(rec);}catch(e){console.warn('rank',e);}};}
 async function rkLoad(force){const k=rkKey();if(!duelNetOn()||rkSt[k]==='load')return;if(rkCache[k]&&!force)return;rkSt[k]='load';rkPaint();

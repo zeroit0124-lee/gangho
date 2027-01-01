@@ -28,8 +28,8 @@ function heroPaint(g,body,look,pose,X,Y,o={}){const small=!!o.small,u=o.u||1,bob
     g.drawImage(c,0,top,M[0],M[1]-top,x,y+top*k,M[0]*k,(M[1]-top)*k);g.drawImage(c,0,0,M[0],top,x,y+dy,M[0]*k,top*k);return;}
   const sex=lookSex(look,body),n='b'+sex,M=HERO_M[n],m=M[z],row=styleIx(ROBE_STYLES,look.robeShape),K=small?HERO_K:1/u,hm=HERO_M.head[z],hk=small?1:u*.5;
   const bc=heroCell('hero-'+n,small,pose,row,'robe',look.robe||'blue'),k=small?1:u;g.drawImage(bc,X-m[2]*k,Y-m[3]*k,m[0]*k,m[1]*k);
-  if(body==='hwasan'){const hx=X+R(M.h[row][pose*2]/K),hy=Y-R(M.h[row][pose*2+1]/K),sw=HERO_IMG['hero-sword'],r=9/K;
-    if(sw&&!sw.failed){g.save();g.translate(hx,hy);g.rotate(HERO_SW[pose]*Math.PI/180);if(Math.abs(HERO_SW[pose])>90)g.scale(1,-1);g.drawImage(sw,2/K,-17/K,86/K,33/K);g.restore();
+  if(body!=='dang'){const hx=X+R(M.h[row][pose*2]/K),hy=Y-R(M.h[row][pose*2+1]/K),blade=body==='blade',sw=HERO_IMG[blade?'hero-blade':'hero-sword'],r=9/K;
+    if(sw&&!sw.failed){g.save();g.translate(hx,hy);g.rotate(HERO_SW[pose]*Math.PI/180);if(Math.abs(HERO_SW[pose])>90)g.scale(1,-1);blade?g.drawImage(sw,-2/K,-26/K,124/K,50/K):g.drawImage(sw,2/K,-17/K,86/K,33/K);g.restore();
       g.save();g.beginPath();g.arc(hx,hy,r,0,6.283);g.clip();g.drawImage(bc,X-m[2]*k,Y-m[3]*k,m[0]*k,m[1]*k);g.restore();}}   // 주먹이 손잡이를 덮는다
   const hc=heroCell('hero-head',small,styleIx(HAIR_STYLES,look.hairShape),sex==='f'?2:pose===9?1:0,'hair',look.hair||'blk'),ny=Y-R((M.nk[row][pose]-11)/K)+(small?bob:bob*u*HERO_K);
   g.drawImage(hc,X-hm[2]*hk,ny-hm[3]*hk,hm[0]*hk,hm[1]*hk);}
@@ -56,14 +56,14 @@ function drawDiscPortrait(cv,fr,body,close=false){const g=cv.getContext('2d',{wi
   if(close){const x=w/2+10*u;draw(x);const d=g.getImageData(0,0,w,h).data;let y=0;while(y<h&&!d.subarray(4*y*w,4*(y+1)*w).some((v,i)=>i%4===3&&v>60))y++;if(y<h&&y>h*.14)draw(x,y-h*.14);return;}   // 머리가 작은 모습도 얼굴이 가운데 오게 올린다
   draw(w/2);const d=g.getImageData(0,0,w,h).data;let a=w,b=-1,sum=0,n=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x++)if(d[4*(y*w+x)+3]>60){if(x<a)a=x;if(x>b)b=x;sum+=x;n++;}
   if(n)draw(w/2+(w-1)/2-((a+b)/2+sum/n)/2);}
-function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=eqWeapon(q.eq)==='sword'?'hwasan':'dang';q.look.sex=lookSex(q.look,body);const box=document.createElement('div');box.className='dlook';
+function lookUI(B,q,done){q.look=q.look||{robe:'blue',hair:'blk'};const body=bodyOf(q);q.look.sex=lookSex(q.look,body);const box=document.createElement('div');box.className='dlook';
   const cv=document.createElement('canvas');cv.width=240;cv.height=240;box.append(cv);
   const draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,240,240);const S=PSPR[body];if(!S){passetsP.then(draw);return;}const fr=dyeCanvas(S.idle[0].n,body,q.look);drawDiscPortrait(cv,fr,body);};draw();
   const right=document.createElement('div');right.className='dlookr';
   const row=(lab,key)=>{const r=document.createElement('div');r.className='dlrow';const t=document.createElement('small');t.textContent=lab;r.append(t);
     for(const k of DYEK[key]){const b=document.createElement('button');b.className='ddye'+(q.look[key]===k?' on':'');b.style.background='linear-gradient(135deg,'+DYE[key][k][2]+','+DYE[key][k][1]+')';b.title=DYE[key][k][0];b.setAttribute('aria-label',lab+' '+DYE[key][k][0]);
       b.addEventListener('click',()=>{q.look[key]=k;DISC.save();SND.sfx('sfx_click');done?done():discUI();});r.append(b);}right.append(r);};
-  const tt=document.createElement('b');tt.textContent=q.n+' · '+(body==='hwasan'?'검객':'암기술사');right.append(tt);const shapes=(key,label,items)=>{
+  const tt=document.createElement('b');tt.textContent=q.n+' · '+WPN[eqWeapon(q.eq)].who;right.append(tt);const shapes=(key,label,items)=>{
     const line=el_('div','dlrow');line.append(el_('small',null,label));
     for(const [id,name] of items){
       const b=btn_('mwChip',name,()=>{q.look[key]=id;DISC.save();done?done():discUI();});
