@@ -2,6 +2,8 @@
    이동·무공·회피·피해 계산은 전투(10·12·13·14·37)를 그대로 쓰고, 여기에는 상대의 규칙(표·무공·상성)과 화면만 둔다.
    시간: 예고와 움직임은 전투 속도(GAME_SPEED)를 따르고, 제한 시간과 필살 간격은 실제 초다. 체력도 그 속도만큼 줄여 설계한 전투 길이를 지킨다 */
 const CM={day:3,sec:180,gap:[2.6,2,1.6],at:[1,.6,.3],ult:20,title:'천하제일인',x0:-700,x1:700,y0:-265,y1:255,img:1.2,zoom:.85,spd:74,down:1.5,guard:.7,strong:.6,blade:.25,
+  /* 멀리 도망만 다니지 못하게: r 보다 멀리 t 초 있으면 예고 warn 뒤에 끌려가거나 상태이상에 걸린다. gap = 다시 쓰기까지 (사용자 2027-01-01) */
+  far:{r:240,t:2,warn:.8,gap:5,to:95},
 
   /* 단계 [권장 레벨, 체력, 피해 배율, 은자, 비급 조각, 레이드 코인, 절세 조각 확률, 첫 승리 비급 조각] */
   st:[[10,14000,1,2000,5,1,0,30],[20,37000,1.15,4000,10,1,0,60],[30,62000,1.3,6000,15,2,0,90],[40,90000,1.5,8000,20,2,.05,120],[50,115000,1.75,10000,25,3,.1,150]],
@@ -13,6 +15,7 @@ const CM_F={
   heaven:{n:'천마',t:'마교의 절대자',c:'#c07bff',hp:1,dag:1,tip:'호신강기로 암기 피해 −60% · 혈을 봉함(봉혈)',a:[{n:'마기 폭발',d:'발밑 원 세 번. 계속 움직이기',r:999},{n:'흡성',d:'끌어당긴 뒤 폭발, 봉혈. 반대로 달리기',r:230},{n:'천마보',d:'등 뒤로 순간이동해 베기. 사라지면 회피',r:999},{n:'수라강기',d:'십자 뒤에 대각선. 빈 곳으로',r:260},{n:'천마군림',d:'필살 · 비무대 전체. 천마 곁만 안전',r:270}]},
   blood:{n:'혈마',t:'피로 강호를 물들인 자',c:'#ff5a5a',hp:.95,dag:1.7,tip:'흡혈에 맞으면 체력을 되찾음 · 출혈을 입힘',a:[{n:'혈조',d:'앞 부채꼴, 출혈. 뒤로',r:120},{n:'혈무',d:'6초 동안 남는 안개. 밖으로',r:999},{n:'혈영분신',d:'분신 둘이 차례로 돌진. 옆으로',r:999},{n:'흡혈',d:'맞으면 혈마 체력 3% 회복. 꼭 피하기',r:200},{n:'혈해',d:'필살 · 바닥이 번갈아 물듦. 빈 쪽으로',r:999}]},
   poison:{n:'독마',t:'만독의 주인',c:'#9be36b',hp:.95,dag:1.7,noPsn:1,tip:'독이 통하지 않음 · 맞으면 중독(최대 3겹)',a:[{n:'독침',d:'부채꼴 침 다섯 개. 사이로',r:320},{n:'독무',d:'천천히 따라오는 안개. 떨어지기',r:999},{n:'독지',d:'10초 동안 남는 장판. 자리 남기기',r:999},{n:'만독장',d:'짧은 직선. 옆으로',r:190},{n:'독룡',d:'필살 · 비무대를 가로지르는 띠. 띠 밖으로',r:999}]}};
+const CM_FAR={monk:{n:'금룡수',pull:1},sword:{n:'검압',st:'slow'},heaven:{n:'허공섭물',pull:1},blood:{n:'혈쇄',pull:1,st:'bleed'},poison:{n:'독기',st:'psn'}};
 const cmW=F=>F.k==='head'?eqWeapon(F.q.eq):F.s==='dang'?'dagger':'sword';
 const cmHp=(foe,st,w)=>Math.round(CM.st[st-1][1]*CM_F[foe].hp*(w==='dagger'?CM_F[foe].dag:1)*GAME_SPEED);
 
@@ -118,6 +121,18 @@ function cmPick(){const C=G.cm,r=C.b.hp/C.b.mhp,d=Math.hypot(P.x-C.b.x,P.y-C.b.y
   let L=[0,1,2,...(r<=CM.at[1]?[3]:[])].filter(i=>i!==last);if(C.foe==='monk'&&C.log.slice(-4).includes(1))L=L.filter(i=>i!==1);const near=L.filter(i=>C.F.a[i].r>=d-20);if(near.length&&Math.random()<.75)L=near;return L[Math.floor(Math.random()*L.length)];}
 function cmCast(i){const C=G.cm,A=C.F.a[i];C.log.push(i);if(i===4){C.ult=CM.ult;SND.sfx('sfx_warning');}text(C.b.x,C.b.y-92,A.n,i===4?'#ffe27a':C.F.c,1.3,i===4?26:19);C.busy=CM_A[C.foe][i](C,C.b,cmAim());}
 
+/* 거리 벌리기 견제: 상대가 쉬는 동안만 센다(필살을 피해 달아난 것은 세지 않는다). 예고 안에 다가가거나 경공의 무적으로 피한다 */
+function cmFar(dt,l){const C=G.cm,R=CM.far,A=CM_FAR[C.foe];C.farGap=Math.max(0,(C.farGap||0)-dt);
+  if(C.farW>0){C.farW-=dt;if(l<=R.r){C.farW=0;C.farT=0;C.farGap=1;return;}if(C.farW<=0){C.farT=0;C.farGap=R.gap;if(cmSafe())return;SND.sfx('sfx_sword_spin',{vol:.6});cmPose('atk',.4);if(A.st)stAdd(A.st);if(A.pull)C.drag={t:.32,d:.32,x:P.x,y:P.y};}return;}
+  if(C.farGap>0||C.busy>0||C.z.some(z=>!z.hit&&!z.mark))return;C.farT=l>R.r?(C.farT||0)+dt:0;
+  if(C.farT>=R.t){C.farW=R.warn;cmPose('ready',R.warn);text(P.x,P.y-66,C.F.n+'의 '+A.n,C.F.c,1.2,18);SND.sfx('sfx_warning',{vol:.5});}}
+function cmDrag(dt){const C=G.cm,o=C.drag;if(!o)return;o.t-=dt;const k=Math.min(1,1-o.t/o.d),a=Math.atan2(o.y-C.b.y,o.x-C.b.x),tx=C.b.x+Math.cos(a)*CM.far.to,ty=C.b.y+Math.sin(a)*CM.far.to;P.x=o.x+(tx-o.x)*k;P.y=o.y+(ty-o.y)*k;cmClamp(P);if(k>=1)C.drag=null;}
+/* 상대와 나를 잇는 사슬(예고·끌림)과, 가까워졌을 때 보이는 한계 둘레 */
+function cmFarArt(){const C=G.cm,l=Math.hypot(P.x-C.b.x,P.y-C.b.y);if(C.win)return;ctx.save();
+  if(l>CM.far.r*.8){ctx.globalAlpha=Math.min(.55,(l/CM.far.r-.8)*2);ctx.strokeStyle=C.F.c;ctx.lineWidth=2.5;ctx.setLineDash([10,9]);ctx.beginPath();ctx.arc(C.b.x,C.b.y,CM.far.r,0,6.283);ctx.stroke();ctx.setLineDash([]);}
+  if(C.farW>0||C.drag){const k=C.drag?1:1-C.farW/CM.far.warn,x=C.b.x+(P.x-C.b.x)*k,y=C.b.y+(P.y-C.b.y)*k-16;for(const [w,c] of [[9,'#1a0808'],[4,C.F.c]]){ctx.globalAlpha=.9;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(CM_FAR[C.foe].pull?[14,6]:[4,10]);ctx.beginPath();ctx.moveTo(C.b.x,C.b.y-16);ctx.lineTo(x,y);ctx.stroke();}ctx.setLineDash([]);}
+  ctx.restore();}
+
 /* ---------- 한 걸음 (12_update 에서 부름). dt 전투 시간, rdt 실제 시간 ---------- */
 function cmStep(e,dt,rdt){const C=G.cm;e.flash-=dt;e.sq=0;C.say-=dt;if(e.pT>0&&C.F.noPsn){e.pT=0;e.psn=0;}
   if(C.win){C.win-=dt;P.inv=1;if(C.win<=0){C.won=1;showOver();}return;}
@@ -129,9 +144,9 @@ function cmStep(e,dt,rdt){const C=G.cm;e.flash-=dt;e.sq=0;C.say-=dt;if(e.pT>0&&C
   cmZones(dt);cmShots(dt);if(state!=='play')return;
   for(const g of C.ghost)g.t-=dt;C.ghost=C.ghost.filter(g=>g.t>0);
   if(e.poseT>0){e.poseT-=dt;if(e.poseT<=0&&C.busy>0)e.pose='idle';}
-  const dx=P.x-e.x,dy=P.y-e.y,l=Math.hypot(dx,dy)||1;if(C.pull>0&&l>40){P.x-=dx/l*62*dt;P.y-=dy/l*62*dt;cmClamp(P);}
+  const dx=P.x-e.x,dy=P.y-e.y,l=Math.hypot(dx,dy)||1;cmFar(dt,l);cmDrag(dt);if(state!=='play')return;if(C.pull>0&&l>40){P.x-=dx/l*62*dt;P.y-=dy/l*62*dt;cmClamp(P);}
   e.kx=e.ky=0;if(C.mv){const m=C.mv;m.t+=dt;const k=Math.min(1,m.t/m.d);e.x=m.x0+(m.x-m.x0)*k;e.y=m.y0+(m.y-m.y0)*k;if(k>=1)C.mv=null;}
-  if(C.busy>0)return;if(Math.abs(dx)>4)e.face=dx<0?-1:1;
+  if(C.busy>0||C.farW>0||C.drag)return;if(Math.abs(dx)>4)e.face=dx<0?-1:1;
   if(e.brk>0||e.frz>0||e.root>0){e.pose='idle';return;}
   if(C.next<=0){if(C.plan==null)C.plan=cmPick();const A=C.F.a[C.plan];if(l<=A.r||C.rush>.9){const i=C.plan;C.plan=null;C.rush=0;C.next=CM.gap[C.phase];cmCast(i);return;}
     C.rush=(C.rush||0)+dt;e.pose='walk';e.x+=dx/l*e.spd*3.4*dt;e.y+=dy/l*e.spd*3.4*dt;cmClamp(e);return;}
@@ -176,7 +191,7 @@ function cmDraw(e){const C=G.cm,im=cmImg(C.foe),y=e.y+cmFoot();if(!im.naturalWid
   if(C.foe==='heaven'&&!C.win){ctx.globalAlpha=.22+.08*Math.sin(G.ct*5);ctx.strokeStyle='#b06bff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(e.x,y-48,46,60,0,0,6.283);ctx.stroke();}
   if(C.shield>0){{ctx.globalAlpha=.55+.2*Math.sin(G.ct*12);ctx.strokeStyle='#ffd36b';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(e.x,y-48,56,68,0,0,6.283);ctx.stroke();ctx.globalAlpha=.16;ctx.fillStyle='#ffe9a0';ctx.fill();}}
   ctx.globalAlpha=1;}
-function cmOver(){const C=G.cm,fo=cmFoot();ctx.save();ctx.translate(0,fo);
+function cmOver(){const C=G.cm,fo=cmFoot();ctx.save();ctx.translate(0,fo);cmFarArt();
   for(const z of C.z){if(z.hit&&!z.act&&!z.mark)cmHitArt(z);if(z.fx==='blades'&&z.hit)for(let i=0;i<6;i++){const a=z.t*5+i*1.047;cmArt('sword',z.x+Math.cos(a)*78,z.y-12+Math.sin(a)*78,80,a+Math.PI/2);}}
   for(const s of C.s){if(s.k==='sword')cmArt('sword',s.x,s.y-14,92,s.a);else{ctx.save();ctx.translate(s.x,s.y-14);ctx.rotate(s.a);ctx.strokeStyle='#13240a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(10,0);ctx.stroke();ctx.strokeStyle='#c6ff7a';ctx.lineWidth=3.5;ctx.stroke();ctx.restore();}}
   ctx.restore();ctx.globalAlpha=1;}
@@ -199,7 +214,7 @@ function cmOpen(){const why=cmLock();if(why){devToast('',why);return;}SND.sfx('s
 function cmRender(){if(!cmBody_)return;const d=cmData(),F=CM_F[d.foe],left=cmLeft(),me=fighter(),w=cmW(me),keep=cmBody_.querySelector('.cmIn')?.scrollTop||0;cmBody_.textContent='';
   const top=el_('div','raidTop'),cv=el_('canvas'),t=el_('div'),box=el_('div','cmIn'),L=el_('div'),R=el_('div');cv.width=cv.height=256;cmFace(cv,d.foe,1);cv.setAttribute('aria-label',F.n);top.style.backgroundImage='linear-gradient(90deg,#120c0800 25%,#120c08e6 60%),url(assets/duel-arena.webp)';
   t.append(el_('small',null,F.t),el_('b','raidN',F.n),el_('span',null,F.tip));if(d.beat)t.append(el_('span','raidBest','5단계 격파 '+CM.order.filter((_,i)=>d.beat>>i&1).length+'/'+CM.order.length));top.append(cv,t);L.append(top);
-  const atk=el_('div','raidAtk');for(const x of F.a){const e=el_('p');e.append(el_('b',null,x.n),el_('span',null,x.d));atk.append(e);}L.append(atk);
+  const atk=el_('div','raidAtk');for(const x of F.a){const e=el_('p');e.append(el_('b',null,x.n),el_('span',null,x.d));atk.append(e);}{const A=CM_FAR[d.foe],e=el_('p');e.append(el_('b',null,A.n),el_('span',null,'멀리 떨어져 있으면 '+[A.pull&&'끌어당김',A.st&&ST[A.st].n].filter(Boolean).join('과 ')+'. 다가가거나 경공으로'));atk.append(e);}L.append(atk);
   const st=el_('div','cmSt');st.setAttribute('role','group');st.setAttribute('aria-label','단계');CM.st.forEach((s,i)=>{const b=btn_('',null,()=>{d.st=i+1;SECT.save();cmRender();});b.append(el_('b',null,(i+1)+'단계'),el_('small',null,i<d.open?'Lv'+s[0]:'잠김'));b.disabled=i>=d.open;b.setAttribute('aria-pressed',String(d.st===i+1));if(d.first>>i&1)b.classList.add('done');st.append(b);});
   const s=CM.st[d.st-1],pz=el_('div','cmPz');[['은자 '+fmt(s[3])],['비급 조각 '+s[4]],['레이드 코인 '+s[5]],...(s[6]?[['절세 비급 조각 '+s[6]*100+'%']]:[]),...(d.first>>(d.st-1)&1?[]:[['첫 승리 비급 조각 '+s[7],'on']])].forEach(([x,c])=>pz.append(el_('span',c||'',x)));
   const who=el_('div','cmWho'),on=me.g||(me.k==='head'?'head':me.s);who.setAttribute('role','group');who.setAttribute('aria-label','출전할 사람');

@@ -26,6 +26,10 @@ RULES=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},S=SECT.load(),D=DISC
     ok(state==='play'&&(!first||first>=w-.03),foe+i+' early '+first+' '+w);ok(!C.z.length&&!C.s.length&&!C.q.length&&P.x>=CM.x0&&P.x<=CM.x1&&P.y>=CM.y0&&P.y<=CM.y1,foe+i+' ends');if(!(foe==='monk'&&i===1)&&!(foe==='sword'&&i===3)&&!(foe==='sword'&&i===4)&&!(foe==='heaven'&&i===4)&&!(foe==='poison'&&i===1))ok(first,foe+i+' hits');}
   // 중독: 세 겹까지, 만독불침은 면역, 정화로 풀림
   enter('poison',sw,1);const C=G.cm;P.resist=0;for(let i=0;i<5;i++){P.ignP=0;P.shield=0;P.inv=0;P.hp=P.maxHp;cmHurt(1,{st:'psn'});}ok(P.st.psn.n===3&&P.st.psn.t===5,'three');
+  // 멀어지면 끌려가거나 상태이상. 다가가거나 경공이면 피한다
+  for(const foe of CM.order){const A=CM_FAR[foe],far=(mid)=>{const b=enter(foe,sw,1),C=G.cm;P.resist=0;P.regen=0;b.spd=0;b.x=-300;b.y=0;P.x=60;P.y=0;C.next=99;let w=0;for(let t=0;t<3.6;t+=1/40){C.next=99;P.inv=0;if(C.farW>0&&!w){w=t;if(mid)mid(b);}update(1/40,1/40);}return{w,l:Math.hypot(P.x-b.x,P.y-b.y),st:Object.keys(P.st||{}).join()};};
+    let r=far();ok(r.w>1.9&&r.w<2.2&&(A.pull?r.l<130:r.l>340)&&r.st===(A.st||''),foe+' far '+JSON.stringify(r));r=far(()=>{P.x=-100;});ok(!r.st&&r.l>150,foe+' near '+JSON.stringify(r));}
+  enter('heaven',sw,1);G.cm.next=99;P.x=G.cm.b.x+200;P.y=G.cm.b.y;G.cm.b.spd=0;for(let i=0;i<160;i++){G.cm.next=99;update(1/40,1/40);}ok(!G.cm.farW&&!G.cm.farGap,'inside');
   // 하루 임무·점수·물건과 섞이지 않는다
   ok(G.wave===0&&!G.items.length&&!G.gems.length&&G.enemies.length===1,'no wave');newGame('t');ok(!G.cm&&!document.querySelector('#hud').classList.contains('cmOn'),'clean');state='title';d.foe=null;d.n=0;SECT.save();store.set('gh-lb','');}"""
 
@@ -34,7 +38,7 @@ def check(browser,url,size):
     page.on("pageerror",lambda e:errors.append(str(e)));page.goto(url,timeout=90000);page.evaluate(SETUP);page.evaluate(RULES);page.reload(timeout=90000)
     page.evaluate("()=>{show('#start',false);show('#lobby',true);DISC.setHead(DISC.load().list[0]);DISC.load().use=1;lobbyInfo();}")
     b=page.locator('.cmB:visible');assert '3/3' in b.inner_text();foe=page.evaluate("()=>cmData().foe");b.click();m=page.locator('#cmM')
-    assert m.locator('.raidAtk p').count()==5 and page.evaluate("()=>CM_F[cmData().foe].n") in m.inner_text() and m.locator('.cmSt button:not(:disabled)').count()==5
+    assert m.locator('.raidAtk p').count()==6 and page.evaluate("()=>CM_F[cmData().foe].n") in m.inner_text() and m.locator('.cmSt button:not(:disabled)').count()==5
     assert page.evaluate("()=>{const d=document.querySelector('#cmM').getBoundingClientRect(),b=document.querySelector('#cmM .duelGo').getBoundingClientRect();return b.bottom<=d.bottom+1&&b.right<=d.right+1&&b.height>=40;}")
     m.locator('.msBack').click();b.click();assert page.evaluate("()=>cmData().foe")==foe
     m.locator('.cmWho button').nth(2).click();assert m.locator('.cmWho [aria-pressed=true]').count()==1
