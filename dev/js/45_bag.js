@@ -218,7 +218,7 @@ function mapOpen(k,rnd=Math.random){
   }
   if(rnd()<.05){store.set('gh-geum',String(ACC.geum+10));lines.push('금자 +10');}
   if(rnd()<MAP_CFG.elixir[Number(high)]){
-    const els=Object.keys(qiElements),id=qiItem(3,els[Math.floor(rnd()*els.length)]);
+    const els=QI_POOL,id=qiItem(3,els[Math.floor(rnd()*els.length)]);
     const to=bagGive({t:'cs',k:id,n:1,x:0});
     lines.push(CSM[id].n+(to==='mail'?' (우편)':''));
   }

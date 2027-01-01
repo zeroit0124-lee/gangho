@@ -39,7 +39,7 @@ function ldBuild(F){
 /* 판 시작과 카드 적용마다 P 를 처음 값에서 다시 계산 */
 function ldRecalc(){const L=P.ld,b=L.base;
   Object.assign(P,{range:b.range,swing:b.swing,targets:b.targets,mdmg:b.mdmg,rate:b.rate,cnt:b.cnt,ddm:b.ddm,pierce:b.pierce,plife:b.plife,dblB:b.dblB,
-    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,dotK:1,ultPow:0,cleanse:0,critX:0,yinDur:YIN_T,simU:null,sec:{},orb:0,sx:{}});
+    moon:0,tjh:0,mist:0,tdg:0,dmgTake:1-P.chDr,regen:0,ignP:0,mh:0,nj:0,py:0,cj:0,ny:0,dbl:0,fly:0,poison:0,bounce:0,gj:0,hy:0,tnP:0,ayb:0,hyE:0,dsm:0,wind:0,quake:0,dashD:1,dashPost:DASH_POST,dashMax:1,dashCdM:1,cdK:1,spdM:1,bonusLd:0,yin:0,sap:0,healK:1,dotK:1,ultPow:0,cleanse:0,critX:0,yinDur:YIN_T,simU:null,sec:{},orb:0,sx:{}});
   L.baseS=null;L.byId={};L.iycS=null;L.ygsS=null;
   const E=S=>(S.k==='mv'?1:LVM[Math.max(1,S.lv)-1])*S.pw*(S.sx?1.25:1);
   const who=L.who==='head'?L.q:null;   // 기본 호법에는 특성·문파 보정 없음
@@ -50,7 +50,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   const secrets=who&&rlmOf(who)>=4?(who.eq.secrets||[]).slice(0,SECRET_N):[];
   const aura=who&&rlmOf(who)>=3&&who.eq.aura;
   const trait=simTrait(simD,simS?SIM_LVM[simS.lv-1]*simE*(1+talFx(who,'sim'))*(aura?1+cfg.aura:1):0);
-  P.dmgTake*=(1-trait.guard)*(1+perOf(who,'take'));P.flee=perOf(who,'flee');P.regen+=trait.regen*(P.woodHeal||1);P.yin=trait.weak;P.dotK=1+trait.dot;P.ultPow=trait.art;P.cleanse=trait.art>0;
+  P.dmgTake*=(1-trait.guard)*(1+perOf(who,'take'));P.flee=perOf(who,'flee');P.regen+=trait.regen*(P.woodHeal||1);P.yin=trait.weak;P.sap=Math.min(.4,trait.sap);P.healK=trait.sap?DEMON_HEAL:1;P.dotK=1+trait.dot;P.ultPow=trait.art;P.cleanse=trait.art>0;
   P.ignP+=T.instinct||0;P.dmgTake*=1-(T.calm||0);P.giK*=1+(T.spirit||0);
   const traits=natureBonus(active),bonus=ART_BOOK[L.art]?.[5]||{};
   P.bonusLd=traits.중+(bonus.atk||0);

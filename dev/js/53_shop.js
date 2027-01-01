@@ -40,7 +40,7 @@ const shopDesc=g=>g.title?'한 번만 살 수 있습니다':g.scroll?'무공 연
 const shopIcon=g=>g.title?ITIC.coin:g.scroll?ITIC.frag:g.qi?ITIC[qiItem(g.qi,'none')]:ITIC[g.mat||g.cs];
 function shopBlock(k,id){const x=shopItem(k,id);if(!x)return'없는 물건';if(!shopLeft(k,id))return shopHas(x[1])?'보유 중':'품절';const [n,have]=SHOP_CUR[SHOP[k].cur];if(have()<x[2])return n+' 부족';const g=x[1];return(g.cs||g.qi)&&!bagFits([{t:'cs',k:g.cs||qiItem(g.qi,'none'),x:0,n:g.n}])?'행낭 가득':'';}
 /* el = 영약의 속성 */
-function shopBuy(k,id,el){const why=shopBlock(k,id);if(why)return false;const [,g,price]=shopItem(k,id),c=SHOP[k].cur,S=SECT.load(),B=bagOf(S);if(g.qi&&!Object.hasOwn(qiElements,el))return false;
+function shopBuy(k,id,el){const why=shopBlock(k,id);if(why)return false;const [,g,price]=shopItem(k,id),c=SHOP[k].cur,S=SECT.load(),B=bagOf(S);if(g.qi&&!QI_POOL.includes(el))return false;
   if((g.cs||g.qi)&&!bagAdd({t:'cs',k:g.cs||qiItem(g.qi,el),x:0,n:g.n}))return false;
   if(c==='gold'){store.set('gh-gold',String(ACC.gold-price));rlGold('shop',-price);}else if(c==='geum')store.set('gh-geum',String(ACC.geum-price));else coinOf(S).n-=price;
   if(g.mat)B.mat[g.mat]=(B.mat[g.mat]|0)+g.n;if(g.scroll)addScroll(g.n);if(g.title)(S.titles||=[]).push(g.title);const b=shopData(S).b;(b[k]||={})[id]=(b[k][id]|0)+1;SECT.save();lobbyInfo();return true;}
@@ -61,5 +61,5 @@ function shopRender(){if(!$('#shopM').classList.contains('on'))return;const T=SH
 function shopAsk(k,id){const [,g,price]=shopItem(k,id),host=$('#shopM'),why=shopBlock(k,id),cn=SHOP_CUR[SHOP[k].cur][0];if(why){devToast('',why);return;}
   const buy=el=>{if(!shopBuy(k,id,el))return;SND.sfx('sfx_reward');shopRender();devToast('',(g.qi?CSM[qiItem(g.qi,el)].n:shopName(g))+(g.n>1?' ×'+g.n:'')+' 구매');};
   if(!g.qi){mwAsk(shopName(g)+(g.n>1?' ×'+g.n:'')+'을(를) '+cn+' '+fmt(price)+'에 살까요? '+shopDesc(g),()=>buy(),host);return;}
-  host.querySelectorAll('.mwAsk').forEach(e=>e.remove());const o=el_('div','mwAsk'),c=el_('div'),r=el_('div','shopEls');c.setAttribute('role','dialog');c.setAttribute('aria-label','속성 고르기');for(const [el,n] of Object.entries(qiElements))r.append(btn_('sbtn',n,()=>{o.remove();buy(el);}));
+  host.querySelectorAll('.mwAsk').forEach(e=>e.remove());const o=el_('div','mwAsk'),c=el_('div'),r=el_('div','shopEls');c.setAttribute('role','dialog');c.setAttribute('aria-label','속성 고르기');for(const el of QI_POOL)r.append(btn_('sbtn',qiElements[el],()=>{o.remove();buy(el);}));
   c.append(el_('p',null,shopName(g)+' · '+cn+' '+fmt(price)+'. 속성을 고르면 바로 삽니다. 심법과 상극인 영약은 먹일 수 없습니다.'),r,btn_('sbtn sub','취소',()=>o.remove()));o.append(c);host.append(o);}

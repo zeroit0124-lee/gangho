@@ -54,7 +54,7 @@ function brewClaim(i,rnd=Math.random){const E=elixData(),p=E.pots[i];if(!p||SNOW
   if(res<0){const back={herb:Math.floor(DAN.herb/2)};bagOf().mat.herb+=back.herb;E.bad=(E.bad|0)+1;E.pots[i]=null;SECT.save();return{fail:true,back};}
   if(p.f&&!root)E.bad=0;
   if(!root){const o=high?DAN.high:DAN.low;let x=rnd()*o.reduce((a,b)=>a+b[1],0);for(const [kk,w] of o){k=kk;if(x<w)break;x-=w;}}
-  const els=Object.keys(qiElements),item=k==='qi'?{t:'cs',k:qiItem(high?2:1,els[Math.floor(rnd()*els.length)]),x:0,n:1}:{t:'cs',k,x:rnd()<.05?1:0,n:1};
+  const els=QI_POOL,item=k==='qi'?{t:'cs',k:qiItem(high?2:1,els[Math.floor(rnd()*els.length)]),x:0,n:1}:{t:'cs',k,x:rnd()<.05?1:0,n:1};
   E.pots[i]=null;const to=bagGive(item);SECT.save();return{item,to,high};}
 const failNote=(bad,back)=>(bad|0)>=CRAFT_SAFE?'두 번 연속 실패해서 다음에 받는 것은 반드시 성공합니다.':'실패하면 '+back+'을 돌려받고, 두 번 연속 실패하면 다음은 반드시 성공합니다.';
 let danRoot=false;

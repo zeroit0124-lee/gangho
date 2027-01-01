@@ -2,7 +2,7 @@
 const RS=0.7,RS_R=1.9,KB_RS=0.7;              // 근접·범위 반경 / 원거리 사거리 / 밀려남 거리 (기획px → 월드)
 const RNG_D=320*RS_R;                          // 암기 조준 거리
 const GR=['입문','상승','절세'];
-const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양'};
+const EL_N={none:'무',metal:'금',wood:'목',water:'수',fire:'화',earth:'토'},YY_N={yin:'음',yang:'양',demon:'마'};
 const GEN={wood:'fire',fire:'earth',earth:'metal',metal:'water',water:'wood'}; // 심법 속성 → 상생 초식 속성
 const SLOT_LV={cs:[1,10,20,30,40],ex:5,sim:5,mv:1,ult:30,bj:41};   // cs[0]=주공격, cs[1..4]=초식1~4, bj=비전
 const BJ_RLM=4,BJ_MSG='비전 칸은 초절정에 열립니다 (준비 중)';   // 비전 칸: 초절정(rlm 4, 경지 개편 때 열림). 무공 목록과 얻는 법은 2c
@@ -81,7 +81,9 @@ const SIM_DEF={tn:{gr:0,el:'none'},gg:{gr:0,el:'metal'},cm:{gr:0,el:'wood'},hb:{
  sy:{gr:0,el:null,yy:'yin'},sg:{gr:0,el:null,yy:'yang'},tc:{gr:1,el:'water'},hw:{gr:1,el:'earth'},tdg:{gr:1,el:'none'},tg:{gr:2,el:'none'},
  /* 속성마다 입문·상승·절세가 하나씩 (사용자 2027-01-01) */
  bgg:{gr:1,el:'metal'},jcg:{gr:1,el:'wood'},yhg:{gr:1,el:'fire'},weg:{gr:1,yy:'yin',el:null},syy:{gr:1,yy:'yang',el:null},
- tbg:{gr:2,el:'metal'},mmh:{gr:2,el:'wood'},hbg:{gr:2,el:'water'},smj:{gr:2,el:'fire'},bsm:{gr:2,el:'earth'},tes:{gr:2,yy:'yin',el:null},tys:{gr:2,yy:'yang',el:null}};
+ tbg:{gr:2,el:'metal'},mmh:{gr:2,el:'wood'},hbg:{gr:2,el:'water'},smj:{gr:2,el:'fire'},bsm:{gr:2,el:'earth'},tes:{gr:2,yy:'yin',el:null},tys:{gr:2,yy:'yang',el:null},
+ /* 문파 심법 (사용자 2027-01-02): 종남 태을심결, 당가 만독신공, 남궁 제왕신공, 마교 천마신공(마) */
+ tez:{gr:2,el:'water'},mdk:{gr:2,yy:'yin',el:null},jws:{gr:2,el:'none'},cms:{gr:2,yy:'demon',el:null}};
 /* 심법 고유 효과. 수치는 임시값. s = 판 안 레벨·숙련으로 커지는 값(crit 치명타, critX 치명타 피해, atk 판 안 공격력, spd 공격 속도, take 받는 피해, gi 기세),
    나머지는 고정이고 58_secret 이 처리한다. duel = 대련·신수레이드에서 대신 쓰는 값 */
 const SIM_UNI={tn:{d:'40초마다 생명력 8% 회복',tn:40},
@@ -90,7 +92,9 @@ const SIM_UNI={tn:{d:'40초마다 생명력 8% 회복',tn:40},
  tbg:{d:'3초마다 다음 공격이 반드시 치명타',k:'metal',cd:3,duel:{crit:.08}},mmh:{d:'쓰러질 때 한 판에 한 번 생명력 20%로 다시 일어남',k:'wood',hp:.2,duel:{hp:1.15}},
  hbg:{d:'8초마다 주변 적에게 한기 피해와 3초 둔화',k:'water',cd:8,r:170,t:3,hit:1.5,duel:{take:.95}},smj:{d:'처치한 적이 폭발해 주변에 피해',k:'fire',r:70,hit:.25,duel:{dmg:1.06}},
  bsm:{d:'20초마다 최대 생명력 10%의 보호막',k:'earth',cd:20,hp:.1,duel:{take:.92}},tes:{d:'약화된 적이 쓰러지면 주변 적도 약화',k:'yin',r:110,duel:{dmg:1.05}},
- tys:{d:'생명력 70% 이상이면 피해 +6%',k:'yang',at:.7,dmg:.06,duel:{dmg:1.07}}};
+ tys:{d:'생명력 70% 이상이면 피해 +6%',k:'yang',at:.7,dmg:.06,duel:{dmg:1.07}},
+ tez:{s:{spd:.12},d:'공격 속도 +12% · 경공을 쓰면 물결이 둘레의 적을 치고 3초 동안 받는 피해 -15%',k:'flow',t:3,take:.85,r:110,hit:1.2,duel:{take:.88}},mdk:{d:'중독된 적에게 주는 피해 +10% · 중독된 적이 쓰러지면 독이 주변에 번짐',k:'poison',dmg:.1,r:90,duel:{dmg:1.2}},
+ jws:{d:'가까운 적 한 명마다 피해 +1.5% (최대 +12%)',k:'emperor',r:150,each:.015,max:.12,duel:{dmg:1.06}},cms:{d:'가까이 있는 적은 맞지 않아도 쇠약해지고, 쇠약한 적에게 주는 피해 +20%',k:'demon',r:130,dmg:.2,duel:{take:.84,dmg:1.08}}};
 /* 무속성 심법: 모든 초식 피해 [입문, 상승, 절세] */
 const SIM_NONE=[.05,.1,.2];
 const EX_DEF={ycg:{gr:1},cps:{gr:0},gj:{gr:2}};
@@ -301,6 +305,7 @@ function mkHzIcon(k,m){const c=document.createElement('canvas');c.width=c.height
   add('dsm','mv',2,'답설무흔','雪','#e6f3ff','경공 재사용 -40% · 끝나면 주변 적 경직','mi_dsm');
   add('dm','cs',0,'단문참','斷','#ffb84d','','mi_n_dm','blade');add('gp','cs',1,'광풍참','狂','#4fe6c6','','mi_n_gp','blade');add('pd','cs',2,'패왕참','覇','#ff5a48','','mi_n_pd','blade');MUG.dm.g=0;MUG.dm.cost=0;
   add('yk','cs',0,'중평창','中','#8fc8ff','','mi_n_yk','spear');add('yr','cs',1,'유룡창','遊','#4ff0a0','','mi_n_yr','spear');add('bs','cs',2,'파천창','破','#c58bff','','mi_n_bs','spear');MUG.yk.g=0;MUG.yk.cost=0;
+  for(const [id,n,hz,c] of [['tez','태을심결','乙','#7fd8ff'],['mdk','만독신공','毒','#a8e04a'],['jws','제왕신공','帝','#ffd45a'],['cms','천마신공','魔','#e0304a']])add(id,'sim',2,n,hz,c,'');
   for(const [id,d] of Object.entries(COMMON_CS)){CS_DEF[id].common=true;MUG[id].d=d;}
   for(const [id,[n,base,mot,dmg,cd,form]] of Object.entries(EXTRA_CS)){
     const d=CS_DEF[base];
@@ -369,11 +374,11 @@ function simBonus(sim,simLv,simPwE,cs){
    art = 외공·경공·필살기 효과, regen = 초당 회복. 무속성은 기존 simBonus(모든 초식 피해)를 그대로 쓴다. */
 /* 판 밖 강화 합의 상한: 기본의 약 2.3배. 경지 배율은 밖에서 곱한다 (사용자 12/28 18:28) */
 const OUT_CAP=1.3;
-const SIM_TRAIT={yang:{dmg:.04,speed:.04,guard:.02},yin:{weak:.06,dot:.2},fire:{dmg:.1},water:{art:.1},wood:{regen:.003},metal:{speed:.06},earth:{guard:.08}};
-const SIM_TRAIT_GR=[1,1.5,2.5],YIN_T=3,CLEANSE_T=15;
+const SIM_TRAIT={yang:{dmg:.04,speed:.04,guard:.02},yin:{weak:.06,dot:.2},fire:{dmg:.1},water:{art:.1},wood:{regen:.003},metal:{speed:.06},earth:{guard:.08},demon:{sap:.06}};
+const SIM_TRAIT_GR=[1,1.5,2.5],YIN_T=3,CLEANSE_T=15,SAP_T=3,DEMON_HEAL=.8;   // 마: 맞은 적이 SAP_T 초 동안 쇠약(공격력·이동 속도·방어력 감소). 대가로 회복 −20%
 /* power = 판 안 심법 레벨 · 숙련 · 혼원지체 · 강기를 곱한 값 */
 function simTrait(sim,power=1){
-  const out={dmg:0,speed:0,guard:0,weak:0,dot:0,art:0,regen:0},base=sim&&SIM_TRAIT[sim.yy||sim.el];
+  const out={dmg:0,speed:0,guard:0,weak:0,dot:0,art:0,regen:0,sap:0},base=sim&&SIM_TRAIT[sim.yy||sim.el];
   if(base)for(const k in base)out[k]=base[k]*SIM_TRAIT_GR[sim.gr]*power;
   return out;
 }
@@ -381,7 +386,8 @@ function simTraitText(sim){
   const t=simTrait(sim),pc=v=>+(v*100).toFixed(2)+'%';
   return [t.dmg&&'피해 +'+pc(t.dmg),t.speed&&'공격·이동 속도 +'+pc(t.speed),t.guard&&'받는 피해 -'+pc(t.guard),
     t.weak&&'때린 적이 '+YIN_T+'초간 받는 피해 +'+pc(t.weak),t.dot&&'둔화·중독·출혈 지속 +'+pc(t.dot),
-    t.art&&'외공·경공·필살기 효과 +'+pc(t.art)+' · '+CLEANSE_T+'초마다 둔화 해소',t.regen&&'초당 생명력 '+pc(t.regen)+' 회복'].filter(Boolean).join(' · ');
+    t.art&&'외공·경공·필살기 효과 +'+pc(t.art)+' · '+CLEANSE_T+'초마다 둔화 해소',t.regen&&'초당 생명력 '+pc(t.regen)+' 회복',
+    t.sap&&'때린 적이 '+SAP_T+'초간 쇠약 (공격력·이동 속도·방어력 -'+pc(t.sap)+') · 내 생명력 회복 -'+Math.round((1-DEMON_HEAL)*100)+'%'].filter(Boolean).join(' · ');
 }
 for(const [id,sim] of Object.entries(SIM_DEF)){
   MUG[id].d=[sim.el==='none'?'모든 초식 피해 +'+SIM_NONE[sim.gr]*100+'%':simTraitText(sim),SIM_UNI[id]?.d].filter(Boolean).join(' · ');

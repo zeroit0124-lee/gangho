@@ -3,8 +3,8 @@ from u00 import Handler, ThreadingHTTPServer, threading, sync_playwright, which
 
 RUN=r"""async()=>{const ok=(c,m)=>{if(!c)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-6,m+' '+a+' '+b);await prepareBattle();for(const k in SND)if(typeof SND[k]==='function')SND[k]=()=>{};
  // 여덟 속성 × 세 등급이 하나씩, 이름·설명·그림이 모두 다르다
- const seen={};for(const [k,s] of Object.entries(SIM_DEF)){const t=(s.yy||s.el)+s.gr;ok(!seen[t],'dup '+t);seen[t]=k;}ok(Object.keys(seen).length===24,'24');
- const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===25&&new Set(all.map(k=>MUG[k].n)).size===49&&new Set(all.map(k=>SKI[icOf(k)])).size===49,'names icons');
+ const SECT_SIM=['tez','mdk','jws','cms'],seen={};for(const [k,s] of Object.entries(SIM_DEF)){if(SECT_SIM.includes(k))continue;const t=(s.yy||s.el)+s.gr;ok(!seen[t],'dup '+t);seen[t]=k;}ok(Object.keys(seen).length===24,'24');
+ const all=[...Object.keys(SIM_DEF),...Object.keys(SECRET)];ok(Object.keys(SECRET).length===25&&new Set(all.map(k=>MUG[k].n)).size===53&&new Set(all.map(k=>SKI[icOf(k)])).size===53,'names icons');
  for(const k of all){const u=SKI[icOf(k)],r=u.startsWith('data:')?{ok:true}:await fetch(u);ok(r.ok&&MUG[k].d&&!/undefined|NaN/.test(MUG[k].d),'asset '+k);}
  for(const [a] of Object.entries(SETS))ok(Object.values(SECRET).some(s=>s[1]===a),'secret of '+a);
  const D=DISC.load();D.own=Object.fromEntries(Object.keys(MUG).map(k=>[k,1]));D.study={};

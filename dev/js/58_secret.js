@@ -14,9 +14,15 @@ const secSlow=(x,y,r,t)=>{for(const e of query(x,y,r,secTmp))if(!e.dead&&!e.reap
 /* 금: 준비된 한 방은 반드시 치명타 */
 function simCrit(e,src){const U=P.simU;if(U?.k!=='metal'||!src||src.dot||P.uniT>0)return false;P.uniT=U.cd;skillBurst('weaponDarts',e.x,e.y-6,34,.28);text(e.x,e.y-e.r-22,'필중','#ffe27a',.7,16);SND.sfx('sfx_sword_energy',{vol:.3,rate:1.6});return true;}
 /* 화·음: 쓰러진 적 둘레로. 폭발로 쓰러진 적은 다시 터지지 않는다 */
-function simKill(e){const k=P.simU?.k;if(secBusy||G.secQ.length>24)return;if(k==='fire'||k==='yin'&&e.yinT>0)G.secQ.push({boom:k,x:e.x,y:e.y});}
+function simKill(e){const k=P.simU?.k;if(secBusy||G.secQ.length>24)return;if(k==='fire'||k==='poison'&&e.pT>0||k==='yin'&&e.yinT>0)G.secQ.push({boom:k,x:e.x,y:e.y});}
+/* 만독·제왕·천마: 피해 배수 */
+function simHit(e){const U=P.simU;switch(U?.k){case'poison':return e.pT>0?1+U.dmg:1;case'emperor':return 1+Math.min(U.max,(P.empN||0)*U.each);case'demon':return e.sapT>0?1+U.dmg:1;}return 1;}
+/* 마: 쇠약 */
+function simSap(e){if(!(e.sapT>0))for(let i=0;i<3;i++)part(e.x+(i-1)*7,e.y-8,(i-1)*14,-38,.5,i%2?'#e0304a':'#5a1030',3);e.sapT=SAP_T;}
+/* 태을: 경공의 물결 */
+function simDash(){const U=P.simU;if(U?.k!=='flow')return;P.flowT=U.t;secBurst(P.x,P.y,U.r,mainHit()*U.hit,null,P.ld.baseS);sfx({k:'h_swirl',fam:'tjB',x:P.x,y:P.y+4,sc:U.r*2.05/96,dur:.4,alpha:.6});ring(P.x,P.y,12,U.r,.4,'#8fe0ff');}
 /* 토: 보호막이 먼저 깎인다 */
-function simBarrier(d){if(!(P.barrier>0))return d;const a=Math.min(P.barrier,d);P.barrier-=a;text(P.x,P.y-34,'보호막 −'+fmt(a),'#e8c07a',.7);if(P.barrier<=0)ring(P.x,P.y,16,60,.3,'#d8a860');return d-a;}
+function simBarrier(d){if(P.flowT>0&&P.simU?.k==='flow')d*=P.simU.take;if(!(P.barrier>0))return d;const a=Math.min(P.barrier,d);P.barrier-=a;text(P.x,P.y-34,'보호막 −'+fmt(a),'#e8c07a',.7);if(P.barrier<=0)ring(P.x,P.y,16,60,.3,'#d8a860');return d-a;}
 /* 목: 한 판에 한 번 다시 일어난다 */
 function simRevive(){const U=P.simU;if(U?.k!=='wood'||P.revived)return false;P.revived=1;P.hp=P.maxHp*U.hp;P.inv=2;ring(P.x,P.y,10,150,.7,'#4fe08a');ring(P.x,P.y,6,90,.5,'#d8ffb0');
   for(let i=0;i<26;i++){const a=i*.24;part(P.x+Math.cos(a)*20,P.y+Math.sin(a)*14,Math.cos(a)*90,Math.sin(a)*60-50,.9,i%2?'#4fe08a':'#d8ffb0',4);}
@@ -45,11 +51,14 @@ function secUpdate(dt){const U=P.simU;P.uniT=Math.max(0,(P.uniT||0)-dt);
   if(U?.k==='water'&&!P.uniT&&nearest(U.r)){P.uniT=U.cd;secBurst(P.x,P.y,U.r,mainHit()*U.hit,null);secSlow(P.x,P.y,U.r,U.t);sfx({k:'h_swirl',fam:'tjB',x:P.x,y:P.y+4,sc:U.r*2.05/96,dur:.5,alpha:.7});ring(P.x,P.y,12,U.r,.55,'#8fe0ff');for(let i=0;i<22;i++){const a=i*.286;part(P.x+Math.cos(a)*40,P.y+Math.sin(a)*30,Math.cos(a)*170,Math.sin(a)*130,.7,i%2?'#cfefff':'#6fc4ff',4);}text(P.x,P.y-44,'빙백','#bfeaff');SND.sfx('sfx_sword_energy',{vol:.4,rate:1.3});}
   if(U?.k==='earth'&&!P.uniT&&!(P.barrier>0)){P.uniT=U.cd;P.barrier=P.maxHp*U.hp;ring(P.x,P.y,60,18,.35,'#d8a860');text(P.x,P.y-44,'금정','#f0cf90');}
   if(U?.k!=='earth')P.barrier=0;
+  P.flowT=Math.max(0,(P.flowT||0)-dt);
+  if((U?.k==='emperor'||U?.k==='demon')&&!P.uniT){P.uniT=.3;let n=0;for(const e of query(P.x,P.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<=U.r+e.r){n++;if(U.k==='demon')simSap(e);}P.empN=n;}
   const Q=G.secQ.splice(0,8);
   for(const q of Q){
     if(!q.boom){const a=Math.atan2(P.y-q.y,P.x-q.x);secDart(a,q.dmg*1.2,q.x,q.y,{ret:1,pierce:4,life:Math.min(.9,Math.hypot(P.x-q.x,P.y-q.y)/470),weaponDart:false});continue;}
     secBusy=true;
     if(q.boom==='fire')secBurst(q.x,q.y,U.r,mainHit()*U.hit,'byt',SRC_BOOM);
+    else if(q.boom==='poison'){sfx({k:'d_fog',x:q.x,y:q.y+4,sc:U.r*2.1/160,dur:.6,g:1,alpha:.6,at:[0,.1,.3,.7]});for(const e of query(q.x,q.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<=U.r+e.r){e.psn=Math.min(3,(e.pT>0?e.psn:0)+1);e.pT=3*P.dotK;}}
     else{ring(q.x,q.y,8,U.r,.4,'#8a6ae0');for(const e of query(q.x,q.y,U.r,secTmp))if(!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<=U.r+e.r)e.yinT=P.yinDur;}
     secBusy=false;}
   for(const z of G.sz.splice(0)){z.t-=dt;if(z.k==='fall'){if(z.t<=0)spearLand(z);else G.sz.push(z);continue;}
