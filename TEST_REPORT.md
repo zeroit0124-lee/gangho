@@ -253,3 +253,4 @@ U12/U01 전수 같은 레벨·재능 설명 창: buildings·u01 시험 추가, �
 2027-01-02 v279: 전체 29종, live·live_mig·cheonma·fist·path·sects·sects2·sects3 통과. 무공 56종의 기본·2초식·3초식과 비전 54종을 화면으로 찍어 확인(오류 없음). 미실행: 아이폰 사파리.
 2027-01-02 v280: tests/guard(신규, 393×760·844×390)·live·live_mig·sects2·siege·trade 와 전체 29종 통과(map은 무작위 임무 종류를 세는 항목이 한 번 빗나가 다시 돌려 3회 통과). 운영용 SQL은 임시 DB에서 44개 확인. 미실행: 실제 테스트 서버에서 두 기기로 겹친 자리 확인, 아이폰 사파리.
 2027-01-02 v281: 상점 화면과 tests/guard·shop 통과. 그림만 바뀜.
+2027-01-02 v282: tests/server_e2e(신규, 두 유저·실제 SQL·임시 DB) 통과: 이동패로 옮기면 옛 자리가 비고 새 자리에만 보임, 처음부터 뒤 옛 자리 없음, 봉문 뒤 레벨·제자·재화 유지. 전체 29종, guard·live·live_mig·siege·trade·sects2·storm 통과. 운영용 SQL 46개 확인. 미실행: 실기기.

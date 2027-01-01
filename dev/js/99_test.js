@@ -57,12 +57,12 @@ if(GH_DEV){
   window.devGrant=function(){let n=0;for(const k in DEV_FILL)if((+store.get(k)||0)<DEV_FILL[k]){store.set(k,String(DEV_FILL[k]));n++;}
     if(n)try{lobbyInfo();devToast('','테스트 서버 · 금자·은자·비급 조각을 채웠습니다');}catch(_){}};
   /* 문파·제자만 지우고 창설 창부터 다시 (계정 경험치·무공은 유지, 재화는 채움). 지우기 전 사본을 남긴다 */
-  window.devReset=function(){
+  window.devReset=function(){sectLeave();
     for(const [name,key] of [['reset-sect2','gh-sect2'],['reset-mg2','gh-mg2']]){const raw=store.get(key);if(raw!=null)store.set(sectBak(name),raw);}
     store.del('gh-sect2');store.del('gh-mg2');SECT.d=null;DISC.d=null;
     SECT.load();SECT.save();DISC.load();DISC.save();devGrant();};
   /* [처음부터]: 이 기기의 테스트 저장(ghdev-)을 모두 지우고 새로 연다. 운영 저장(gh-)은 건드리지 않는다. 다시 들어오면 새 계정 + 테스트 지급 */
-  window.devWipe=function(){store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
+  window.devWipe=async function(){await sectLeave();store.set=()=>{};   // 새로 열리기 전에 다시 저장되지 않게
     try{Object.keys(localStorage).filter(k=>k.startsWith(SAVE_PRE)).forEach(k=>localStorage.removeItem(k));}catch(_){}location.reload();};
   /* 테스트 서버 전용 육성 도구 (사용자 12/31). 자질·재능·장비·장착과 주화입마·부상은 바꾸지 않는다 */
   window.devMaxDisc=function(list=DISC.load().list){
