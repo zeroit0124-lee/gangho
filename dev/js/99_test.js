@@ -79,9 +79,8 @@ if(GH_DEV){
   /* 화면마다 있던 테스트 단추를 설정 한곳에 모았다 (사용자 2027-01-02) */
   window.DEV_TOOLS={
     count:['도전 횟수 모두 채우기 (대련·레이드·천마)',()=>{raidData().n=0;duelData().n=0;cmData().n=0;}],
-    open:['정예·천마 단계 모두 열기',()=>{const d=efData();d.open=1;for(const k in EF)d.st[k]=EF_SET.st.length;cmData().open=CM.st.length;}],
+    open:['정예·천마 단계 모두 열기',()=>{const d=efData();d.open=1;for(const k in EF)d.st[k]=EF_SET.st.length;{const c=cmData();for(const k of CM.order)c.op[k]=CM.st.length;}}],
     raid:['다음 신수로 바꾸기',()=>{RAID.order.push(RAID.order.shift());raidBadge();}],
-    cm:['다음 천마레이드 상대로 바꾸기',()=>{const d=cmData();d.foe=CM.order[(CM.order.indexOf(d.foe)+1)%CM.order.length];cmBadge();}],
     mat:['강화 재료·은자·무훈 코인 받기',()=>{const m=bagOf().mat;m.ore+=1000;m.hy+=50;m.jung+=40;coinOf().n+=300;store.set('gh-gold',String(ACC.gold+150000));}],
     storm:['뇌우의 밤 열기 (오늘)',()=>{const d=stormData();d.test=msDates().day;d.n=0;}],
     shop:['상점 물건 다시 채우기',()=>{shopData().b={};}]};

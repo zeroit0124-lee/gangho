@@ -25,7 +25,7 @@ function fistThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=Math.atan2(P.dy,
   for(const o of S.s_tj?[-.4,0,.4]:[0])fistPalm(a+o,hit*1.4,B,B.id,.9);fistBurst(x,y,r*(S.s_csj?1.5:1),hit*(S.s_csj?1.3:.9),B);
   sectThird(S,B,hit,a,x,y);
   if(S.s_my)stSpots(150,5).forEach((e,i)=>later(.04+i*.05,()=>{secBurst(e.x,e.y,30,hit*.7,null,B);sfx({k:'h_burst',fam:'my',x:e.x,y:e.y-6,sc:.5,dur:.22});}));
-  if(S.s_gk){P.drT=Math.max(P.drT,1.2);ring(P.x,P.y,30,14,.3,'#ffd36b');}
+  if(S.s_gk){P.drT=Math.max(P.drT,1.2);ring(P.x,P.y,30,14,.3,'#ffd36b');sfx({k:'h_swirl',fam:'gk',follow:1,oy:2,sc:.95,dur:1.2,alpha:.5});}
   if(S.s_bm){const t=nearest(200);if(t)slamAt(t.x,t.y,70,.12,hit*1.6,'bm',B,.5);}
   if(S.s_pr)for(const o of [-.6,.6])spearDragon(a+o,hit*.9,13,B,{home:1,pierce:4,life:1.4,v:430,fam:'pr'});}
 Object.assign(CSF,{

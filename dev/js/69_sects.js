@@ -24,7 +24,7 @@ Object.assign(CSF,{
   yyj3(S){stSpots(200,5).forEach((e,i)=>fireBloom(e.x,e.y,62*Math.sqrt(S.m.area),stHit(S),S,.05+i*.11));G.shake=Math.max(G.shake,4);}});
 /* 비전: 3타마다. x, y = 3타가 터진 자리 */
 function sectThird(S,B,hit,a,x,y){
-  if(S.s_cmd){const r=105;secBurst(x,y,r,hit*.8,null,B,0);ring(x,y,10,r,.4,'#e0304a');for(const e of query(x,y,r,[]))if(!e.dead&&!e.reaper&&Math.hypot(e.x-x,e.y-y)<=r+e.r)simSap(e);}
+  if(S.s_cmd){const r=105;secBurst(x,y,r,hit*.8,null,B,0);ring(x,y,10,r,.4,'#e0304a');sfx({k:'h_swirl',fam:'cmd',x,y,sc:r*2.1/96,dur:.5,alpha:.85});for(const e of query(x,y,r,[]))if(!e.dead&&!e.reaper&&Math.hypot(e.x-x,e.y-y)<=r+e.r)simSap(e);}
   if(S.s_hwd)later(.16,()=>staffSpin(B,P.range*1.3,hit*.5,'hwd',200));
   if(S.s_akc)for(const o of [-.2,.2])thrustOne(B,'sp3',a+o,hit*1.5);
   if(S.s_bbj){const R=120;secBurst(P.x,P.y,R,hit*.6,null,B,0);inRing(R,e=>iceHold(e,.5,2));ring(P.x,P.y,12,R,.4,'#cdf2ff');sfx({k:'h_swirl',fam:'bbj',follow:1,oy:2,sc:R*2.05/96,dur:.35,alpha:.6});}

@@ -5,6 +5,7 @@ const GH_DEV=/\/dev(\/|$)/.test(location.pathname)||/[?&]dev=1(&|$)/.test(locati
 const LIVE_KEY='ghmode',GH_LIVE=GH_DEV&&(()=>{try{return localStorage.getItem(LIVE_KEY)==='live';}catch(_){return false;}})(),DEV_RULE=GH_DEV&&!GH_LIVE,SAVE_PRE=GH_LIVE?'ghlive-':'ghdev-';
 /* 바꾸고 새로 연다. 처음 켤 때는 계정 이름만 가져오고 문파와 재화는 새로 시작한다 */
 function liveMode(on){try{if(on&&localStorage.getItem('ghlive-acct')==null)for(const k of ['acct','name','nick','agree','ids','pin','pid','sect','mute']){const v=localStorage.getItem('ghdev-'+k);if(v!=null)localStorage.setItem('ghlive-'+k,v);}localStorage.setItem(LIVE_KEY,on?'live':'');}catch(_){}location.reload();}
+const LIVE_NET=false;   // 본섭 묶음(tools/build_live.py)에서만 참
 /* 경험치·숙련 획득 배율은 여기 한 곳. 테스트 서버만 ×100 (사용자 12/27 22:45). 판 안의 기(레벨 업) 경험치에는 쓰지 않는다 */
 const DEV_X=100,xgain=v=>DEV_RULE?v*DEV_X:v;
 /* 전투 드랍 배율도 여기 한 곳. 테스트 서버만 ×100. 확률이 100%를 넘으면 그만큼 여러 개 (15% → 15개). dropN(확률) = 떨어지는 개수 */

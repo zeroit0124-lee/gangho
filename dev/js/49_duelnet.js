@@ -1,15 +1,19 @@
 /* ---------- 유저 간 대련 (테스트 서버 전용, docs/server/DUEL_SERVER.md) ----------
    운영과 분리된 gangho-dev 프로젝트의 함수만 부른다(대련 6개, 신수레이드 4개, 명인록 2개, 약탈 5개). 연결되지 않으면 49_duel 의 이 기기 순위로 돈다. */
-const DUEL_SRV={url:'https://renvllubxbrgznnwvpmn.supabase.co/rest/v1/rpc/',key:'sb_publishable_IUnxgvc2VANUMlm-uPFZoA_pXHNoW6n',ms:8000};
-const duelNetOn=()=>GH_DEV&&(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]duelnet=1(&|$)/.test(location.search));
+/* 본섭에서는 운영 서버의 gh2_ 함수를 로그인한 이름과 비밀번호로 부른다(docs/server/live/gh2.sql). 그 밖에는 테스트용 서버 */
+const DUEL_SRV=LIVE_NET?{url:SB_URL+'/rest/v1/rpc/',key:SB_KEY,ms:8000}:{url:'https://renvllubxbrgznnwvpmn.supabase.co/rest/v1/rpc/',key:'sb_publishable_IUnxgvc2VANUMlm-uPFZoA_pXHNoW6n',ms:8000};
+const duelNetOn=()=>(GH_DEV||LIVE_NET&&!!ACC.id&&!!store.get('gh-pin'))&&(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]duelnet=1(&|$)/.test(location.search));
 const NET={st:'off',b:{},sent:{},log:[]};   // st: off 꺼짐 · load 확인 중 · ok 연결 · err 연결 안 됨
 async function netRpc(fn,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),DUEL_SRV.ms);
-  try{const r=await fetch(DUEL_SRV.url+(/^(raid|rank|fight|loot)_/.test(fn)?'dev_':'dev_duel_')+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
+  try{const r=await fetch(DUEL_SRV.url+(LIVE_NET?'gh2_':'dev_')+(/^(raid|rank|fight|loot)_/.test(fn)?'':'duel_')+fn,{method:'POST',headers:{apikey:DUEL_SRV.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error(fn+' '+r.status);return await r.json();}finally{clearTimeout(t);}}
 /* 이 기기의 대련 이름과 열쇠. 이름이 이미 쓰이고 있으면 숫자를 붙인다 */
 const netCut=(s,n)=>[...String(s)].slice(0,n).join('');
-const netName=()=>store.get('gh-duelname')||netCut(ACC.id||'무명객',8);
-function netKey(){let k=store.get('gh-duelkey');if(!k||k.length<20){k=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('gh-duelkey',k);}return k;}
+const netName=()=>LIVE_NET?ACC.id:store.get('gh-duelname')||netCut(ACC.id||'무명객',8);
+/* 등록된 내 이름. 아직 없으면 빈 글자 */
+const netMe=()=>LIVE_NET?ACC.id:store.get('gh-duelname')||'';
+function netKey(){if(LIVE_NET)return store.get('gh-pin')||'';let k=store.get('gh-duelkey');if(!k||k.length<20){k=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('gh-duelkey',k);}return k;}
 async function netCall(fn,args={}){for(let i=0;i<4;i++){const j=await netRpc(fn,{p_name:netName(),p_key:netKey(),...args});
+    if(LIVE_NET){if(j&&/^(badkey|locked|bad)$/.test(j.status))throw Error('account '+j.status);return j;}
     if(j&&j.status==='badkey'){store.set('gh-duelname',netCut(ACC.id||'무명객',5)+String(100+Math.floor(Math.random()*900)));NET.sent={};continue;}
     if(j&&j.status==='ok'&&store.get('gh-duelname')!==netName())store.set('gh-duelname',netName());return j;}throw Error('name');}
 

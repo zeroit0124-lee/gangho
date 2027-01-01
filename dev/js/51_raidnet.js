@@ -2,7 +2,7 @@
    서버가 신수와 씨앗을 정하고, 게임이 계산한 피해량을 보낸다. 연결되지 않아도 도전과 단계 보상은 그대로 된다. 이름·열쇠·배치 기록은 49_duelnet 과 함께 쓴다 */
 const RNET={st:'off',b:null};   // off 꺼짐 · load 확인 중 · ok · err
 const raidPrize=rank=>RAID.week.find(w=>rank<=w[0]),raidTurned=()=>RAID.order[0]!==RAID_ART[0];   // 테스트로 신수를 바꾼 상태
-const raidWho=()=>store.get('gh-duelname')||'';   // 등록 전에는 남의 이름과 섞이지 않게 비워 둔다
+const raidWho=netMe;   // 등록 전에는 남의 이름과 섞이지 않게 비워 둔다
 async function raidBoard(){RNET.b=await netRpc('raid_board',{p_name:raidWho()});}
 /* 보내지 못한 결과를 다시 보낸다(10분이 지나면 서버가 닫는다) */
 async function raidPend(){const d=raidData();if(!d.pend)return;await netCall('raid_end',{p_id:d.pend.id,p_score:d.pend.score});delete d.pend;SECT.save();}
