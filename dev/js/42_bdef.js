@@ -3,7 +3,7 @@
 /* 상수 (DESIGN §R4 · ECONOMY §9) */
 const BCOST_G=1.15,BSPIKE={10:3,20:3},BMAX=30;
 const BBASE={main:5000,yuk:1000,saeng:2000,estate:4000,lodge:2000,elder:6000};
-const BUNLOCK2={1:['inn','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],14:['arm'],20:['elder']};
+const BUNLOCK2={1:['inn','train'],2:['bank'],3:['lib'],7:['elix'],8:['quest'],10:['gate'],14:['arm'],20:['elder']};
 const HIDE_2A=[];   // 기능이 2b 에 오는 건물: 2a 에서는 숨긴다(17:48)
 const BUILD_PAR=L=>Math.min(7,1+Math.floor((L|0)/5));
 const RUSH_GEUM=sec=>sec<60?0:Math.ceil(sec/3600)*2;
@@ -112,7 +112,7 @@ const pfWeapon=(q,id)=>{const d=CS_DEF[id];if(!d)return 0;const w=d.common?eqWea
 const pfMul=(q,id)=>xgain(Math.max(0,1+(APT_PF[q.apt||'beom']||0)+talFx(q,'pf')+pfWeapon(q,id)));
 /* 모든 칸에서 빼기 (파문·삭제) */
 function asgDrop(id,S=SECT.load()){if(S.elder&&S.elder.includes(id)){S.elder=S.elder.map(x=>x===id?null:x);eldMirror();}if(S.pyo){for(const r of S.pyo)r.qs=r.qs.filter(x=>x!==id);S.pyo=S.pyo.filter(r=>r.qs.length);}if(S.cave2)S.cave2=S.cave2.filter(c=>c.q!==id);const clr=a=>{for(let i=0;i<a.length;i++)if(a[i]===id)a[i]=null;};for(const k in S.dang)if(S.dang[k]===id)delete S.dang[k];
-  if(S.map){for(const r of S.map.runs)r.qs=r.qs.filter(x=>x!==id);S.map.runs=S.map.runs.filter(r=>r.qs.length);}
+  gateDrop(id,S);if(S.map){for(const r of S.map.runs)r.qs=r.qs.filter(x=>x!==id);S.map.runs=S.map.runs.filter(r=>r.qs.length);}
   if(S.qb){for(const r of S.qb.run)r.qs=r.qs.filter(x=>x!==id);S.qb.run=S.qb.run.filter(r=>r.qs.length);}
   clr(S.trn);for(const k in S.wk)clr(S.wk[k]);}
 
@@ -306,14 +306,14 @@ const rcPaidRates=L=>{const g=rcGodk(L);if(GH_DEV)return[...RC_RATE.p.map(v=>v*(
 function rcCost(){const e=roleSum('inn',q=>statEff(jl(q).os)*workMul(q,'inn'))+mentorBonus('inn');return Math.round(lvv('inn','cost',Math.max(1,SECT.load().lv.inn|0))/(1+e));}
 const pct=v=>Math.round(v*10)/10,pct2=v=>Math.round(v*100)/100;
 
-/* 건물 9곳(표국은 의사당 호위로, 폐관동은 연무장으로, 전장·약전·철광은 장원으로, 초빙관·제자원은 객잔으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
-const BKEYS=['main','inn','train','lib','quest','bank','elix','arm','elder'];
+/* 건물 10곳(관문은 강호 지도 2단계 2027-01-01. 표국은 의사당 호위로, 폐관동은 연무장으로, 전장·약전·철광은 장원으로, 초빙관·제자원은 객잔으로 통합, 사용자 12/31). grp = 비용 묶음, old = 옛 저장 키, ab = 당주 관련 자질 */
+const BKEYS=['main','inn','train','lib','quest','bank','elix','arm','elder','gate'];
 const OLDB=['main','lib','train','inn','bank','quest'];
 /* 당주가 있는 건물. 배치는 장문전·문원 「임명」 탭에서만 한다 */
-const DANG_B=BKEYS.filter(k=>!['main','quest','elder'].includes(k));
+const DANG_B=BKEYS.filter(k=>!['main','quest','elder','gate'].includes(k));
 const BDEF={main:{n:'장문전',grp:'main',ab:null},inn:{n:'객잔',grp:'lodge',ab:'ss'},train:{n:'연무장',grp:'yuk',ab:'os'},
   lib:{n:'장경각',grp:'yuk',ab:'os'},quest:{n:'의사당',grp:'saeng',ab:'sb'},bank:{n:'장원',grp:'estate',ab:'os'},
-  elix:{n:'의약당',grp:'saeng',ab:'os'},arm:{n:'철방',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'}};
+  elix:{n:'의약당',grp:'saeng',ab:'os'},arm:{n:'철방',grp:'saeng',ab:'gn'},elder:{n:'장로원',grp:'elder',ab:'ss'},gate:{n:'관문',grp:'saeng',ab:null}};
 
 /* 장원의 세 생산: 여는 장원 레벨과 관련 자질. 생산량 표(LV_ANCH)·일꾼(S.wk)·쌓임은 이 키를 그대로 쓰고 레벨은 장원 하나로 읽는다 */
 const WORK={bank:{n:'은자',ab:'os',open:1},herb:{n:'약초',ab:'ch',open:6},mine:{n:'철광',ab:'gn',open:12}},WORKS=Object.keys(WORK);
@@ -325,7 +325,7 @@ const TIER_START=[0,1,10,20];
 /* 주 수치 [Lv1, Lv10, Lv20, Lv30] (PLAN §3). 사이 레벨은 직선 보간 */
 /* 제작·영단 확률의 기준 레벨 값(1·10·20·30). fail = 실패, n = 일반제작·영단 중급, s = 특수제작 중급, root = 백년삼왕 영단 중급. 나머지가 하급이라 합은 늘 100% (사용자 12/31) */
 const LV_ANCH={craft:{fail:[.3,.2,.1,0],n:[0,.1,.2,.3],s:[.2,.4,.65,.9],root:[.4,.5,.6,.7]},inn:{cost:[1000,800,600,500],r0:[60,50,40,35],r1:[30,35,38,38],r2:[9,13,18,22],r3:[1,2,4,5]},train:{xp:[300,450,600,750],pf:[1,1.25,1.5,1.75],cut:[0,.15,.3,.4],brk:[0,.05,.1,.15]},lib:{frag:[.25,.35,.5,.6]},bank:{gold:[300,1600,5000,10000]},elix:{inj:[60,45,30,20],cut:[0,.1,.2,.3]},quest:{rew:[1,1.09,1.19,1.29]},mine:{ore:[2,5,10,15],hy:[0,0,1,2]},herb:{herb:[2,5,10,15]},arm:{cut:[0,.1,.2,.3]}};
-const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,2,3],team:[1,2,2]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
+const SLOTS={train:{trn:[2,3,4,5],run:[1,2,2,3]},bank:{wk:[1,1,1]},quest:{run:[2,2,3],team:[1,2,2]},lib:{job:[1,2,2,3]},mine:{wk:[1,1,1]},herb:{wk:[1,1,1]},arm:{slot:[1,2,3]},elder:{seat:[1,2,3]},gate:{seat:[1,2,3]},elix:{pots:[1,2,3]}};
 /* {fail,low,mid}. safe = 실패 없음(그만큼 하급). 두 번 연속 실패하면 다음은 safe */
 const CRAFT_SAFE=2;
 function craftOdds(kind,L,up,safe){if(L<1)return{fail:0,low:1,mid:0};const fail=safe||kind==='root'?0:lvv('craft','fail',L),mid=Math.min(1-fail,lvv('craft',kind,L)+(up||0));return{fail,low:1-fail-mid,mid};}

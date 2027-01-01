@@ -49,5 +49,6 @@ function nextGoal(){if(!sectFounded())return'';sectTick();const S=SECT.load(),D=
   return c>ACC.gold?'다음 목표까지 은자 '+fmt(c-ACC.gold)+' · '+n:'지금 「'+n+'」을(를) 할 수 있습니다';}
 const hms=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
 for(const [k,v] of [['pyo','b4c99ea454e6'],['herb','77cae359201c'],['mine','8857bd2c556f'],['elder','ec7fcf0198fc']])for(let i=1;i<=3;i++)SIMG['b_'+k+i]='assets/'+v+'.webp';
+for(let i=1;i<=3;i++)SIMG['b_gate'+i]='assets/gate'+i+'.webp';
 function bImg(k,lv){return SIMG['b_'+k+Math.max(1,lv)]||SIMG.b_lock;}
 for(const k in MUG)if(SIMG['ic_'+k])SKI['mg_'+k]=SIMG['ic_'+k];

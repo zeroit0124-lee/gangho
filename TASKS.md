@@ -224,4 +224,4 @@ U02/U17 Claude b504eda 2027-01-01 화면 배치 점검(로비·모든 창·전�
 U12/U01 Claude c75b6cc 2027-01-01 전수 같은 레벨 허용·재능 설명 창이 선택창을 닫는 결함 dev/js/47_ts·39_munwon·42_bdef, dev/index.html, tests/u01.js·buildings 및 문서. 완료, 테스트 서버 반영.
 U05/U17 Claude 6ca9222 2027-01-01 캐릭터 그림(남녀·로비 큰 그림·걷는 동작), 비전 2칸, 마음 수행 협행, 무훈 코인과 상점 세 곳, 연맹 단추 제거, 로비 단추 차례로 열림, 일반 사냥터별 적 구성. dev/js/01·10·33~36·38~45·48~53·55, dev/assets/hero-*, dev/index.html, tests/tidy(신규)·looks 등 및 문서. 완료. 테스트 서버 반영.
 U19 Claude ef2f8ad 2027-01-01 강호 지도 1단계, 카드·초상 가운데 맞춤, 천마레이드 로비 초상 교정. dev/js/47_map(신규)·33_look·35_mig·41_lobby·42_bdef·43_sectui·47_pyo·48_quest·52_notice·55_cheonma·99_test, dev/assets/map-*, dev/index.html, tests/map.py(신규)·escort.py, docs/GANGHO_MAP.md(신규) 및 문서. 완료. 테스트 서버 반영.
-U19 Claude c38756e 2027-01-01 강호 지도 2단계: 관문 건물, 방어 인원 배치, 산적 습격 dev/js/47_gate(신규)·47_map·32_sect·35_mig·42_bdef·43_sectui·44_blds·39_munwon, dev/assets, dev/index.html, tests/gate.py(신규) 및 문서. 진행 중.
+U19 Claude c38756e 2027-01-01 강호 지도 2단계: 관문 건물, 방어 인원 배치, 산적 습격 dev/js/47_gate(신규)·47_map·32_sect·42_bdef·43_sectui·41_lobby·52_notice·99_test, dev/assets/gate1~3, dev/index.html, tests/gate.py(신규)·merge·escort 및 문서. 완료. 테스트 서버 반영 대기.

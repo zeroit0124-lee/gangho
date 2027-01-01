@@ -20,9 +20,11 @@ const gMapBusy=(M,id)=>M.runs.some(r=>r.site.id===id&&!r.recall&&!r.settled);
    산적·마적이 남아 있으면 농지·철광을 빼앗는다 → 먼저 토벌하면 막을 수 있다 */
 function gMapTick(S=SECT.load(),now=SNOW(),rnd=Math.random){if(!S.founded&&S.ver===3)return false;const M=gMapData(S);let ch=false;
   for(const r of M.runs)if(!r.settled&&!r.recall&&now>=Math.min(r.leave,r.until)){r.settled=1;if(r.ok)M.sites=M.sites.filter(s=>s.id!==r.site.id);ch=true;}
+  if(gateTick(S,now,rnd))ch=true;
   const win=qbWin(now);if(M.at===win)return ch;
-  const live=M.sites.filter(s=>gMapBusy(M,s.id)||win-s.born<GMAP_LIFE),lair=live.some(s=>GMAP_K[s.k].foe&&!gMapBusy(M,s.id)),grab=()=>lair&&rnd()<.5?1:0;
+  const live=M.sites.filter(s=>gMapBusy(M,s.id)||win-s.born<GMAP_LIFE||S.gate?.raid?.id===s.id),lair=live.some(s=>GMAP_K[s.k].foe&&!gMapBusy(M,s.id)),grab=()=>lair&&rnd()<.5?1:0;
   for(const s of live)if(!GMAP_K[s.k].foe&&!s.occ&&!gMapBusy(M,s.id)&&grab())s.occ=1;
+  gatePlan(S,live.filter(s=>GMAP_K[s.k].foe&&s.born<win&&!gMapBusy(M,s.id)),now,rnd);
   const top=Math.min(3,Math.max(0,...DISC.load().list.map(rlmOf))),n=GMAP_SITES[gMapTeams()],free=GMAP_MIN.map((_,i)=>i).filter(i=>!live.some(s=>s.spot===i)&&!M.runs.some(r=>r.site.spot===i));
   while(live.length<n&&free.length){const foes=live.filter(s=>GMAP_K[s.k].foe).length,left=n-live.length,
       pool=Object.keys(GMAP_K).filter(k=>top>=(GMAP_K[k].min||0)&&(GMAP_K[k].foe?foes<n/2:!(left===1&&!foes))),sum=pool.reduce((a,k)=>a+GMAP_K[k].w,0);
@@ -72,9 +74,13 @@ function gMapLayout(){if(!gMapOn())return;const g=gMapBody_.querySelector('.mapV
   for(const e of m.querySelectorAll('.mapRun')){const [hx,hy]=X(A.home),[tx,ty]=X(A.at[+e.dataset.spot]);Object.assign(e.dataset,{hx,hy,tx,ty});const l=m.querySelector('line[data-run="'+e.dataset.run+'"]');for(const [k,v] of [['x1',hx],['y1',hy],['x2',tx],['y2',ty]])l.setAttribute(k,v);}
   if(m.dataset.at!==A.src){m.dataset.at=A.src;g.scrollTop=A.home[1]*sy-H/2;}gMapWalk();}
 /* 길 위의 제자: 목적지 쪽을 보고 걷고, 일할 때는 칼을 휘두른다 */
-function gMapWalk(){const M=gMapData(),t=Math.floor(performance.now()/180);for(const e of gMapBody_.querySelectorAll('.mapRun')){const r=M.runs.find(r=>r.id===+e.dataset.run);if(!r)continue;const {p,st}=gMapPos(r),d=e.dataset,x=+d.hx+(d.tx-d.hx)*p,y=+d.hy+(d.ty-d.hy)*p;
+function gMapWalk(){const M=gMapData(),t=Math.floor(performance.now()/180);for(const e of gMapBody_.querySelectorAll('.mapRun')){if(e.dataset.run==='raid'){gMapFoe(e,t);continue;}const r=M.runs.find(r=>r.id===+e.dataset.run);if(!r)continue;const {p,st}=gMapPos(r),d=e.dataset,x=+d.hx+(d.tx-d.hx)*p,y=+d.hy+(d.ty-d.hy)*p;
     e.style.left=x+'px';e.style.top=y+'px';e.hidden=st==='home';const right=(d.tx-d.hx>=0)===(st!=='back'),q=DISC.load().list.find(q=>q.id===r.qs[0]),body=q&&eqWeapon(q.eq)!=='sword'?'dang':'hwasan',sp=PSPR.hwasan&&heroSpriteOf(body,q?.look||{robe:'blue',hair:'blk'});if(!sp)continue;
     const a=st==='act'&&gMapFight(r.site)?sp.atk:st==='act'?sp.idle:sp.walk,f=a[t%a.length],cv=e.firstChild,g=cv.getContext('2d');g.clearRect(0,0,94,66);g.drawImage(right?f.n:f.f,0,0);}}
+/* 쳐들어오는 산적: 소굴에서 문파 쪽으로 */
+let gMapFoeIm=null;
+function gMapFoe(e,t){const r=gateData().raid,d=e.dataset;if(!r)return;const p=Math.min(1,Math.max(0,(SNOW()-r.at)/Math.max(1,r.until-r.at)))*.85;e.style.left=+d.tx+(d.hx-d.tx)*p+'px';e.style.top=+d.ty+(d.hy-d.ty)*p+'px';
+  if(!gMapFoeIm){gMapFoeIm=new Image();gMapFoeIm.src=MASSETS.bandit;}if(!gMapFoeIm.complete||!gMapFoeIm.naturalWidth)return;const g=e.firstChild.getContext('2d'),left=d.hx-d.tx<0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,74,52);if(left)g.setTransform(-1,0,0,1,74,0);g.drawImage(gMapFoeIm,(t%4)*74,52,74,52,0,0,74,52);}
 const GMAP_ST={go:'가는 중',act:'도착',back:'돌아오는 중',home:'귀환'};
 function gMapClock(){if(!gMapOn()){clearInterval(gMapIv);return;}gMapWalk();const now=SNOW();let over=false;
   gMapBody_.querySelectorAll('[data-until]').forEach(e=>{const l=(+e.dataset.until-now)/1000;if(l<=0){over=true;return;}if(e.dataset.rush!=null){const g=RUSH_GEUM(l);e.textContent=g?'가속 · 금자 '+g:'무료 완료';e.disabled=ACC.geum<g;}else e.textContent=(e.dataset.pre||'')+durTxt(l);});
@@ -88,7 +94,8 @@ function gMapRender(){if(!gMapOn())return;const S=SECT.load(),M=gMapData(S),now=
   for(const s of M.sites){const busy=gMapBusy(M,s.id),b=btn_('mapAt mapSite'+(gMapSel===s.id?' on':'')+(gMapFight(s)?' foe':''),null,()=>{gMapSel=gMapSel===s.id?null:s.id;gMapIds=[];SND.sfx('sfx_click');gMapRender();});b.dataset.spot=s.spot;b.dataset.site=s.id;
     const im=el_('img');im.src=gMapImg(s.k);im.alt='';b.append(im);if(s.occ){const f=el_('img','occ');f.src=gMapImg('flag');f.alt='';b.append(f);}b.append(el_('b',null,GMAP_K[s.k].n+(gMapFight(s)?' · '+rlmName(s.g):'')));if(busy)b.append(el_('em',null,'출정 중'));b.setAttribute('aria-label',gMapName(s)+(gMapFight(s)?' 필요 '+rlmName(s.g):''));land.append(b);}
   for(const r of M.runs){const e=el_('div','mapRun'),cv=el_('canvas');cv.width=94;cv.height=66;e.append(cv);e.dataset.run=r.id;e.dataset.spot=r.site.spot;const l=document.createElementNS(NS,'line');l.dataset.run=r.id;svg.append(l);land.append(e);}
-  view.append(land);const sel=M.sites.find(s=>s.id===gMapSel);if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else gMapTeamPane(pane,M,now);
+  {const r=S.gate?.raid;if(r){const e=el_('div','mapRun raid'),cv=el_('canvas');cv.width=74;cv.height=52;e.append(cv);e.dataset.run='raid';e.dataset.spot=r.spot;const l=document.createElementNS(NS,'line');l.dataset.run='raid';l.setAttribute('class','raid');svg.append(l);land.append(e);}}
+  view.append(land);const sel=M.sites.find(s=>s.id===gMapSel);if(sel&&!gMapBusy(M,sel.id))gMapSitePane(pane,sel);else{gateCards(pane,gMapRender);gMapTeamPane(pane,M,now);}
   gMapBody_.append(head,view,pane);if(at)land.dataset.at=at;gMapLayout();if(y!=null)view.scrollTop=y;pane.scrollTop=py;}
 /* 고른 곳: 내용, 제자 세 칸, 출발 */
 function gMapSitePane(P_,s){const full=gMapData().runs.length>=gMapTeams(),fight=gMapFight(s),c=el_('div','mapCard'),h=el_('b',null,gMapName(s)+' ');h.append(el_('small',null,gMapPrizeTxt(s)+(fight?' · 필요 '+rlmName(s.g)+' 한 명':' · 누구나 · 실패 없음')));c.append(h);
@@ -107,3 +114,5 @@ function gMapTeamPane(P_,M,now){for(const r of M.runs){const {st}=gMapPos(r),row
     else{if(st==='go'&&!r.recall)act.append(btn_('svBtn mapBack','되돌리기',()=>{if(gMapRecall(r)){SND.sfx('sfx_click');gMapRender();}}));act.append(rushBtn(r,gMapName(r.site)+' · '+names,'팀이 바로 돌아옵니다',$('#mapM'),gMapRender));}
     row.append(act);P_.append(row);}
   const t=el_('p','sd','농지와 철광에서는 약초와 철광석을, 산적과 마적에게서는 은자를 얻습니다. 산적과 마적을 그냥 두면 농지와 철광을 빼앗습니다. ');t.append(tmEl('span',null,qbNext(now),'새로 생기기까지 '));P_.append(t);}
+/* 로비 지도 단추: 습격이 오는 중이면 「습격」, 돌아온 팀이 있으면 그 수 */
+function gMapBadge(){const S=SECT.load(),n=gMapDone(S),t=S.gate?.raid||S.gate?.news?'습격':n?String(n):'';for(const id of ['#lmMap','#pmMap']){const b=$(id);if(!b)continue;let c=b.querySelector('.mapBd');if(!c){c=el_('i','mapBd');b.append(c);}c.textContent=t;c.hidden=!t;}}

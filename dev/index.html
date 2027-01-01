@@ -1053,6 +1053,8 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 .mapCard{display:flex;flex-direction:column;gap:7px;padding:9px 11px;border:1px solid #4a3c26;border-radius:11px;background:#221811}.mapCard>b{font-size:15px}.mapCard small{font-weight:400;color:#cdbb97;font-size:13px}.mapCard .asgBtns,.mapCard .missionTeam{display:flex;gap:6px}.mapCard .asgBtns .svBtn{flex:1}.mapCard .svBtn{min-height:44px;min-width:0;white-space:normal;font-size:14px;padding:5px}.mapPane .sd{margin:0;font-size:13px;line-height:1.55;color:#cdbb97}
 .lbMenu .lbT{position:absolute;left:0;right:0;bottom:13%;text-align:center;font:900 clamp(12px,4.1cqw,19px)/1 "Noto Sans KR",sans-serif;color:#fff6e0;text-shadow:0 0 3px #000,0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}@container stage (orientation:landscape){.lbMenu .lbT{font-size:clamp(11px,1.75cqw,19px)}}
 @container stage (orientation:landscape){#mapM .mapWrap{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 290px}#mapM .msHead{grid-column:1/-1}.mapPane{max-height:none;border-top:0;border-left:2px solid #7d6435}.mapCard .asgBtns{flex-wrap:wrap}}
+.mapLand line.raid{stroke:#ff6a55}.mapRun.raid canvas{width:74px;height:52px;left:-37px;top:-50px}.mapBd{position:absolute;right:-3px;top:-3px;z-index:3;min-width:18px;padding:1px 5px;border-radius:9px;background:#e0412f;color:#fff;font:700 11px/1.5 "Noto Sans KR",sans-serif;text-align:center;box-sizing:border-box}.mapBd[hidden]{display:none}
+.gateRaid{border-color:#b8443a}.gateNews.win,.gateNews.stop{border-color:#4f8a55}.gateNews.lose{border-color:#b8443a}#svBody .mapCard{margin-bottom:8px;flex:none}.gateRow{justify-content:center;background:none;border:0}.gateSlot.away{opacity:.6}.gateAuto{align-self:center;min-height:44px}.gateLog{margin:3px 0;font-size:13px;color:#d8c79c}.gateLog.lose{color:#ff9d8a}.gateLog.win{color:#9fd8a0}
 /* 화면 배치 점검 (사용자 2027-01-01): 로비 겹침, 좁은 칸, 어긋난 여백 */
 #lobby #pzRaid,#lobby #pzCm{width:18cqw;height:18cqw;right:4cqw!important}#lobby #pzCm{top:60cqw}
 #lobby .lz>#lzCm{left:76.5%}#lobby .lz>#lzRaid{left:88%}.lzxp{display:none}.lznick{font-size:max(9px,1.05cqw)}
@@ -1317,17 +1319,18 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/21_input.js?v=165"></script>
 <script src="js/30_martial.js?v=155"></script>
 <script src="js/31_disc.js?v=215"></script>
-<script src="js/32_sect.js?v=200"></script>
+<script src="js/32_sect.js?v=243"></script>
 <script src="js/33_look.js?v=242"></script>
 <script src="js/34_csdef.js?v=241"></script>
 <script src="js/35_mig.js?v=242"></script>
-<script src="js/42_bdef.js?v=242"></script>
+<script src="js/42_bdef.js?v=243"></script>
 <script src="js/45_bag.js?v=241"></script>
 <script src="js/46_run.js?v=234"></script>
 <script src="js/47_cave.js?v=195"></script>
 <script src="js/47_lib.js?v=239"></script>
 <script src="js/47_pyo.js?v=242"></script>
-<script src="js/47_map.js?v=242"></script>
+<script src="js/47_map.js?v=243"></script>
+<script src="js/47_gate.js?v=243"></script>
 <script src="js/47_prod.js?v=206"></script>
 <script src="js/47_arm.js?v=235"></script>
 <script src="js/47_elder.js?v=223"></script>
@@ -1338,11 +1341,11 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/38_equipui.js?v=241"></script>
 <script src="js/39_munwon.js?v=241"></script>
 <script src="js/40_ui.js?v=241"></script>
-<script src="js/41_lobby.js?v=242"></script>
-<script src="js/43_sectui.js?v=242"></script>
+<script src="js/41_lobby.js?v=243"></script>
+<script src="js/43_sectui.js?v=243"></script>
 <script src="js/44_blds.js?v=241"></script>
 <script src="js/48_quest.js?v=242"></script>
-<script src="js/52_notice.js?v=242"></script>
+<script src="js/52_notice.js?v=243"></script>
 <script src="js/49_duel.js?v=241"></script>
 <script src="js/49_duelnet.js?v=241"></script>
 <script src="js/50_raid.js?v=241"></script>
@@ -1353,6 +1356,6 @@ button.mwChip{flex:none;min-width:44px;min-height:44px;cursor:pointer}.rcCard .g
 <script src="js/56_status.js?v=237"></script>
 <script src="js/57_field.js?v=240"></script>
 <script src="js/90_main.js?v=136"></script>
-<script src="js/99_test.js?v=242"></script>
+<script src="js/99_test.js?v=243"></script>
 </body>
 </html>

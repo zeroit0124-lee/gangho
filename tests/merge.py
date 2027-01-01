@@ -5,7 +5,7 @@ RULES=r"""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9,m+' '+a+' '+b),D=DISC.load(),S=SECT.load();
  ok([1,10,20,30].map(dormCap).join()==='10,14,18,20'&&dormCap(0)===10,'capacity');
  ok([1,9,10,20,29,30].map(l=>slotsOf('train','trn',l)).join()==='2,2,3,4,4,5','trainees');
- ok(DANG_B.length===6&&!DANG_B.some(k=>['main','quest','elder'].includes(k)),'chief buildings');
+ ok(DANG_B.length===6&&!DANG_B.some(k=>['main','quest','elder','gate'].includes(k)),'chief buildings');
  S.founded=1;for(const k of BKEYS)S.lv[k]=30;
  for(let i=0;i<20;i++){const q=rcNew(D,'cheon');q.lv=25;q.personality='의협심';q.tal2=[];q.jl={gn:5,ch:5,sb:5,ng:5,os:5,ss:5};q.lg={};q.gk={};q.st={};q.pf={};D.list.push(q);}
  const [a,b]=D.list;
@@ -45,7 +45,7 @@ RULES=r"""()=>{
   ok([c1,e1,t1].every(q=>qbCan(q)&&caveCan(q)),'one mission, no seclusion');ok(!asgSet({t:'wk',b:'mine',i:0},t1.id)&&asgSet({t:'dang',b:'arm'},t1.id),'seat while away');
   S.qb.run[0].until=1;const o=qbClaim(S.qb.run[0],()=>0);ok(o&&S.dang.inn===c1.id,'returned');S.pyo=[];S.qb.run=[];S.dang={};S.wk={};S.elder=[null,null,null];DISC.setHead(null);D.pos.guard=null;for(const q of D.list)q.post=null;}
  // 장원: 생산은 Lv1·6·12에 열리고, 옛 세 건물 저장은 가장 높은 레벨·당주·일꾼·재료를 이어받는다
- {ok(BKEYS.length===9&&!BDEF.herb&&!BDEF.mine&&!BDEF.dorm,'nine buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
+ {ok(BKEYS.length===10&&!BDEF.herb&&!BDEF.mine&&!BDEF.dorm,'nine buildings');for(const [l,n] of [[0,0],[1,1],[5,1],[6,2],[11,2],[12,3],[30,3]]){S.lv.bank=l;ok(openWorks().length===n,'works '+l);}
   S.lv.bank=5;S.b.bank=1;ok(prodRate('herb')===0&&!asgSet({t:'wk',b:'herb',i:0},a.id),'herb locked');S.lv.bank=12;ok(prodRate('hy')>0&&near(prodRate('ore'),lvv('mine','ore',12),'ore')===undefined,'mine open');
   near(bdCost('bank',1),4000,'cost');ok([1,10,20,30].map(l=>lvv('bank','gold',l)).join()==='300,1600,5000,10000','silver table');S.dang={bank:a.id};a.jl={gn:18,ch:9,sb:5,ng:5,os:5,ss:5};near(dangEff('bank'),.1,'os');near(dangEff('herb'),.18,'ch');near(dangEff('mine'),.36,'gn');
   const o=JSON.parse(JSON.stringify(S));o.lv.bank=8;o.lv.herb=14;o.lv.mine=3;o.dang={mine:b.id};o.ups=[{k:'mine',to:15,until:9e15},{k:'bank',to:9,until:9e15},{k:'inn',to:9,until:9e15}];o.wk={herb:[a.id,null],mine:[null,b.id]};o.prod={ore:7,hy:1,herb:9,sh:0};o.cash=55;
@@ -120,7 +120,7 @@ def check(browser,url,size):
     page.evaluate("()=>{sectSel=null;sectRender()}");assert '폐관동' not in body.inner_text();page.screenshot(path=f'/tmp/merge-map-{size[0]}.png')
     # 문파 맵: 건물 9곳이 겹치지 않는 터에 있고, 눌러서 들어가며, 못 짓는 곳은 잠긴다
     page.evaluate("()=>{const S=SECT.load();for(const k of BKEYS)S.lv[k]=0;for(const k in S.b)S.b[k]=0;S.ups=[];S.lv.main=5;S.lv.inn=3;for(const k of BKEYS)S.seen[k]=1;S.seen.par=9;sectSel=null;sectRender();}")
-    cells=body.locator('.svMap .svCell');assert cells.count()==9 and body.locator('.svMap .lock').count()==4
+    cells=body.locator('.svMap .svCell');assert cells.count()==10 and body.locator('.svMap .lock').count()==5
     assert '장문전 Lv8' in body.locator('.svMap [data-k="quest"]').inner_text() and '장경각 건설' in body.locator('.svMap [data-k="lib"]').inner_text()
     box=page.evaluate("()=>{const G=document.querySelector('.svMap').getBoundingClientRect();return [...document.querySelectorAll('.svMap .svCell')].map(c=>{const n=c.querySelector('.nm').getBoundingClientRect(),s=c.querySelector('.st').getBoundingClientRect();return [Math.min(n.left,s.left)-G.left,n.top-G.top,G.right-Math.max(n.right,s.right),G.bottom-s.bottom]})}")
     assert all(min(b)>=-1 for b in box),box

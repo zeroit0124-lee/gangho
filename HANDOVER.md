@@ -192,3 +192,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 로비 단추 열림은 41_lobby.js LB_OPEN, 「새」 표시 기록은 gh-lbseen. 일반 사냥터 적 비중은 10_battle.js HUNT_MOB, 평균 체력은 huntHp 로 맞춘다.
 2027-01-01 강호 지도: dev/js/47_map.js(함수 이름은 gMap…, 행낭의 보물 지도 mapOpen·mapDrops 와 다르다). 저장은 SECT.d.map. 상태 이름 postOf 'map'(출정 중)은 협행처럼 당주·장로·수련과 겸한다. 그림 좌표는 GMAP_ART(세로 p, 가로 l).
 초상: 전신은 그린 그림의 가운데를 재서 맞추고, 얼굴 초상은 머리 위 여백을 맞춘다(33_look drawDiscPortrait). 천마레이드 둥근 초상의 자리는 55_cheonma CM_FACE.
+2027-01-01 관문: 건물이 10곳이 됐다(BKEYS 'gate', 당주 없음). 방어 배치는 asg 칸이 아니라 SECT.d.gate.def 를 쓰며 다른 자리와 겸한다. 습격 계획·판정은 gMapTick 안에서 gateTick·gatePlan 을 부른다. 문파 전경의 건물별 크기는 SV_MAP 에 건물 키로 적는다(가로 gate 150).
