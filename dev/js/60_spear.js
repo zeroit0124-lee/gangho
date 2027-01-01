@@ -6,10 +6,10 @@ const spearAng=()=>Math.atan2(P.dy,P.dx);
 /* 용 모양 기운. home 이면 적을 쫓는다 */
 function spearDragon(a,hit,r,src,o={}){const v=o.v||520;G.np.push({x:P.x+Math.cos(a)*14,y:P.y-4+Math.sin(a)*14,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:(o.life||.75)*P.natureArea,r,pierce:o.pierce||999,dmg:hit,hits:[],sh:'dragon',home:o.home,src,artKey:o.fam||'yr',born:G.t});}
 function spearThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=spearAng(),k=S.s_bs?1.6:1,T=THRUST.sp3,src=Object.assign({},B,{m:{...B.m,area:B.m.area*k}},S.s_bs?{pen:1}:null);
-  thrustOne(src,'sp3',a,hit*1.7);SND.sfx('sfx_sword_energy',{vol:.45,rate:1.25});
+  thrustOne(src,'sp3',a,hit*(S.s_bs?2.3:1.7));SND.sfx('sfx_sword_energy',{vol:.45,rate:1.25});
   const L=T.len*RS*src.m.area,ex=P.x+Math.cos(a)*L,ey=P.y-6+Math.sin(a)*L;G.rings.at(-1).life=G.rings.at(-1).max=.42;ring(ex,ey,4,30*k,.25,artColor(B.id));
   if(S.s_yk)for(let i=0;i<3;i++)G.sz.push({k:'fall',bloom:1,x:P.x+Math.cos(a)*L*(.28+.24*i),y:P.y+Math.sin(a)*L*(.28+.24*i),r:62,t:.06+i*.1,dmg:hit*1.1,src:B});
-  if(S.s_yr)for(const o of [-.7,.7])spearDragon(a+o,hit*.9,13,B,{home:1,pierce:5,life:1.5,v:430});}
+  if(S.s_yr)for(const o of [-.7,.7])spearDragon(a+o,hit*.7,13,B,{home:1,pierce:5,life:1.5,v:430});}
 Object.assign(CSF,{
   yk2(S){P.jab={S,key:'yk2',a:spearAng(),n:3,i:0,t:0,gap:.1,w:.16,hit:S.def.dmg*atkMul()};},
   yr2(S){P.jab={S,key:'yr2',a:spearAng(),n:6,i:0,t:0,gap:.07,w:.55,hit:S.def.dmg*atkMul()};},

@@ -201,11 +201,15 @@ function drawTaegeuk(){const S=FXS.h_taegeuk;if(!S||!P.tjh)return;const el=(G.tj
   ctx.save();ctx.translate(P.x,P.y+4);ctx.scale(1,.88);ctx.rotate((P.tjA||0)*.5);ctx.imageSmoothingEnabled=false;
   // 피어날 때만 또렷하고, 도는 동안은 적과 바닥이 비치게 옅다
   ctx.globalAlpha=Math.min(.7-.32*Math.min(1,Math.max(0,el-.2)/.35),left*6);ctx.drawImage(S.fr[i],-S.cw*k/2,-S.ch*k/2,S.cw*k,S.ch*k);ctx.restore();}
+/* 검의 급소: 붉은 빛이 벤 방향으로 가늘게 가른다 */
+function critFx(e,kx,ky){skillBurst('vital',e.x,e.y-6,e.r*1.9+14,.26,Math.atan2(ky,kx)+(Math.random()-.5)*.9);}
+function drawVital(r,k,t){const w=r*(.5+.6*Math.min(1,t*4));ctx.globalAlpha=Math.min(1,k*2.5);fxKite(0,0,w,5*k+1,'#7a0e12');fxKite(0,0,w*.9,3.4*k+.6,'#ff4a3a');fxKite(0,0,w*.6,1.8*k+.3,'#fff3e0');ctx.rotate(1.35);fxKite(0,0,w*.42,2.2*k+.4,'#ff8a5a');}
 function drawSkillBurst(f){
   const k=f.life/f.max,t=1-k,r=f.r1;
   ctx.save();ctx.globalAlpha=Math.min(1,k*2);{const own=f.fx==='sj'||f.fx==='weaponSword'||f.fx==='thrust';ctx.translate(own?P.x:f.x,own?P.y:f.y);}ctx.rotate(f.angle);   // 휘두른 검광은 걷는 캐릭터를 따라간다
   const base=setOf(f.fx);
   if(f.fx.startsWith('slam:')){drawSlam(f,r,k,t);
+  }else if(f.fx==='vital'){drawVital(r,k,t);
   }else if(f.fx==='bloom'){drawBloom(r,k,t);
   }else if(f.fx==='thrust'){drawThrust(f,k,t);
   }else if(f.fx==='yus3'){

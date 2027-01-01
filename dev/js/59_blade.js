@@ -11,7 +11,7 @@ const slamAt=(x,y,r,t,dmg,fam,src,stun)=>G.sz.push({k:'slam',x,y,r,t,dmg,fam,src
 function bladeRift(a,dmg,fam,src,n=4,r=46){const s=Math.sqrt(P.natureArea)*(src?.m?.area||1);for(let i=0;i<n;i++){const d=(52+i*56)*s;slamAt(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,r*s*(1+i*.08),.02+i*.09,dmg,fam,src,.3);}}
 function bladeThird(){const S=P.sec,B=P.ld.baseS,hit=mainHit(),a=Math.atan2(P.dy,P.dx),r=78*Math.sqrt(P.range/90)*(S.s_dm?1.4:1),d=P.range*.6;
   bladeSlam(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,r,hit*1.6,B.id,B,S.s_dm?.8:.4);
-  if(S.s_gp)for(const o of [-.45,0,.45])G.sz.push({k:'gale',x:P.x+Math.cos(a+o)*30,y:P.y+Math.sin(a+o)*30,vx:Math.cos(a+o)*190,vy:Math.sin(a+o)*190,r:44,t:1.3,n:0,dmg:hit*.5});
+  if(S.s_gp)for(const o of [-.45,0,.45])G.sz.push({k:'gale',x:P.x+Math.cos(a+o)*30,y:P.y+Math.sin(a+o)*30,vx:Math.cos(a+o)*190,vy:Math.sin(a+o)*190,r:44,t:1.3,n:0,dmg:hit*.35});
   if(S.s_pd)for(const o of [-.6,0,.6])bladeRift(a+o,hit*.5,'pd',B);}
 /* 넓게 한 번 벤다 (2초식) */
 function bladeArc(S,a,half,R,dmg,fam){for(const e of query(P.x,P.y,R,[])){if(e.dead)continue;const x=e.x-P.x,y=e.y-P.y,d=Math.hypot(x,y);if(d>R+e.r)continue;let q=Math.atan2(y,x)-a;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<=half+Math.min(.6,e.r/Math.max(d,1)))damage(e,dmg,x,y,0,false,true,false,S);}

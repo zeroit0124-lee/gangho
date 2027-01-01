@@ -62,21 +62,22 @@ function swingHwasan(ex){if(P.ny&&!ex)discLeaf();if(!ex)P.combo++;
 function damage(e,d,kx,ky,kn,big,melee,quiet,src){if(e.dead)return;if(e.cm&&!(d=cmGuard(e,d,src)))return;
   if(src&&src.rh){const h=e.hitT||(e.hitT={}),k=src.key||src.id;if(G.ct-(h[k]??-9)<src.rh-0.01)return;h[k]=G.ct;}
   if(src&&src.out!=null){const k=inK();d*=(1+src.out)*(P.eqAtk||1)*(1+k+(src.inLv||0))/(1+k);}else d*=1+P.gnOut;
-  if(e.def&&src!==SRC_BLEED)d*=1-e.def*(1-(src?.pen??P.pen??0));   // 강적 방어력. 창은 일부를 꿰뚫는다
-  const T=P.traits,C=COMBAT_CFG;
+  const T=P.traits,C=COMBAT_CFG;let crit=false;
   if(T){
     if(ET[e.t].boss)d*=1+(T.veteran||0);
     if(P.hp<=P.maxHp*.3)d*=1+(T.fury||0);
-    if(simCrit(e,src)||Math.random()<C.crit+(T.sharp||0)+(P.formCrit||0))d*=C.critMul+(T.vital||0)+(P.critX||0);
+    if(crit=simCrit(e,src)||Math.random()<C.crit*(P.critK||1)+(T.sharp||0)+(P.formCrit||0))d*=C.critMul+(T.vital||0)+(P.critX||0);
     if(P.simU?.k==='yang'&&P.hp>=P.maxHp*P.simU.at)d*=1+P.simU.dmg;
     d*=1+T.weapon;
   }
+  const vital=crit&&P.critK>1&&!src?.dot;   // 검의 치명타 = 급소
+  if(e.def&&src!==SRC_BLEED)d*=1-e.def*(1-(vital?1:src?.pen??P.pen??0));   // 강적 방어력. 창은 일부를 꿰뚫고 검의 치명타는 무시한다
   if(e.brk>0)d*=1.2;if(e.vulT>0)d*=1.3;if(e.frz>0){d*=1.3;e.frz=0;}
   SND.sfx('sfx_monster_hit',{gap:0.07,vol:quiet?0.22:0.42,rate:0.88+Math.random()*0.3});const dk=d*((P&&P.dmgK)||1)*(P.yin&&e.yinT>0?1+P.yin:1);if(P.yin&&!(src&&src.dot))e.yinT=P.yinDur;e.hp-=dk;e.flash=0.09;e.sq=0.16;
   if(melee)for(let i=0;i<3;i++)part(e.x+rand(-6,6),e.y+rand(-6,6),rand(-90,90),rand(-90,90),0.2,'#ffffff',2);
   if(src)hitFx(e,d,kx,ky,src);
   else{if(melee)e.stun=Math.max(e.stun||0,e.t==='boss'?0:e.t==='elite'?0.15:(big?0.5:0.35));const l=Math.hypot(kx,ky)||1,res=e.t==='boss'?0.08:e.t==='elite'?0.35:1;e.kx+=kx/l*kn*res;e.ky+=ky/l*kn*res;}
-  if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),big?'#ffd36b':'#ffffff',big?0.9:undefined,big?20:undefined);if(e.hp<=0)kill(e);}
+  if((!quiet||Math.random()<0.12)&&(big||G.enemies.length<300))text(e.x+rand(-6,6),e.y-e.r-4,fmt(dk),vital?'#ff5a4a':big||crit?'#ffd36b':'#ffffff',big||vital?0.9:undefined,big||vital?20:undefined);if(vital&&!quiet)critFx(e,kx,ky);if(e.hp<=0)kill(e);}
 function kill(e){if(e.dead)return;if(e.cm){cmFall(e);return;}e.dead=true;if(e.final)G.clear=true;if(e.sk&&MSPR[e.sk]&&MSPR[e.sk].death)G.corpses.push({sk:e.sk,x:e.x,y:e.y,face:e.face,t:0});G.kills++;simKill(e);const d=ET[e.t];ultKill(d);if(P.psnHeal&&e.pT>0)heal(P.maxHp*P.psnHeal,true);
   dropGem(e.x,e.y,e.exp);for(let i=0;i<(d.boss?40:d.elite?16:5);i++){const a=Math.random()*6.283,s=rand(30,140)*(d.boss?2:1);part(e.x,e.y,Math.cos(a)*s,Math.sin(a)*s,rand(.3,.7),i%3?d.col:'#ffffff',d.boss?5:3);}
   if(d.elite||d.boss)mgDrop(e,d);

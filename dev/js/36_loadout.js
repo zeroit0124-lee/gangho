@@ -84,7 +84,7 @@ function ldRecalc(){const L=P.ld,b=L.base;
   if(L.baseS?.id==='bd')P.cnt+=P.artCount;
   P.bounce+=bonus.bounce||0;
   if(L.cs.some(S=>S&&S.w==='blade'&&S.m?.sp))P.targets+=2;
-  P.pen=L.w==='spear'?SPEAR_PEN+(L.cs.some(S=>S&&S.w==='spear'&&S.m?.sp)?.1:0):0;
+  P.critK=critK(L.baseS?.id);P.pen=L.w==='spear'?SPEAR_PEN+(L.cs.some(S=>S&&S.w==='spear'&&S.m?.sp)?.1:0):L.w==='sword'&&L.baseS?.def.basic==='thrust'?THRUST_PEN:0;
   L.blMax=L.cs.some(S=>S&&S.w==='sword'&&S.lv>=5)?5:3;
   const uni=simS&&SIM_UNI[simS.id];
   if(uni){const e=E(simS),s=uni.s||{};if(uni.tn)P.tnP=uni.tn/e;P.bonusLd+=(s.atk||0)*e;P.cdK/=1+(s.spd||0)*e;P.dmgTake*=1-(s.take||0)*e;P.formCrit+=(s.crit||0)*e;P.critX=(s.critX||0)*e;P.giK*=1+(s.gi||0)*e;if(uni.weakT)P.yinDur=uni.weakT;P.simU=uni;}
