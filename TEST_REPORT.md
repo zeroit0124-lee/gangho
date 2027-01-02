@@ -256,3 +256,4 @@ U12/U01 전수 같은 레벨·재능 설명 창: buildings·u01 시험 추가, �
 2027-01-02 v282: tests/server_e2e(신규, 두 유저·실제 SQL·임시 DB) 통과: 이동패로 옮기면 옛 자리가 비고 새 자리에만 보임, 처음부터 뒤 옛 자리 없음, 봉문 뒤 레벨·제자·재화 유지. 전체 29종, guard·live·live_mig·siege·trade·sects2·storm 통과. 운영용 SQL 46개 확인. 미실행: 실기기.
 2027-01-02 v283: 전체 29종, live_mig(새 저장·거절·새 기록 보호 추가)·live·guard·server_e2e 통과. 운영용 SQL 48개 확인(운영 함수와 표의 구조를 그대로 흉내). 미실행: 실제 운영 DB 적용.
 2027-01-02 v284: 전체 29종(map 은 연결 끊김으로 한 번 다시), live_mig·live·guard·server_e2e(계정 삭제 추가) 통과, 운영용 SQL 55개 확인. 미실행: 아이폰 사파리, 실제 본섭 계정으로 로그인.
+2027-01-02 v285: live_mig(카드 추가)·recruit·shop·news·guard·server_e2e·live 와 전체 29종 결과는 TASKS U26 참고. 미실행: 실제 본섭에서 받기.

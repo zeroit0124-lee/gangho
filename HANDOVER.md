@@ -259,3 +259,4 @@ U16 무공 강화는 SECT.d.mup={job,bad}, 함수 mupStart/mupClaim/mupRush(dev/
 2027-01-02 본섭 DB: 백업과 gh2 1~3묶음 적용(사용자 승인), part4 는 확인 창에 답이 없어 적용 전. 이어갈 때 docs/server/live/README.md 「적용 상태」를 먼저 본다.
 2027-01-02 08:17 본섭 DB에 gh2 네 묶음 모두 적용하고 내용 대조(사용자 승인). 본섭 화면은 아직 옛 버전. 다음: 아이폰 확인 뒤 main 루트 교체(승인 필요).
 2027-01-02 본섭을 V2(v284)로 교체(main c4d6369, 사용자 승인). 되돌릴 지점 f64e5f1. 절차와 상태는 docs/server/live/README.md. 이후 본섭 갱신도 매번 사용자 승인.
+2027-01-02 v285 배포 대기. 카드 보내기: players.gift = {"msg":"운영자의 선물","cards":[{"apt":"godk","tal":"geomche"}]}. 옛 화면(v284 이하)이 먼저 받으면 카드가 사라지므로, players.save->>'gh-ver' 가 285 이상인지 확인한 뒤 보낸다.

@@ -33,6 +33,7 @@ def page_(br,calls):
             fn=u.split('/rpc/')[-1] if '/rpc/' in u else u.split('/rest/v1/')[-1].split('?')[0];body=r.request.post_data;calls.append((fn,json.loads(body) if body else None))
             
             if fn=='gh2_duel_delete':return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'status':DEL[0]}))
+            if fn=='gh_claim' and GIFT[0]:return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'status':'ok','gift':GIFT[0]}))
             if fn=='gh2_save':return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps(SAVE[0]))
             if fn.startswith('gh2_'):out=json.dumps({'status':'ok','rows':[],'rank':101,'total':101,'prizes':[],'wk':'2026-12-28','beast':'dragon'});return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=out)
             out={'gh_now':'1798840000000','gh_submit':'{"status":"ok","id":1}','gh_claim':'{}'}.get(fn,'[]' if fn.startswith('lb') else '{"status":"ok"}');
@@ -41,7 +42,7 @@ def page_(br,calls):
             return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=out)
         return r.abort()
     pg.route('**/*',rt);return pg,err
-SAVE=['ok'];DEL=['bad']
+SAVE=['ok'];DEL=['bad'];GIFT=[None]
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path=which('chromium'));bad=[]
     for name,o in CASES.items():
@@ -60,8 +61,12 @@ with sync_playwright() as p:
             e=pg.evaluate("s=>{try{eval(s);return ''}catch(e){return s+' '+e}}",s)
             if e:ck('not defined' in e,e)
             pg.wait_for_timeout(120);pg.evaluate("()=>document.querySelectorAll('.screen.modal.on').forEach(e=>e.classList.remove('on'))")
+        # 선물 우편의 제자 카드: 받으면 객잔 후보로, 등급·체질은 그대로 재능은 무작위. 이상한 값은 걸러진다
+        GIFT[0]={'msg':'선물','cards':[{'apt':'godk','tal':'geomche'},{'apt':'godk','tal':'geomche'},{'apt':'zz','tal':'<b>'}]};R=pg.evaluate("""async()=>{store.set('gh-acct',ACC.id);const D=DISC.load();D.offers=[];ghClaim();await new Promise(r=>setTimeout(r,500));const m=mailList().at(-1),t=rwChips(m.r).textContent,k=mailKeep(m)&&!mailBlocked(m);mailTake(m.id);const o=DISC.load().offers;return{t,k,got:!!m.got,n:o.length,a:o.map(q=>[q.apt,q.tal,eqWeapon(q.eq),q.tal2.length>0&&new Set(q.tal2).size===q.tal2.length,Object.values(q.jl).every(v=>v>0),!!q.personality]),cap:SECT.cap(),len:DISC.load().list.length,ver:snapSave()['gh-ver']};}""");GIFT[0]=None
+        ck(R['k'] and R['got'] and R['n']==3 and R['a'][:2]==[['godk','geomche','sword',True,True,True]]*2 and R['a'][2][:2]==['gi',None] and R['t'].count('선천검체')==2 and R['ver']=='285','카드 '+str(R))
+        R=pg.evaluate("()=>{const D=DISC.load(),l=D.list.length,S=SECT.load(),c=S.capMin;const [a,b]=D.offers;S.lv.inn=1;S.capMin=l;const full=D.list.length>=SECT.cap()?rcDecide(a.id,true):false;S.capMin=l+9;const ok=rcDecide(a.id,true),q=D.list.at(-1);const r=[full,D.offers.length,ok,q.id===a.id&&q.tal==='geomche'&&!!q.qi];D.list.pop();D.offers=[];S.capMin=c;DISC.save();SECT.save();return r;}");ck(R==[False,2,True,True],'카드 영입 '+str(R))
         # 저장: 새 함수로 보내고, 거절되면 알린다. 서버에 못 올린 새 기록은 옛 저장으로 덮이지 않고, 서버가 더 새것이면 받는다
-        R=pg.evaluate("""async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const T=[];const o=devToast;devToast=window.devToast=(a,b)=>{T.push(b);o(a,b);};store.set('gh-acct',ACC.id);store.set('gh-gold','777');const t=+store.get('gh-sat');ghSyncNow();await W(300);return[t>1e12,T.length,snapSave()['gh-sat']===String(t)];}""");ck(R==[True,0,True],'저장 '+str(R));c=[x for x in calls if x[0]=='gh2_save'];ck(c and c[-1][1]['p_save']['gh-gold']=='777' and not any(x[0]=='gh_save' for x in calls[old:]),'새 저장 함수')
+        R=pg.evaluate("""async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const T=[];const o=devToast;devToast=window.devToast=(a,b)=>{T.push(b);o(a,b);};store.set('gh-acct',ACC.id);store.set('gh-gold','777');const t=+store.get('gh-sat');ghSyncNow();await W(300);return[t>1e12,T.length,+snapSave()['gh-sat']>=t];}""");ck(R==[True,0,True],'저장 '+str(R));c=[x for x in calls if x[0]=='gh2_save'];ck(c and c[-1][1]['p_save']['gh-gold']=='777' and not any(x[0]=='gh_save' for x in calls[old:]),'새 저장 함수')
         SAVE[0]='badsave';R=pg.evaluate("async()=>{const T=[],o=devToast;devToast=window.devToast=(a,b)=>{T.push(b);};ghSyncNow();await new Promise(r=>setTimeout(r,300));devToast=window.devToast=o;return T;}");ck(len(R)==1 and '저장되지 않았습니다' in R[0],'거절 안내 '+str(R));SAVE[0]='ok'
         R=pg.evaluate("()=>{const a=JSON.parse(JSON.stringify(snapSave())),t=+store.get('gh-sat'),back=x=>{store.set('gh-gold','777');store.set('gh-sat',String(t));return x;};const old={...a,'gh-gold':'1','gh-sat':String(t-1000)};adoptSave(ACC.id,old);const keep=store.get('gh-gold');back();adoptSave(ACC.id,{...a,'gh-gold':'5','gh-sat':String(t+9e6)});const take=store.get('gh-gold');adoptSave(ACC.id,a);return[keep,take];}");ck(R==['777','5'],'새 기록 보호 '+str(R))
         n=len(calls);pg.evaluate("async()=>{await startGame();}");pg.wait_for_function("()=>state==='play'");pg.evaluate("()=>{G.t=62;G.kills=30;P.ignP=0;P.hp=1;P.inv=0;hurt(1e9);}");pg.wait_for_function("()=>state==='over'");pg.wait_for_timeout(500)
