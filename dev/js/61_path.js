@@ -8,14 +8,26 @@ const pathOk=(el,w)=>QI_POOL.includes(el)&&Array.isArray(w)&&w.length===PATH.w&&
 /* 장경각에서 연구할 수 있는가. 공통 초식·외공·경공과 토납법은 누구나 */
 function pathOpen(k,S=SECT.load()){const p=pathOf(S);if(!p)return true;const g=SECRET[k]?secretArt(k)||k:setOf(k);if(!SECRET[k]&&bookOpen(g,S)||SECRET[k]&&ART_SECT[g]&&!artLeft(g))return true;
   if(SIM_DEF[g])return g==='tn'||qiFamily(g)===p.el;const d=CS_DEF[g];return!d||!!d.common||pathWeapons(S).includes(d.w);}
+/* 장착할 수 있는가(사용자 2027-01-02 13:03). 고른 길의 무공과 공통 무공, 직접 익힌 무공만. 처음부터 아는 다른 무기·내공의 입문은 안 된다.
+   무기를 바꾸며 뺀 무기(path.drop)의 무공은 익혔어도 못 쓴다. 이름난 문파의 무공(교류·약탈로 얻음)은 예외 */
+const pathLearn=g=>(SETS[g]?.slice(1)||[g]).some(id=>!!DISC.load().own?.[id]&&MUG[id]?.g!==0);
+const pathDrop=(g,S=SECT.load())=>!ART_SECT[g]&&!!S.path?.drop?.includes(CS_DEF[g]?.w)&&!CS_DEF[g].common;
+function pathUse(k,S=SECT.load()){const g=SECRET[k]?secretArt(k)||k:setOf(k);if(pathOpen(g,S))return true;if(SECRET[g])return DISC.own(g);return pathLearn(g)&&!pathDrop(g,S);}
+/* 뺀 무기의 무공을 제자에게서 뺀다. 주무공이 빠지면 새 무기의 입문 무공을 쥐고, 맞지 않는 무기 장비는 행낭으로. 바뀐 제자 수를 돌려준다 */
+function pathTrim(S=SECT.load()){const D=DISC.load(),ws=pathWeapons(S);let n=0;
+  for(const q of [...D.list,...(D.offers||[])]){const E=q.eq,was=eqWeapon(E),bad=id=>!!id&&!pathUse(id,S)&&pathDrop(SECRET[id]?secretArt(id)||id:setOf(id),S);let hit=false;
+    if(bad(E.cs[0])){const t=talWeapon(q.tal),w=t&&ws.includes(t)?t:S.path.w[0];E.cs=[newEq(w).cs[0],...E.cs.slice(1).map(k=>k&&CS_DEF[k]?.common?k:null)];hit=true;}
+    E.cs.forEach((k,i)=>{if(i&&bad(k)){E.cs[i]=null;hit=true;}});(E.secrets||[]).forEach((k,i)=>{if(bad(k)){E.secrets[i]=null;hit=true;}});
+    if(!hit)continue;n++;const w=eqWeapon(E);if(w!==was&&q.eqp?.w&&q.eqp.w.w!==w){bagGive(q.eqp.w);q.eqp.w=null;}legacyMirror(E);}
+  return n;}
 /* 보이는가: 연구할 수 있거나, 이미 익혔거나(처음부터 아는 입문은 그 무기를 쓰는 제자가 있을 때만) */
-function pathSeen(k,S=SECT.load()){if(pathOpen(k,S))return true;const D=DISC.load(),own=id=>!!D.own?.[id]&&MUG[id]?.g!==0;if(SECRET[k])return own(k)||!!secretArt(k)&&pathSeen(secretArt(k),S);
+function pathSeen(k,S=SECT.load()){if(pathOpen(k,S))return true;if(pathDrop(SECRET[k]?secretArt(k)||k:setOf(k),S))return false;const D=DISC.load(),own=id=>!!D.own?.[id]&&MUG[id]?.g!==0;if(SECRET[k])return own(k)||!!secretArt(k)&&pathSeen(secretArt(k),S);
   const g=setOf(k);if((SETS[g]?.slice(1)||[g]).some(own))return true;const d=CS_DEF[g];return!!d&&D.list.some(q=>eqWeapon(q.eq)===d.w);}
 const pathFree=(S=SECT.load())=>{const p=pathOf(S);return!p||!p.n&&SNOW()-p.at<PATH.free;};   // 처음 7일 안에 한 번은 다시 고를 수 있다
 /* 고른다. 고른 내공의 입문 심법과 무기의 입문 무공은 바로 익힌다 */
-function pathSet(el,w,S=SECT.load()){if(!pathOk(el,w)||!pathFree(S))return false;const D=DISC.load(),old=pathOf(S);S.path={el,w:w.slice(),at:old?old.at:SNOW(),n:old?1:0};
+function pathSet(el,w,S=SECT.load()){if(!pathOk(el,w)||!pathFree(S))return false;const D=DISC.load(),old=pathOf(S);const drop=old?[...new Set([...(old.drop||[]),...old.w])].filter(k=>!w.includes(k)):[];S.path={el,w:w.slice(),at:old?old.at:SNOW(),n:old?1:0,...(drop.length?{drop}:{})};
   D.own||={};const sim=Object.keys(SIM_DEF).find(k=>SIM_DEF[k].gr===0&&qiFamily(k)===el);if(sim)D.own[sim]=1;for(const k of w)for(const a of MAIN_OF[k])if(CS_DEF[a].gr===0)D.own[a]=1;
-  S.wpn=w[0];SECT.save();DISC.save();return true;}
+  S.wpn=w[0];if(drop.length)pathTrim(S);SECT.save();DISC.save();return true;}
 
 /* ---------- 성향 ---------- */
 const ALIGN={max:100,cut:30,lair:3,trade:5,loot:-8,lootOther:-4};
@@ -53,7 +65,7 @@ function pathPick(host,st){const box=el_('div','pathBox'),qi=el_('div','pathQi')
 const pathErr=st=>!st.el?'내공을 하나 고르세요':st.w.length!==PATH.w?'무기를 두 가지 고르세요':'';
 /* 이미 세운 문파가 길을 고르거나 다시 고르는 창 */
 function pathAsk(){const S=SECT.load(),p=pathOf(S),host=$('#sectM');if(!pathFree(S))return;const st=p?{el:p.el,w:p.w.slice()}:{el:null,w:[]},o=el_('div','bdAsk pathAsk'),c=el_('div','fdBox'),err=el_('p','fdErr');
-  c.append(el_('h2',null,p?'문파의 길 다시 고르기':'문파의 길'),el_('p','fdNote',p?'처음 7일 안에 한 번만 바꿀 수 있습니다. 배운 무공은 그대로 남습니다.':'고른 내공과 무기의 무공만 장경각에서 연구합니다. 이미 배운 무공과 제자는 그대로입니다.'));pathPick(c,st);err.setAttribute('role','alert');
+  c.append(el_('h2',null,p?'문파의 길 다시 고르기':'문파의 길'),el_('p','fdNote',p?'처음 7일 안에 한 번만 바꿀 수 있습니다. 뺀 무기의 무공은 제자에게서 빠지고 더는 쓸 수 없습니다. 쓴 비급 조각은 돌아오지 않습니다. 문파 교류로 얻은 무공과 숙련은 남습니다.':'고른 내공과 무기의 무공만 장경각에서 연구합니다. 이미 배운 무공과 제자는 그대로입니다.'));pathPick(c,st);err.setAttribute('role','alert');
   const row=el_('div','pathRow');row.append(btn_('svBtn','나중에',()=>o.remove()),btn_('svBtn red','이 길로 정하기',()=>{const e=pathErr(st);if(e){err.textContent=e;return;}if(pathSet(st.el,st.w)){o.remove();SND.sfx('sfx_level_up');sectRender();lobbyInfo();}}));c.append(err,row);o.append(c);host.append(o);}
 /* 장문전에 보이는 줄: 성향과 길 */
 function pathRow(host){const S=SECT.load(),p=pathOf(S),n=alignNum(S),a=alignOf(n),c=el_('div','pathCard'),h=el_('div','pathHead'),b=el_('b',null,ALIGN_N[a]);b.style.color=ALIGN_C[a];h.append(el_('span',null,'성향'),b,el_('small',null,(n>0?'+':'')+n));
