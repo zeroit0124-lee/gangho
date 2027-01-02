@@ -77,7 +77,7 @@ function finishEnter(id,nick){setTimeout(ghClaim,1200);store.set('gh-name',id);i
 const SYNCK=['gh-sect2','gh-mg2','gh-aexp','gh-best','gh-geum','gh-gold','gh-mg','gh-scroll','gh-sect','gh-nick'];
 let ghBad=0,ghMute=false,ghT=0,pinCtx=null;
 const ghLogin=(id,pin)=>ghRpc('gh_login',{p_name:id,p_pin:pin});
-function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}const t=store.get('gh-sat');if(t)o['gh-sat']=t;o['gh-ver']='286';return o;}   // gh-sat = 마지막으로 바뀐 때
+function snapSave(){const o={};for(const k of SYNCK){const v=store.get(k);if(v!=null)o[k]=v;}const t=store.get('gh-sat');if(t)o['gh-sat']=t;o['gh-ver']='287';return o;}   // gh-sat = 마지막으로 바뀐 때
 function adoptSave(id,sv){const has=sv&&typeof sv==='object'&&Object.keys(sv).length>0,prev=store.get('gh-acct'),newer=has&&prev===id&&(+store.get('gh-sat')||0)>(+sv['gh-sat']||0);ghMute=true;
   if(newer)setTimeout(ghSyncNow,100);   // 이 기기의 기록이 더 새것이면(서버에 못 올린 채 끝남) 덮어쓰지 않고 다시 올린다
   else if(has){if(sv['gh-sat'])store.set('gh-sat',String(sv['gh-sat']));else store.del('gh-sat');for(const k of SYNCK){if(sv[k]!=null)store.set(k,String(sv[k]));else store.del(k);}}
