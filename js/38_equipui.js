@@ -44,7 +44,8 @@ function slotCands(q,i){const E=q.eq,w=eqWeapon(E);let ids;
   if(i===0)ids=WPN_K.flatMap(w=>MAIN_OF[w]);
   else if(i<5)ids=Object.keys(CS_DEF).filter(k=>(CS_DEF[k].w===w&&sameKind(E.cs[0],k)||CS_DEF[k].common)&&CS_DEF[k].role!=='main');
   else if(i===5)ids=Object.keys(EX_DEF);else if(i===6)ids=Object.keys(SIM_DEF);else if(i===7)ids=Object.keys(MV_DEF);else if(i===9)ids=['aura'];else if(i>=10)ids=Object.keys(SECRET).filter(k=>DISC.own(k));else return[];
-  return ids.filter(k=>MUG[k]).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
+  const on=[...E.cs,E.ex,E.si,E.mv,...(E.secrets||[])];   // 이미 쓰고 있는 것은 고른 길과 달라도 보인다
+  return ids.filter(k=>MUG[k]&&(k==='aura'||on.includes(k)||pathUse(k))).map(id=>({id,own:DISC.own(id),r:pfRank(q,id)}));}
 /* 새 장착표(저장 전). 다른 칸에 있으면 맞바꿈 */
 function eqWith(q,i,c){const E=JSON.parse(JSON.stringify(q.eq));const id=c.id;
   if(i>=10){
@@ -94,7 +95,7 @@ function equipPick(host,q,redraw){const i=eqSlot,E=q.eq;
   const bonus=id=>sim&&CS_DEF[id]?simBonus(sim,1,1,CS_DEF[id]):0;
   let list=cands.filter(c=>c.id);
   const forms=i<5,first=i===0;
-  const options=first?[['all','전체'],...WPN_K.map(w=>[w,WPN[w].art]),['own','보유']]:
+  const options=first?[['all','전체'],...WPN_K.filter(w=>list.some(c=>CS_DEF[c.id].w===w)).map(w=>[w,WPN[w].art]),['own','보유']]:
     forms?[['all','전체'],['family','무공'],['common','공통'],['own','보유']]:
     [['all','전체'],['pf','숙련순'],['gr','등급순']];
   if(!options.some(([k])=>k===eqFilter))eqFilter='all';
