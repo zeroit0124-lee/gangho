@@ -258,3 +258,4 @@ U12/U01 전수 같은 레벨·재능 설명 창: buildings·u01 시험 추가, �
 2027-01-02 v284: 전체 29종(map 은 연결 끊김으로 한 번 다시), live_mig·live·guard·server_e2e(계정 삭제 추가) 통과, 운영용 SQL 55개 확인. 미실행: 아이폰 사파리, 실제 본섭 계정으로 로그인.
 2027-01-02 v285: live_mig(카드 추가)·recruit·shop·news·guard·server_e2e·live 와 전체 29종 결과는 TASKS U26 참고. 미실행: 실제 본섭에서 받기.
 2027-01-02 v286: tests/mail_del(신규)·shop·news·live·live_mig 와 전체 29종 통과. 미실행: 아이폰 사파리.
+2027-01-02 v287: tests/map_trip(신규: 가까운·먼 문파, 가는 길·머무름·오는 길)·map·trade·loot·guard·gate·live·live_mig 통과. 미실행: 아이폰 사파리.
