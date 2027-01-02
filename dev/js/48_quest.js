@@ -9,7 +9,7 @@ const MSIC={mission:'assets/ui_mission.webp',attendance:'assets/ui_attendance.we
 function mailList(S){S=S||SECT.load();if(!Array.isArray(S.mail))S.mail=[];return S.mail;}
 /* 30일 지난 안 받은 우편, 받은 지 7일 지난 우편을 지운다. 바뀌면 true */
 /* 물건(장비·소모품·약초·철광석)이 든 안 받은 우편은 기한으로도 상한으로도 지우지 않는다 */
-const mailGoods=m=>!m.got&&!!(m.r.item||m.r.hy||m.r.cure||m.r.herb||m.r.ore||m.r.iron||m.r.jung||m.r.coin||m.r.cduel||m.r.craid);
+const mailGoods=m=>!m.got&&!!(m.r.item||m.r.cards||m.r.hy||m.r.cure||m.r.herb||m.r.ore||m.r.iron||m.r.jung||m.r.coin||m.r.cduel||m.r.craid);
 /* 안 받은 금자·은자 우편은 상한(100통)으로만 안 지운다. 30일 기한은 그대로 */
 const mailKeep=m=>mailGoods(m)||!m.got&&Object.values(m.r).some(Boolean);
 const mailLive=(m,now=SNOW())=>!m.got&&(mailKeep(m)||now<m.exp);
@@ -24,6 +24,10 @@ const mailUnread=()=>mailList().filter(m=>mailLive(m)).length;
 /* 우편의 행낭 물건: 장비·소모품 1개 + 금창약(hy)·요상단(cure) 보상 */
 const mailItems=r=>[r.item,r.hy&&{t:'cs',k:'hoebok',x:0,n:r.hy},r.cure&&{t:'cs',k:'chiryo',x:0,n:r.cure}].filter(Boolean);
 const mailBlocked=m=>{const L=mailItems(m.r);return L.length&&!bagFits(L)?'행낭 가득':'';};
+/* 제자 카드: 등급과 체질만 정해 보내고, 받을 때 자질·성격·재능을 굴려 객잔의 후보로 넣는다. 정원이 찼으면 자리가 날 때까지 후보로 남는다 */
+const cardClean=L=>(Array.isArray(L)?L:[]).slice(0,10).map(c=>({apt:RC_G.includes(c?.apt)?c.apt:'gi',tal:Object.hasOwn(TAL_DEF,c?.tal||'')?c.tal:null}));
+const cardTxt=c=>APT[c.apt]+(c.tal?' · '+TAL_DEF[c.tal].n:'')+' 카드';
+function cardGive(L){const D=DISC.load();D.offers=D.offers||[];for(const c of cardClean(L)){const q=rcNew({list:[...D.list,...D.offers]},c.apt);q.jl=rollJl(q.apt);q.tal=c.tal;q.tal2=rollLife(q.apt);fitWeapon(q);D.offers.push(q);}DISC.save();}
 function mailGive(m){const r=m.r,S=SECT.load();
   if(r.gold){store.set('gh-gold',String(ACC.gold+r.gold));rlGold(m.src==='map'?'quest':m.src==='gift'?'mail':m.src==='bag'?'bag':'mis',r.gold);}
   if(r.geum)store.set('gh-geum',String(ACC.geum+r.geum));
@@ -33,6 +37,7 @@ function mailGive(m){const r=m.r,S=SECT.load();
   coinOf(S).n+=(r.coin|0)+(r.cduel|0)+(r.craid|0);   // cduel·craid = 합치기 전 우편
   if(r.titles){S.titles=S.titles||[];for(const t of r.titles)if(!S.titles.includes(t))S.titles.push(t);}
   for(const it of mailItems(r))bagAdd(it);
+  if(r.cards)cardGive(r.cards);
   m.got=SNOW();}
 /* 받기: 하나(id) 또는 모두. 받은 통 수를 돌려준다 */
 function mailTake(id){mailSweep();let n=0;for(const m of mailList()){if(m.got||(id&&m.id!==id)||mailBlocked(m))continue;mailGive(m);n++;}
@@ -165,7 +170,7 @@ function nextTodo(){const S=SECT.load(),M=S.ms;if(!M)return null;const unfounded
 function msDue(){const S=SECT.load(),now=SNOW();if(S.ups.some(u=>u.until<=now)||sectFounded()&&(gMapData(S).at!==qbWin(now)||S.map.runs.some(r=>now>=r.until)))sectTick();}
 
 /* ===== 화면 ===== */
-function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}for(const k in r.book||{}){const s=el_('span',null,bookTxt(k,r.book[k])),i=el_('i');i.style.background='#f0c75a';s.prepend(i);box.append(s);}
+function rwChips(r){const box=el_('span','msR');for(const [k,n,c] of RW)if(r[k]){const s=el_('span',null,n+' '+fmt(r[k])),i=el_('i');i.style.background=c;s.prepend(i);box.append(s);}for(const c of r.cards||[]){const s=el_('span',null,cardTxt(c)),i=el_('i');i.style.background='#e39bff';s.prepend(i);box.append(s);}for(const k in r.book||{}){const s=el_('span',null,bookTxt(k,r.book[k])),i=el_('i');i.style.background='#f0c75a';s.prepend(i);box.append(s);}
   if(r.item)box.append(el_('span',null,itName(r.item)+(r.item.n>1?' ×'+r.item.n:'')));
   for(const t of r.titles||[])box.append(el_('span','msTitle','칭호 「'+t+'」'));return box;}
 function msScreen(id,label){const m=el_('section','screen modal msScr');m.id=id;m.setAttribute('aria-label',label);const body=el_('div','msWrap');m.append(body,el_('div','z-toast'));$('#stage').append(m);return body;}
@@ -173,13 +178,13 @@ const mlBody=msScreen('mlM','우편함'),msBody=msScreen('msM','임무');
 function msHead(id,title,...right){const h=el_('div','msHead'),b=btn_('msBack','‹',()=>{show('#'+id,false);lobbyInfo();});b.setAttribute('aria-label','로비로');h.append(b,el_('h2',null,title),...right);return h;}
 function mailRender(){if(!$('#mlM').classList.contains('on'))return;const old=mlBody.querySelector('.mlList'),y=old?old.scrollTop:0;mlBody.textContent='';
   const L=mailList().slice().reverse(),now=SNOW();L.sort((a,b)=>(a.got?1:0)-(b.got?1:0));
-  const all=btn_('msGo mlAll','모두 받기',()=>{const n=mailTakeAll();mailRender();if(n)devToast('','우편 '+n+'통을 받았습니다');});all.disabled=!L.some(m=>!m.got&&!mailBlocked(m));
+  const all=btn_('msGo mlAll','모두 받기',()=>{const n=mailTakeAll();mailRender();if(n)devToast('','우편 '+n+'통을 받았습니다'+(rcPending().length?' · 제자 카드는 객잔에서 영입하세요':''));});all.disabled=!L.some(m=>!m.got&&!mailBlocked(m));
   const list=el_('div','mlList');
   if(!L.length){const e=el_('div','mlEmpty'),im=el_('img');im.src=MSIC.mail;im.alt='';e.append(im,el_('p',null,'우편이 없습니다'));list.append(e);}
   for(const m of L){const [sn,ic]=MAIL_SRC[m.src]||MAIL_SRC.gift,row=el_('div','mlRow'+(m.got?' got':'')),src=el_('span','mlSrc'),im=el_('img');im.src=MSIC[ic];im.alt='';src.append(im,el_('small',null,sn));
     const mid=el_('div','mlMid'),days=Math.max(1,Math.ceil((m.exp-now)/DAY_MS)),why=m.got?'':mailBlocked(m),info=el_('small','mlDays'+(!m.got&&!mailKeep(m)&&days<=MAIL.warn?' warn':''),m.got?'받음':mailKeep(m)?'받을 때까지 보관':days+'일 남음');
     if(why)info.append(el_('em',null,' '+why));mid.append(el_('b',null,m.title),rwChips(m.r),info);
-    const bt=btn_('msGo',m.got?'받음':'받기',()=>{mailTake(m.id);mailRender();});bt.disabled=!!(m.got||why);row.dataset.id=m.id;row.append(src,mid);if(m.run!=null&&(gMapData().log||[]).some(o=>o.id===m.run))row.append(btn_('msGo miMail','결과',()=>miOpen(m.run)));row.append(bt);list.append(row);}
+    const bt=btn_('msGo',m.got?'받음':'받기',()=>{mailTake(m.id);mailRender();if(m.r.cards)devToast('','제자 카드는 객잔에서 영입하세요');});bt.disabled=!!(m.got||why);row.dataset.id=m.id;row.append(src,mid);if(m.run!=null&&(gMapData().log||[]).some(o=>o.id===m.run))row.append(btn_('msGo miMail','결과',()=>miOpen(m.run)));row.append(bt);list.append(row);}
   mlBody.append(msHead('mlM','우편함 '+mailUnread(),all),...(mailFull()?[el_('p','mlFull','우편함이 가득합니다 · 받아 주세요')]:[]),list,el_('p','msFoot','보관 '+MAIL.keep+'일 · 최대 '+MAIL.max+'통 · 보상 우편은 수령까지 제한 없이 보관'));list.scrollTop=y;}
 function mailOpen(){msReady=true;msTick();show('#mlM',true);mailRender();}
 let msTab='d',msOpenCh=null;
